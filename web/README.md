@@ -1,5 +1,7 @@
 # Town Lens web app
 
+Routes: `/` is the landing page, `/mapa` is the map app (also the installed app's start page).
+
 ```bash
 npm install
 cp .env.example .env.local   # add the Spur AI values (optional; the app works without them)

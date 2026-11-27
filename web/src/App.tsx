@@ -6,7 +6,7 @@ import { PassStrip } from "./components/PassStrip";
 import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
 import { figures, passes } from "./data";
 import { steps } from "./data/steps";
-import { t, type Lang } from "./i18n";
+import { initialLang, saveLang, t, type Lang } from "./i18n";
 
 type Tool = "drain" | "how" | "residents" | null;
 type Tab = "status" | "map" | "report" | "alerts";
@@ -23,9 +23,9 @@ function useNarrow() {
   return narrow;
 }
 
-function Mark({ lang }: { lang: Lang }) {
+export function Mark({ lang }: { lang: Lang }) {
   return (
-    <div className="flex items-center gap-2.5">
+    <a href="/" className="flex items-center gap-2.5" aria-label={lang === "es" ? "Town Lens, inicio" : "Town Lens, home"}>
       <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
         <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
         <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.3" />
@@ -35,11 +35,11 @@ function Mark({ lang }: { lang: Lang }) {
         <div className="text-[25px] italic leading-none">Town Lens</div>
         <div className="mt-1 text-[14px] text-muted-foreground">{t(lang, "place")}</div>
       </div>
-    </div>
+    </a>
   );
 }
 
-function Segmented<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
     <div role="radiogroup" aria-label={label} className="flex border border-border bg-panel">
       {items.map((it) => (
@@ -59,7 +59,7 @@ function Segmented<T extends string>({ items, value, onChange, label }: { items:
 
 export default function App() {
   const narrow = useNarrow();
-  const [lang, setLang] = useState<Lang>("es");
+  const [lang, setLang] = useState<Lang>(initialLang);
   const [pass, setPass] = useState(passes[passes.length - 1]);
   const [view, setView] = useState<"lens" | MapMode>("lens");
   const [tool, setTool] = useState<Tool>(null);
@@ -71,6 +71,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    saveLang(lang);
   }, [lang]);
 
   const goStep = (i: number) => {

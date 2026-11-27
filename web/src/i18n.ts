@@ -137,3 +137,17 @@ export function monthShort(lang: Lang, iso: string) {
 export function fmtNum(lang: Lang, n: number) {
   return new Intl.NumberFormat(lang === "es" ? "es-CR" : "en-US").format(n);
 }
+
+/** Language shared by the landing page and the app: saved choice, else the browser's language. */
+export function initialLang(): Lang {
+  const saved = typeof localStorage !== "undefined" ? localStorage.getItem("townlens-lang") : null;
+  if (saved === "es" || saved === "en") return saved;
+  return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("es") ? "es" : "en";
+}
+export function saveLang(lang: Lang) {
+  try {
+    localStorage.setItem("townlens-lang", lang);
+  } catch {
+    /* private mode */
+  }
+}

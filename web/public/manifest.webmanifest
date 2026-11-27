@@ -3,7 +3,7 @@
   "short_name": "Town Lens",
   "description": "Cuánta agua tiene el humedal de Caño Negro, pasada a pasada.",
   "lang": "es",
-  "start_url": "/",
+  "start_url": "/mapa",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
