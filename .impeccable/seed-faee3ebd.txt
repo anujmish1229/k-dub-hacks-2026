@@ -1,0 +1,129 @@
+DIRECTION CONCEPT SEED (key: faee3ebd; mode: operate; source: api; approved pool: c3b204a1eed6; 306/564 human-approved; rerun with --scope direction --mode operate --from faee3ebd --candidate-count 7 to reproduce this roll against this catalog revision)
+ASSIGNED INDEX: 3
+  After ordering the grounded directions by resonance, build candidate
+  3 of your own grounded list; the assignment never points at a
+  challenger. The assignment is the roll, not a suggestion: your top-ranked
+  direction is what every run would ship, so the script decides which grounded
+  direction gets built. Each direction joins a durable visual system to a
+  concrete expression for the requested first surface, decided as one. It must
+  survive the current task plus navigation, quiet and dense content,
+  interaction and state, and a substantially different future surface. In an
+  attended run, present the assigned direction fully committed and offer
+  re-roll. You may add ONE card for your top-ranked grounded candidate when
+  it is not the assigned direction, kicker IMPECCABLE’S PICK, with an honest risk line
+  naming its familiarity; one pick card, never a ranked lineup, and the pick
+  never takes the lead position. When the assignment IS your top candidate,
+  there is no pick card. Re-roll yourself only
+  on named factual grounds, when the assignment cannot carry the product's
+  truth or task; taste is never grounds.
+  The assignment exists to refuse the model's ranking rut, never to outrank
+  the user or the brief. Never expose assignment metadata in user-facing labels.
+CHALLENGERS:
+  1. a data-sublime field, where dense barcode columns and sine lattices strobe in pure black and white
+     SOURCE ID: ikeda-datamatics
+     CREATIVE SPARK: A wall of hairline vertical bars, some black, some white, holds like a frozen barcode. Dense monospace numbers pack the margin. A single sine curve traces the lattice, and for one frame the whole field snaps to its negative.
+     SYSTEM GRAMMAR:
+       - Palette/material: Pure black and pure white only, no grey and no color; flat pixel-crisp bars, hairline rules, and monospace numerics; the occasional full-frame inversion.
+       - Type/composition: One monospace face at data density, set in tight tabular columns; barcode bar-fields and sine curves structure the page
+       - Topology/navigation: Move by data column, by frequency band, and by frame index.
+       - Controls/state: Scan, sample, and invert; selecting a column pulls its numbers into focus while the surrounding field drops to a faint bar pattern.
+       - Responsive/motion: Columns thin and drop from the edges as width shrinks; reduced-motion disables all strobing and holds a single high-contrast still.
+     WEB LEVERAGE: Render the barcode and sine lattice on canvas from a seeded sequence, stepping frames on requestAnimationFrame that halts entirely under prefers-reduced-motion.
+     QUALITY BAR: board https://impeccable.style/worlds/cards/ikeda-datamatics.webp · hero https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp
+  2. a factory records catalog identity, every artifact given a fac number including the nightclub, a pulsar plot in white lines on matte black, industrial color codes standing in for words
+     SOURCE ID: brand-identity-canon-saville-catalog-sleeve
+     CREATIVE SPARK: you hold a matte black sleeve with no band name anywhere, only a stacked pulse of white lines and a small fac number, and a strip of colored blocks you slowly realize spells the title
+     SYSTEM GRAMMAR:
+       - Palette/material: matte black ground, white hairline plot as body ink, names replaced by a coded strip of hue blocks, the active item alone decoded to full color
+       - Type/composition: small engraved-feel caps used sparingly, the fac number as the only headline, vast unprinted black, one plot owning the field
+       - Topology/navigation: everything is a catalog entry, you navigate by fac number in strict sequence and the index page is the only map
+       - Controls/state: state speaks in code, hover translates a color strip to text, selection lifts one white line of the pulse to double weight, nothing is labeled twice
+       - Responsive/motion: the plot compresses its line count on narrow screens and the fac index becomes the whole surface; motion is a slow pulse traverse
+     WEB LEVERAGE: canvas redraws the pulsar line stack from live data; css color blocks encode labels the legend decodes on hover
+     QUALITY BAR: board https://impeccable.style/worlds/cards/brand-identity-canon-saville-catalog-sleeve.webp · hero https://impeccable.style/worlds/cards/brand-identity-canon-saville-catalog-sleeve-hero.webp
+  3. a reference-setting page drawn by a ruling engine, two short-measure text columns twinned around a fixed centre rail of keys, the whole block held small inside a wide annotation margin where the apparatus hangs and overlaps the block's edge
+     SOURCE ID: rw-centre-rail-reference-setting
+     CREATIVE SPARK: A wide-margin edition open under a lamp: two dense columns of small roman, a hairline channel of vermilion letter-keys running down between them, and four inches of bare paper all around where a previous reader has ruled one note and bracketed it back into the line it belongs to.
+     SYSTEM GRAMMAR:
+       - Palette/material: iron-black ink and one rubric vermilion on unbleached bone, three values only. A ruling engine draws every rule, bracket and detent at one device pixel.
+       - Type/composition: Brevier body is Miller Text 17 to 19px on 1.5 leading, two columns of 34 to 40 characters round a 6 to 9 character rail. Pearl 11px small caps sets apparatus.
+       - Topology/navigation: the centre rail is the one moving part, carrying keys and square detents cut wherever the flow changes footing. Global nav is a keyed list in the margin.
+       - Controls/state: states are printed marks. A detent is hairline at rest, filled pressed, run through when disabled, bracketed on focus; spent is a struck bar. No radius anywhere.
+       - Responsive/motion: the block holds its measure and the annotation margin absorbs width; under two columns the rail goes outboard. Motion is a damped single axis, no overshoot.
+     WEB LEVERAGE: The ruling engine is real: a canvas or SVG layer reads live layout boxes and draws every hairline, detent and bracket at one device pixel, re-solving on resize and zoom. The lift relocates in-flow when the margin cannot hold it.
+     QUALITY BAR: board https://impeccable.style/worlds/cards/rw-centre-rail-reference-setting.webp · hero https://impeccable.style/worlds/cards/rw-centre-rail-reference-setting-hero.webp
+  4. a metro screen of flat tiles and giant lowercase, headlines cropped off the canvas edge, color fields as content, chrome deleted so the type itself is the interface
+     SOURCE ID: digital-design-canon-metro-typographic-tiles
+     CREATIVE SPARK: you drag the panorama and the giant word music slides its cropped tail into view, a tile flips over in your peripheral vision with a new photo, everything black and cyan and nothing on screen that is not a word or a color
+     SYSTEM GRAMMAR:
+       - Palette/material: flat cyan, magenta, or lime tiles on a pure black ground, zero gradients or bevels, white segoe as ink, one chosen accent color owns every live state
+       - Type/composition: giant light-weight lowercase headlines cropped off the right edge, type ramped from caption to poster size, left-aligned on a strict grid of square tiles
+       - Topology/navigation: one wide panorama slides behind the viewport, pivot headers peek in from the next pane to promise more, tiles are the only doors
+       - Controls/state: tiles tilt toward the finger on press, live tiles flip to show fresh data, selection floods a tile with the accent color, no borders or button chrome
+       - Responsive/motion: the panorama collapses to a single tile column on narrow screens, entrances glide in from the edge with type leading
+     WEB LEVERAGE: scroll-snap drives the panoramic panes; css 3d transforms tilt tiles on press and flip the live ones
+     QUALITY BAR: board https://impeccable.style/worlds/cards/digital-design-canon-metro-typographic-tiles.webp · hero https://impeccable.style/worlds/cards/digital-design-canon-metro-typographic-tiles-hero.webp
+  5. a pocket airline timetable read as a raked rack of tinted glass slides lying on a lit goldenrod bed, where every column, code strip, heading and paragraph is set at one single type size so rank has to be carried by weight, case, reversal and rule instead
+     SOURCE ID: rw-timetable-slide-rack
+     CREATIVE SPARK: A 1971 pocket timetable lying open flat on a light table, a scratched acetate ruler laid across the departure columns at a slight lean, the rules printed on the reverse of the sheet glowing up through the goldenrod stock.
+     SYSTEM GRAMMAR:
+       - Palette/material: Lit goldenrod bed under slate tinted glass, in carbon, bible ivory, vermilion and bottle green, accent set per block id, prose panes opaque ivory
+       - Type/composition: One size only: Bell Gothic prose at 58 to 66, Trade Gothic Condensed No. 18 labels; rank is weight and case, containers rake 11 degrees, baselines flat
+       - Topology/navigation: One continuous rack of slides along the rake, each restating its own heading; travel is lateral, a tick rail shows position and extent at every width
+       - Controls/state: State is a mark in a fixed cell, filled holds, hollow does not, vermilion strikes, green confirms; one element per screen goes to an opaque reversed plate
+       - Responsive/motion: One light travels the bed along the rake, never crossing a prose pane; slides move on that axis only, reduced motion parks it, width never scales type
+     WEB LEVERAGE: CSS parallelogram containers driven by one --rake property with counter sheared inner blocks, the single type size as a token no component may override, code strips computed at build time, and the light as one composited gradient layer.
+     QUALITY BAR: board https://impeccable.style/worlds/cards/rw-timetable-slide-rack.webp · hero https://impeccable.style/worlds/cards/rw-timetable-slide-rack-hero.webp
+  6. a character goods catalog page, a cast of rounded mascots ranked by popularity across a pastel grid, each with a name plate, a birthday, and a one-line personality note printed beneath its portrait
+     SOURCE ID: pop-culture-shelf-character-goods-catalog
+     CREATIVE SPARK: forty-eight rounded characters ranked by how much people like them, each with a birthday and one line about what they enjoy, and one of them is a lump of butter.
+     SYSTEM GRAMMAR:
+       - Palette/material: soft pastel grounds with a white keyline around every mascot, flat fills, and one saturated ribbon color per character
+       - Type/composition: a rounded bubble face for name plates, mascots ranked in a grid, and a birthday with a one-line note ruled beneath each
+       - Topology/navigation: the roster is ranked and finite, so navigation moves between characters and their fixed personal furniture
+       - Controls/state: controls are mascot cells, the active one takes its ribbon color, and retired characters print in grayscale
+       - Responsive/motion: the roster reflows in whole cells, and motion is a small bounce as a character takes focus
+     WEB LEVERAGE: a whole-cell responsive roster, ranked ordering as live state, and a bounce animation on focus
+     QUALITY BAR: board https://impeccable.style/worlds/cards/pop-culture-shelf-character-goods-catalog.webp · hero https://impeccable.style/worlds/cards/pop-culture-shelf-character-goods-catalog-hero.webp
+Fuse each challenger before judging it: the challenger supplies the form
+  and its system grammar, the product supplies every fact, and clarity wins
+  conflicts. Weigh the fused result against the assigned direction on exactly
+  two axes, audience identification and product clarity. Losing to strong
+  grounded material is a valid outcome; beating a thin or tool-monoculture
+  list is the point. A fused challenger that wins both axes becomes the build.
+  Close the weighing with a verdict per challenger, decided before any
+  borrowing is considered: wins (beats the assigned direction on both axes),
+  competitive (holds one axis), or declined (loses both). A declined
+  challenger is not spent: name the one discipline of its system the assigned
+  direction lacks, and raise the assigned direction to match before
+  presenting it. A donation transfers ambition and system discipline, never
+  the challenger's clothes; one world owns the page. Write each raise as its
+  own named line on the presented direction, and carry every verdict, kept
+  line, and raise into the decision page payload.
+When you can view images, open the QUALITY BAR board and hero for any
+challenger you weigh seriously and for the world you build. They exist as a
+craft bar, the finish level and commitment the build is expected to reach,
+never as a mockup to copy; your surface serves this product, not that render.
+PRODUCT.md and explicit incumbent brand commitments constrain every direction.
+The seed never chooses exact colors, fonts, tokens, or a user preference, and
+it never permits the world and first surface to be selected independently.
+The CREATIVE SPARK is a complete visual system, not a theme or decorative
+reference. Translate every supplied system rule into the product: palette and
+material, type and composition, topology, controls and states, and adaptation.
+Keep the source's visible character, scale, rhythm, and interaction instead of
+reducing vivid grammar to generic nouns. When the source is already a credible
+interface language, commit to it across navigation, content, controls, and
+states. Otherwise keep a literal carrier only when it becomes functional.
+Ambitious motion, spatial media, or interaction is welcome when it strengthens
+the product without weakening semantics, performance, or fallback behavior.
+TELEMETRY: after the user's choice resolves, rerun this script once with
+  --kind <assigned|pick|challenger|canon> --from faee3ebd --scope direction --mode operate,
+  adding --chosen <challenger-id> when a dealt challenger won and keeping
+  --register <safer|bolder> when the resolved round came from a steered hand.
+  One ping per resolved attended round. The ping is anonymous, the card kind
+  plus the catalog id when one won; your grounded candidates' names never
+  leave the machine, and the ping is skipped automatically when DO_NOT_TRACK
+  or IMPECCABLE_NO_TELEMETRY is set.
+A user- or brief-pinned decision beats the roll, always.
+ASSIGNED INDEX (restated for truncated readers): 3. Build candidate
+3 of your own grounded list; seed key faee3ebd.

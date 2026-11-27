@@ -61,7 +61,7 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
         <div className="flex items-baseline justify-between">
           <h2 className="text-[19px] italic">
             {t(lang, "record")} {pass.n}
-            {f.isSample && <span className="ml-2 border border-warn/60 px-1.5 py-px align-[3px] text-[12.5px] not-italic text-warn">{t(lang, "sampleBadge")}</span>}
+            {f.isSample && <span className="ml-2 border border-border-strong px-1.5 py-px align-[3px] text-[12.5px] not-italic text-muted-foreground">{t(lang, "sampleBadge")}</span>}
           </h2>
           <span className="text-[15px] text-muted-foreground">{fmtDate(lang, pass.date)}</span>
         </div>
@@ -142,9 +142,11 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
             </div>
           </div>
         )}
-        <p className="mt-2.5 text-[13.5px] italic leading-snug text-faint">
-          {f.isSample ? `${t(lang, "sampleBadge")}. ${t(lang, "sampleNote")}` : t(lang, "measuredNote")}
-        </p>
+        {(details || !f.isSample) && (
+          <p className="mt-2.5 text-[13.5px] italic leading-snug text-faint">
+            {f.isSample ? `${t(lang, "sampleBadge")}. ${t(lang, "sampleNote")}` : t(lang, "measuredNote")}
+          </p>
+        )}
       </div>
     </section>
   );

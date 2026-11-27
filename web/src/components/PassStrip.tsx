@@ -66,7 +66,7 @@ export function PassStrip({ lang, selected, onSelect, compact }: Props) {
           </span>
         </div>
         {passes.some((p) => figures(p).isSample) && (
-          <p className="mt-1 text-[13px] italic text-warn">{t(lang, "sampleBars")}</p>
+          <p className="mt-1 text-[13px] italic text-muted-foreground">{t(lang, "sampleBars")}</p>
         )}
       </div>
     </section>
