@@ -1,4 +1,4 @@
-import { passes, totalHa, type Pass } from "../data";
+import { figures, passes, type Pass } from "../data";
 import { fmtDate, monthShort, t, type Lang } from "../i18n";
 
 type Props = { lang: Lang; selected: Pass; onSelect: (p: Pass) => void; compact?: boolean };
@@ -8,7 +8,7 @@ type Props = { lang: Lang; selected: Pass; onSelect: (p: Pass) => void; compact?
  * the ruled band behind it = normal range. Bars below the band turn ochre.
  */
 export function PassStrip({ lang, selected, onSelect, compact }: Props) {
-  const max = Math.max(...passes.map((p) => Math.max(totalHa(p), p.sample.normalHighHa)));
+  const max = Math.max(...passes.map((p) => Math.max(figures(p).compareHa, figures(p).normalHighHa)));
   const H = compact ? 52 : 72;
   return (
     <section className={compact ? "" : "border border-border bg-panel/95 backdrop-blur-sm"} aria-label={t(lang, "passes")}>
@@ -24,10 +24,11 @@ export function PassStrip({ lang, selected, onSelect, compact }: Props) {
             const isSel = p.id === selected.id;
             const prev = passes[i - 1];
             const newMonth = !prev || prev.date.slice(5, 7) !== p.date.slice(5, 7);
-            const h = Math.max(3, (totalHa(p) / max) * H);
-            const lo = (p.sample.normalLowHa / max) * H;
-            const hi = (p.sample.normalHighHa / max) * H;
-            const below = totalHa(p) < p.sample.normalLowHa;
+            const f = figures(p);
+            const h = Math.max(3, (f.compareHa / max) * H);
+            const lo = (f.normalLowHa / max) * H;
+            const hi = (f.normalHighHa / max) * H;
+            const below = f.compareHa < f.normalLowHa;
             return (
               <li key={p.id} className="flex flex-col items-center">
                 <button

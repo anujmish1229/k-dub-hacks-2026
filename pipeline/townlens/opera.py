@@ -1,0 +1,64 @@
+"""NASA OPERA DSWx-S1 water maps: the independent check and the 'normal for this month' history.
+
+WTR layer values: 0 not water, 1 open water, 2 partial surface water, 250+ masked or no data.
+Caño Negro spans two tiles (16PGS, 16PGT), so each date is a mosaic of both.
+"""
+import datetime as dt
+import json
+from collections import defaultdict
+
+import numpy as np
+
+from .config import CACHE, OPERA_DSWX_S1
+from .earthdata import open_granule
+from .grid import COLS, INSIDE, ROWS, ha, read_cog_window
+
+WATER, NOT_WATER, NODATA = 1, 0, 255
+
+
+def _discover() -> list[dict]:
+    return json.loads((CACHE / "discover.json").read_text())["opera_s1"]
+
+
+def water_on(date: str) -> np.ndarray:
+    """Mosaic of OPERA water for one acquisition date on our grid: 1 water, 0 not water, 255 unknown."""
+    out = np.full((ROWS, COLS), NODATA, np.uint8)
+    for g in [g for g in _discover() if g["date"] == date]:
+        wtr = read_cog_window(open_granule(OPERA_DSWX_S1, g["id"], suffix="_B01_WTR.tif"))
+        m = np.where(np.isin(wtr, (1, 2)), WATER, np.where(wtr == 0, NOT_WATER, NODATA)).astype(np.uint8)
+        fill = out == NODATA
+        out[fill] = m[fill]
+    return out
+
+
+def nearest_date(date: str, days: int = 3) -> str | None:
+    d0 = dt.date.fromisoformat(date)
+    dates = sorted({g["date"] for g in _discover()}, key=lambda d: abs((dt.date.fromisoformat(d) - d0).days))
+    return dates[0] if dates and abs((dt.date.fromisoformat(dates[0]) - d0).days) <= days else None
+
+
+def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: float = 0.8) -> dict:
+    """Open-water hectares inside the refuge per month, from OPERA history: p10/median/p90."""
+    by_month: dict[int, list[str]] = defaultdict(list)
+    for d in sorted({g["date"] for g in _discover()}):
+        if int(d[:4]) in years:
+            by_month[int(d[5:7])].append(d)
+    out = {}
+    for month, dates in by_month.items():
+        step = max(1, len(dates) // per_month)
+        values = []
+        for d in dates[::step][: per_month * len(years)]:
+            m = water_on(d)
+            seen = (m != NODATA) & INSIDE
+            if seen.sum() < min_coverage * INSIDE.sum():
+                continue  # too much of the refuge masked on this date
+            values.append(ha(m == WATER))
+        if values:
+            out[month] = {
+                "lowHa": round(float(np.percentile(values, 10))),
+                "medianHa": round(float(np.median(values))),
+                "highHa": round(float(np.percentile(values, 90))),
+                "dates": len(values),
+            }
+    (CACHE / "normal.json").write_text(json.dumps(out, indent=1))
+    return out

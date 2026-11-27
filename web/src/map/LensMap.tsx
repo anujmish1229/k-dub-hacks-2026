@@ -10,7 +10,16 @@ import { LAGOON_CENTER, sampleFlags, type Flag } from "../data";
 import { t, fmtDate, type Lang, type Key } from "../i18n";
 import { cloudDataUrl, dither } from "./textures";
 
-export type MapMode = "result" | "radar";
+export type MapMode = "result" | "radar" | "history";
+
+// grid the pipeline writes overlays on (pipeline/townlens/config.py BBOX)
+const PIPELINE_BOUNDS = { w: -84.85, s: 10.79, e: -84.69, n: 10.97 };
+const corners = (b: { w: number; s: number; e: number; n: number }): [[number, number], [number, number], [number, number], [number, number]] => [
+  [b.w, b.n],
+  [b.e, b.n],
+  [b.e, b.s],
+  [b.w, b.s],
+];
 
 type Hit = {
   kind: "open" | "veg" | "dry" | "drained";
@@ -26,6 +35,8 @@ type Props = {
   lensOn: boolean;
   focusFlag: string | null;
   onFocusFlag: (id: string | null) => void;
+  /** measured class overlay for the selected pass (pipeline output), if any */
+  overlay?: string | null;
   /** px reserved by floating UI, so the lens and camera avoid it */
   padding?: { left: number; right: number; top: number; bottom: number };
 };
@@ -55,6 +66,7 @@ const analysisStyle: StyleSpecification = {
     rivers: { type: "geojson", data: "/data/osm-rivers.geojson" },
     refuge: { type: "geojson", data: "/data/osm-refuge.geojson" },
     flags: { type: "geojson", data: sampleFlags, promoteId: "id" },
+    jrc: { type: "image", url: "/data/jrc-occurrence.png", coordinates: corners(PIPELINE_BOUNDS) },
   },
   layers: [
     { id: "ground", type: "background", paint: { "background-color": "#000" } },
@@ -69,6 +81,8 @@ const analysisStyle: StyleSpecification = {
     { id: "veg-line", type: "line", source: "wetland", paint: { "line-color": "#7fb0ff", "line-width": 0.8, "line-opacity": 0.8 } },
     { id: "water-fill", type: "fill", source: "water", paint: { "fill-color": "#3b82f6", "fill-opacity": 0.9 } },
     { id: "rivers-line", type: "line", source: "rivers", paint: { "line-color": "#3b82f6", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 3.5] } },
+    // history: JRC 1984-2021
+    { id: "jrc", type: "raster", source: "jrc", paint: { "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "nearest" }, layout: { visibility: "none" } },
     // shared
     { id: "flags-fill", type: "fill", source: "flags", paint: { "fill-pattern": "hatch-dry" } },
     { id: "flags-line", type: "line", source: "flags", paint: { "line-color": "#d29a4e", "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
@@ -112,7 +126,7 @@ function hatch(color: string, angle: 45 | 135) {
 
 const VIS = (on: boolean) => (on ? "visible" : "none");
 
-export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, padding }: Props) {
+export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding }: Props) {
   const baseRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -122,6 +136,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, padding }:
   const [pinned, setPinned] = useState<Hit | null>(null);
   const [labelPos, setLabelPos] = useState<Record<string, { x: number; y: number }>>({});
   const [lensR, setLensR] = useState(120);
+  const overlayRef = useRef<React.MutableRefObject<{ data: Uint8ClampedArray; w: number; h: number } | null> | null>(null);
   const lensOnRef = useRef(lensOn);
   lensOnRef.current = lensOn;
   const lensRRef = useRef(lensR);
@@ -211,6 +226,17 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, padding }:
         const f = feats.find((x) => x.layer.id === "flags-fill")!;
         return { kind: "drained", lngLat: at, x: pt.x, y: pt.y, flag: f.properties as unknown as Flag };
       }
+      const px = overlayRef.current?.current;
+      if (px) {
+        const b = PIPELINE_BOUNDS;
+        const col = Math.floor(((lngLat.lng - b.w) / (b.e - b.w)) * px.w);
+        const row = Math.floor(((b.n - lngLat.lat) / (b.n - b.s)) * px.h);
+        if (col >= 0 && row >= 0 && col < px.w && row < px.h) {
+          const i = (row * px.w + col) * 4;
+          if (px.data[i + 3] > 0) return { kind: px.data[i] < 90 ? "open" : "veg", lngLat: at, x: pt.x, y: pt.y };
+          return { kind: "dry", lngLat: at, x: pt.x, y: pt.y };
+        }
+      }
       if (ids.includes("water-fill") || ids.includes("radar-water")) return { kind: "open", lngLat: at, x: pt.x, y: pt.y };
       if (ids.includes("veg-fill") || ids.includes("radar-veg")) return { kind: "veg", lngLat: at, x: pt.x, y: pt.y };
       return { kind: "dry", lngLat: at, x: pt.x, y: pt.y };
@@ -285,9 +311,49 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, padding }:
     if (!ready || !m) return;
     if (!m.isStyleLoaded()) return;
     const radar = mode === "radar";
+    const history = mode === "history";
+    const result = mode === "result";
+    const measured = !!overlay;
     for (const id of ["radar-land", "radar-veg", "radar-water", "radar-rivers"]) m.setLayoutProperty(id, "visibility", VIS(radar));
-    for (const id of ["photo-dim", "veg-fill", "veg-line", "water-fill", "rivers-line"]) m.setLayoutProperty(id, "visibility", VIS(!radar));
-  }, [mode, ready]);
+    m.setLayoutProperty("photo-dim", "visibility", VIS(!radar));
+    for (const id of ["veg-fill", "veg-line", "water-fill"]) m.setLayoutProperty(id, "visibility", VIS(result && !measured));
+    m.setLayoutProperty("rivers-line", "visibility", VIS(result || history));
+    m.setLayoutProperty("jrc", "visibility", VIS(history));
+    if (m.getLayer("pass")) m.setLayoutProperty("pass", "visibility", VIS(result && measured));
+  }, [mode, ready, overlay]);
+
+  // measured overlay for the selected pass
+  const overlayPixels = useRef<{ data: Uint8ClampedArray; w: number; h: number } | null>(null);
+  useEffect(() => {
+    const m = mapRef.current;
+    overlayPixels.current = null;
+    if (!ready || !m) return;
+    if (!overlay) {
+      if (m.getLayer("pass")) m.removeLayer("pass");
+      if (m.getSource("pass")) m.removeSource("pass");
+      return;
+    }
+    const src = m.getSource("pass") as maplibregl.ImageSource | undefined;
+    if (src) src.updateImage({ url: overlay, coordinates: corners(PIPELINE_BOUNDS) });
+    else {
+      m.addSource("pass", { type: "image", url: overlay, coordinates: corners(PIPELINE_BOUNDS) });
+      m.addLayer({ id: "pass", type: "raster", source: "pass", paint: { "raster-fade-duration": 0, "raster-resampling": "nearest" } }, "flags-fill");
+    }
+    m.setLayoutProperty("pass", "visibility", VIS(mode === "result"));
+    // keep the pixels for the "water here?" card
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      overlayPixels.current = { data: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+    };
+    img.src = overlay;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overlay, ready]);
+  overlayRef.current = overlayPixels;
 
   useEffect(() => {
     const m = mapRef.current;

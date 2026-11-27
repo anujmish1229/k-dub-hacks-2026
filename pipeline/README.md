@@ -1,0 +1,27 @@
+# Town Lens pipeline
+
+Turns NASA radar passes over Caño Negro into the files the web app reads.
+
+```bash
+cd pipeline
+uv sync
+uv run python run.py jrc        # long-term water baseline (public, no login)
+uv run python run.py discover   # NISAR + OPERA granules over Caño Negro (public)
+export EARTHDATA_TOKEN=...      # free login at urs.earthdata.nasa.gov, then Generate Token
+uv run python run.py passes     # process passes, build the OPERA monthly normal, write results
+uv run pytest -q                # classifier and offline pass tests
+```
+
+What each step does:
+
+| Step | Data | Output |
+|---|---|---|
+| `jrc` | JRC Global Surface Water 1984 to 2021 | `web/public/data/jrc-occurrence.png`, `jrc.json` |
+| `discover` | NASA CMR search | `cache/discover.json` (25 NISAR passes, OPERA granules) |
+| `passes` | NISAR L2 GCOV (HH, HV), read over HTTPS for the refuge only | `web/public/data/passes/*.png`, a `measured` block in `web/src/data/passes.json` |
+| normal (inside `passes`) | OPERA DSWx-S1, 2023 to 2025 | `cache/normal.json`: open-water range per month |
+
+Method: Lee speckle filter, Otsu threshold for open water (clamped to -24 to -14 dB),
+bright HH with a large HH minus HV for water under vegetation, small blobs removed,
+resampled to a 0.0002° lon/lat grid, hectares counted inside the OSM refuge outline.
+Each pass is scored against the nearest OPERA water map (open water only, within 3 days).

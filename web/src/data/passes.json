@@ -11,11 +11,11 @@
   "collection": "provisional",
   "n": 1,
   "sample": {
-   "openWaterHa": 621,
-   "vegWaterHa": 1627,
-   "normalHa": 2471,
-   "normalLowHa": 2174,
-   "normalHighHa": 2718
+   "openWaterHa": 261,
+   "vegWaterHa": 683,
+   "normalHa": 1038,
+   "normalLowHa": 913,
+   "normalHighHa": 1142
   }
  },
  {
@@ -30,11 +30,11 @@
   "collection": "provisional",
   "n": 2,
   "sample": {
-   "openWaterHa": 612,
-   "vegWaterHa": 1732,
-   "normalHa": 2523,
-   "normalLowHa": 2220,
-   "normalHighHa": 2775
+   "openWaterHa": 257,
+   "vegWaterHa": 727,
+   "normalHa": 1060,
+   "normalLowHa": 932,
+   "normalHighHa": 1166
   }
  },
  {
@@ -49,11 +49,11 @@
   "collection": "provisional",
   "n": 3,
   "sample": {
-   "openWaterHa": 665,
-   "vegWaterHa": 1732,
-   "normalHa": 2591,
-   "normalLowHa": 2280,
-   "normalHighHa": 2850
+   "openWaterHa": 279,
+   "vegWaterHa": 727,
+   "normalHa": 1088,
+   "normalLowHa": 958,
+   "normalHighHa": 1197
   }
  },
  {
@@ -68,11 +68,11 @@
   "collection": "provisional",
   "n": 4,
   "sample": {
-   "openWaterHa": 654,
-   "vegWaterHa": 1832,
-   "normalHa": 2637,
-   "normalLowHa": 2321,
-   "normalHighHa": 2901
+   "openWaterHa": 275,
+   "vegWaterHa": 769,
+   "normalHa": 1108,
+   "normalLowHa": 975,
+   "normalHighHa": 1218
   }
  },
  {
@@ -87,11 +87,11 @@
   "collection": "provisional",
   "n": 5,
   "sample": {
-   "openWaterHa": 704,
-   "vegWaterHa": 1825,
-   "normalHa": 2695,
-   "normalLowHa": 2372,
-   "normalHighHa": 2965
+   "openWaterHa": 296,
+   "vegWaterHa": 766,
+   "normalHa": 1132,
+   "normalLowHa": 996,
+   "normalHighHa": 1245
   }
  },
  {
@@ -106,11 +106,11 @@
   "collection": "provisional",
   "n": 6,
   "sample": {
-   "openWaterHa": 691,
-   "vegWaterHa": 1920,
-   "normalHa": 2732,
-   "normalLowHa": 2404,
-   "normalHighHa": 3005
+   "openWaterHa": 290,
+   "vegWaterHa": 806,
+   "normalHa": 1147,
+   "normalLowHa": 1010,
+   "normalHighHa": 1262
   }
  },
  {
@@ -125,11 +125,11 @@
   "collection": "provisional",
   "n": 7,
   "sample": {
-   "openWaterHa": 737,
-   "vegWaterHa": 1905,
-   "normalHa": 2778,
-   "normalLowHa": 2445,
-   "normalHighHa": 3056
+   "openWaterHa": 310,
+   "vegWaterHa": 800,
+   "normalHa": 1167,
+   "normalLowHa": 1027,
+   "normalHighHa": 1284
   }
  },
  {
@@ -144,11 +144,11 @@
   "collection": "provisional",
   "n": 8,
   "sample": {
-   "openWaterHa": 745,
-   "vegWaterHa": 2049,
-   "normalHa": 2855,
-   "normalLowHa": 2512,
-   "normalHighHa": 3141
+   "openWaterHa": 313,
+   "vegWaterHa": 861,
+   "normalHa": 1199,
+   "normalLowHa": 1055,
+   "normalHighHa": 1319
   }
  },
  {
@@ -163,11 +163,11 @@
   "collection": "provisional",
   "n": 9,
   "sample": {
-   "openWaterHa": 782,
-   "vegWaterHa": 2012,
-   "normalHa": 2872,
-   "normalLowHa": 2527,
-   "normalHighHa": 3159
+   "openWaterHa": 328,
+   "vegWaterHa": 845,
+   "normalHa": 1206,
+   "normalLowHa": 1061,
+   "normalHighHa": 1327
   }
  },
  {
@@ -182,11 +182,11 @@
   "collection": "provisional",
   "n": 10,
   "sample": {
-   "openWaterHa": 760,
-   "vegWaterHa": 2085,
-   "normalHa": 2878,
-   "normalLowHa": 2533,
-   "normalHighHa": 3166
+   "openWaterHa": 319,
+   "vegWaterHa": 876,
+   "normalHa": 1209,
+   "normalLowHa": 1064,
+   "normalHighHa": 1330
   }
  },
  {
@@ -201,11 +201,11 @@
   "collection": "provisional",
   "n": 11,
   "sample": {
-   "openWaterHa": 792,
-   "vegWaterHa": 2036,
-   "normalHa": 2879,
-   "normalLowHa": 2534,
-   "normalHighHa": 3167
+   "openWaterHa": 333,
+   "vegWaterHa": 855,
+   "normalHa": 1209,
+   "normalLowHa": 1064,
+   "normalHighHa": 1330
   }
  },
  {
@@ -220,11 +220,11 @@
   "collection": "provisional",
   "n": 12,
   "sample": {
-   "openWaterHa": 766,
-   "vegWaterHa": 2100,
-   "normalHa": 2875,
-   "normalLowHa": 2530,
-   "normalHighHa": 3163
+   "openWaterHa": 322,
+   "vegWaterHa": 882,
+   "normalHa": 1208,
+   "normalLowHa": 1063,
+   "normalHighHa": 1328
   }
  },
  {
@@ -239,11 +239,11 @@
   "collection": "provisional",
   "n": 13,
   "sample": {
-   "openWaterHa": 793,
-   "vegWaterHa": 2038,
-   "normalHa": 2860,
-   "normalLowHa": 2517,
-   "normalHighHa": 3146
+   "openWaterHa": 333,
+   "vegWaterHa": 856,
+   "normalHa": 1201,
+   "normalLowHa": 1057,
+   "normalHighHa": 1321
   }
  },
  {
@@ -258,11 +258,11 @@
   "collection": "provisional",
   "n": 14,
   "sample": {
-   "openWaterHa": 763,
-   "vegWaterHa": 2093,
-   "normalHa": 2844,
-   "normalLowHa": 2503,
-   "normalHighHa": 3128
+   "openWaterHa": 320,
+   "vegWaterHa": 879,
+   "normalHa": 1194,
+   "normalLowHa": 1051,
+   "normalHighHa": 1314
   }
  },
  {
@@ -277,11 +277,11 @@
   "collection": "provisional",
   "n": 15,
   "sample": {
-   "openWaterHa": 785,
-   "vegWaterHa": 2020,
-   "normalHa": 2815,
-   "normalLowHa": 2477,
-   "normalHighHa": 3097
+   "openWaterHa": 330,
+   "vegWaterHa": 848,
+   "normalHa": 1182,
+   "normalLowHa": 1040,
+   "normalHighHa": 1301
   }
  },
  {
@@ -296,11 +296,11 @@
   "collection": "provisional",
   "n": 16,
   "sample": {
-   "openWaterHa": 752,
-   "vegWaterHa": 2066,
-   "normalHa": 2788,
-   "normalLowHa": 2453,
-   "normalHighHa": 3067
+   "openWaterHa": 316,
+   "vegWaterHa": 868,
+   "normalHa": 1171,
+   "normalLowHa": 1030,
+   "normalHighHa": 1288
   }
  },
  {
@@ -315,11 +315,11 @@
   "collection": "provisional",
   "n": 17,
   "sample": {
-   "openWaterHa": 769,
-   "vegWaterHa": 1980,
-   "normalHa": 2745,
-   "normalLowHa": 2416,
-   "normalHighHa": 3020
+   "openWaterHa": 323,
+   "vegWaterHa": 832,
+   "normalHa": 1153,
+   "normalLowHa": 1015,
+   "normalHighHa": 1268
   }
  },
  {
@@ -334,11 +334,11 @@
   "collection": "provisional",
   "n": 18,
   "sample": {
-   "openWaterHa": 732,
-   "vegWaterHa": 2018,
-   "normalHa": 2709,
-   "normalLowHa": 2384,
-   "normalHighHa": 2980
+   "openWaterHa": 307,
+   "vegWaterHa": 848,
+   "normalHa": 1138,
+   "normalLowHa": 1001,
+   "normalHighHa": 1252
   }
  },
  {
@@ -353,11 +353,11 @@
   "collection": "provisional",
   "n": 19,
   "sample": {
-   "openWaterHa": 744,
-   "vegWaterHa": 1921,
-   "normalHa": 2652,
-   "normalLowHa": 2334,
-   "normalHighHa": 2917
+   "openWaterHa": 312,
+   "vegWaterHa": 807,
+   "normalHa": 1114,
+   "normalLowHa": 980,
+   "normalHighHa": 1225
   }
  },
  {
@@ -372,11 +372,11 @@
   "collection": "validated",
   "n": 20,
   "sample": {
-   "openWaterHa": 704,
-   "vegWaterHa": 1952,
-   "normalHa": 2608,
-   "normalLowHa": 2295,
-   "normalHighHa": 2869
+   "openWaterHa": 296,
+   "vegWaterHa": 820,
+   "normalHa": 1095,
+   "normalLowHa": 964,
+   "normalHighHa": 1205
   }
  },
  {
@@ -391,11 +391,11 @@
   "collection": "validated",
   "n": 21,
   "sample": {
-   "openWaterHa": 712,
-   "vegWaterHa": 1845,
-   "normalHa": 2541,
-   "normalLowHa": 2236,
-   "normalHighHa": 2795
+   "openWaterHa": 299,
+   "vegWaterHa": 775,
+   "normalHa": 1067,
+   "normalLowHa": 939,
+   "normalHighHa": 1174
   }
  },
  {
@@ -410,11 +410,11 @@
   "collection": "validated",
   "n": 22,
   "sample": {
-   "openWaterHa": 639,
-   "vegWaterHa": 1786,
-   "normalHa": 2490,
-   "normalLowHa": 2191,
-   "normalHighHa": 2739
+   "openWaterHa": 268,
+   "vegWaterHa": 750,
+   "normalHa": 1046,
+   "normalLowHa": 920,
+   "normalHighHa": 1150
   }
  },
  {
@@ -429,11 +429,11 @@
   "collection": "validated",
   "n": 23,
   "sample": {
-   "openWaterHa": 618,
-   "vegWaterHa": 1608,
-   "normalHa": 2414,
-   "normalLowHa": 2124,
-   "normalHighHa": 2655
+   "openWaterHa": 260,
+   "vegWaterHa": 675,
+   "normalHa": 1014,
+   "normalLowHa": 892,
+   "normalHighHa": 1115
   }
  },
  {
@@ -448,11 +448,11 @@
   "collection": "validated",
   "n": 24,
   "sample": {
-   "openWaterHa": 556,
-   "vegWaterHa": 1567,
-   "normalHa": 2358,
-   "normalLowHa": 2075,
-   "normalHighHa": 2594
+   "openWaterHa": 234,
+   "vegWaterHa": 658,
+   "normalHa": 990,
+   "normalLowHa": 872,
+   "normalHighHa": 1089
   }
  },
  {
@@ -467,11 +467,11 @@
   "collection": "validated",
   "n": 25,
   "sample": {
-   "openWaterHa": 537,
-   "vegWaterHa": 1406,
-   "normalHa": 2277,
-   "normalLowHa": 2004,
-   "normalHighHa": 2505
+   "openWaterHa": 226,
+   "vegWaterHa": 591,
+   "normalHa": 956,
+   "normalLowHa": 842,
+   "normalHighHa": 1052
   }
  }
 ]

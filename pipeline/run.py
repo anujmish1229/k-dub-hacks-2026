@@ -1,0 +1,29 @@
+"""Town Lens pipeline entry point.
+
+  uv run python run.py jrc        # long-term water baseline (public, no login)
+  uv run python run.py discover   # list NISAR + OPERA granules over Caño Negro (public)
+  uv run python run.py passes     # process NISAR passes (needs EARTHDATA_TOKEN)
+"""
+import json
+import sys
+
+
+def main(cmd: str):
+    if cmd == "jrc":
+        from townlens import jrc
+
+        print(json.dumps(jrc.run(), indent=1))
+    elif cmd == "discover":
+        from townlens import discover
+
+        print(json.dumps(discover.run(), indent=1))
+    elif cmd == "passes":
+        from townlens import passes
+
+        passes.run(sys.argv[2:])
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "")

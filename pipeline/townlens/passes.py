@@ -1,0 +1,130 @@
+"""Process NISAR passes over Caño Negro and write the results the web app reads.
+
+  uv run python run.py passes                 # every pass (reads ~5 MB per pass, not the 7 GB files)
+  uv run python run.py passes --last 4        # just the latest 4
+  uv run python run.py passes --skip-normal   # don't (re)build the OPERA monthly normal
+
+Writes:
+  web/public/data/passes/<date>-<track>.png   class overlay (open water, water under vegetation)
+  web/src/data/passes.json                    each pass gains a "measured" block; "sample" stays as fallback
+"""
+import argparse
+import json
+
+import h5py
+import numpy as np
+from PIL import Image
+from rasterio.crs import CRS
+from rasterio.transform import from_origin
+from rasterio.warp import transform_bounds
+
+from . import opera
+from .config import BBOX, CACHE, WEB_DATA
+from .earthdata import login, open_granule
+from .grid import INSIDE, ha, to_grid
+from .process import NODATA, OPEN, VEG, agreement, classify
+
+GRIDS = "/science/LSAR/GCOV/grids/frequencyA"
+WEB_PASSES = WEB_DATA.parent.parent / "src" / "data" / "passes.json"
+
+
+def read_nisar(p: dict):
+    """Read HH and HV power for BBOX from one GCOV file over HTTPS (range reads)."""
+    with h5py.File(open_granule(p["conceptId"], p["id"]), "r") as f:
+        g = f[GRIDS]
+        epsg = int(np.asarray(g["projection"].attrs["epsg_code"]).item())
+        x = g["xCoordinates"][()]
+        y = g["yCoordinates"][()]
+        w, s, e, n = transform_bounds(CRS.from_epsg(4326), CRS.from_epsg(epsg), *BBOX, densify_pts=21)
+        c0, c1 = np.searchsorted(x, [w, e])
+        # y runs north to south
+        r0, r1 = np.searchsorted(-y, [-n, -s])
+        if c1 <= c0 or r1 <= r0:
+            raise ValueError(f"{p['id']}: frame does not cover the area")
+        hh = g["HHHH"][r0:r1, c0:c1].astype(np.float32)
+        hv = g["HVHV"][r0:r1, c0:c1].astype(np.float32) if "HVHV" in g else None
+        dx, dy = float(x[1] - x[0]), float(y[0] - y[1])
+        transform = from_origin(float(x[c0]) - dx / 2, float(y[r0]) + dy / 2, dx, dy)
+        for a in (hh, hv):
+            if a is not None:
+                a[(a <= 0) | ~np.isfinite(a)] = np.nan
+        return hh, hv, transform, CRS.from_epsg(epsg)
+
+
+def overlay_png(cls: np.ndarray, path):
+    rgba = np.zeros((*cls.shape, 4), np.uint8)
+    rgba[cls == OPEN] = (59, 130, 246, 235)
+    rgba[cls == VEG] = (127, 176, 255, 170)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(rgba, "RGBA").save(path, optimize=True)
+
+
+def process(p: dict, normal: dict) -> dict:
+    hh, hv, transform, crs = read_nisar(p)
+    native, th, _ = classify(hh, hv)
+    cls = to_grid(native, transform, crs, nodata=NODATA)
+    open_ha, veg_ha = ha(cls == OPEN), ha(cls == VEG)
+    coverage = float(((cls != NODATA) & INSIDE).sum() / INSIDE.sum())
+
+    check = None
+    d = opera.nearest_date(p["date"])
+    if d:
+        ref = opera.water_on(d)
+        valid = (ref != opera.NODATA) & (cls != NODATA) & INSIDE
+        # OPERA (C-band and optical) maps open water; compare like with like
+        check = {"operaDate": d, **agreement(np.where(cls == VEG, 0, cls), ref == opera.WATER, valid)}
+
+    month = normal.get(str(int(p["date"][5:7]))) or normal.get(int(p["date"][5:7]))
+    png = f"passes/{p['date']}-{p['track']}.png"
+    overlay_png(cls, WEB_DATA / png)
+    return {
+        "openWaterHa": round(open_ha),
+        "vegWaterHa": round(veg_ha),
+        "coverage": round(coverage, 3),
+        "openThresholdDb": round(th.open_db, 2),
+        "normal": month,  # OPERA open-water range for this month, 2023-2025
+        "pctOpenVsNormal": round((open_ha / month["medianHa"] - 1) * 100) if month and month["medianHa"] else None,
+        "check": check,
+        "overlay": f"/data/{png}",
+    }
+
+
+def run(argv: list[str]):
+    ap = argparse.ArgumentParser(prog="run.py passes")
+    ap.add_argument("--last", type=int, default=0)
+    ap.add_argument("--track", type=int)
+    ap.add_argument("--skip-normal", action="store_true")
+    a = ap.parse_args(argv)
+
+    found = json.loads((CACHE / "discover.json").read_text())["nisar"]
+    todo = [p for p in found if a.track is None or p["track"] == a.track]
+    if a.last:
+        todo = todo[-a.last :]
+
+    login()  # fail fast with a clear message instead of skipping every pass
+    normal_path = CACHE / "normal.json"
+    if not a.skip_normal and not normal_path.exists():
+        print("building the monthly normal from OPERA 2023-2025 (one-time, a few minutes)")
+        opera.normal_ranges()
+    normal = json.loads(normal_path.read_text()) if normal_path.exists() else {}
+
+    web = json.loads(WEB_PASSES.read_text())
+    by_id = {p["id"]: p for p in web}
+    for p in todo:
+        print(f"{p['date']} track {p['track']}{p['direction'][0].upper()} ...", flush=True)
+        try:
+            m = process(p, normal)
+        except Exception as e:  # keep going: one bad pass shouldn't stop the rest
+            print(f"  skipped: {e}")
+            continue
+        print(f"  open {m['openWaterHa']} ha, under vegetation {m['vegWaterHa']} ha, check {m['check']}")
+        entry = by_id.get(p["id"])
+        if entry is None:
+            entry = {k: p[k] for k in ("id", "cycle", "track", "direction", "frame", "date", "time", "crid", "collection")}
+            web.append(entry)
+        entry["measured"] = m
+    web.sort(key=lambda p: (p["date"], p["track"]))
+    for i, p in enumerate(web):
+        p["n"] = i + 1
+    WEB_PASSES.write_text(json.dumps(web, indent=1))
+    print(f"wrote {WEB_PASSES}")

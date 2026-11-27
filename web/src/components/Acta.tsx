@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import { figures, passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import jrc from "../../public/data/jrc.json";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
 
 /** Dotted meter, Pathfinder-style: -30 % … +30 %, normal band ticked, the reading as a solid block. */
@@ -45,8 +46,9 @@ type Props = { lang: Lang; pass: Pass; onFlag: (id: string) => void; compact?: b
 export function Acta({ lang, pass, onFlag, compact }: Props) {
   const [details, setDetails] = useState(false);
   const pct = pctVsNormal(pass);
-  const low = Math.round((pass.sample.normalLowHa / pass.sample.normalHa - 1) * 100);
-  const high = Math.round((pass.sample.normalHighHa / pass.sample.normalHa - 1) * 100);
+  const f = figures(pass);
+  const low = Math.round((f.normalLowHa / f.normalHa - 1) * 100);
+  const high = Math.round((f.normalHighHa / f.normalHa - 1) * 100);
   const prev = previousSameTrack(pass);
   const delta = prev ? totalHa(pass) - totalHa(prev) : null;
   const verdict = pct < low ? t(lang, "verdictDrier") : pct > high ? t(lang, "verdictWetter") : t(lang, "verdictNormal");
@@ -72,7 +74,7 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
             {Math.abs(pct)}%
           </span>
         </div>
-        <p className="mt-1 text-[16px] leading-snug text-muted-foreground">{t(lang, "vsNormal")}</p>
+        <p className="mt-1 text-[16px] leading-snug text-muted-foreground">{t(lang, f.comparesOpenOnly ? "vsNormalOpen" : "vsNormal")}</p>
         <div className="mt-3">
           <Meter pct={pct} low={low} high={high} />
         </div>
@@ -80,9 +82,10 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
       </div>
 
       <div className="mt-3 border-t border-border px-5 py-2.5">
-        <Row k={t(lang, "openWater")} v={`${fmtNum(lang, pass.sample.openWaterHa)} ha`} />
-        <Row k={t(lang, "vegWater")} v={`${fmtNum(lang, pass.sample.vegWaterHa)} ha`} />
-        <Row k={t(lang, "normalRange")} v={`${fmtNum(lang, pass.sample.normalLowHa)}–${fmtNum(lang, pass.sample.normalHighHa)} ha`} />
+        <Row k={t(lang, "openWater")} v={`${fmtNum(lang, f.openWaterHa)} ha`} />
+        <Row k={t(lang, "vegWater")} v={`${fmtNum(lang, f.vegWaterHa)} ha`} />
+        <Row k={t(lang, "normalRange")} v={`${fmtNum(lang, f.normalLowHa)}–${fmtNum(lang, f.normalHighHa)} ha`} />
+        <Row k={t(lang, "jrcEver")} v={`${fmtNum(lang, jrc.refuge.everWaterHa)} ha`} />
         {prev && delta !== null && (
           <Row
             k={`${t(lang, "sincePrev")} (${fmtDate(lang, prev.date, false)})`}
@@ -95,15 +98,15 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
       <div className="border-t border-border px-5 py-2.5">
         <ul className="space-y-[2px]">
           {flags.length > 0 ? (
-            flags.map((f) => (
-              <li key={f.properties.id}>
+            flags.map((fl) => (
+              <li key={fl.properties.id}>
                 <button
-                  onClick={() => onFlag(f.properties.id)}
+                  onClick={() => onFlag(fl.properties.id)}
                   className="group flex w-full items-baseline gap-3 py-[3px] text-left text-[16px]"
                 >
-                  <span className="font-mono text-[12px] text-dry tnum">{f.properties.id}</span>
+                  <span className="font-mono text-[12px] text-dry tnum">{fl.properties.id}</span>
                   <span className="flex-1 underline-offset-4 group-hover:underline">{t(lang, "flags")}</span>
-                  <span className="font-mono text-[12.5px] text-muted-foreground tnum">{f.properties.hectares} ha</span>
+                  <span className="font-mono text-[12.5px] text-muted-foreground tnum">{fl.properties.hectares} ha</span>
                 </button>
               </li>
             ))
@@ -113,7 +116,11 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
           <li className="flex items-baseline gap-3 py-[3px] text-[16px]">
             <span className="font-mono text-[12px] text-faint">F1</span>
             <span className="flex-1">{t(lang, "validation")}</span>
-            <span className="text-[14px] italic text-muted-foreground">{t(lang, "pending")}</span>
+            {f.f1 !== null ? (
+              <span className="font-mono text-[13px] tnum">{f.f1.toFixed(2)}</span>
+            ) : (
+              <span className="text-[14px] italic text-muted-foreground">{t(lang, "pending")}</span>
+            )}
           </li>
         </ul>
       </div>
@@ -142,7 +149,7 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
           </div>
         )}
         <p className="mt-2.5 text-[13.5px] italic leading-snug text-faint">
-          {t(lang, "sampleBadge")}. {t(lang, "sampleNote")}
+          {f.isSample ? `${t(lang, "sampleBadge")}. ${t(lang, "sampleNote")}` : t(lang, "measuredNote")}
         </p>
       </div>
     </section>

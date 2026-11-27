@@ -1,26 +1,27 @@
 import type { Numbers } from "../../server/ai";
-import { pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import { figures, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
 import type { Lang } from "../i18n";
 
 export function numbersFor(pass: Pass, lang: Lang): Numbers {
   const prev = previousSameTrack(pass);
+  const f = figures(pass);
   return {
     lang,
     passDate: pass.date,
     previousPassDate: prev?.date,
     satellite: `NISAR L-band, track ${pass.track}${pass.direction === "ascending" ? "A" : "D"}`,
     totalWaterHa: totalHa(pass),
-    openWaterHa: pass.sample.openWaterHa,
-    vegWaterHa: pass.sample.vegWaterHa,
-    normalLowHa: pass.sample.normalLowHa,
-    normalHighHa: pass.sample.normalHighHa,
+    openWaterHa: f.openWaterHa,
+    vegWaterHa: f.vegWaterHa,
+    normalLowHa: f.normalLowHa,
+    normalHighHa: f.normalHighHa,
     pctVsNormal: pctVsNormal(pass),
     changeSincePreviousHa: prev ? totalHa(pass) - totalHa(prev) : undefined,
     possibleDrainage: sampleFlags.features
       .filter((f) => f.properties.firstSeen <= pass.date)
       .map((f) => ({ id: f.properties.id, hectares: f.properties.hectares, since: f.properties.firstSeen })),
-    validationF1: null,
-    sample: true,
+    validationF1: f.f1,
+    sample: f.isSample,
   };
 }
 

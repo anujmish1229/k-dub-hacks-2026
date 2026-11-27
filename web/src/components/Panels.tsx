@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { aiAsk, aiSummary, numbersFor } from "../lib/ai";
 import { Bell, Droplets, Flame, Shovel, Sun, TriangleAlert, X } from "lucide-react";
 import { steps } from "../data/steps";
-import { passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import { figures, passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
 
 const panel = "border border-border bg-panel/95 backdrop-blur-sm";
@@ -316,7 +316,7 @@ export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onC
             <dd className="text-right font-mono text-[13px]">{fmtNum(lang, totalHa(pass))} ha</dd>
             <dt className="italic">{t(lang, "normalRange")}</dt>
             <dd className="text-right font-mono text-[13px]">
-              {fmtNum(lang, pass.sample.normalLowHa)}–{fmtNum(lang, pass.sample.normalHighHa)} ha
+              {fmtNum(lang, figures(pass).normalLowHa)}–{fmtNum(lang, figures(pass).normalHighHa)} ha
             </dd>
             {prev && (
               <>

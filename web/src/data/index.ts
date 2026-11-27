@@ -11,7 +11,18 @@ export type Pass = {
   time: string;
   crid: string;
   collection: "validated" | "provisional";
-  /** SAMPLE values, not measurements. Replaced by pipeline output. */
+  /** Written by pipeline/run.py passes. When present, it replaces the sample values. */
+  measured?: {
+    openWaterHa: number;
+    vegWaterHa: number;
+    coverage: number;
+    openThresholdDb: number;
+    normal: { lowHa: number; medianHa: number; highHa: number; dates: number } | null;
+    pctOpenVsNormal: number | null;
+    check: { operaDate: string; precision: number; recall: number; f1: number; pixels: number } | null;
+    overlay: string;
+  };
+  /** SAMPLE values, not measurements. Used only until the pipeline has measured this pass. */
   sample: {
     openWaterHa: number;
     vegWaterHa: number;
@@ -23,8 +34,44 @@ export type Pass = {
 
 export const passes = passesJson as Pass[];
 
-export const totalHa = (p: Pass) => p.sample.openWaterHa + p.sample.vegWaterHa;
-export const pctVsNormal = (p: Pass) => Math.round((totalHa(p) / p.sample.normalHa - 1) * 100);
+/** One view of a pass's numbers, measured when available, sample otherwise. */
+export function figures(p: Pass) {
+  const m = p.measured;
+  if (m && m.normal) {
+    return {
+      isSample: false,
+      openWaterHa: m.openWaterHa,
+      vegWaterHa: m.vegWaterHa,
+      // OPERA's history is open water, so the comparison with normal uses open water only
+      compareHa: m.openWaterHa,
+      normalHa: m.normal.medianHa,
+      normalLowHa: m.normal.lowHa,
+      normalHighHa: m.normal.highHa,
+      f1: m.check?.f1 ?? null,
+      overlay: m.overlay,
+      comparesOpenOnly: true,
+    };
+  }
+  const s = p.sample;
+  return {
+    isSample: true,
+    openWaterHa: s.openWaterHa,
+    vegWaterHa: s.vegWaterHa,
+    compareHa: s.openWaterHa + s.vegWaterHa,
+    normalHa: s.normalHa,
+    normalLowHa: s.normalLowHa,
+    normalHighHa: s.normalHighHa,
+    f1: null as number | null,
+    overlay: null as string | null,
+    comparesOpenOnly: false,
+  };
+}
+
+export const totalHa = (p: Pass) => figures(p).openWaterHa + figures(p).vegWaterHa;
+export const pctVsNormal = (p: Pass) => {
+  const f = figures(p);
+  return Math.round((f.compareHa / f.normalHa - 1) * 100);
+};
 
 /** Previous pass on the same track: only same-track pairs are compared. */
 export function previousSameTrack(p: Pass): Pass | undefined {

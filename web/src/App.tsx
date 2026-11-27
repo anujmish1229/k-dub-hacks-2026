@@ -4,7 +4,7 @@ import { LensMap, type MapMode } from "./map/LensMap";
 import { Acta } from "./components/Acta";
 import { PassStrip } from "./components/PassStrip";
 import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
-import { passes } from "./data";
+import { figures, passes } from "./data";
 import { steps } from "./data/steps";
 import { t, type Lang } from "./i18n";
 
@@ -94,6 +94,7 @@ export default function App() {
       { id: "lens" as const, label: t(lang, "lensOn") },
       { id: "result" as const, label: t(lang, "layerResult") },
       { id: "radar" as const, label: t(lang, "layerRadar") },
+      { id: "history" as const, label: t(lang, "jrcLayer") },
     ],
     [lang],
   );
@@ -112,7 +113,7 @@ export default function App() {
           <Segmented items={langItems} value={lang} onChange={setLang} label="Idioma / Language" />
         </header>
         <div className={`relative shrink-0 border-y border-border transition-[height] duration-500 [transition-timing-function:var(--ease-out-expo)] ${mapTall ? "flex-1" : "h-[38dvh]"}`}>
-          <LensMap lang={lang} mode={mode} lensOn={lensOn} focusFlag={focusFlag} onFocusFlag={setFocusFlag} />
+          <LensMap lang={lang} mode={mode} lensOn={lensOn} focusFlag={focusFlag} onFocusFlag={setFocusFlag} overlay={figures(pass).overlay} />
           {mapTall && (
             <div className="absolute bottom-3 left-3">
               <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
@@ -180,6 +181,7 @@ export default function App() {
           lensOn={lensOn}
           focusFlag={focusFlag}
           onFocusFlag={setFocusFlag}
+          overlay={figures(pass).overlay}
           padding={{ left: 380, right: tool ? 400 : 300, top: 80, bottom: 90 }}
         />
       </div>
@@ -239,6 +241,9 @@ export default function App() {
       </nav>
 
       <p className="pointer-events-none absolute bottom-6 left-6 bg-black/90 px-2.5 py-1 text-[14px] italic text-muted-foreground">{t(lang, "footnote")}</p>
+      {view === "history" && (
+        <p className="pointer-events-none absolute bottom-[92px] left-1/2 max-w-[520px] -translate-x-1/2 bg-[#1c1c1c]/90 px-3 py-1 text-center text-[15px] italic">{t(lang, "jrcLegend")}</p>
+      )}
       {view === "lens" && !tool && (
         <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 bg-[#1c1c1c]/90 px-3 py-1 text-[15px] italic">{t(lang, "lensHint")}</p>
       )}
