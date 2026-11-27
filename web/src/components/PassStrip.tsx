@@ -48,7 +48,7 @@ export function PassStrip({ lang, selected, onSelect, compact }: Props) {
                     style={{ height: h }}
                   />
                 </button>
-                <span className={`mt-1 h-3 font-mono text-[9px] uppercase leading-none ${newMonth ? "text-muted-foreground" : "text-transparent"}`} aria-hidden>
+                <span className={`mt-1 h-3 font-mono text-[11px] uppercase leading-none ${newMonth ? "text-muted-foreground" : "text-transparent"}`} aria-hidden>
                   {newMonth ? monthShort(lang, p.date).slice(0, 3) : ""}
                 </span>
               </li>

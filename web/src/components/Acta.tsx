@@ -127,8 +127,8 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
           <div className="settle mt-2.5 space-y-2.5">
             <div>
               <div className="text-[14px] italic text-muted-foreground">{t(lang, "sources")}</div>
-              <p className="mt-0.5 break-all font-mono text-[10.5px] leading-relaxed text-faint">{pass.id}</p>
-              <p className="font-mono text-[10.5px] leading-relaxed text-faint">
+              <p className="mt-0.5 break-all font-mono text-[11px] leading-relaxed text-faint">{pass.id}</p>
+              <p className="font-mono text-[11px] leading-relaxed text-faint">
                 NASA ASF DAAC, {pass.crid}, {pass.collection}
               </p>
             </div>

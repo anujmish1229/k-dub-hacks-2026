@@ -422,7 +422,7 @@ function SpotCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned
   const spec: Record<Hit["kind"], { title: Key; conf: Key; reasons: Key[]; tone: string; swatch: string }> = {
     open: { title: "hereOpen", conf: "high", reasons: ["rDark", "rNormalWet"], tone: "text-water-ink", swatch: "bg-water" },
     veg: { title: "hereVeg", conf: "medium", reasons: ["rBright", "rNormalWet", "rCanopy"], tone: "text-water-ink", swatch: "dots-veg" },
-    dry: { title: "hereDry", conf: "high", reasons: ["rLand"], tone: "text-foreground", swatch: "bg-[#6b6862]" },
+    dry: { title: "hereDry", conf: "high", reasons: ["rLand"], tone: "text-foreground", swatch: "bg-faint" },
     drained: { title: "hereDrained", conf: "medium", reasons: ["rDrained", "rCanopy"], tone: "text-dry", swatch: "hatch-dry" },
   };
   const s = spec[hit.kind];
