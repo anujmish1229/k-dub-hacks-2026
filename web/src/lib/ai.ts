@@ -29,7 +29,7 @@ export type AiResult = { ok: true; text: string } | { ok: false; reason: "not_co
 
 async function post(path: string, body: unknown): Promise<AiResult> {
   try {
-    const res = await fetch(`/api/ai/${path}`, {
+    const res = await fetch(`${import.meta.env.VITE_AI_BASE ?? ""}/api/ai/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
