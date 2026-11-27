@@ -82,8 +82,8 @@ const dict = {
   check: { es: "Comprobación", en: "Check" },
   residentsTitle: { es: "Para residentes", en: "For residents" },
   residentsBody: {
-    es: "Desde la pasada anterior, el humedal perdió agua y hoy está un {pct} % por debajo de lo normal para esta fecha. La laguna principal sigue conectada al Río Frío. Hay dos zonas marcadas como posible drenaje que requieren verificación en campo.",
-    en: "Since the previous pass the wetland lost water and is now {pct}% below normal for this date. The main lagoon is still connected to the Río Frío. Two areas are marked as possible drainage and need checking on the ground.",
+    es: "Desde la pasada anterior, el humedal perdió agua y hoy está un {pct} % por debajo de lo normal para esta fecha. Hay dos zonas marcadas como posible drenaje que requieren verificación en campo.",
+    en: "Since the previous pass the wetland lost water and is now {pct}% below normal for this date. Two areas are marked as possible drainage and need checking on the ground.",
   },
   residentsNote: { es: "Texto de ejemplo. Se generará solo a partir de las cifras medidas.", en: "Sample text. It will be written only from the measured numbers." },
   reportWhat: { es: "¿Qué ve?", en: "What do you see?" },
@@ -100,6 +100,13 @@ const dict = {
   alertsOn: { es: "Activar alertas", en: "Turn on alerts" },
   install: { es: "Añadir a la pantalla de inicio", en: "Add to home screen" },
   recordsTitle: { es: "Pasadas", en: "Passes" },
+  writing: { es: "Escribiendo", en: "Writing" },
+  aiNote: { es: "Escrito por IA solo con las cifras de esta pasada.", en: "Written by AI from this pass's figures only." },
+  askLabel: { es: "Pregunte sobre el humedal", en: "Ask about the wetland" },
+  askPlaceholder: { es: "¿Hay más agua que el mes pasado?", en: "Is there more water than last month?" },
+  askSend: { es: "Preguntar", en: "Ask" },
+  aiOff: { es: "Las preguntas se activan cuando conectemos la IA de Spur.", en: "Questions switch on once Spur's AI is connected." },
+  aiError: { es: "No pudimos responder ahora. Intente de nuevo.", en: "We couldn't answer right now. Try again." },
   lensOff: { es: "Sin lente", en: "No lens" },
 } as const;
 

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { aiAsk, aiSummary, numbersFor } from "../lib/ai";
 import { Bell, Droplets, Flame, Shovel, Sun, TriangleAlert, X } from "lucide-react";
 import { steps } from "../data/steps";
 import { passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
@@ -88,6 +89,33 @@ export function HowPanel({
 
 export function ResidentsPanel({ lang, pass, onClose }: { lang: Lang; pass: Pass; onClose?: () => void }) {
   const pct = Math.abs(pctVsNormal(pass));
+  const template = t(lang, "residentsBody").replace("{pct}", String(pct));
+  const [summary, setSummary] = useState<{ state: "loading" | "ai" | "template"; text: string }>({ state: "loading", text: "" });
+  const [q, setQ] = useState("");
+  const [reply, setReply] = useState<{ state: "idle" | "loading" | "done" | "off" | "error"; text: string }>({ state: "idle", text: "" });
+
+  useEffect(() => {
+    let live = true;
+    setSummary({ state: "loading", text: "" });
+    setReply({ state: "idle", text: "" });
+    aiSummary(numbersFor(pass, lang)).then((r) => {
+      if (!live) return;
+      setSummary(r.ok ? { state: "ai", text: r.text } : { state: "template", text: template });
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pass.id, lang]);
+
+  const ask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!q.trim()) return;
+    setReply({ state: "loading", text: "" });
+    const r = await aiAsk(numbersFor(pass, lang), q);
+    setReply(r.ok ? { state: "done", text: r.text } : { state: r.reason === "not_configured" ? "off" : "error", text: "" });
+  };
+
   return (
     <section className={onClose ? `${panel} w-[380px]` : ""} aria-label={t(lang, "residentsTitle")}>
       <div className="flex items-baseline justify-between px-5 pt-4">
@@ -98,8 +126,41 @@ export function ResidentsPanel({ lang, pass, onClose }: { lang: Lang; pass: Pass
           </button>
         )}
       </div>
-      <p className="px-5 pt-2 text-[19px] leading-[1.45]">{t(lang, "residentsBody").replace("{pct}", String(pct))}</p>
-      <p className="px-5 pb-4 pt-3 text-[14px] italic text-faint">{t(lang, "residentsNote")}</p>
+      <div aria-live="polite">
+        {summary.state === "loading" ? (
+          <p className="px-5 pt-2 text-[19px] italic leading-[1.45] text-muted-foreground">{t(lang, "writing")}</p>
+        ) : (
+          <p key={summary.text} className="settle px-5 pt-2 text-[19px] leading-[1.45]">
+            {summary.text}
+          </p>
+        )}
+        <p className="px-5 pt-3 text-[14px] italic text-faint">{summary.state === "ai" ? t(lang, "aiNote") : t(lang, "residentsNote")}</p>
+      </div>
+
+      <form onSubmit={ask} className="mt-4 border-t border-border px-5 pb-4 pt-3">
+        <label htmlFor="ask" className="text-[16px] italic text-muted-foreground">
+          {t(lang, "askLabel")}
+        </label>
+        <div className="mt-1.5 flex border border-border-strong focus-within:border-foreground">
+          <input
+            id="ask"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t(lang, "askPlaceholder")}
+            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-faint"
+            maxLength={300}
+          />
+          <button type="submit" disabled={!q.trim() || reply.state === "loading"} className="bg-foreground px-3.5 text-[16px] text-black disabled:opacity-40">
+            {t(lang, "askSend")}
+          </button>
+        </div>
+        <div aria-live="polite" className="mt-2.5 min-h-[1em] text-[17px] leading-snug">
+          {reply.state === "loading" && <span className="italic text-muted-foreground">{t(lang, "writing")}</span>}
+          {reply.state === "done" && <p className="settle">{reply.text}</p>}
+          {reply.state === "off" && <span className="text-[14.5px] italic text-faint">{t(lang, "aiOff")}</span>}
+          {reply.state === "error" && <span className="text-[14.5px] italic text-warn">{t(lang, "aiError")}</span>}
+        </div>
+      </form>
     </section>
   );
 }

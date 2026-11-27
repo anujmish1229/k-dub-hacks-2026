@@ -1,0 +1,46 @@
+import type { Numbers } from "../../server/ai";
+import { pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import type { Lang } from "../i18n";
+
+export function numbersFor(pass: Pass, lang: Lang): Numbers {
+  const prev = previousSameTrack(pass);
+  return {
+    lang,
+    passDate: pass.date,
+    previousPassDate: prev?.date,
+    satellite: `NISAR L-band, track ${pass.track}${pass.direction === "ascending" ? "A" : "D"}`,
+    totalWaterHa: totalHa(pass),
+    openWaterHa: pass.sample.openWaterHa,
+    vegWaterHa: pass.sample.vegWaterHa,
+    normalLowHa: pass.sample.normalLowHa,
+    normalHighHa: pass.sample.normalHighHa,
+    pctVsNormal: pctVsNormal(pass),
+    changeSincePreviousHa: prev ? totalHa(pass) - totalHa(prev) : undefined,
+    possibleDrainage: sampleFlags.features
+      .filter((f) => f.properties.firstSeen <= pass.date)
+      .map((f) => ({ id: f.properties.id, hectares: f.properties.hectares, since: f.properties.firstSeen })),
+    validationF1: null,
+    sample: true,
+  };
+}
+
+export type AiResult = { ok: true; text: string } | { ok: false; reason: "not_configured" | "failed" };
+
+async function post(path: string, body: unknown): Promise<AiResult> {
+  try {
+    const res = await fetch(`/api/ai/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.status === 501 || res.status === 404) return { ok: false, reason: "not_configured" };
+    if (!res.ok) return { ok: false, reason: "failed" };
+    const data = (await res.json()) as { text?: string };
+    return data.text ? { ok: true, text: data.text } : { ok: false, reason: "failed" };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+export const aiSummary = (n: Numbers) => post("summary", { numbers: n });
+export const aiAsk = (n: Numbers, question: string) => post("ask", { numbers: n, question });
