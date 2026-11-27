@@ -8,13 +8,15 @@
 
 ## In one sentence
 
-**Caño Negro's wetland is being drained for pineapple and cattle, and locals have to send aerial photos to the government to prove it. Town Lens gives them satellite evidence every 6 days, through clouds and under trees, in Spanish.**
+**Caño Negro is running out of water. Its wetland is being drained for pineapple and cattle, and locals have to send aerial photos to the government to prove it. Town Lens gives them satellite evidence every 6 days, through clouds and under trees, in Spanish.**
+
+*The track sponsor named three example issues: **lack of water**, **pollution of water bodies** and **overfishing**. Town Lens is built around the first, covers the second with a smaller feature, and touches the third in the story only.*
 
 ## The pitch (for judges)
 
-> "Caño Negro is a protected wetland in northern Costa Rica. The town lives on it: fishing and boat tours on the Río Frío. Every year it dries out, and every year more of it is drained for farms. People there have literally been sending aerial photos to the government to show the water shrinking. Clouds hide it from normal satellites most of the year.
+> "Caño Negro is running out of water. It's a protected wetland in northern Costa Rica, and the town lives on it: fishing and boat tours on the Río Frío. Every year it dries out, and every year more of it is drained for farms. People there have literally been sending aerial photos to the government to show the water shrinking. Clouds hide it from normal satellites most of the year.
 >
-> Town Lens uses NASA's new NISAR radar, which sees through cloud and under trees, to show how much water is left compared to normal, flag areas that look drained, warn about fire risk when the wetland dries, and turn it into a one-page report in Spanish the community can send to the authorities.
+> Town Lens uses NASA's new NISAR radar, which sees through cloud and under trees, to show how much water is left compared to normal, flag areas that look drained, warn about fire risk when the wetland dries, and turn it into a one-page report in Spanish the community can send to the authorities. And where the wetland is drained for pineapple, the runoff goes into what's left, so on clear days it also flags murky water, and residents can report pollution."
 >
 > The UN measures SDG target 6.6, protecting wetlands, by tracking how much wetland water there is. That's exactly what we measure, for one town."
 
@@ -44,8 +46,8 @@ Judges don't need to hear "L-band", "GCOV" or "OPERA" until they ask how it work
 - **We found no operational satellite-radar wetland monitoring at SINAC.** Monitoring is mostly field work and inventories.
 
 ### The chain, in plain words
-1. The wetland shrinks (natural drying plus drainage for farms).
-2. The town loses its fishing, tours and wildlife, and dried wetland burns.
+1. The wetland shrinks (natural drying plus drainage for farms), and farm runoff pollutes the water that's left.
+2. The town loses its fishing, tours and wildlife, and dried wetland burns. As the lagoon breaks into small pools, fish crowd into what's left and become easy to overfish.
 3. Proving it to the authorities takes evidence, and today that means aerial photos sent by volunteers.
 4. **Town Lens gives them that evidence automatically, every 6 days, in Spanish.**
 
@@ -56,7 +58,11 @@ Judges don't need to hear "L-band", "GCOV" or "OPERA" until they ask how it work
 | Target | How Town Lens serves it |
 |---|---|
 | **6.6** Protect and restore water-related ecosystems (wetlands, rivers, lakes) | Measures **indicator 6.6.1, "change in the extent of water-related ecosystems over time"**, for one protected wetland, every few days, including under vegetation. Flags possible drainage so it can be stopped. |
+| **6.4** Address water scarcity | "Lack of water", measured: how much water is left vs normal, every pass. |
+| **6.3** Improve water quality by reducing pollution | Smaller feature: a turbidity signal on clear days plus resident pollution reports, shown next to possible-drainage flags. |
 | **6.b** Support local communities taking part in water management | Spanish-first results, alerts, resident reports, and a ready-to-send evidence report. The community stops having to hire planes to be heard. |
+
+**Overfishing** is mentioned in the story (fish crowd into the last pools in the dry season, and Town Lens shows where those pools are) but isn't a feature. SDG 14.4 covers marine fisheries, and Caño Negro is inland, so we don't claim it. *We haven't confirmed whether dry-season fishing bans apply there; don't state one without a source.*
 
 **If asked "does this achieve the target?":** Town Lens doesn't put water back. It **measures** wetland loss at a scale and speed nobody else does, and gives the community **the evidence to get it protected**. Target 6.6 depends on both.
 
@@ -150,14 +156,20 @@ Judges don't need to hear "L-band", "GCOV" or "OPERA" until they ask how it work
 - **Recent resident reports.**
 
 ### 6.9 Report what you see
-- Drop a pin and pick **Agua / Seco / Canal nuevo / Fuego**, with an optional photo and note.
+- Drop a pin and pick **Agua / Seco / Canal nuevo / Fuego / Contaminación** (foam, dead fish, odd colour, runoff), with an optional photo and note.
 - When a report falls inside a radar result, it's marked as **agrees** or **disagrees**. The running count ("12 de 14 reportes coinciden con el radar") is shown on the town page.
 - This is the ground truth satellite-only maps don't have, and it's the SDG 6.b story.
 
-### 6.10 "¿Cómo lo sabemos?": step-by-step walkthrough
+### 6.10 Pollution watch
+- **Water-colour layer:** on cloud-free days, the optical images we already use (the HLS images behind OPERA DSWx-HLS) show where water looks **murky or green**, common signs of farm runoff and algae.
+- Shown next to the **possible-drainage flags** and **Contaminación** reports, so people can see whether murky water lines up with drained farmland.
+- **Always labeled "Señal de turbidez, no análisis químico"** (a cloudiness signal, not a chemical test). It only works on clear days, which is exactly why radar does the main job.
+- Pollution reports and turbidity flags can be added to the **evidence report**.
+
+### 6.11 "¿Cómo lo sabemos?": step-by-step walkthrough
 Seven steps, each with its own small legend: **I** Map → **II** Radar, earlier pass → **III** Radar, later pass → **IV** What changed → **V** Water cutoff → **VI** Compared with normal → **VII** What it means (dry areas, possible drainage, boat access).
 
-### 6.11 Two reports from one result
+### 6.12 Two reports from one result
 - **For SINAC / the town office:** dates, satellite, method, hectares, confidence breakdown, validation scores, limits.
 - **For residents:** two or three plain sentences in **Spanish** (English as a second option), e.g. *"Desde el 12 de noviembre, la laguna principal perdió unas 40 hectáreas de agua. Está un poco más seca de lo normal para esta fecha."*
 - An **ask box** that only answers from the measured numbers.
@@ -204,6 +216,7 @@ Seven steps, each with its own small legend: **I** Map → **II** Radar, earlier
 - **Gaps between passes.** About 6 days, so short changes can be missed.
 - **The second source isn't ground truth.** OPERA is another satellite product. That's why resident reports matter.
 - **Fire risk is not a fire forecast.** It's a dry-wetland warning only.
+- **Turbidity is not a pollution test.** Murky water can come from rain, sediment or algae. It's a signal to check, only on cloud-free days, never a chemical measurement.
 
 ---
 
@@ -211,7 +224,7 @@ Seven steps, each with its own small legend: **I** Map → **II** Radar, earlier
 
 **Must have:** x-ray lens + before/after slider, hover card with confidence, drying watch vs normal, possible drainage flags, evidence report (Spanish), town page with status strip, limits panel, validation score.
 
-**Should have:** push alerts, fire-risk status, resident reports, boat access, "¿Cómo lo sabemos?" walkthrough, ask box, English version.
+**Should have:** push alerts, fire-risk status, resident reports (including Contaminación), pollution watch layer, boat access, "¿Cómo lo sabemos?" walkthrough, ask box, English version.
 
 **Nice to have:** a time strip of every pass, Palo Verde as a second site, brightness presets ("open water" and "under vegetation").
 
@@ -221,11 +234,11 @@ Seven steps, each with its own small legend: **I** Map → **II** Radar, earlier
 
 ## 11. The demo story (about 3 minutes)
 
-1. **Problem (30 s):** "Caño Negro is being drained for pineapple. Locals send aerial photos to the government to prove it." Show a cloudy photo of the refuge: "and this is what a normal satellite sees."
+1. **Problem (30 s):** "Caño Negro is running out of water. It's being drained for pineapple. Locals send aerial photos to the government to prove it." Show a cloudy photo of the refuge: "and this is what a normal satellite sees."
 2. **The lens:** drag the x-ray circle across the cloud, and the water appears underneath.
 3. **Hover:** point at flooded grass: "Agua bajo vegetación · Confianza alta · NASA OPERA coincide."
 4. **Drying watch:** this month vs normal, then flip to the **2024 El Niño dry season** to show what drying looks like.
-5. **Possible drainage:** a flagged area next to farmland with dates and hectares, labeled "requiere verificación".
+5. **Possible drainage:** a flagged area next to farmland with dates and hectares, labeled "requiere verificación". Toggle the pollution watch layer: murky water downstream of it, plus a resident's Contaminación report.
 6. **Evidence report:** one tap, a Spanish PDF ready for SINAC. "This replaces the aerial photos."
 7. **For people:** a phone buzzes with an alert, and a resident report agrees with the radar.
 8. **Close:** "SDG 6.6.1 for one wetland, every 6 days, through clouds and under trees, in the community's hands. The dry season starts in January, and Town Lens will be watching."
@@ -243,6 +256,8 @@ Seven steps, each with its own small legend: **I** Map → **II** Radar, earlier
 ## 13. Open questions
 
 - [ ] Confirm the date of the Diario Extra El Niño article.
+- [ ] Check whether dry-season fishing bans (vedas) apply in Caño Negro before mentioning overfishing rules.
+- [ ] Ask the sponsor whether "lack of water" / "pollution" / "overfishing" are preferences or just examples.
 - [ ] Try to reach the Caño Negro community association or the local SINAC office. Even one quote makes the impact concrete.
 - [ ] Get the official refuge boundary (Ramsar or SINAC).
 - [ ] Can one project be entered in more than one track?
