@@ -1,0 +1,126 @@
+export type Lang = "es" | "en";
+
+const dict = {
+  place: { es: "Caño Negro, Los Chiles, Costa Rica", en: "Caño Negro, Los Chiles, Costa Rica" },
+  sampleBadge: { es: "Datos de ejemplo", en: "Sample data" },
+  sampleNote: {
+    es: "Las fechas de las pasadas son reales (NASA CMR). Las áreas de agua son de ejemplo hasta procesar el radar.",
+    en: "Pass dates are real (NASA CMR). Water areas are sample values until the radar is processed.",
+  },
+  record: { es: "Acta", en: "Record" },
+  pass: { es: "Pasada", en: "Pass" },
+  ascending: { es: "ascendente", en: "ascending" },
+  descending: { es: "descendente", en: "descending" },
+  vsNormal: { es: "de agua respecto a lo normal para esta fecha", en: "water compared with normal for this date" },
+  verdictDrier: { es: "El humedal está más seco de lo normal.", en: "The wetland is drier than normal." },
+  verdictNormal: { es: "El humedal está dentro de lo normal.", en: "The wetland is within its normal range." },
+  verdictWetter: { es: "El humedal tiene más agua de lo normal.", en: "The wetland has more water than normal." },
+  totalWater: { es: "Agua total en el refugio", en: "Total water in the refuge" },
+  openWater: { es: "Agua abierta", en: "Open water" },
+  vegWater: { es: "Agua bajo vegetación", en: "Water under vegetation" },
+  normalRange: { es: "Rango normal", en: "Normal range" },
+  sincePrev: { es: "Desde la pasada anterior", en: "Since the previous pass" },
+  samePassTrack: { es: "misma órbita", en: "same track" },
+  flags: { es: "Posible drenaje", en: "Possible drainage" },
+  verify: { es: "Requiere verificación en campo", en: "Needs checking on the ground" },
+  sampleFlag: { es: "Ejemplo, no es un hallazgo real", en: "Example, not a real finding" },
+  report: { es: "Generar informe", en: "Create report" },
+  sources: { es: "Fuentes", en: "Sources" },
+  limits: { es: "Límites", en: "Limits" },
+  limitDepth: { es: "El radar no mide la profundidad.", en: "Radar does not measure depth." },
+  limitDrain: { es: "“Posible drenaje” no es una prueba.", en: "“Possible drainage” is not proof." },
+  limitGap: { es: "Unos 6 días entre pasadas.", en: "About 6 days between passes." },
+  limitTruth: { es: "OPERA es otro satélite, no observación en campo.", en: "OPERA is another satellite, not ground truth." },
+  validation: { es: "Comparación con NASA OPERA", en: "Check against NASA OPERA" },
+  pending: { es: "pendiente de procesar", en: "not processed yet" },
+  passes: { es: "Pasadas del radar NISAR sobre la laguna", en: "NISAR radar passes over the lagoon" },
+  lensHint: { es: "Mueva el lente: debajo de las nubes, el radar ve el agua.", en: "Move the lens: under the clouds, radar sees the water." },
+  lensOn: { es: "Lente", en: "Lens" },
+  layerResult: { es: "Resultado", en: "Result" },
+  layerRadar: { es: "Radar", en: "Radar" },
+  layerPhoto: { es: "Foto con nubes", en: "Cloudy photo" },
+  hereTitle: { es: "¿Hay agua aquí?", en: "Is there water here?" },
+  hereOpen: { es: "Agua abierta", en: "Open water" },
+  hereVeg: { es: "Agua bajo vegetación", en: "Water under vegetation" },
+  hereDry: { es: "Sin agua detectada", en: "No water detected" },
+  hereDrained: { es: "Posible drenaje", en: "Possible drainage" },
+  confidence: { es: "Confianza", en: "Confidence" },
+  high: { es: "alta", en: "high" },
+  medium: { es: "media", en: "medium" },
+  low: { es: "baja", en: "low" },
+  rDark: { es: "Eco del radar muy oscuro (superficie de agua lisa)", en: "Very dark radar echo (smooth water surface)" },
+  rBright: { es: "Eco brillante: el agua rebota en tallos y troncos", en: "Bright echo: water bouncing off stems and trunks" },
+  rNormalWet: { es: "Normalmente con agua en noviembre, según OPERA, 2023 a 2025", en: "Normally wet in November according to OPERA, 2023 to 2025" },
+  rCanopy: { es: "Vegetación densa: baja la confianza", en: "Dense vegetation: lowers confidence" },
+  rLand: { es: "Eco medio, típico de suelo o pasto seco", en: "Medium echo, typical of soil or dry pasture" },
+  rDrained: { es: "Seco en varias pasadas donde suele haber agua", en: "Dry over several passes where water is usual" },
+  sampleRadar: { es: "Vista de radar de ejemplo dibujada con la geometría de OpenStreetMap", en: "Sample radar view drawn from OpenStreetMap geometry" },
+  clickLock: { es: "Clic para fijar", en: "Click to pin" },
+  close: { es: "Cerrar", en: "Close" },
+  legendOpen: { es: "Agua abierta", en: "Open water" },
+  legendVeg: { es: "Agua bajo vegetación", en: "Water under vegetation" },
+  legendDry: { es: "Posible drenaje", en: "Possible drainage" },
+  legendRefuge: { es: "Límite del refugio", en: "Refuge boundary" },
+  ha: { es: "ha", en: "ha" },
+  of: { es: "de", en: "of" },
+  reportTitle: { es: "Informe de agua del humedal", en: "Wetland water report" },
+  reportFor: { es: "Para: SINAC, Área de Conservación Arenal Huetar Norte", en: "For: SINAC, Arenal Huetar Norte Conservation Area" },
+  generated: { es: "Generado", en: "Generated" },
+  footnote: { es: "Guía de planificación. El radar no mide la profundidad.", en: "Planning aid only. Radar does not measure depth." },
+  toolDrain: { es: "Posible drenaje", en: "Possible drainage" },
+  toolHow: { es: "¿Cómo lo sabemos?", en: "How do we know?" },
+  toolResidents: { es: "Para residentes", en: "For residents" },
+  tabStatus: { es: "Estado", en: "Status" },
+  tabMap: { es: "Mapa", en: "Map" },
+  tabReport: { es: "Reportar", en: "Report" },
+  tabAlerts: { es: "Alertas", en: "Alerts" },
+  seen: { es: "vistos", en: "seen" },
+  next: { es: "Siguiente", en: "Next" },
+  back: { es: "Atrás", en: "Back" },
+  method: { es: "Método", en: "Method" },
+  reliability: { es: "Fiabilidad", en: "Reliability" },
+  check: { es: "Comprobación", en: "Check" },
+  residentsTitle: { es: "Para residentes", en: "For residents" },
+  residentsBody: {
+    es: "Desde la pasada anterior, el humedal perdió agua y hoy está un {pct} % por debajo de lo normal para esta fecha. La laguna principal sigue conectada al Río Frío. Hay dos zonas marcadas como posible drenaje que requieren verificación en campo.",
+    en: "Since the previous pass the wetland lost water and is now {pct}% below normal for this date. The main lagoon is still connected to the Río Frío. Two areas are marked as possible drainage and need checking on the ground.",
+  },
+  residentsNote: { es: "Texto de ejemplo. Se generará solo a partir de las cifras medidas.", en: "Sample text. It will be written only from the measured numbers." },
+  reportWhat: { es: "¿Qué ve?", en: "What do you see?" },
+  repWater: { es: "Agua", en: "Water" },
+  repDry: { es: "Seco", en: "Dry" },
+  repCanal: { es: "Canal nuevo", en: "New canal" },
+  repFire: { es: "Fuego", en: "Fire" },
+  repPollution: { es: "Contaminación", en: "Pollution" },
+  repSend: { es: "Enviar reporte", en: "Send report" },
+  repHint: { es: "Su reporte se compara con la próxima pasada del radar.", en: "Your report is compared with the next radar pass." },
+  repSoon: { es: "Los reportes se activan cuando conectemos la base de datos.", en: "Reports switch on once the database is connected." },
+  alertsTitle: { es: "Alertas", en: "Alerts" },
+  alertsBody: { es: "Reciba un aviso cuando una pasada muestre un cambio real: más seco de lo normal, posible drenaje o riesgo de incendio.", en: "Get a notice when a pass shows real change: drier than normal, possible drainage or fire risk." },
+  alertsOn: { es: "Activar alertas", en: "Turn on alerts" },
+  install: { es: "Añadir a la pantalla de inicio", en: "Add to home screen" },
+  recordsTitle: { es: "Pasadas", en: "Passes" },
+  lensOff: { es: "Sin lente", en: "No lens" },
+} as const;
+
+export type Key = keyof typeof dict;
+export const t = (lang: Lang, key: Key) => dict[key][lang];
+
+const monthsEs = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function fmtDate(lang: Lang, iso: string, withYear = true) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const mon = (lang === "es" ? monthsEs : monthsEn)[m - 1];
+  if (lang === "es") return `${d} ${mon}${withYear ? ` ${y}` : ""}`;
+  return `${mon} ${d}${withYear ? `, ${y}` : ""}`;
+}
+
+export function monthShort(lang: Lang, iso: string) {
+  const m = Number(iso.split("-")[1]);
+  return (lang === "es" ? monthsEs : monthsEn)[m - 1];
+}
+
+export function fmtNum(lang: Lang, n: number) {
+  return new Intl.NumberFormat(lang === "es" ? "es-CR" : "en-US").format(n);
+}

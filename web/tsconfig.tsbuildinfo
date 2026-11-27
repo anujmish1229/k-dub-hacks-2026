@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/i18n.ts","./src/main.tsx","./src/components/acta.tsx","./src/components/panels.tsx","./src/components/passstrip.tsx","./src/data/index.ts","./src/data/steps.ts","./src/map/lensmap.tsx","./src/map/textures.ts","./vite.config.ts"],"version":"5.9.3"}

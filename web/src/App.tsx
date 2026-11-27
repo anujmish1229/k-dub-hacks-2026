@@ -1,0 +1,249 @@
+import { useEffect, useMemo, useState } from "react";
+import { Activity, Bell, Map as MapIcon, MessageSquarePlus } from "lucide-react";
+import { LensMap, type MapMode } from "./map/LensMap";
+import { Acta } from "./components/Acta";
+import { PassStrip } from "./components/PassStrip";
+import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
+import { passes } from "./data";
+import { steps } from "./data/steps";
+import { t, type Lang } from "./i18n";
+
+type Tool = "drain" | "how" | "residents" | null;
+type Tab = "status" | "map" | "report" | "alerts";
+
+function useNarrow() {
+  const q = "(max-width: 767px)";
+  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
+function Mark({ lang }: { lang: Lang }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
+        <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#3b82f6" strokeWidth="1.6" />
+      </svg>
+      <div>
+        <div className="text-[25px] italic leading-none">Town Lens</div>
+        <div className="mt-1 text-[14px] text-muted-foreground">{t(lang, "place")}</div>
+      </div>
+    </div>
+  );
+}
+
+function Segmented<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex border border-border bg-panel/95 backdrop-blur-sm">
+      {items.map((it) => (
+        <button
+          key={it.id}
+          role="radio"
+          aria-checked={value === it.id}
+          onClick={() => onChange(it.id)}
+          className={`px-3.5 py-1.5 text-[16px] transition-colors duration-150 ${value === it.id ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          {it.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function App() {
+  const narrow = useNarrow();
+  const [lang, setLang] = useState<Lang>("es");
+  const [pass, setPass] = useState(passes[passes.length - 1]);
+  const [view, setView] = useState<"lens" | MapMode>("lens");
+  const [tool, setTool] = useState<Tool>(null);
+  const [focusFlag, setFocusFlag] = useState<string | null>(null);
+  const [report, setReport] = useState(false);
+  const [step, setStep] = useState(0);
+  const [seen, setSeen] = useState<Set<number>>(new Set());
+  const [tab, setTab] = useState<Tab>("status");
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const goStep = (i: number) => {
+    setStep(i);
+    setSeen((s) => new Set(s).add(i));
+    setView(steps[i].lens ? "lens" : steps[i].mode);
+  };
+  const openTool = (x: Tool) => {
+    setTool((cur) => (cur === x ? null : x));
+    if (x === "how") goStep(step);
+  };
+  const focus = (id: string | null) => {
+    setFocusFlag(id);
+    if (id && narrow) setTab("map");
+  };
+
+  const mode: MapMode = view === "lens" ? "result" : view;
+  const lensOn = view === "lens";
+  const viewItems = useMemo(
+    () => [
+      { id: "lens" as const, label: t(lang, "lensOn") },
+      { id: "result" as const, label: t(lang, "layerResult") },
+      { id: "radar" as const, label: t(lang, "layerRadar") },
+    ],
+    [lang],
+  );
+  const langItems = [
+    { id: "es" as const, label: "ES" },
+    { id: "en" as const, label: "EN" },
+  ];
+
+  /* ---------------- phone ---------------- */
+  if (narrow) {
+    const mapTall = tab === "map";
+    return (
+      <div className="flex h-dvh flex-col bg-black">
+        <header className="flex items-center justify-between px-4 pb-2.5 pt-[max(12px,env(safe-area-inset-top))]">
+          <Mark lang={lang} />
+          <Segmented items={langItems} value={lang} onChange={setLang} label="Idioma / Language" />
+        </header>
+        <div className={`relative shrink-0 border-y border-border transition-[height] duration-500 [transition-timing-function:var(--ease-out-expo)] ${mapTall ? "flex-1" : "h-[38dvh]"}`}>
+          <LensMap lang={lang} mode={mode} lensOn={lensOn} focusFlag={focusFlag} onFocusFlag={setFocusFlag} />
+          {mapTall && (
+            <div className="absolute bottom-3 left-3">
+              <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
+            </div>
+          )}
+          <p className="pointer-events-none absolute left-3 top-3 bg-black/85 px-2 py-0.5 text-[13px] italic text-muted-foreground">{t(lang, "footnote")}</p>
+        </div>
+        {!mapTall && (
+          <main className="flex-1 overflow-y-auto">
+            {tab === "status" && (
+              <>
+                <Acta lang={lang} pass={pass} onFlag={focus} compact />
+                <div className="border-t border-border">
+                  <PassStrip lang={lang} selected={pass} onSelect={setPass} compact />
+                </div>
+                <div className="border-t border-border">
+                  <ResidentsPanel lang={lang} pass={pass} />
+                </div>
+                <div className="border-t border-border">
+                  <HowPanel lang={lang} step={step} seen={seen} onStep={goStep} />
+                </div>
+                <div className="border-t border-border p-5">
+                  <button onClick={() => setReport(true)} className="w-full bg-foreground py-3 text-[18px] text-black">
+                    {t(lang, "report")}
+                  </button>
+                </div>
+              </>
+            )}
+            {tab === "report" && <ReportForm lang={lang} />}
+            {tab === "alerts" && <AlertsPanel lang={lang} />}
+          </main>
+        )}
+        <nav className="grid grid-cols-4 border-t border-border bg-panel pb-[env(safe-area-inset-bottom)]" aria-label="Town Lens">
+          {(
+            [
+              { id: "status", Icon: Activity },
+              { id: "map", Icon: MapIcon },
+              { id: "report", Icon: MessageSquarePlus },
+              { id: "alerts", Icon: Bell },
+            ] as const
+          ).map(({ id, Icon }) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              aria-current={tab === id ? "page" : undefined}
+              className={`flex flex-col items-center gap-0.5 py-2.5 text-[14px] ${tab === id ? "text-foreground" : "text-faint"}`}
+            >
+              <Icon className="size-5" strokeWidth={tab === id ? 1.8 : 1.4} />
+              <span className={tab === id ? "italic" : ""}>{t(lang, (`tab${id[0].toUpperCase()}${id.slice(1)}`) as "tabStatus")}</span>
+            </button>
+          ))}
+        </nav>
+        {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} />}
+      </div>
+    );
+  }
+
+  /* ---------------- desktop ---------------- */
+  return (
+    <div className="relative h-dvh w-full overflow-hidden bg-black">
+      <div className="absolute inset-0">
+        <LensMap
+          lang={lang}
+          mode={mode}
+          lensOn={lensOn}
+          focusFlag={focusFlag}
+          onFocusFlag={setFocusFlag}
+          padding={{ left: 380, right: tool ? 400 : 300, top: 80, bottom: 90 }}
+        />
+      </div>
+
+      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-6">
+        <div className="pointer-events-auto w-[340px] border border-border bg-black/90 px-4 py-3">
+          <Mark lang={lang} />
+        </div>
+        <div className="pointer-events-auto flex gap-2">
+          <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
+          <Segmented items={langItems} value={lang} onChange={setLang} label="Idioma / Language" />
+        </div>
+      </header>
+
+      <div className="absolute left-6 top-[100px] max-h-[calc(100dvh-200px)] overflow-y-auto">
+        <Acta lang={lang} pass={pass} onFlag={(id) => focus(id)} />
+      </div>
+
+      <div className="absolute right-6 top-[92px] flex max-h-[calc(100dvh-190px)] flex-col gap-3 overflow-y-auto">
+        {tool === "how" && <HowPanel lang={lang} step={step} seen={seen} onStep={goStep} onClose={() => setTool(null)} />}
+        {tool === "residents" && <ResidentsPanel lang={lang} pass={pass} onClose={() => setTool(null)} />}
+        {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} />}
+        {!tool && (
+          <div className="w-[300px]">
+            <PassStrip lang={lang} selected={pass} onSelect={setPass} />
+          </div>
+        )}
+      </div>
+
+      <nav className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-stretch border border-border bg-panel/95 backdrop-blur-sm" aria-label="Town Lens">
+        <button onClick={() => setReport(true)} className="m-1 bg-foreground px-4 py-2 text-[17px] text-black hover:bg-white">
+          {t(lang, "report")}
+        </button>
+        {(
+          [
+            ["drain", "toolDrain"],
+            ["how", "toolHow"],
+          ] as const
+        ).map(([id, key]) => (
+          <button
+            key={id}
+            onClick={() => openTool(id)}
+            aria-pressed={tool === id}
+            className={`px-4 text-[17px] transition-colors ${tool === id ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {t(lang, key)}
+          </button>
+        ))}
+        <span className="my-2.5 w-px bg-border-strong" aria-hidden />
+        <button
+          onClick={() => openTool("residents")}
+          aria-pressed={tool === "residents"}
+          className={`px-4 text-[17px] transition-colors ${tool === "residents" ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          {t(lang, "toolResidents")}
+        </button>
+      </nav>
+
+      <p className="pointer-events-none absolute bottom-6 left-6 bg-black/90 px-2.5 py-1 text-[14px] italic text-muted-foreground">{t(lang, "footnote")}</p>
+      {view === "lens" && !tool && (
+        <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 bg-[#1c1c1c]/90 px-3 py-1 text-[15px] italic">{t(lang, "lensHint")}</p>
+      )}
+
+      {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} />}
+    </div>
+  );
+}

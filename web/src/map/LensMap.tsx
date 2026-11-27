@@ -1,0 +1,412 @@
+import { useEffect, useRef, useState } from "react";
+import * as maplibregl from "maplibre-gl";
+import type { Map as MLMap } from "maplibre-gl";
+import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+
+maplibregl.setWorkerUrl(workerUrl);
+import { X } from "lucide-react";
+import { LAGOON_CENTER, sampleFlags, type Flag } from "../data";
+import { t, fmtDate, type Lang, type Key } from "../i18n";
+import { cloudDataUrl, dither } from "./textures";
+
+export type MapMode = "result" | "radar";
+
+type Hit = {
+  kind: "open" | "veg" | "dry" | "drained";
+  lngLat: [number, number];
+  x: number;
+  y: number;
+  flag?: Flag;
+};
+
+type Props = {
+  lang: Lang;
+  mode: MapMode;
+  lensOn: boolean;
+  focusFlag: string | null;
+  onFocusFlag: (id: string | null) => void;
+  /** px reserved by floating UI, so the lens and camera avoid it */
+  padding?: { left: number; right: number; top: number; bottom: number };
+};
+
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ESRI_ATTR = "Imagery © Esri, Maxar, Earthstar Geographics";
+const OSM_ATTR = "Water, wetland and refuge outlines © OpenStreetMap contributors";
+const CLOUD_EXTENT: [[number, number], [number, number], [number, number], [number, number]] = [
+  [-84.875, 10.985],
+  [-84.665, 10.985],
+  [-84.665, 10.775],
+  [-84.875, 10.775],
+];
+
+const LABELS: { key: string; name: string; at: [number, number]; kind: "town" | "water" }[] = [
+  { key: "town", name: "Caño Negro", at: [-84.78652, 10.89231], kind: "town" },
+  { key: "lagoon", name: "Laguna Caño Negro", at: [-84.7795, 10.8775], kind: "water" },
+  { key: "frio", name: "Río Frío", at: [-84.7605, 10.9265], kind: "water" },
+];
+
+const analysisStyle: StyleSpecification = {
+  version: 8,
+  sources: {
+    esri: { type: "raster", tiles: [ESRI], tileSize: 256, maxzoom: 18, attribution: ESRI_ATTR },
+    water: { type: "geojson", data: "/data/osm-water.geojson", attribution: OSM_ATTR },
+    wetland: { type: "geojson", data: "/data/osm-wetland.geojson" },
+    rivers: { type: "geojson", data: "/data/osm-rivers.geojson" },
+    refuge: { type: "geojson", data: "/data/osm-refuge.geojson" },
+    flags: { type: "geojson", data: sampleFlags, promoteId: "id" },
+  },
+  layers: [
+    { id: "ground", type: "background", paint: { "background-color": "#000" } },
+    // radar look: 1-bit dither
+    { id: "radar-land", type: "background", paint: { "background-pattern": "dither-land" }, layout: { visibility: "none" } },
+    { id: "radar-veg", type: "fill", source: "wetland", paint: { "fill-pattern": "dither-veg" }, layout: { visibility: "none" } },
+    { id: "radar-water", type: "fill", source: "water", paint: { "fill-pattern": "dither-water" }, layout: { visibility: "none" } },
+    { id: "radar-rivers", type: "line", source: "rivers", paint: { "line-color": "#000", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 15, 5] }, layout: { visibility: "none" } },
+    // result look
+    { id: "photo-dim", type: "raster", source: "esri", paint: { "raster-saturation": -1, "raster-contrast": 0.1, "raster-brightness-max": 0.55 } },
+    { id: "veg-fill", type: "fill", source: "wetland", paint: { "fill-pattern": "hatch-veg" } },
+    { id: "veg-line", type: "line", source: "wetland", paint: { "line-color": "#7fb0ff", "line-width": 0.8, "line-opacity": 0.8 } },
+    { id: "water-fill", type: "fill", source: "water", paint: { "fill-color": "#3b82f6", "fill-opacity": 0.9 } },
+    { id: "rivers-line", type: "line", source: "rivers", paint: { "line-color": "#3b82f6", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 3.5] } },
+    // shared
+    { id: "flags-fill", type: "fill", source: "flags", paint: { "fill-pattern": "hatch-dry" } },
+    { id: "flags-line", type: "line", source: "flags", paint: { "line-color": "#d29a4e", "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
+    { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#f2f0ea", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.7 } },
+  ],
+};
+
+const photoStyle: StyleSpecification = {
+  version: 8,
+  sources: {
+    esri: { type: "raster", tiles: [ESRI], tileSize: 256, maxzoom: 18 },
+    refuge: { type: "geojson", data: "/data/osm-refuge.geojson" },
+  },
+  layers: [
+    { id: "ground", type: "background", paint: { "background-color": "#000" } },
+    { id: "photo", type: "raster", source: "esri", paint: { "raster-saturation": -0.25, "raster-brightness-max": 0.7 } },
+    { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#ffffff", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.85 } },
+  ],
+};
+
+function hatch(color: string, angle: 45 | 135) {
+  const s = 8;
+  const c = document.createElement("canvas");
+  c.width = c.height = s;
+  const g = c.getContext("2d")!;
+  g.strokeStyle = color;
+  g.lineWidth = 1.5;
+  g.beginPath();
+  for (let o = -s; o <= s * 2; o += s / 2) {
+    if (angle === 45) {
+      g.moveTo(o, s);
+      g.lineTo(o + s, 0);
+    } else {
+      g.moveTo(o, 0);
+      g.lineTo(o + s, s);
+    }
+  }
+  g.stroke();
+  return g.getImageData(0, 0, s, s);
+}
+
+const VIS = (on: boolean) => (on ? "visible" : "none");
+
+export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, padding }: Props) {
+  const baseRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MLMap | null>(null);
+  const [ready, setReady] = useState(false);
+  const [hover, setHover] = useState<Hit | null>(null);
+  const [pinned, setPinned] = useState<Hit | null>(null);
+  const [labelPos, setLabelPos] = useState<Record<string, { x: number; y: number }>>({});
+  const [lensR, setLensR] = useState(120);
+  const lensOnRef = useRef(lensOn);
+  lensOnRef.current = lensOn;
+  const lensRRef = useRef(lensR);
+  lensRRef.current = lensR;
+
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 767px)").matches;
+    setLensR(narrow ? 84 : 128);
+    const base = new maplibregl.Map({
+      container: baseRef.current!,
+      style: analysisStyle,
+      center: LAGOON_CENTER,
+      zoom: narrow ? 12 : 12.7,
+      minZoom: 10.5,
+      maxZoom: 16.5,
+      maxBounds: [
+        [-85.05, 10.65],
+        [-84.5, 11.15],
+      ],
+      attributionControl: { compact: true },
+      dragRotate: false,
+      pitchWithRotate: false,
+    });
+    const top = new maplibregl.Map({
+      container: topRef.current!,
+      style: photoStyle,
+      center: LAGOON_CENTER,
+      zoom: narrow ? 12 : 12.7,
+      interactive: false,
+      attributionControl: false,
+    });
+    base.touchZoomRotate.disableRotation();
+    if (!narrow) base.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    mapRef.current = base;
+
+    const addImages = () => {
+      if (base.hasImage("dither-land")) return;
+      base.addImage("dither-land", dither(64, 0.2, 3));
+      base.addImage("dither-water", dither(64, 0.012, 5));
+      base.addImage("dither-veg", dither(64, 0.62, 9));
+      base.addImage("hatch-veg", hatch("rgba(127,176,255,0.85)", 135));
+      base.addImage("hatch-dry", hatch("rgba(210,154,78,0.95)", 45));
+    };
+    base.on("styleimagemissing", addImages);
+    base.on("load", () => {
+      addImages();
+      setReady(true);
+    });
+
+    top.on("load", () => {
+      top.addSource("clouds", { type: "image", url: cloudDataUrl(), coordinates: CLOUD_EXTENT });
+      top.addLayer({ id: "clouds", type: "raster", source: "clouds", paint: { "raster-opacity": 0.96, "raster-fade-duration": 0 } });
+    });
+
+    const sync = () => {
+      top.jumpTo({ center: base.getCenter(), zoom: base.getZoom(), bearing: 0, pitch: 0 });
+      const pos: Record<string, { x: number; y: number }> = {};
+      for (const l of LABELS) {
+        const p = base.project(l.at);
+        pos[l.key] = { x: p.x, y: p.y };
+      }
+      setLabelPos(pos);
+    };
+    base.on("move", sync);
+    base.on("load", () => {
+      sync();
+      // start with the credits collapsed; the (i) button opens them
+      base.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    });
+
+    // the map's box changes when the phone layout switches tabs: keep both maps sized together
+    const ro = new ResizeObserver(() => {
+      base.resize();
+      top.resize();
+      sync();
+      const p = base.project([-84.782, 10.881]);
+      moveLens(p.x, p.y);
+    });
+    ro.observe(baseRef.current!);
+
+    const classify = (pt: maplibregl.Point, lngLat: maplibregl.LngLat): Hit => {
+      const layers = ["flags-fill", "water-fill", "veg-fill", "radar-water", "radar-veg"].filter((l) => base.getLayer(l));
+      const feats = base.queryRenderedFeatures(pt, { layers });
+      const ids = feats.map((f) => f.layer.id);
+      const at: [number, number] = [lngLat.lng, lngLat.lat];
+      if (ids.includes("flags-fill")) {
+        const f = feats.find((x) => x.layer.id === "flags-fill")!;
+        return { kind: "drained", lngLat: at, x: pt.x, y: pt.y, flag: f.properties as unknown as Flag };
+      }
+      if (ids.includes("water-fill") || ids.includes("radar-water")) return { kind: "open", lngLat: at, x: pt.x, y: pt.y };
+      if (ids.includes("veg-fill") || ids.includes("radar-veg")) return { kind: "veg", lngLat: at, x: pt.x, y: pt.y };
+      return { kind: "dry", lngLat: at, x: pt.x, y: pt.y };
+    };
+
+    let raf = 0;
+    base.on("mousemove", (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        moveLens(e.point.x, e.point.y);
+        setHover(classify(e.point, e.lngLat));
+      });
+    });
+    base.on("mouseout", () => setHover(null));
+    base.on("click", (e) => {
+      const hit = classify(e.point, e.lngLat);
+      setPinned(hit);
+      onFocusFlag(hit.flag ? hit.flag.id : null);
+      moveLens(e.point.x, e.point.y);
+    });
+
+    return () => {
+      ro.disconnect();
+      base.remove();
+      top.remove();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function moveLens(x: number, y: number) {
+    const topEl = topRef.current;
+    const ring = ringRef.current;
+    if (!topEl || !ring || !lensOnRef.current) return;
+    const R = lensRRef.current;
+    const mask = `radial-gradient(circle ${R}px at ${x}px ${y}px, transparent ${R - 1}px, #000 ${R}px)`;
+    topEl.style.maskImage = mask;
+    topEl.style.webkitMaskImage = mask;
+    ring.style.transform = `translate(${x - R}px, ${y - R}px)`;
+    ring.style.opacity = "1";
+  }
+
+  // lens starts over the lagoon
+  useEffect(() => {
+    if (!ready || !mapRef.current) return;
+    const p = mapRef.current.project([-84.782, 10.881]);
+    moveLens(p.x, p.y);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, lensR]);
+
+  // lens on/off: off shows the full analysis layer
+  useEffect(() => {
+    const topEl = topRef.current;
+    const ring = ringRef.current;
+    if (!topEl || !ring) return;
+    topEl.style.opacity = lensOn ? "1" : "0";
+    ring.style.display = lensOn ? "block" : "none";
+    if (lensOn && mapRef.current) {
+      const p = mapRef.current.project([-84.782, 10.881]);
+      moveLens(p.x, p.y);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lensOn]);
+
+  // camera padding so the lagoon sits in the visible gap between floating panels
+  useEffect(() => {
+    if (!ready || !mapRef.current || !padding) return;
+    mapRef.current.setPadding(padding);
+  }, [ready, padding?.left, padding?.right, padding?.top, padding?.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    if (!m.isStyleLoaded()) return;
+    const radar = mode === "radar";
+    for (const id of ["radar-land", "radar-veg", "radar-water", "radar-rivers"]) m.setLayoutProperty(id, "visibility", VIS(radar));
+    for (const id of ["photo-dim", "veg-fill", "veg-line", "water-fill", "rivers-line"]) m.setLayoutProperty(id, "visibility", VIS(!radar));
+  }, [mode, ready]);
+
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m || !m.isStyleLoaded()) return;
+    sampleFlags.features.forEach((f) => m.setFeatureState({ source: "flags", id: f.properties.id }, { focus: f.properties.id === focusFlag }));
+    const f = sampleFlags.features.find((x) => x.properties.id === focusFlag);
+    if (f) {
+      m.easeTo({ center: f.properties.centroid, zoom: Math.max(m.getZoom(), 14), duration: 900 });
+      m.once("moveend", () => {
+        const p = m.project(f.properties.centroid);
+        setPinned({ kind: "drained", lngLat: f.properties.centroid, x: p.x, y: p.y, flag: f.properties });
+        moveLens(p.x, p.y);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusFlag, ready]);
+
+  const card = pinned ?? hover;
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-black">
+      <div ref={baseRef} style={{ position: "absolute", inset: 0 }} aria-label={lang === "es" ? "Mapa del humedal de Caño Negro" : "Map of the Caño Negro wetland"} />
+      <div ref={topRef} className="pointer-events-none transition-opacity duration-300" style={{ position: "absolute", inset: 0 }} aria-hidden />
+      <div
+        ref={ringRef}
+        className="pointer-events-none absolute left-0 top-0 rounded-full opacity-0"
+        style={{ width: lensR * 2, height: lensR * 2, boxShadow: "0 0 0 1px rgb(255 255 255 / 0.95)", willChange: "transform" }}
+        aria-hidden
+      />
+      {LABELS.map((l) => {
+        const p = labelPos[l.key];
+        if (!p) return null;
+        return (
+          <div key={l.key} className="pointer-events-none absolute left-0 top-0 whitespace-nowrap" style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+            {l.kind === "town" ? (
+              <span className="flex -translate-x-1 -translate-y-1/2 items-center gap-1.5 text-[15px] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]">
+                <span className="size-[7px] bg-white outline outline-1 outline-black/60" />
+                {l.name}
+              </span>
+            ) : (
+              <span className="block -translate-x-1/2 -translate-y-1/2 text-[14px] italic text-white/90 [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]">{l.name}</span>
+            )}
+          </div>
+        );
+      })}
+
+      {card && (
+        <SpotCard
+          lang={lang}
+          hit={card}
+          pinned={!!pinned}
+          onClose={() => {
+            setPinned(null);
+            onFocusFlag(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function SpotCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned: boolean; onClose: () => void }) {
+  const spec: Record<Hit["kind"], { title: Key; conf: Key; reasons: Key[]; tone: string; swatch: string }> = {
+    open: { title: "hereOpen", conf: "high", reasons: ["rDark", "rNormalWet"], tone: "text-water-ink", swatch: "bg-water" },
+    veg: { title: "hereVeg", conf: "medium", reasons: ["rBright", "rNormalWet", "rCanopy"], tone: "text-water-ink", swatch: "hatch-veg" },
+    dry: { title: "hereDry", conf: "high", reasons: ["rLand"], tone: "text-foreground", swatch: "bg-[#6b6862]" },
+    drained: { title: "hereDrained", conf: "medium", reasons: ["rDrained", "rCanopy"], tone: "text-dry", swatch: "hatch-dry" },
+  };
+  const s = spec[hit.kind];
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
+  const left = hit.x + 300 > vw ? hit.x - 300 : hit.x + 22;
+  return (
+    <div
+      className="pointer-events-auto absolute z-10 w-[280px] border border-border-strong bg-panel/95 text-foreground backdrop-blur-sm"
+      style={{ left: Math.max(8, left), top: Math.max(8, hit.y - 28) }}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="flex items-center justify-between px-4 pt-3">
+        <span className="text-[15px] italic text-muted-foreground">{t(lang, "hereTitle")}</span>
+        {pinned ? (
+          <button onClick={onClose} className="p-0.5 text-faint hover:text-foreground" aria-label={t(lang, "close")}>
+            <X className="size-4" strokeWidth={1.5} />
+          </button>
+        ) : (
+          <span className="text-[12px] italic text-faint">{t(lang, "clickLock")}</span>
+        )}
+      </div>
+      <div className="px-4 pb-3.5 pt-1.5">
+        <div className="flex items-center gap-2.5">
+          <span className={`size-3 ${s.swatch}`} />
+          <span className={`text-[21px] leading-tight ${s.tone}`}>{t(lang, s.title)}</span>
+        </div>
+        <div className="mt-1 flex items-baseline justify-between text-[15px]">
+          <span className="italic text-muted-foreground">{t(lang, "confidence")}</span>
+          <span>{t(lang, s.conf)}</span>
+        </div>
+        {hit.flag && (
+          <div className="flex items-baseline justify-between text-[15px]">
+            <span className="italic text-muted-foreground">{hit.flag.id}</span>
+            <span className="font-mono text-[12.5px] tnum">{hit.flag.hectares} ha</span>
+          </div>
+        )}
+        <ul className="mt-2.5 space-y-1 border-t border-border pt-2.5">
+          {s.reasons.map((r) => (
+            <li key={r} className="text-[14.5px] leading-snug text-foreground/90">
+              {t(lang, r)}
+            </li>
+          ))}
+        </ul>
+        {hit.flag && (
+          <p className="mt-2.5 text-[14px] italic text-dry">
+            {t(lang, "verify")}. {lang === "es" ? "Desde el" : "Since"} {fmtDate(lang, hit.flag.firstSeen)}.
+          </p>
+        )}
+        <div className="mt-2 font-mono text-[11px] text-faint tnum">
+          {hit.lngLat[1].toFixed(4)}° N, {Math.abs(hit.lngLat[0]).toFixed(4)}° {lang === "es" ? "O" : "W"}
+        </div>
+      </div>
+    </div>
+  );
+}

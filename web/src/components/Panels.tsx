@@ -1,0 +1,311 @@
+import { useState } from "react";
+import { Bell, Droplets, Flame, Shovel, Sun, TriangleAlert, X } from "lucide-react";
+import { steps } from "../data/steps";
+import { passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import { fmtDate, fmtNum, t, type Lang } from "../i18n";
+
+const panel = "border border-border bg-panel/95 backdrop-blur-sm";
+
+/* ---------- Steps I to VII ---------- */
+
+export function HowPanel({
+  lang,
+  step,
+  seen,
+  onStep,
+  onClose,
+}: {
+  lang: Lang;
+  step: number;
+  seen: Set<number>;
+  onStep: (i: number) => void;
+  onClose?: () => void;
+}) {
+  const s = steps[step];
+  return (
+    <section className={`${onClose ? panel + " w-[360px]" : ""}`} aria-label={t(lang, "toolHow")}>
+      <div className="flex items-start justify-between px-5 pt-4">
+        <div>
+          <h2 key={step} className="settle text-[30px] italic leading-tight">
+            {s.title[lang]}
+          </h2>
+        </div>
+        {onClose && (
+          <button onClick={onClose} className="mt-1 p-0.5 text-faint hover:text-foreground" aria-label={t(lang, "close")}>
+            <X className="size-4" strokeWidth={1.5} />
+          </button>
+        )}
+      </div>
+      <ol className="mt-3 flex border-y border-border">
+        {steps.map((x, i) => (
+          <li key={x.numeral} className="flex-1">
+            <button
+              onClick={() => onStep(i)}
+              aria-current={i === step ? "step" : undefined}
+              className={`w-full py-1.5 text-[15px] italic transition-colors ${
+                i === step ? "bg-foreground text-black" : seen.has(i) ? "text-foreground hover:bg-panel-2" : "text-faint hover:bg-panel-2"
+              }`}
+            >
+              {x.numeral}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <dl key={`d${step}`} className="settle grid grid-cols-[92px_1fr] gap-x-3 gap-y-2.5 px-5 py-4 text-[16px] leading-snug">
+        <dt className="italic text-muted-foreground">{t(lang, "method")}</dt>
+        <dd>{s.method[lang]}</dd>
+        <dt className="italic text-muted-foreground">{t(lang, "reliability")}</dt>
+        <dd>{s.reliability[lang]}</dd>
+        <dt className="italic text-muted-foreground">{t(lang, "check")}</dt>
+        <dd>{s.check[lang]}</dd>
+      </dl>
+      <div className="flex items-center justify-between border-t border-border px-5 py-3">
+        <span className="font-mono text-[12px] text-faint tnum">
+          {seen.size} / 7 {t(lang, "seen")}
+        </span>
+        <div className="flex gap-2">
+          <button
+            onClick={() => onStep(Math.max(0, step - 1))}
+            disabled={step === 0}
+            className="border border-border-strong px-3 py-1.5 text-[15px] hover:bg-secondary disabled:opacity-40"
+          >
+            {t(lang, "back")}
+          </button>
+          <button
+            onClick={() => onStep(Math.min(6, step + 1))}
+            disabled={step === 6}
+            className="bg-foreground px-3.5 py-1.5 text-[15px] text-black hover:bg-white disabled:opacity-40"
+          >
+            {t(lang, "next")}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Para residentes ---------- */
+
+export function ResidentsPanel({ lang, pass, onClose }: { lang: Lang; pass: Pass; onClose?: () => void }) {
+  const pct = Math.abs(pctVsNormal(pass));
+  return (
+    <section className={onClose ? `${panel} w-[380px]` : ""} aria-label={t(lang, "residentsTitle")}>
+      <div className="flex items-baseline justify-between px-5 pt-4">
+        <h2 className="text-[24px] italic">{t(lang, "residentsTitle")}</h2>
+        {onClose && (
+          <button onClick={onClose} className="p-0.5 text-faint hover:text-foreground" aria-label={t(lang, "close")}>
+            <X className="size-4" strokeWidth={1.5} />
+          </button>
+        )}
+      </div>
+      <p className="px-5 pt-2 text-[19px] leading-[1.45]">{t(lang, "residentsBody").replace("{pct}", String(pct))}</p>
+      <p className="px-5 pb-4 pt-3 text-[14px] italic text-faint">{t(lang, "residentsNote")}</p>
+    </section>
+  );
+}
+
+/* ---------- Posible drenaje list ---------- */
+
+export function DrainPanel({ lang, pass, focus, onFocus, onClose }: { lang: Lang; pass: Pass; focus: string | null; onFocus: (id: string) => void; onClose?: () => void }) {
+  const flags = sampleFlags.features.filter((f) => f.properties.firstSeen <= pass.date);
+  return (
+    <section className={onClose ? `${panel} w-[360px]` : ""} aria-label={t(lang, "flags")}>
+      <div className="flex items-baseline justify-between px-5 pt-4">
+        <h2 className="text-[24px] italic">{t(lang, "flags")}</h2>
+        {onClose && (
+          <button onClick={onClose} className="p-0.5 text-faint hover:text-foreground" aria-label={t(lang, "close")}>
+            <X className="size-4" strokeWidth={1.5} />
+          </button>
+        )}
+      </div>
+      <ul className="mt-2 border-t border-border">
+        {flags.map((f) => {
+          const p = f.properties;
+          const on = focus === p.id;
+          return (
+            <li key={p.id} className="border-b border-border">
+              <button onClick={() => onFocus(p.id)} className={`w-full px-5 py-3 text-left transition-colors ${on ? "bg-panel-2" : "hover:bg-panel-2"}`}>
+                <div className="flex items-baseline justify-between">
+                  <span className="flex items-center gap-2.5">
+                    <span className="hatch-dry size-3" />
+                    <span className="font-mono text-[13px] text-dry tnum">{p.id}</span>
+                  </span>
+                  <span className="font-mono text-[13px] tnum">{p.hectares} ha</span>
+                </div>
+                <div className="mt-1 text-[16px] leading-snug">
+                  {lang === "es"
+                    ? `Seca en ${p.passesDry} pasadas seguidas desde el ${fmtDate(lang, p.firstSeen)}; normalmente con agua en noviembre.`
+                    : `Dry for ${p.passesDry} passes in a row since ${fmtDate(lang, p.firstSeen)}; normally wet in November.`}
+                </div>
+                <div className="mt-1 text-[14.5px] italic text-dry">{t(lang, "verify")}</div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="px-5 py-3 text-[14px] italic text-faint">{t(lang, "sampleFlag")}.</p>
+    </section>
+  );
+}
+
+/* ---------- Reportar ---------- */
+
+export function ReportForm({ lang }: { lang: Lang }) {
+  const [kind, setKind] = useState<string | null>(null);
+  const kinds = [
+    { id: "water", label: t(lang, "repWater"), Icon: Droplets },
+    { id: "dry", label: t(lang, "repDry"), Icon: Sun },
+    { id: "canal", label: t(lang, "repCanal"), Icon: Shovel },
+    { id: "fire", label: t(lang, "repFire"), Icon: Flame },
+    { id: "pollution", label: t(lang, "repPollution"), Icon: TriangleAlert },
+  ];
+  return (
+    <section aria-label={t(lang, "tabReport")}>
+      <h2 className="px-5 pt-4 text-[26px] italic">{t(lang, "reportWhat")}</h2>
+      <div className="mt-3 grid grid-cols-2 border-t border-l border-border" role="radiogroup">
+        {kinds.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            role="radio"
+            aria-checked={kind === id}
+            onClick={() => setKind(id)}
+            className={`flex items-center gap-3 border-b border-r border-border px-4 py-4 text-left text-[18px] transition-colors ${
+              kind === id ? "bg-foreground text-black" : "hover:bg-panel-2"
+            }`}
+          >
+            <Icon className="size-5 shrink-0" strokeWidth={1.4} />
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="px-5 pt-3 text-[16px] leading-snug text-muted-foreground">{t(lang, "repHint")}</p>
+      <div className="px-5 pb-5 pt-3">
+        <button disabled className="w-full bg-foreground py-3 text-[18px] text-black disabled:opacity-40">
+          {t(lang, "repSend")}
+        </button>
+        <p className="mt-2 text-[14px] italic text-faint">{t(lang, "repSoon")}</p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Alertas ---------- */
+
+export function AlertsPanel({ lang }: { lang: Lang }) {
+  return (
+    <section aria-label={t(lang, "alertsTitle")}>
+      <h2 className="px-5 pt-4 text-[26px] italic">{t(lang, "alertsTitle")}</h2>
+      <p className="px-5 pt-2 text-[18px] leading-snug">{t(lang, "alertsBody")}</p>
+      <div className="px-5 pb-5 pt-4">
+        <button disabled className="flex w-full items-center justify-center gap-2 bg-foreground py-3 text-[18px] text-black disabled:opacity-40">
+          <Bell className="size-4" strokeWidth={1.6} /> {t(lang, "alertsOn")}
+        </button>
+        <p className="mt-2 text-[14px] italic text-faint">{t(lang, "repSoon")}</p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Informe (printable) ---------- */
+
+export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onClose: () => void }) {
+  const pct = pctVsNormal(pass);
+  const prev = previousSameTrack(pass);
+  const flags = sampleFlags.features.filter((f) => f.properties.firstSeen <= pass.date);
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-[2px] print:static print:bg-white" role="dialog" aria-modal aria-label={t(lang, "reportTitle")}>
+      <div className="no-print sticky top-0 flex justify-end gap-2 p-4">
+        <button onClick={() => window.print()} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+          {lang === "es" ? "Imprimir o guardar PDF" : "Print or save PDF"}
+        </button>
+        <button onClick={onClose} className="border border-border-strong bg-black px-4 py-2 text-[16px] hover:bg-secondary">
+          {t(lang, "close")}
+        </button>
+      </div>
+      <article className="mx-auto mb-16 max-w-[760px] bg-[#fbfaf7] px-12 py-12 text-[#111] print:m-0 print:max-w-none print:p-0">
+        <header className="flex items-baseline justify-between border-b border-[#111] pb-3">
+          <div>
+            <div className="text-[15px] italic">Town Lens</div>
+            <h1 className="text-[34px] italic leading-tight">{t(lang, "reportTitle")}</h1>
+          </div>
+          <div className="text-right font-mono text-[11px] leading-relaxed">
+            {t(lang, "record").toUpperCase()} {pass.n}
+            <br />
+            NISAR {passCode(pass)}
+            <br />
+            {t(lang, "generated")} {today}
+          </div>
+        </header>
+        <p className="mt-4 text-[16px]">{t(lang, "reportFor")}</p>
+        <p className="text-[16px]">Refugio Nacional de Vida Silvestre Caño Negro, sitio Ramsar</p>
+
+        <section className="mt-6 grid grid-cols-[1fr_auto] gap-x-6 border-y border-[#111] py-4">
+          <div>
+            <div className="text-[56px] leading-none lnum">
+              {pct < 0 ? "−" : pct > 0 ? "+" : ""}
+              {Math.abs(pct)}%
+            </div>
+            <div className="mt-1 text-[17px]">{t(lang, "vsNormal")}</div>
+          </div>
+          <dl className="grid grid-cols-[auto_auto] content-start gap-x-4 gap-y-1 text-[15px]">
+            <dt className="italic">{t(lang, "pass")}</dt>
+            <dd className="text-right">{fmtDate(lang, pass.date)}</dd>
+            <dt className="italic">{t(lang, "totalWater")}</dt>
+            <dd className="text-right font-mono text-[13px]">{fmtNum(lang, totalHa(pass))} ha</dd>
+            <dt className="italic">{t(lang, "normalRange")}</dt>
+            <dd className="text-right font-mono text-[13px]">
+              {fmtNum(lang, pass.sample.normalLowHa)}–{fmtNum(lang, pass.sample.normalHighHa)} ha
+            </dd>
+            {prev && (
+              <>
+                <dt className="italic">{t(lang, "sincePrev")}</dt>
+                <dd className="text-right font-mono text-[13px]">{fmtNum(lang, totalHa(pass) - totalHa(prev))} ha</dd>
+              </>
+            )}
+          </dl>
+        </section>
+
+        <h2 className="mt-6 text-[22px] italic">{t(lang, "flags")}</h2>
+        <table className="mt-2 w-full border-collapse text-[15px]">
+          <thead>
+            <tr className="border-b border-[#111] text-left">
+              <th className="py-1 font-normal italic">ID</th>
+              <th className="py-1 font-normal italic">ha</th>
+              <th className="py-1 font-normal italic">{lang === "es" ? "Desde" : "Since"}</th>
+              <th className="py-1 font-normal italic">{lang === "es" ? "Centro (lat, lon)" : "Centre (lat, lon)"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {flags.map((f) => (
+              <tr key={f.properties.id} className="border-b border-[#ccc]">
+                <td className="py-1.5 font-mono text-[13px]">{f.properties.id}</td>
+                <td className="py-1.5 font-mono text-[13px]">{f.properties.hectares}</td>
+                <td className="py-1.5">{fmtDate(lang, f.properties.firstSeen)}</td>
+                <td className="py-1.5 font-mono text-[12px]">
+                  {f.properties.centroid[1].toFixed(4)}, {f.properties.centroid[0].toFixed(4)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-[15px] italic">{t(lang, "verify")}.</p>
+
+        <h2 className="mt-6 text-[22px] italic">{t(lang, "limits")}</h2>
+        <ul className="mt-1 list-disc pl-5 text-[15px]">
+          {(["limitDepth", "limitDrain", "limitGap", "limitTruth"] as const).map((k) => (
+            <li key={k}>{t(lang, k)}</li>
+          ))}
+        </ul>
+
+        <h2 className="mt-6 text-[22px] italic">{t(lang, "sources")}</h2>
+        <p className="mt-1 break-all font-mono text-[11px] leading-relaxed">{pass.id}</p>
+        <p className="font-mono text-[11px]">NASA ASF DAAC ({pass.crid}), NASA OPERA DSWx, OpenStreetMap</p>
+
+        <p className="mt-8 border-t border-[#111] pt-3 text-[14px] italic">
+          {t(lang, "sampleBadge")}. {t(lang, "sampleNote")}
+        </p>
+      </article>
+    </div>
+  );
+}
