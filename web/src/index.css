@@ -24,11 +24,11 @@
   --faint: #8a8781;
   --ring: #f2f0ea;
 
-  --water: #3b82f6;
+  --water: #2f8ad6;
   --water-ink: #8ab6ff;
   --water-soft: #7fb0ff;
-  --water-wash: rgb(59 130 246 / 0.14);
-  --water-line: rgb(59 130 246 / 0.45);
+  --water-wash: rgb(47 138 214 / 0.14);
+  --water-line: rgb(47 138 214 / 0.45);
 
   --dry: #d29a4e;
   --dry-wash: rgb(210 154 78 / 0.14);
@@ -131,6 +131,10 @@
   .hatch-veg {
     background-image: repeating-linear-gradient(135deg, var(--water-soft) 0 1.5px, transparent 1.5px 5px);
   }
+  .dots-veg {
+    background-image: radial-gradient(var(--water-soft) 0.9px, transparent 1px);
+    background-size: 3px 3px;
+  }
   .hatch-dry {
     background-image: repeating-linear-gradient(45deg, var(--dry) 0 1.5px, transparent 1.5px 5px);
   }
@@ -161,6 +165,15 @@
 }
 .maplibregl-ctrl-attrib-button {
   filter: invert(1);
+}
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib.maplibregl-compact-show,
+.maplibregl-ctrl-attrib-button {
+  border-radius: 0 !important;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  border: 1px solid var(--border);
+  background: var(--panel) !important;
 }
 
 @keyframes settle {

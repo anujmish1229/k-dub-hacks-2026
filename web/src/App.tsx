@@ -29,7 +29,7 @@ function Mark({ lang }: { lang: Lang }) {
       <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
         <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
         <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.3" />
-        <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#3b82f6" strokeWidth="1.6" />
+        <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#2f8ad6" strokeWidth="1.6" />
       </svg>
       <div>
         <div className="text-[25px] italic leading-none">Town Lens</div>
@@ -41,7 +41,7 @@ function Mark({ lang }: { lang: Lang }) {
 
 function Segmented<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex border border-border bg-panel/95 backdrop-blur-sm">
+    <div role="radiogroup" aria-label={label} className="flex border border-border bg-panel">
       {items.map((it) => (
         <button
           key={it.id}
@@ -108,7 +108,7 @@ export default function App() {
     const mapTall = tab === "map";
     return (
       <div className="flex h-dvh flex-col bg-black">
-        <header className="flex items-center justify-between px-4 pb-2.5 pt-[max(12px,env(safe-area-inset-top))]">
+        <header className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-[max(12px,env(safe-area-inset-top))]">
           <Mark lang={lang} />
           <Segmented items={langItems} value={lang} onChange={setLang} label="Idioma / Language" />
         </header>
@@ -119,10 +119,10 @@ export default function App() {
               <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
             </div>
           )}
-          <p className="pointer-events-none absolute left-3 top-3 bg-black/85 px-2 py-0.5 text-[13px] italic text-muted-foreground">{t(lang, "footnote")}</p>
+          <p className="pointer-events-none absolute left-3 top-3 border border-border bg-panel px-2 py-0.5 text-[13px] italic text-muted-foreground">{t(lang, "footnote")}</p>
         </div>
         {!mapTall && (
-          <main className="flex-1 overflow-y-auto">
+          <main className="min-h-0 flex-1 overflow-y-auto">
             {tab === "status" && (
               <>
                 <Acta lang={lang} pass={pass} onFlag={focus} compact />
@@ -146,7 +146,7 @@ export default function App() {
             {tab === "alerts" && <AlertsPanel lang={lang} />}
           </main>
         )}
-        <nav className="grid grid-cols-4 border-t border-border bg-panel pb-[env(safe-area-inset-bottom)]" aria-label="Town Lens">
+        <nav className="grid shrink-0 grid-cols-4 border-t border-border bg-panel pb-[env(safe-area-inset-bottom)]" aria-label="Town Lens">
           {(
             [
               { id: "status", Icon: Activity },
@@ -187,7 +187,7 @@ export default function App() {
       </div>
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-6">
-        <div className="pointer-events-auto w-[340px] border border-border bg-black/90 px-4 py-3">
+        <div className="pointer-events-auto w-[340px] border border-border bg-panel px-4 py-3">
           <Mark lang={lang} />
         </div>
         <div className="pointer-events-auto flex gap-2">
@@ -211,7 +211,7 @@ export default function App() {
         )}
       </div>
 
-      <nav className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-stretch border border-border bg-panel/95 backdrop-blur-sm" aria-label="Town Lens">
+      <nav className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-stretch border border-border bg-panel" aria-label="Town Lens">
         <button onClick={() => setReport(true)} className="m-1 bg-foreground px-4 py-2 text-[17px] text-black hover:bg-white">
           {t(lang, "report")}
         </button>
@@ -240,12 +240,12 @@ export default function App() {
         </button>
       </nav>
 
-      <p className="pointer-events-none absolute bottom-6 left-6 bg-black/90 px-2.5 py-1 text-[14px] italic text-muted-foreground">{t(lang, "footnote")}</p>
+      <p className="pointer-events-none absolute bottom-6 left-6 border border-border bg-panel px-2.5 py-1 text-[14px] italic text-muted-foreground">{t(lang, "footnote")}</p>
       {view === "history" && (
-        <p className="pointer-events-none absolute bottom-[92px] left-1/2 max-w-[520px] -translate-x-1/2 bg-[#1c1c1c]/90 px-3 py-1 text-center text-[15px] italic">{t(lang, "jrcLegend")}</p>
+        <p className="pointer-events-none absolute bottom-[92px] left-1/2 max-w-[520px] -translate-x-1/2 border border-border bg-panel px-3 py-1 text-center text-[15px] italic">{t(lang, "jrcLegend")}</p>
       )}
       {view === "lens" && !tool && (
-        <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 bg-[#1c1c1c]/90 px-3 py-1 text-[15px] italic">{t(lang, "lensHint")}</p>
+        <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 border border-border bg-panel px-3 py-1 text-[15px] italic">{t(lang, "lensHint")}</p>
       )}
 
       {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} />}

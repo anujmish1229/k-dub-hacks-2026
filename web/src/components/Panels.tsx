@@ -5,7 +5,7 @@ import { steps } from "../data/steps";
 import { figures, passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
 
-const panel = "border border-border bg-panel/95 backdrop-blur-sm";
+const panel = "border border-border bg-panel";
 
 /* ---------- Steps I to VII ---------- */
 

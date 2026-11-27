@@ -1,4 +1,5 @@
 import { figures, passes, type Pass } from "../data";
+
 import { fmtDate, monthShort, t, type Lang } from "../i18n";
 
 type Props = { lang: Lang; selected: Pass; onSelect: (p: Pass) => void; compact?: boolean };
@@ -11,7 +12,7 @@ export function PassStrip({ lang, selected, onSelect, compact }: Props) {
   const max = Math.max(...passes.map((p) => Math.max(figures(p).compareHa, figures(p).normalHighHa)));
   const H = compact ? 52 : 72;
   return (
-    <section className={compact ? "" : "border border-border bg-panel/95 backdrop-blur-sm"} aria-label={t(lang, "passes")}>
+    <section className={compact ? "" : "border border-border bg-panel"} aria-label={t(lang, "passes")}>
       <div className="flex items-baseline justify-between px-4 pt-3">
         <h2 className="text-[17px] italic">{t(lang, "recordsTitle")}</h2>
         <span className="font-mono text-[11px] text-faint tnum">
@@ -64,6 +65,9 @@ export function PassStrip({ lang, selected, onSelect, compact }: Props) {
             {t(lang, "normalRange")}
           </span>
         </div>
+        {passes.some((p) => figures(p).isSample) && (
+          <p className="mt-1 text-[13px] italic text-warn">{t(lang, "sampleBars")}</p>
+        )}
       </div>
     </section>
   );

@@ -53,7 +53,7 @@ def read_nisar(p: dict):
 
 def overlay_png(cls: np.ndarray, path):
     rgba = np.zeros((*cls.shape, 4), np.uint8)
-    rgba[cls == OPEN] = (59, 130, 246, 235)
+    rgba[cls == OPEN] = (47, 138, 214, 235)
     rgba[cls == VEG] = (127, 176, 255, 170)
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(path, optimize=True)

@@ -77,10 +77,10 @@ const analysisStyle: StyleSpecification = {
     { id: "radar-rivers", type: "line", source: "rivers", paint: { "line-color": "#000", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 15, 5] }, layout: { visibility: "none" } },
     // result look
     { id: "photo-dim", type: "raster", source: "esri", paint: { "raster-saturation": -1, "raster-contrast": 0.1, "raster-brightness-max": 0.55 } },
-    { id: "veg-fill", type: "fill", source: "wetland", paint: { "fill-pattern": "hatch-veg" } },
+    { id: "veg-fill", type: "fill", source: "wetland", paint: { "fill-pattern": "dots-veg" } },
     { id: "veg-line", type: "line", source: "wetland", paint: { "line-color": "#7fb0ff", "line-width": 0.8, "line-opacity": 0.8 } },
-    { id: "water-fill", type: "fill", source: "water", paint: { "fill-color": "#3b82f6", "fill-opacity": 0.9 } },
-    { id: "rivers-line", type: "line", source: "rivers", paint: { "line-color": "#3b82f6", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 3.5] } },
+    { id: "water-fill", type: "fill", source: "water", paint: { "fill-pattern": "dots-water" } },
+    { id: "rivers-line", type: "line", source: "rivers", paint: { "line-color": "#2f8ad6", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 3.5] } },
     // history: JRC 1984-2021
     { id: "jrc", type: "raster", source: "jrc", paint: { "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "nearest" }, layout: { visibility: "none" } },
     // shared
@@ -178,6 +178,9 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       base.addImage("dither-water", dither(64, 0.012, 5));
       base.addImage("dither-veg", dither(64, 0.62, 9));
       base.addImage("hatch-veg", hatch("rgba(127,176,255,0.85)", 135));
+      // the classified result drawn in Pathfinder's dot grammar: dense = open water, sparse = under vegetation
+      base.addImage("dots-water", dither(48, 0.9, 11, 3, 2, [47, 138, 214], true));
+      base.addImage("dots-veg", dither(48, 0.42, 13, 3, 2, [127, 176, 255], true));
       base.addImage("hatch-dry", hatch("rgba(210,154,78,0.95)", 45));
     };
     base.on("styleimagemissing", addImages);
@@ -418,7 +421,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
 function SpotCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned: boolean; onClose: () => void }) {
   const spec: Record<Hit["kind"], { title: Key; conf: Key; reasons: Key[]; tone: string; swatch: string }> = {
     open: { title: "hereOpen", conf: "high", reasons: ["rDark", "rNormalWet"], tone: "text-water-ink", swatch: "bg-water" },
-    veg: { title: "hereVeg", conf: "medium", reasons: ["rBright", "rNormalWet", "rCanopy"], tone: "text-water-ink", swatch: "hatch-veg" },
+    veg: { title: "hereVeg", conf: "medium", reasons: ["rBright", "rNormalWet", "rCanopy"], tone: "text-water-ink", swatch: "dots-veg" },
     dry: { title: "hereDry", conf: "high", reasons: ["rLand"], tone: "text-foreground", swatch: "bg-[#6b6862]" },
     drained: { title: "hereDrained", conf: "medium", reasons: ["rDrained", "rCanopy"], tone: "text-dry", swatch: "hatch-dry" },
   };
@@ -427,7 +430,7 @@ function SpotCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned
   const left = hit.x + 300 > vw ? hit.x - 300 : hit.x + 22;
   return (
     <div
-      className="pointer-events-auto absolute z-10 w-[280px] border border-border-strong bg-panel/95 text-foreground backdrop-blur-sm"
+      className="pointer-events-auto absolute z-10 w-[280px] border border-border-strong bg-panel text-foreground"
       style={{ left: Math.max(8, left), top: Math.max(8, hit.y - 28) }}
       role="status"
       aria-live="polite"

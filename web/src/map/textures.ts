@@ -13,10 +13,18 @@ function rng(seed: number) {
  * 1-bit dither tile, Pathfinder-style: square dots on a fixed grid, each lit with probability `density`.
  * Water reads as near-empty black, land as sparse dots, flooded vegetation as dense dots.
  */
-export function dither(size: number, density: number, seed: number, cell = 4, dot = 2, rgb: [number, number, number] = [242, 240, 234]): ImageData {
+export function dither(
+  size: number,
+  density: number,
+  seed: number,
+  cell = 4,
+  dot = 2,
+  rgb: [number, number, number] = [242, 240, 234],
+  transparent = false,
+): ImageData {
   const r = rng(seed);
   const img = new ImageData(size, size);
-  for (let i = 0; i < size * size; i++) img.data[i * 4 + 3] = 255; // opaque black
+  if (!transparent) for (let i = 0; i < size * size; i++) img.data[i * 4 + 3] = 255; // opaque black
   for (let cy = 0; cy < size; cy += cell) {
     for (let cx = 0; cx < size; cx += cell) {
       if (r() >= density) continue;
@@ -26,6 +34,7 @@ export function dither(size: number, density: number, seed: number, cell = 4, do
           img.data[i] = rgb[0];
           img.data[i + 1] = rgb[1];
           img.data[i + 2] = rgb[2];
+          img.data[i + 3] = 255;
         }
       }
     }
