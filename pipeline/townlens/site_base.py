@@ -8,9 +8,12 @@ Writes into the site's web folder:
   model/meta.json, model/elevation.bin (uint16 decimetres), model/occurrence.bin (uint8, % of months wet)
   summary.json
 """
+
+from __future__ import annotations
+
 import io
 import json
-import math
+import logging
 import time
 
 import numpy as np
@@ -20,6 +23,10 @@ from shapely.geometry import LineString, Polygon, box, mapping, shape
 from shapely.ops import polygonize, unary_union
 
 from .config import BBOX, CUSTOM, RES, SITE, WEB_DATA
+from .net import DataUnavailable, record_failure
+from .output import write_bytes, write_json, write_text
+
+log = logging.getLogger(__name__)
 
 # the main Overpass server is often overloaded; two public mirrors take turns with it
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
@@ -38,8 +45,8 @@ def _overpass(q: str) -> dict:
                 raise requests.HTTPError(r.status_code)
             r.raise_for_status()
             return r.json()
-        except Exception as e:  # rate limits and venue Wi-Fi both happen
-            print(f"  overpass retry {attempt + 1} via {url.split('/')[2]} ({e})", flush=True)
+        except (requests.RequestException, ValueError) as e:  # rate limits, venue Wi-Fi, a truncated JSON answer
+            log.warning("  overpass retry %d via %s (%s)", attempt + 1, url.split("/")[2], type(e).__name__)
             time.sleep(10 + 5 * attempt)
     raise RuntimeError("Overpass did not answer")
 
@@ -54,7 +61,7 @@ def _lines(el: dict) -> list[LineString]:
 
 def _polygons(el: dict):
     """A closed way or a multipolygon relation as shapely polygons (outer rings only, holes dropped)."""
-    lines = [l for l in _lines(el) if len(l.coords) >= 2]
+    lines = [ln for ln in _lines(el) if len(ln.coords) >= 2]
     if not lines:
         return []
     if el["type"] == "way":
@@ -67,7 +74,7 @@ def _polygons(el: dict):
 
 def _write(name: str, geoms, props_list=None):
     feats = [{"type": "Feature", "properties": (props_list[i] if props_list else {}), "geometry": mapping(g)} for i, g in enumerate(geoms) if not g.is_empty]
-    (WEB_DATA / name).write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+    write_json(WEB_DATA / name, {"type": "FeatureCollection", "features": feats})
     return len(feats)
 
 
@@ -89,8 +96,8 @@ def osm() -> dict:
     polys = [p.simplify(tol) for p in polys if not p.is_empty and p.area > (RES * RES * 4)]
     out["water"] = _write("osm-water.geojson", polys)
     rivers = _overpass(f'[out:json][timeout:180];way["waterway"~"^(river|canal)$"]({bb});out geom;')
-    lines = [l.intersection(clip).simplify(tol) for el in rivers["elements"] for l in _lines(el)]
-    out["rivers"] = _write("osm-rivers.geojson", [l for l in lines if not l.is_empty])
+    lines = [ln.intersection(clip).simplify(tol) for el in rivers["elements"] for ln in _lines(el)]
+    out["rivers"] = _write("osm-rivers.geojson", [ln for ln in lines if not ln.is_empty])
     return out
 
 
@@ -120,8 +127,12 @@ def _sample_tiles(url: str, z: int, decode, missing=np.nan) -> np.ndarray:
                     r.raise_for_status()
                     tiles[(tx, ty)] = decode(np.asarray(Image.open(io.BytesIO(r.content)).convert("RGBA"), dtype=np.float64))
                     break
-                except Exception as ex:
-                    print(f"  tile {tx},{ty} retry ({ex})", flush=True)
+                except (requests.RequestException, OSError) as ex:  # OSError: PIL's UnidentifiedImageError
+                    if attempt == 2:
+                        # the cells stay `missing`; recorded so run.py exits 3 instead of reporting a clean run
+                        record_failure(f"tile {z}/{tx}/{ty}", ex)
+                        break
+                    log.warning("  tile %d,%d retry (%s)", tx, ty, type(ex).__name__)
                     time.sleep(5)
     lon = w + (np.arange(cols) + 0.5) * RES
     lat = n - (np.arange(rows) + 0.5) * RES
@@ -153,9 +164,10 @@ def terrain(z: int = 12) -> dict:
     cols = int(round((e - w) / RES))
     rows = int(round((n - s) / RES))
     elev = _sample_tiles(TERRARIUM, z, lambda a: a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768)
+    if not np.isfinite(elev).any():
+        raise DataUnavailable("no terrain tile could be read for this box")
     elev = np.where(np.isfinite(elev), elev, np.nanmedian(elev))
-    (WEB_DATA / "model").mkdir(parents=True, exist_ok=True)
-    (WEB_DATA / "model" / "elevation.bin").write_bytes(np.clip(np.round(elev * 10), 0, 65535).astype("<u2").tobytes())
+    write_bytes(WEB_DATA / "model" / "elevation.bin", np.clip(np.round(elev * 10), 0, 65535).astype("<u2").tobytes())
     meta = {
         "width": cols,
         "height": rows,
@@ -169,7 +181,7 @@ def terrain(z: int = 12) -> dict:
         "maxEstimatedDepthM": 3.0,
         "sources": ["AWS Terrain Tiles (SRTM and others)", "JRC Global Surface Water 1984-2021" if CUSTOM else "NASA OPERA DSWx-S1 monthly water"],
     }
-    (WEB_DATA / "model" / "meta.json").write_text(json.dumps(meta, indent=1))
+    write_json(WEB_DATA / "model" / "meta.json", meta, indent=1)
     return {"grid": [cols, rows], "minM": meta["minM"], "maxM": meta["maxM"]}
 
 
@@ -180,21 +192,23 @@ def run_base() -> dict:
         # Its water history is JRC 1984-2021, which also makes "how often wet" far longer than a few OPERA months.
         for name in ("osm-water.geojson", "osm-rivers.geojson"):
             if not (WEB_DATA / name).exists():
-                (WEB_DATA / name).write_text('{"type":"FeatureCollection","features":[]}')
+                write_text(WEB_DATA / name, '{"type":"FeatureCollection","features":[]}')
         t = terrain()
-        (WEB_DATA / "model" / "occurrence.bin").write_bytes(jrc_occurrence().tobytes())
+        write_bytes(WEB_DATA / "model" / "occurrence.bin", jrc_occurrence().tobytes())
         return {"terrain": t, "occurrence": "JRC 1984-2021"}
     try:
         outlines = osm()
     except RuntimeError as e:  # keep going without outlines: the site then counts its whole box
-        print(f"  OSM skipped: {e}", flush=True)
+        log.warning("  OSM skipped: %s", e)
         outlines = {"skipped": str(e)}
     return {"osm": outlines, "terrain": terrain()}
 
 
 def run_model() -> dict:
     """How often each cell held water across the monthly OPERA maps, plus the site summary."""
-    from .grid import AREA, INSIDE
+    from .grid import AREA, inside
+
+    refuge = inside()
 
     hist = json.loads((WEB_DATA / "history.json").read_text())
     meta_path = WEB_DATA / "model" / "meta.json"
@@ -210,18 +224,18 @@ def run_model() -> dict:
             a = np.asarray(Image.open(WEB_DATA / "history" / f"{f['month']}.png"))
             count += a[..., 3] > 0
         occ = np.round(count / months * 100).astype(np.uint8)
-        (WEB_DATA / "model" / "occurrence.bin").write_bytes(occ.tobytes())
+        write_bytes(WEB_DATA / "model" / "occurrence.bin", occ.tobytes())
     elev = np.frombuffer((WEB_DATA / "model" / "elevation.bin").read_bytes(), dtype="<u2").reshape(rows, cols) * 0.1
     wet = occ >= 75 if (occ >= 75).any() else occ >= 50
     if wet.any():
         meta["lagoonSurfaceM"] = round(float(np.median(elev[wet])), 2)
-    meta_path.write_text(json.dumps(meta, indent=1))
-    area = (INSIDE * AREA[:, None]).sum()
+    write_json(meta_path, meta, indent=1)
+    area = (refuge * AREA[:, None]).sum()
     summary = {
         "name": SITE["name"],
         "refugeHa": round(float(area)),
-        "everWetHa": round(float(((occ > 0) & INSIDE).astype(float).__mul__(AREA[:, None]).sum())),
-        "mostlyWetHa": round(float(((occ >= 75) & INSIDE).astype(float).__mul__(AREA[:, None]).sum())),
+        "everWetHa": round(float(((occ > 0) & refuge).astype(float).__mul__(AREA[:, None]).sum())),
+        "mostlyWetHa": round(float(((occ >= 75) & refuge).astype(float).__mul__(AREA[:, None]).sum())),
         "elevation": {"minM": meta["minM"], "maxM": meta["maxM"]},
         "months": months,
         "firstMonth": hist["frames"][0]["month"] if hist["frames"] else None,
@@ -236,7 +250,7 @@ def run_model() -> dict:
         last = measured[-1]
         m = last["measured"]
         summary["latest"] = {"date": last["date"], "openWaterHa": m["openWaterHa"], "vegWaterHa": m["vegWaterHa"], "pctOpenVsNormal": m["pctOpenVsNormal"]}
-    (WEB_DATA / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
+    write_json(WEB_DATA / "summary.json", summary, indent=1, ensure_ascii=False)
     return summary
 
 

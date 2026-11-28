@@ -40,10 +40,15 @@ Writes
   web/public/data/turbidity.json           baseline + one entry per clear date (shape below), latest
   web/public/data/turbidity/<date>.png     water cells coloured clear (dark teal) to murky (ochre-brown)
 """
+
+from __future__ import annotations
+
 import datetime as dt
 import json
+import logging
 import warnings
 from concurrent.futures import ThreadPoolExecutor
+from typing import Any
 
 import numpy as np
 import rasterio
@@ -59,7 +64,11 @@ from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
 from .config import BBOX, CACHE, URL_BASE, WEB_DATA
-from .grid import COLS, CRS_LL, INSIDE, ROWS, TRANSFORM
+from .grid import COLS, CRS_LL, ROWS, TRANSFORM, inside
+from .net import SKIPPABLE_ERRORS, record_failure
+from .output import atomic_path, save_png, write_json
+
+log = logging.getLogger(__name__)
 
 STAC = "https://earth-search.aws.element84.com/v1/search"
 COLLECTION = "sentinel-2-c1-l2a"
@@ -145,7 +154,7 @@ def baseline(medians: list[float]) -> dict:
     if v.size == 0:
         return {"n": 0}
     p = np.percentile(v, [25, 50, 75, 90])
-    return {"n": int(v.size), **{k: round(float(x), 4) for k, x in zip(("p25", "p50", "p75", "p90"), p)}}
+    return {"n": int(v.size), **{k: round(float(x), 4) for k, x in zip(("p25", "p50", "p75", "p90"), p, strict=True)}}
 
 
 def level(value: float, base: dict) -> str:
@@ -189,7 +198,7 @@ def _usually_wet_source() -> np.ndarray:
 def _search(start: str, end: str) -> list[dict]:
     """Every Sentinel-2 L2A item over the box, compacted. Falls back to the last search when offline."""
     cache = OUT / "stac.json"
-    body = {"collections": [COLLECTION], "bbox": list(BBOX), "datetime": f"{start}T00:00:00Z/{end}T23:59:59Z", "limit": 200}
+    body: dict[str, Any] = {"collections": [COLLECTION], "bbox": list(BBOX), "datetime": f"{start}T00:00:00Z/{end}T23:59:59Z", "limit": 200}
     feats, url = [], STAC
     try:
         while True:
@@ -203,7 +212,7 @@ def _search(start: str, end: str) -> list[dict]:
             url, body = nxt["href"], {**body, **nxt["body"]}
     except requests.RequestException as e:
         if cache.exists():
-            print(f"  STAC search failed ({e}); using the last search", flush=True)
+            log.warning("  STAC search failed (%s); using the last search", type(e).__name__)
             return json.loads(cache.read_text())
         raise
     site = box(*BBOX)
@@ -212,7 +221,10 @@ def _search(start: str, end: str) -> list[dict]:
         a, p = f["assets"], f["properties"]
         if not all(k in a for k in ("scl", "red", "green")):
             continue
-        rb = lambda k: (a[k].get("raster:bands") or [{}])[0]  # noqa: E731
+
+        def rb(k: str, a: dict = a) -> dict:
+            return (a[k].get("raster:bands") or [{}])[0]
+
         items.append(
             {
                 "id": f["id"],
@@ -228,8 +240,7 @@ def _search(start: str, end: str) -> list[dict]:
                 "offset": {k: rb(k).get("offset", 0.0) for k in ("red", "green")},
             }
         )
-    OUT.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(items))
+    write_json(cache, items)
     return items
 
 
@@ -334,7 +345,8 @@ def _scan_one(date: str, scene: list[dict], usually_wet: np.ndarray, known: dict
     if share < MIN_CLEAR:
         return date, rec, None
     red, green = (_encode(b) for b in _bands(scene, src))
-    np.savez_compressed(npz, items=np.array(ids), clearShare=share, scl=scl, red=red, green=green)
+    with atomic_path(npz) as tmp, tmp.open("wb") as f:
+        np.savez_compressed(f, items=np.array(ids), clearShare=share, scl=scl, red=red, green=green)
     return date, rec, (scl, _decode(red), _decode(green))  # the cached precision, so a re-run gives the same numbers
 
 
@@ -351,7 +363,7 @@ def run() -> dict:
         by_date.setdefault(it["date"], []).append(it)
     scenes = {d: _scene(v) for d, v in sorted(by_date.items())}
     scenes = {d: s for d, s in scenes.items() if s}
-    print(f"{len(items)} Sentinel-2 items, {len(scenes)} dates from {start} to {end}", flush=True)
+    log.info("%d Sentinel-2 items, %d dates from %s to %s", len(items), len(scenes), start, end)
 
     occ = _usually_wet_source()
     usually_wet = occ >= USUALLY_WET
@@ -361,12 +373,13 @@ def run() -> dict:
     png_dir = WEB_DATA / "turbidity"
     png_dir.mkdir(parents=True, exist_ok=True)
     rows = []
+    refuge = inside()
 
     def work(d):
         try:
             return _scan_one(d, scenes[d], usually_wet, known)
-        except Exception as e:  # one bad read should not stop the run
-            print(f"  {d}: skipped ({type(e).__name__}: {e})", flush=True)
+        except (*SKIPPABLE_ERRORS, WindowError) as e:  # one unreadable date should not stop the run; a bug still does
+            record_failure(f"Sentinel-2 {d}", e)
             return d, None, None
 
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -379,14 +392,14 @@ def run() -> dict:
             scl, red, green = grids
             idx = ndti(red, green)
             water = water_cells(scl, occ)
-            s = summarize(idx, water & INSIDE)
+            s = summarize(idx, water & refuge)
             if s is None or s["waterPixels"] < MIN_WATER:
-                print(f"  {d}: {rec['clearShare']:.0%} of the lagoon seen, but only {0 if s is None else s['waterPixels']} water cells; dropped", flush=True)
+                log.info("  %s: %.0f%% of the lagoon seen, but only %d water cells; dropped", d, rec["clearShare"] * 100, 0 if s is None else s["waterPixels"])
                 continue
             rows.append({"date": d, **s, "clearShare": round(rec["clearShare"], 3)})
-            Image.fromarray(colorize(idx, water), "RGBA").save(png_dir / f"{d}.png", optimize=True)
-            print(f"  {d}: {rec['clearShare']:.0%} of the lagoon seen, {s['waterPixels']} water cells, NDTI {s['ndti']:+.3f}", flush=True)
-    scan_path.write_text(json.dumps(known, indent=0))
+            save_png(Image.fromarray(colorize(idx, water), "RGBA"), png_dir / f"{d}.png")
+            log.info("  %s: %.0f%% of the lagoon seen, %d water cells, NDTI %+.3f", d, rec["clearShare"] * 100, s["waterPixels"], s["ndti"])
+    write_json(scan_path, known, indent=0)
 
     rows.sort(key=lambda r: r["date"])
     keep = {r["date"] for r in rows}
@@ -410,12 +423,12 @@ def run() -> dict:
             "(JRC 1984-2021 occurrence >= 50%) is free of cloud and shadow. Higher means cloudier water."
         ),
         "rule": "much-higher: median above the site's clear-day p90; higher: above p75; otherwise usual.",
-        "ramp": {"min": RAMP_MIN, "max": RAMP_MAX, "stops": [[s, "#%02x%02x%02x" % c] for s, c in RAMP]},
+        "ramp": {"min": RAMP_MIN, "max": RAMP_MAX, "stops": [[s, "#{:02x}{:02x}{:02x}".format(*c)] for s, c in RAMP]},
         "baseline": base,
         "dates": rows,
         "latest": rows[-1] if rows else None,
     }
-    (WEB_DATA / "turbidity.json").write_text(json.dumps(out, indent=1))
+    write_json(WEB_DATA / "turbidity.json", out, indent=1)
     return {
         "datesSearched": len(scenes),
         "clearDates": len(rows),

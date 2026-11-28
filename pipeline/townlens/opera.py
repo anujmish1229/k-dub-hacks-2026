@@ -3,8 +3,12 @@
 WTR layer values: 0 not water, 1 open water, 2 partial surface water, 250+ masked or no data.
 Caño Negro spans two tiles (16PGS, 16PGT), so each date is a mosaic of both.
 """
+
+from __future__ import annotations
+
 import datetime as dt
 import json
+import logging
 from collections import defaultdict
 
 import numpy as np
@@ -12,7 +16,11 @@ from rasterio.errors import WindowError
 
 from .config import CACHE, OPERA_DSWX_S1
 from .earthdata import open_granule
-from .grid import COLS, INSIDE, ROWS, ha, read_cog_window
+from .grid import COLS, ROWS, ha, inside, read_cog_window
+from .net import SKIPPABLE_ERRORS, record_failure, with_retry
+from .output import atomic_path, write_json
+
+log = logging.getLogger(__name__)
 
 WATER, NOT_WATER, NODATA = 1, 0, 255
 
@@ -24,21 +32,27 @@ def _discover() -> list[dict]:
 def water_on(date: str) -> np.ndarray:
     """Mosaic of OPERA water for one acquisition date on our grid: 1 water, 0 not water, 255 unknown.
 
-    Cached in cache/opera/<date>.npy: the normal, the pass checks and the time machine read the same dates."""
+    Cached in cache/opera/<date>.npy: the normal, the pass checks and the time machine read the same dates.
+    Network errors are retried here; anything still failing propagates to the caller."""
     cached = CACHE / "opera" / f"{date}.npy"
     if cached.exists():
         return np.load(cached)
-    out = _mosaic(date)
-    cached.parent.mkdir(parents=True, exist_ok=True)
-    np.save(cached, out)
+    out = with_retry(lambda: _mosaic(date), f"OPERA {date}")
+    with atomic_path(cached) as tmp, tmp.open("wb") as f:
+        np.save(f, out)
     return out
+
+
+def _read_tile(granule_id: str) -> np.ndarray:
+    with open_granule(OPERA_DSWX_S1, granule_id, suffix="_B01_WTR.tif") as fo:
+        return read_cog_window(fo)
 
 
 def _mosaic(date: str) -> np.ndarray:
     out = np.full((ROWS, COLS), NODATA, np.uint8)
     for g in [g for g in _discover() if g["date"] == date]:
         try:
-            wtr = read_cog_window(open_granule(OPERA_DSWX_S1, g["id"], suffix="_B01_WTR.tif"))
+            wtr = _read_tile(g["id"])
         except WindowError:  # a tile CMR lists for the box whose raster does not actually reach it
             continue
         m = np.where(np.isin(wtr, (1, 2)), WATER, np.where(wtr == 0, NOT_WATER, NODATA)).astype(np.uint8)
@@ -50,8 +64,11 @@ def _mosaic(date: str) -> np.ndarray:
 def dates_near(date: str, days: int = 3) -> list[str]:
     """OPERA acquisition dates within `days` of `date`, closest first."""
     d0 = dt.date.fromisoformat(date)
-    gap = lambda d: abs((dt.date.fromisoformat(d) - d0).days)  # noqa: E731
-    return sorted((d for d in {g["date"] for g in _discover()} if gap(d) <= days), key=gap)
+
+    def gap(d: str) -> int:
+        return abs((dt.date.fromisoformat(d) - d0).days)
+
+    return sorted((d for d in {g["date"] for g in _discover()} if gap(d) <= days), key=lambda d: (gap(d), d))
 
 
 def nearest_date(date: str, days: int = 3) -> str | None:
@@ -63,7 +80,8 @@ def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: fl
     """Open-water hectares inside the refuge per month, from OPERA history: p10/median/p90.
 
     `months` limits the work to those calendar months (a drawn area only needs the months of its passes) and
-    merges them into the existing normal.json."""
+    merges them into the existing normal.json. A date that cannot be read is skipped and recorded (run.py then
+    exits non-zero); the rest still count."""
     by_month: dict[int, list[str]] = defaultdict(list)
     for d in sorted({g["date"] for g in _discover()}):
         if int(d[:4]) in years and (months is None or int(d[5:7]) in months):
@@ -75,16 +93,21 @@ def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: fl
     tiles_on: dict[str, set] = defaultdict(set)
     for g in _discover():
         tiles_on[g["date"]].add(g["tile"])
-    for month, dates in by_month.items():
+    refuge = inside()
+    for month, dates in sorted(by_month.items()):
         want = per_month * len(years)
         order = sorted(dates, key=lambda d: (-len(tiles_on[d]), d))
-        values = []
+        values: list[float] = []
         for d in order[: want * 3]:
             if len(values) >= want:
                 break
-            m = water_on(d)
-            seen = (m != NODATA) & INSIDE
-            if seen.sum() < min_coverage * INSIDE.sum():
+            try:
+                m = water_on(d)
+            except SKIPPABLE_ERRORS as e:
+                record_failure(f"OPERA {d} (normal)", e)
+                continue
+            seen = (m != NODATA) & refuge
+            if seen.sum() < min_coverage * refuge.sum():
                 continue  # too much of the refuge masked on this date
             values.append(ha(m == WATER))
         if values:
@@ -94,5 +117,5 @@ def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: fl
                 "highHa": round(float(np.percentile(values, 90))),
                 "dates": len(values),
             }
-    path.write_text(json.dumps(out, indent=1))
+    write_json(path, out, indent=1)
     return out

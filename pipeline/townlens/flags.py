@@ -36,6 +36,7 @@ from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 from .config import BBOX, RES, SITE, URL_BASE, WEB_DATA, WEB_PASSES
+from .output import write_json
 
 MIN_PASSES = 3  # dry passes in a row on one track
 MIN_ZONE_HA = 10
@@ -142,8 +143,8 @@ def find(tracks: dict[int, list[PassMap]], level: np.ndarray, inside: np.ndarray
             union |= z.cells
     lab, n = ndimage.label(union, structure=EIGHT)
     flags = []
-    for i in range(1, n + 1):
-        cells = lab == i
+    for label in range(1, n + 1):
+        cells = lab == label
         members = [z for z in zones if z.kept and (z.cells & cells).any()]
         best = max(members, key=lambda z: (z.passes, z.ha))
         flag = Zone(**{**best.__dict__, "cells": cells, "ha": float(cell_ha[cells].sum())})
@@ -283,14 +284,14 @@ def run(argv: list[str] | None = None) -> dict:
     ap.add_argument("--min-contrast", type=float, default=MIN_CONTRAST)
     a = ap.parse_args(argv or [])
 
-    from .grid import AREA, INSIDE, TRANSFORM
+    from .grid import AREA, TRANSFORM, inside
 
-    tracks, level, rank_maps = load(INSIDE.shape)
+    refuge = inside()
+    tracks, level, rank_maps = load(refuge.shape)
     near_cells = NEAR_M / float(np.sqrt(AREA.mean() * 10_000))
-    zones, flags = find(tracks, level, INSIDE, AREA, near_cells, a.min_contrast)
+    zones, flags = find(tracks, level, refuge, AREA, near_cells, a.min_contrast)
     out = to_json(flags, TRANSFORM, RES)
-    WEB_DATA.mkdir(parents=True, exist_ok=True)
-    (WEB_DATA / "flags.json").write_text(json.dumps(out, indent=1))
+    write_json(WEB_DATA / "flags.json", out, indent=1)
     return {
         "site": SITE.get("slug", SITE.get("name")),
         "passes": {str(t): {"total": len(s), "full": sum(p.full for p in s), "latest": max(p.date for p in s)} for t, s in sorted(tracks.items())},

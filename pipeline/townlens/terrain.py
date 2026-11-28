@@ -5,13 +5,14 @@
   ESA WorldCover 2021 (10 m land cover from Sentinel-1 and Sentinel-2).
 
 If cache/N10W085_FABDEM_V1-2.tif exists (FABDEM: the same DEM with trees and buildings removed,
-extracted from the Bristol archive with `remotezip`), it is used instead, so forests stop looking like hills.
+extracted by hand from the Bristol archive, see README), it is used instead, so forests stop looking like hills.
 
 Writes:
   web/public/data/landcover.png   RGBA land-cover overlay on the pipeline grid
   web/public/data/terrain.json    elevation summary and hectares per land-cover class inside the refuge
 """
-import json
+
+from __future__ import annotations
 
 import numpy as np
 import rasterio
@@ -19,7 +20,9 @@ from PIL import Image
 from rasterio.warp import Resampling
 
 from .config import CACHE, WEB_DATA
-from .grid import AREA, INSIDE, read_cog_window
+from .grid import AREA, dem_valid, inside, read_cog_window
+from .inputs import verify
+from .output import atomic_path, save_png, write_json
 
 DEM_URL = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N10_00_W085_00_DEM/Copernicus_DSM_COG_10_N10_00_W085_00_DEM.tif"
 WC_URL = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N09W087_Map.tif"
@@ -40,6 +43,7 @@ CLASSES = {
 
 def run() -> dict:
     fab = CACHE / "N10W085_FABDEM_V1-2.tif"
+    verify(fab.name)
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
         if fab.exists():
             # ground elevation with trees and buildings removed (FABDEM, Hawker et al. 2022)
@@ -50,27 +54,28 @@ def run() -> dict:
             dem_source = "Copernicus GLO-30 DEM (TanDEM-X, 2011-2015), surface model including tree tops"
         wc = read_cog_window(WC_URL, nodata=0)
 
-    valid = np.isfinite(dem) & (dem > -1000)
-    inside = INSIDE & valid
-    elev = dem[inside]
+    refuge = inside()
+    valid_inside = refuge & dem_valid(dem)
+    elev = dem[valid_inside]
+    if elev.size == 0:
+        raise ValueError("the DEM has no valid cells inside the refuge")
 
-    cover = {}
+    cover: dict[str, dict] = {}
     rgba = np.zeros((*wc.shape, 4), np.uint8)
     for code, (key, es, en, rgb) in CLASSES.items():
         m = wc == code
-        ha = float(((m & INSIDE) * AREA[:, None]).sum())
+        ha = float(((m & refuge) * AREA[:, None]).sum())
         if ha >= 1:
             cover[key] = {"code": code, "es": es, "en": en, "ha": round(ha), "rgb": rgb}
         rgba[m] = (*rgb, 210)
 
-    WEB_DATA.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(rgba, "RGBA").save(WEB_DATA / "landcover.png", optimize=True)
-    CACHE.mkdir(exist_ok=True)
-    np.savez_compressed(CACHE / "terrain_grid.npz", dem=dem, wc=wc)
+    save_png(Image.fromarray(rgba, "RGBA"), WEB_DATA / "landcover.png")
+    with atomic_path(CACHE / "terrain_grid.npz") as tmp, tmp.open("wb") as f:
+        np.savez_compressed(f, dem=dem, wc=wc)
 
     lagoon_floor = None
     if "water" in cover:
-        w = (wc == 80) & inside
+        w = (wc == 80) & valid_inside
         if w.any():
             lagoon_floor = round(float(np.percentile(dem[w], 50)), 1)
 
@@ -87,5 +92,5 @@ def run() -> dict:
         },
         "cover": dict(sorted(cover.items(), key=lambda kv: -kv[1]["ha"])),
     }
-    (WEB_DATA / "terrain.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    write_json(WEB_DATA / "terrain.json", out, indent=1, ensure_ascii=False)
     return out

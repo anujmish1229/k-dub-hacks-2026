@@ -10,6 +10,9 @@ or cropland >= 2% within 1 km. low = otherwise.
 
 Needs `run.py jrc` and `run.py terrain` first. Writes web/public/data/water-risk.geojson and water-risk.json.
 """
+
+from __future__ import annotations
+
 import json
 import math
 
@@ -17,7 +20,9 @@ import numpy as np
 from scipy import ndimage
 
 from .config import CACHE, WEB_DATA
-from .grid import COLS, INSIDE, RES, ROWS, TRANSFORM, read_cog_window
+from .grid import RES, cell_of, dem_valid, inside, lagoon_surface, read_cog_window
+from .inputs import verify
+from .output import write_json
 
 FARM_HIGH, FARM_MED, FARM_RADIUS_M, LOW_M = 0.05, 0.02, 1000, 5.0
 
@@ -36,13 +41,21 @@ def _points() -> list[dict]:
     return pts
 
 
+def elevation_at(dem: np.ndarray, row: int, col: int) -> float | None:
+    """DEM height at a cell, or None where the DEM has no data (NaN or a fill value such as -9999)."""
+    v = dem[row, col]
+    return float(v) if dem_valid(np.asarray(v)) else None
+
+
 def run() -> dict:
+    verify("jrc_occurrence_90W_20N.tif", "osm_homes.json")
     g = np.load(CACHE / "terrain_grid.npz")
     dem, wc = g["dem"], g["wc"]
     occ = read_cog_window(str(CACHE / "jrc_occurrence_90W_20N.tif"), nodata=255)
     occ = np.where(occ == 255, 0, occ)
 
-    lagoon = float(np.median(dem[(wc == 80) & np.isfinite(dem)]))
+    lagoon = lagoon_surface(dem, wc)
+    refuge = inside()
     crop = wc == 40
     m_per_px = RES * 111_320 * math.cos(math.radians(10.88))  # ~22 m
     rad = int(FARM_RADIUS_M / m_per_px)
@@ -54,12 +67,12 @@ def run() -> dict:
 
     feats, counts = [], {"high": 0, "medium": 0, "low": 0}
     for p in _points():
-        col = int((p["lon"] - TRANSFORM.c) / RES)
-        row = int((TRANSFORM.f - p["lat"]) / RES)
-        if not (0 <= row < ROWS and 0 <= col < COLS):
+        cell = cell_of(p["lon"], p["lat"])
+        if cell is None:
             continue
+        row, col = cell
         flood = bool(ever_wet[row, col])
-        elev = float(dem[row, col]) if np.isfinite(dem[row, col]) else None
+        elev = elevation_at(dem, row, col)
         low = elev is not None and elev - lagoon <= LOW_M
         farm = float(crop_share[row, col])
         risk = "high" if flood or farm >= FARM_HIGH else "medium" if low or farm >= FARM_MED else "low"
@@ -76,11 +89,11 @@ def run() -> dict:
                     "lowLying": bool(low),
                     "aboveLagoonM": round(elev - lagoon, 1) if elev is not None else None,
                     "farmSharePct": round(farm * 100, 1),
-                    "inRefuge": bool(INSIDE[row, col]),
+                    "inRefuge": bool(refuge[row, col]),
                 },
             }
         )
-    (WEB_DATA / "water-risk.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")))
+    write_json(WEB_DATA / "water-risk.geojson", {"type": "FeatureCollection", "features": feats}, separators=(",", ":"))
     summary = {
         "places": len(feats),
         "counts": counts,
@@ -88,5 +101,5 @@ def run() -> dict:
         "rules": {"farmHighPct": FARM_HIGH * 100, "farmMediumPct": FARM_MED * 100, "farmRadiusM": FARM_RADIUS_M, "lowLyingM": LOW_M},
         "sources": ["OpenStreetMap buildings and settlements", "JRC Global Surface Water 1984-2021", "Copernicus GLO-30 DEM", "ESA WorldCover 2021"],
     }
-    (WEB_DATA / "water-risk.json").write_text(json.dumps(summary, indent=1))
+    write_json(WEB_DATA / "water-risk.json", summary, indent=1)
     return summary
