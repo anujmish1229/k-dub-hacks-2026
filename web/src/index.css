@@ -204,3 +204,34 @@
     display: none !important;
   }
 }
+
+/* sliders in the hairline world: thin track, square bone thumb */
+.tl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+}
+.tl-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--border-strong);
+}
+.tl-range::-moz-range-track {
+  height: 1px;
+  background: var(--border-strong);
+}
+.tl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 16px;
+  margin-top: -8px;
+  background: var(--foreground);
+  border: 1px solid #000;
+}
+.tl-range::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  border-radius: 0;
+  background: var(--foreground);
+  border: 1px solid #000;
+}

@@ -2,10 +2,10 @@
  "places": 261,
  "counts": {
   "high": 6,
-  "medium": 3,
-  "low": 252
+  "medium": 15,
+  "low": 240
  },
- "lagoonSurfaceM": 34.8,
+ "lagoonSurfaceM": 35.1,
  "rules": {
   "farmHighPct": 5.0,
   "farmMediumPct": 2.0,

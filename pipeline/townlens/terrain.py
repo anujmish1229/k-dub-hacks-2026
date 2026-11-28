@@ -4,6 +4,9 @@
   measures the canopy top, and over water it shows the water surface, not the bottom.
   ESA WorldCover 2021 (10 m land cover from Sentinel-1 and Sentinel-2).
 
+If cache/N10W085_FABDEM_V1-2.tif exists (FABDEM: the same DEM with trees and buildings removed,
+extracted from the Bristol archive with `remotezip`), it is used instead, so forests stop looking like hills.
+
 Writes:
   web/public/data/landcover.png   RGBA land-cover overlay on the pipeline grid
   web/public/data/terrain.json    elevation summary and hectares per land-cover class inside the refuge
@@ -36,8 +39,15 @@ CLASSES = {
 
 
 def run() -> dict:
+    fab = CACHE / "N10W085_FABDEM_V1-2.tif"
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
-        dem = read_cog_window(DEM_URL, nodata=-32767, resampling=Resampling.bilinear, dtype=np.float32)
+        if fab.exists():
+            # ground elevation with trees and buildings removed (FABDEM, Hawker et al. 2022)
+            dem = read_cog_window(str(fab), nodata=-9999, resampling=Resampling.bilinear, dtype=np.float32)
+            dem_source = "FABDEM v1.2 (Copernicus GLO-30 with forests and buildings removed), CC BY-NC-SA 4.0"
+        else:
+            dem = read_cog_window(DEM_URL, nodata=-32767, resampling=Resampling.bilinear, dtype=np.float32)
+            dem_source = "Copernicus GLO-30 DEM (TanDEM-X, 2011-2015), surface model including tree tops"
         wc = read_cog_window(WC_URL, nodata=0)
 
     valid = np.isfinite(dem) & (dem > -1000)
@@ -66,7 +76,7 @@ def run() -> dict:
 
     out = {
         "sources": {
-            "dem": "Copernicus GLO-30 DEM (TanDEM-X, 2011-2015), surface model",
+            "dem": dem_source,
             "landcover": "ESA WorldCover 2021 v200 (10 m)",
         },
         "elevation": {

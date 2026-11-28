@@ -1,13 +1,13 @@
 {
  "sources": {
-  "dem": "Copernicus GLO-30 DEM (TanDEM-X, 2011-2015), surface model",
+  "dem": "FABDEM v1.2 (Copernicus GLO-30 with forests and buildings removed), CC BY-NC-SA 4.0",
   "landcover": "ESA WorldCover 2021 v200 (10 m)"
  },
  "elevation": {
-  "minM": 34.1,
-  "medianM": 40.2,
-  "maxM": 59.2,
-  "openWaterSurfaceM": 34.7
+  "minM": 34.2,
+  "medianM": 39.3,
+  "maxM": 56.3,
+  "openWaterSurfaceM": 35.0
  },
  "cover": {
   "tree": {

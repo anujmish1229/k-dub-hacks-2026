@@ -113,7 +113,7 @@ const dict = {
     es: "Ningún satélite ve el fondo bajo el agua. Las zonas con agua más años suelen ser las más bajas, y en la época seca la laguna deja ver gran parte de su fondo.",
     en: "No satellite sees the ground under the water. Areas wet for more years are usually the lowest, and in the dry season the lagoon exposes much of its floor.",
   },
-  terrainHint: { es: "Arrastre con clic derecho o dos dedos para girar.", en: "Right-drag or two-finger drag to tilt and turn." },
+  terrainHint: { es: "Arrastre para girar el modelo. Rueda o pellizco para acercar.", en: "Drag to orbit the model. Scroll or pinch to zoom." },
   toolDrink: { es: "Agua potable", en: "Drinking water" },
   riskHigh: { es: "Riesgo alto para el agua de beber", en: "High drinking-water risk" },
   riskMedium: { es: "Riesgo medio para el agua de beber", en: "Medium drinking-water risk" },

@@ -3,7 +3,8 @@ import { Activity, Bell, Map as MapIcon, MessageSquarePlus } from "lucide-react"
 import { LensMap, type MapMode } from "./map/LensMap";
 import { Acta } from "./components/Acta";
 import { PassStrip } from "./components/PassStrip";
-import { TerrainPanel } from "./components/TerrainPanel";
+import { Terrain3D, type ModelStats, type ProfilePoint, type Slice } from "./model/Terrain3D";
+import { ModelPanel } from "./model/ModelPanel";
 import { DrinkPanel } from "./components/DrinkPanel";
 import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
 import { figures, passes } from "./data";
@@ -70,6 +71,40 @@ export default function App() {
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(new Set());
   const [tab, setTab] = useState<Tab>("status");
+  // 3D model
+  const [exaggeration, setExaggeration] = useState(18);
+  const [waterOpacity, setWaterOpacity] = useState(0.45);
+  const [waterDelta, setWaterDelta] = useState(0);
+  const [slice, setSlice] = useState<Slice>({ on: true, pos: 0.42, angle: 90 });
+  const [profile, setProfile] = useState<{ pts: ProfilePoint[]; km: number }>({ pts: [], km: 0 });
+  const [modelStats, setModelStats] = useState<ModelStats | null>(null);
+  const model3d = (
+    <Terrain3D
+      exaggeration={exaggeration}
+      waterOpacity={waterOpacity}
+      waterDelta={waterDelta}
+      slice={slice}
+      onProfile={(pts, km) => setProfile({ pts, km })}
+      onStats={setModelStats}
+    />
+  );
+  const modelPanel = (compact?: boolean) => (
+    <ModelPanel
+      lang={lang}
+      exaggeration={exaggeration}
+      setExaggeration={setExaggeration}
+      waterOpacity={waterOpacity}
+      setWaterOpacity={setWaterOpacity}
+      waterDelta={waterDelta}
+      setWaterDelta={setWaterDelta}
+      slice={slice}
+      setSlice={setSlice}
+      profile={profile.pts}
+      profileKm={profile.km}
+      stats={modelStats}
+      compact={compact}
+    />
+  );
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -92,7 +127,7 @@ export default function App() {
     if (id && narrow) setTab("map");
   };
 
-  const mode: MapMode = view === "lens" ? "result" : view;
+  const mode: MapMode = view === "lens" ? "result" : view === "terrain" ? "history" : view;
   const lensOn = view === "lens";
   const viewItems = useMemo(
     () => [
@@ -111,7 +146,7 @@ export default function App() {
 
   /* ---------------- phone ---------------- */
   if (narrow) {
-    const mapTall = tab === "map";
+    const mapTall = tab === "map" && view !== "terrain";
     return (
       <div className="flex h-dvh flex-col bg-black">
         <header className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-[max(12px,env(safe-area-inset-top))]">
@@ -120,14 +155,15 @@ export default function App() {
         </header>
         <div className={`relative shrink-0 border-y border-border transition-[height] duration-500 [transition-timing-function:var(--ease-out-expo)] ${mapTall ? "flex-1" : "h-[38dvh]"}`}>
           <LensMap lang={lang} mode={mode} lensOn={lensOn} focusFlag={focusFlag} onFocusFlag={setFocusFlag} overlay={figures(pass).overlay} />
-          {mapTall && (
+          {view === "terrain" && tab === "map" && <div className="absolute inset-0">{model3d}</div>}
+          {tab === "map" && (
             <div className="absolute bottom-3 left-3">
               <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
             </div>
           )}
           <p className="pointer-events-none absolute left-3 top-3 border border-border bg-panel px-2 py-0.5 text-[13px] italic text-muted-foreground">{t(lang, "footnote")}</p>
         </div>
-        {!mapTall && (
+        {!mapTall && !(tab === "map" && view !== "terrain") && (
           <main className="min-h-0 flex-1 overflow-y-auto">
             {tab === "status" && (
               <>
@@ -157,6 +193,7 @@ export default function App() {
                 </div>
               </>
             )}
+            {tab === "map" && view === "terrain" && modelPanel(true)}
             {tab === "report" && <ReportForm lang={lang} />}
             {tab === "alerts" && <AlertsPanel lang={lang} />}
           </main>
@@ -201,6 +238,8 @@ export default function App() {
         />
       </div>
 
+      {view === "terrain" && <div className="absolute inset-0">{model3d}</div>}
+
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-6">
         <div className="pointer-events-auto w-[340px] border border-border bg-panel px-4 py-3">
           <Mark lang={lang} />
@@ -220,7 +259,7 @@ export default function App() {
         {tool === "residents" && <ResidentsPanel lang={lang} pass={pass} onClose={() => setTool(null)} />}
         {tool === "drink" && <DrinkPanel lang={lang} onClose={() => openTool("drink")} />}
         {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} />}
-        {!tool && view === "terrain" && <TerrainPanel lang={lang} />}
+        {!tool && view === "terrain" && modelPanel()}
         {!tool && view !== "terrain" && (
           <div className="w-[300px]">
             <PassStrip lang={lang} selected={pass} onSelect={setPass} />
