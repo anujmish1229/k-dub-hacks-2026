@@ -1,6 +1,5 @@
 import passesJson from "./passes.json";
 import { isFlagship } from "../lib/site";
-import { ZONE_COLORS, zoneColor } from "../lib/palette";
 
 export type Pass = {
   id: string;
@@ -114,14 +113,16 @@ export function setDetectedFlags(list: DetectedFlag[]) {
     features: list.map(({ ring, ...p }) => ({ type: "Feature", properties: { id: p.id, hectares: p.hectares, firstSeen: p.firstSeen, passesDry: p.passesDry, centroid: p.centroid }, geometry: { type: "Polygon", coordinates: [ring] } })),
   };
 }
-/** true while the flagship still shows the hand-placed examples (no detector output yet): label them "Example" */
-export const flagsAreExamples = () => !detected && isFlagship();
-/** The current site's possible-drainage flags: the detector's when it has run here, else the flagship's labelled
- *  examples, else none. */
+/** true while the flagship shows the hand-placed examples: label them "Example, not a real finding" */
+export const flagsAreExamples = () => !detected?.features.length && isFlagship();
+/** the detector ran here and found nothing real (the examples then still show how a flag looks, labelled) */
+export const detectorFoundNone = () => !!detected && detected.features.length === 0;
+/** The current site's possible-drainage flags: the detector's when it found any, else (at the flagship) the two
+ *  labelled examples, PD-01 and PD-02, with their fix plans, as the panel showed them before the detector, else none. */
 export const siteFlags = (): GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> => {
-  const fc = detected ?? (isFlagship() ? sampleFlags : { type: "FeatureCollection" as const, features: [] });
-  // each flag in its own colour, like the other numbered zones
-  return { ...fc, features: fc.features.map((f, k) => ({ ...f, properties: { ...f.properties, color: zoneColor(k), pattern: k < ZONE_COLORS.length ? `hatch-z${k}` : "hatch-dry" } })) };
+  const fc = detected?.features.length ? detected : isFlagship() ? sampleFlags : { type: "FeatureCollection" as const, features: [] };
+  // drainage stays in its own ochre hatch
+  return { ...fc, features: fc.features.map((f) => ({ ...f, properties: { ...f.properties, color: "#d29a4e", pattern: "hatch-dry" } })) };
 };
 /** whether the detector has run for this site (so "0 flags" is a finding, not a gap) */
 export const flagsChecked = () => !!detected || isFlagship();

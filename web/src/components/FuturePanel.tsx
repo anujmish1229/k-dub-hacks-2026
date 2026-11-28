@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pause, Play, X } from "lucide-react";
 import { hatchStyle } from "../lib/palette";
+import { meansFuture } from "../lib/meaning";
+import { ForResidents } from "./ForResidents";
 import { loadGrids, type Ring } from "../lib/area";
 import { ringCells } from "../lib/fix";
 import { project, type Conditions, type Projection } from "../lib/future";
@@ -11,14 +13,16 @@ import { fillRing } from "../lib/risk";
 import { site } from "../lib/site";
 import type { Lang } from "../i18n";
 
-export type FutureLayer = { image: string | null; water: string | null; lines: GeoJSON.FeatureCollection; active: boolean } | null;
+export type FutureLayer = {
+  /** every month's water image, for the 3D model to get ready before playback (only while playing in 3D) */
+  preload?: string[]; image: string | null; water: string | null; lines: GeoJSON.FeatureCollection; active: boolean } | null;
 export const DEFAULT_CONDITIONS: Conditions = { weather: "usual", trend: "fades", use: "same" };
 export const DEFAULT_HORIZON = 12;
 
 const monthLabel = (lang: Lang, ym: string, style: "long" | "short" = "short") =>
   new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 15).toLocaleDateString(lang === "es" ? "es-CR" : "en-US", { month: style, year: "numeric" });
 
-function Seg<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+export function Seg<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
     <div role="radiogroup" aria-label={label} className="grid border border-border" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
       {items.map((it) => (
@@ -116,6 +120,26 @@ export function FuturePanel({
     return () => window.clearTimeout(id);
   }, [playing, k, stepMs, stopAt]);
 
+  // playing in 3D: draw every month's water ahead (a few per frame, so the page stays responsive) and hand the list to
+  // the 3D model, which prepares each one's shoreline morph before playback reaches it
+  const [preload, setPreload] = useState<string[] | undefined>(undefined);
+  useEffect(() => {
+    setPreload(undefined);
+    if (!proj || playOn !== "3d") return;
+    let live = true, k = 0;
+    const urls: string[] = [];
+    const step = () => {
+      if (!live) return;
+      for (const end = Math.min(horizon, k + 2); k <= end; k++) urls.push(proj.image(k).water);
+      if (k <= horizon) window.setTimeout(step, 16);
+      else setPreload(urls);
+    };
+    step();
+    return () => {
+      live = false;
+    };
+  }, [proj, playOn, horizon]);
+
   // what the map shows: this month's projected water and trouble, the zones' labels, and the picked zone framed
   const layer = useMemo<FutureLayer>(() => {
     if (!proj) return null;
@@ -137,8 +161,8 @@ export function FuturePanel({
       const [w, s, e, n] = [w0 - px, s0 - py, e0 + px, n0 + py];
       f.push({ type: "Feature", properties: { kind: "focus" }, geometry: { type: "Point", coordinates: [w, s] } }, { type: "Feature", properties: { kind: "focus" }, geometry: { type: "Point", coordinates: [e, n] } });
     }
-    return { image: img.url, water: img.water, lines: { type: "FeatureCollection", features: f }, active };
-  }, [proj, k, zone, lang, active]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { image: img.url, water: img.water, lines: { type: "FeatureCollection", features: f }, active, preload };
+  }, [proj, k, zone, lang, active, preload]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => onLayer(layer), [layer]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const n0 = (v: number) => Math.round(v).toLocaleString(es ? "es-CR" : "en-US");
@@ -332,6 +356,14 @@ export function FuturePanel({
               </p>
             )}
             {chart}
+            {(() => {
+              const m = meansFuture(lang, proj);
+              return m ? (
+                <ForResidents lang={lang} className="mt-2.5">
+                  {m}
+                </ForResidents>
+              ) : null;
+            })()}
             <div className="mt-2 flex items-center gap-2">
               <button
                 onClick={() => {

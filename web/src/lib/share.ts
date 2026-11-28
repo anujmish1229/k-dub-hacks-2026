@@ -6,6 +6,8 @@ import { sitePath } from "./site";
 export type Shared = {
   pass?: string;
   view?: string;
+  /** "sat": the colour satellite base */
+  base?: string;
   tool?: string;
   A?: LonLat[];
   B?: LonLat[];
@@ -40,6 +42,7 @@ export function shareUrl(s: Shared): string {
   const q = new URLSearchParams();
   if (s.pass) q.set("p", s.pass);
   if (s.view) q.set("v", s.view);
+  if (s.base) q.set("bm", s.base);
   if (s.tool) q.set("t", s.tool);
   if (s.A) q.set("a", line(thin(s.A)));
   if (s.B) q.set("b", line(thin(s.B)));
@@ -63,8 +66,9 @@ export function readShared(): Shared {
   };
   return {
     pass: q.get("p") ?? undefined,
-    view: one("v", ["lens", "result", "history", "terrain", "drink"] as const), // old "radar" links open the lens view
-    tool: one("t", ["drain", "how", "residents", "drink", "area", "sim", "time", "risk", "future"] as const),
+    view: one("v", ["lens", "result", "history", "relief", "terrain", "drink"] as const), // old "radar" links open the lens view
+    base: one("bm", ["sat"] as const),
+    tool: one("t", ["drain", "how", "residents", "drink", "area", "sim", "time", "risk", "future", "trip"] as const),
     A: parseLine(q.get("a")),
     B: parseLine(q.get("b")),
     simMode: one("sm", ["flow", "canal"] as const),

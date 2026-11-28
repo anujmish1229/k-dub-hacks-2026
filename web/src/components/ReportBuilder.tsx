@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { indicator661, plain } from "../lib/plain";
+import { means661, meansDrainage, meansPass, meansRisk, meansTurbidity, residentsText } from "../lib/meaning";
 import { clearDayFor, loadTurbidity, type Turbidity } from "../lib/turbidity";
 import { figures, flagsAreExamples, passCode, passes, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
 import { steps } from "../data/steps";
@@ -218,6 +219,14 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
   const n0 = (v: number) => fmtNum(lang, Math.round(v));
   const n1 = (v: number) => v.toLocaleString(es ? "es-CR" : "en-US", { maximumFractionDigits: 1 });
   const signed = (v: number) => (v > 0 ? `+${n0(v)}` : v < 0 ? `−${n0(Math.abs(v))}` : "0");
+  // what a section means for the people who live there, printed under it
+  const Means = ({ children }: { children: ReactNode }) => (
+    <p className="mt-2 break-inside-avoid border-l-2 border-[#111] pl-3 text-[14.5px] leading-snug">
+      <span className="font-mono text-[11px] uppercase tracking-wide">{L("What it means for residents", "Qué significa para los vecinos")}</span>
+      <br />
+      {children}
+    </p>
+  );
   const H2 = ({ children }: { children: ReactNode }) => <h2 className="mt-7 break-after-avoid text-[22px] italic">{children}</h2>;
   const MapFig = ({ id, caption }: { id: string; caption: string }) => (
     <figure className="mt-2 break-inside-avoid">
@@ -240,17 +249,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
     if (p.outlet) parts.push(L(`${r?.plausible ? "2" : "1"}. Plug or weir where it drains out (${p.outlet.at[1].toFixed(4)}, ${p.outlet.at[0].toFixed(4)}).`, `${r?.plausible ? "2" : "1"}. Tapón o presa vertedora donde sale el agua (${p.outlet.at[1].toFixed(4)}, ${p.outlet.at[0].toFixed(4)}).`));
     return parts.join(" ");
   };
-  const residents = (() => {
-    const d = prev ? totalHa(pass) - totalHa(prev) : null;
-    const vs =
-      f.compareHa < f.normalLowHa
-        ? L(`has ${Math.abs(pct)}% less open water than normal for this time of year`, `tiene ${Math.abs(pct)} % menos agua abierta de lo normal para esta época`)
-        : f.compareHa > f.normalHighHa
-          ? L(`has ${Math.abs(pct)}% more open water than normal for this time of year`, `tiene ${Math.abs(pct)} % más agua abierta de lo normal para esta época`)
-          : L("has a normal amount of water for this time of year", "tiene una cantidad normal de agua para esta época");
-    const since = d ? L(` Since the previous pass it ${d > 0 ? "gained" : "lost"} about ${n0(Math.abs(d))} ha of water.`, ` Desde la pasada anterior ${d > 0 ? "ganó" : "perdió"} unas ${n0(Math.abs(d))} ha de agua.`) : "";
-    return `${L("The wetland", "El humedal")} ${vs}.${since}`;
-  })();
+  const residents = residentsText(lang, pass, data?.hist ?? null, said.sentence, said.trend, flagsAreExamples() ? 0 : (data?.drains.length ?? 0));
 
   const paper = (
     <article className="mx-auto max-w-[780px] bg-[#fbfaf7] px-12 py-12 text-[#111] print:max-w-none print:p-0">
@@ -286,6 +285,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
           <p className="text-[21px] italic leading-snug">{said.sentence}</p>
           {said.trend && <p className="text-[17px] italic">{said.trend}</p>}
           {!es && isFlagship() && <p className="mt-1 text-[14px] italic text-[#444]">“{plain("es", pass).sentence}{plain("es", pass).trend ? ` ${plain("es", pass).trend}` : ""}”</p>}
+          <Means>{meansPass(lang, pass, data?.hist ?? null)}</Means>
         </section>
       )}
 
@@ -304,6 +304,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
               `Extensión del agua contra la línea base de ${ind.baseMonth.slice(0, 4)}: ${n0(ind.nowHa)} ha de agua abierta en esta pasada, ${n0(ind.baseHa)} ha en el mismo mes de ${ind.baseMonth.slice(0, 4)} (NASA OPERA, el primer año de mapas mensuales).`,
             )}
           </p>
+          <Means>{means661(lang, ind)}</Means>
         </section>
       )}
 
@@ -419,7 +420,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
       {on("risk") && data && (
         <>
           <H2>{L("At risk, and what could be done", "En riesgo, y qué se puede hacer")}</H2>
-          <MapFig id="risk" caption={L("Ochre: wetland losing its water. Green: crops far from water. Red and amber: homes at drinking-water risk. Numbered labels are the steps of each plan; arrows show which way the water goes.", "Ocre: humedal que pierde su agua. Verde: cultivos lejos del agua. Rojo y ámbar: casas con riesgo para el agua potable. Las etiquetas numeradas son los pasos de cada plan; las flechas muestran hacia dónde va el agua.")} />
+          <MapFig id="risk" caption={L("Each place losing its water in its own colour (D1, D2…). Green: crops far from water. Red and amber: homes at drinking-water risk. Numbered labels are the steps of each plan; arrows show which way the water goes.", "Cada lugar que pierde su agua en su propio color (D1, D2…). Verde: cultivos lejos del agua. Rojo y ámbar: casas con riesgo para el agua potable. Las etiquetas numeradas son los pasos de cada plan; las flechas muestran hacia dónde va el agua.")} />
           <ul className="mt-3 space-y-2 text-[15px]">
             {data.hs.drying.map((z) => (
               <li key={z.id}>
@@ -445,6 +446,8 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
               );
             })}
           </ul>
+          {data.hs.drying.length > 0 && <Means>{meansRisk(lang, "drying")}</Means>}
+          {data.hs.farms.length > 0 && <Means>{meansRisk(lang, "farm")}</Means>}
         </>
       )}
 
@@ -461,6 +464,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
               </li>
             ))}
           </ul>
+          {!flagsAreExamples() && <Means>{meansDrainage(lang, data.drains.length)}</Means>}
         </>
       )}
 
@@ -478,6 +482,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
             <p className="mt-1 text-[14px] italic">
               {L("Sentinel-2 optical images, cloud-free days only. Not a chemical test: rain-borne sediment, algae or a shallow bottom raise it too. It names no one.", "Imágenes ópticas de Sentinel-2, solo días sin nubes. No es un análisis químico: la lluvia, las algas o el fondo poco profundo también la suben. No señala a nadie.")}
             </p>
+            <Means>{meansTurbidity(lang, day.level)}</Means>
           </>
         );
       })()}
@@ -491,6 +496,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
               .map((r) => `${data.g.risk.filter((x) => x.risk === r).length} ${r === "high" ? L("high", "alto") : r === "medium" ? L("medium", "medio") : L("low", "bajo")}`)
               .join(" · ")}
           </p>
+          <Means>{meansRisk(lang, "homes")}</Means>
         </>
       )}
 

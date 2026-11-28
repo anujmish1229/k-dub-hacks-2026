@@ -2,6 +2,8 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { CARRY, type MonthNormal, type Outlook } from "../lib/frames";
 import type { Lang } from "../i18n";
 import { isFlagship } from "../lib/site";
+import { meansTime } from "../lib/meaning";
+import { ForResidents } from "./ForResidents";
 
 export type TimeSource = "months" | "passes";
 export type TimeShow = "water" | "change" | "often";
@@ -318,6 +320,11 @@ export function TimePanel(p: Props) {
             </div>
           )}
         </>
+      )}
+      {months && (
+        <ForResidents lang={lang} className="mx-5 my-2.5">
+          {meansTime(lang)}
+        </ForResidents>
       )}
       <p className="border-t border-border px-5 py-2.5 font-mono text-[11px] text-faint">{months ? "NASA OPERA DSWx-S1 (Sentinel-1)" : "NISAR L2 GCOV, NASA ASF DAAC"}</p>
     </section>

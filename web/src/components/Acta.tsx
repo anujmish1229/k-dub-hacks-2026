@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { loadHistory, type History } from "../lib/frames";
 import { indicator661, plain } from "../lib/plain";
+import { meansPass } from "../lib/meaning";
+import { ForResidents } from "./ForResidents";
 import { clearDayFor, loadTurbidity, TURB_COLOR, type Turbidity } from "../lib/turbidity";
 import { figures, flagsAreExamples, flagsChecked, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
 import { siteSummary } from "../lib/site";
@@ -97,6 +99,9 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
         <p className="mt-2 text-[18px] leading-snug">{said.sentence}</p>
         {said.trend && <p className={`text-[15.5px] italic leading-snug ${said.trendDir === "down" ? "text-dry" : said.trendDir === "up" ? "text-water-ink" : "text-muted-foreground"}`}>{said.trend}</p>}
         <span className="sr-only">{verdict}</span>
+        <ForResidents lang={lang} className="mt-2.5">
+          {meansPass(lang, pass, hist)}
+        </ForResidents>
       </div>
 
       <div className="mt-3 border-t border-border px-5 py-2">

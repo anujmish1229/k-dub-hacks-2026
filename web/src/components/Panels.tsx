@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import { aiAsk, aiSummary, numbersFor } from "../lib/ai";
 import { Bell, Droplets, Flame, Shovel, Sun, TriangleAlert, X } from "lucide-react";
 import { steps } from "../data/steps";
-import { figures, flagsAreExamples, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
+import { detectorFoundNone, figures, flagsAreExamples, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
-import { monthWord } from "../lib/plain";
+import { monthWord, plain } from "../lib/plain";
+import { meansDrainage, meansTurbidity, residentsText } from "../lib/meaning";
+import { loadHistory, type History } from "../lib/frames";
+import { ForResidents } from "./ForResidents";
 import { hatchStyle } from "../lib/palette";
 import { clearDayFor, loadTurbidity, TURB_COLOR, type Turbidity, type TurbidityDate, type TurbidityLevel } from "../lib/turbidity";
 import { areaStats, loadGrids, type AreaStats, type Ring } from "../lib/area";
@@ -95,8 +98,14 @@ export function HowPanel({
 /* ---------- Para residentes ---------- */
 
 export function ResidentsPanel({ lang, pass, onClose }: { lang: Lang; pass: Pass; onClose?: () => void }) {
-  const pct = Math.abs(pctVsNormal(pass));
-  const template = t(lang, "residentsBody").replace("{pct}", String(pct));
+  // without AI: the app's sentence, what it means, drainage and wells, all from this pass's figures
+  const [hist, setHist] = useState<History | null>(null);
+  useEffect(() => {
+    loadHistory().then(setHist);
+  }, []);
+  const said = plain(lang, pass);
+  // the examples are not findings: they never count as flags in what residents read
+  const template = residentsText(lang, pass, hist, said.sentence, said.trend, flagsAreExamples() ? 0 : siteFlags().features.filter((f) => f.properties.firstSeen <= pass.date).length);
   const [summary, setSummary] = useState<{ state: "loading" | "ai" | "template"; text: string }>({ state: "loading", text: "" });
   const [q, setQ] = useState("");
   const [reply, setReply] = useState<{ state: "idle" | "loading" | "done" | "off" | "error"; text: string }>({ state: "idle", text: "" });
@@ -333,6 +342,9 @@ export function TurbiditySignal({ lang, pass, onImage }: { lang: Lang; pass: Pas
           {shown ? (es ? "Quitar del mapa" : "Hide from the map") : es ? "Ver en el mapa" : "Show on the map"}
         </button>
       )}
+      <ForResidents lang={lang} className="mt-2.5">
+        {meansTurbidity(lang, day.level)}
+      </ForResidents>
       <p className="mt-2 text-[13.5px] italic leading-snug text-faint">
         {es
           ? "Una señal, no una prueba: lo turbia que se ve el agua en imágenes ópticas de Sentinel-2, solo en días sin nubes, comparada con los días despejados de este lugar. No es un análisis químico. La lluvia, las algas o el fondo poco profundo también la suben. No señala a nadie."
@@ -422,11 +434,16 @@ export function DrainPanel({
       {flags.length === 0 && <p className="border-b border-border px-5 py-3 text-[15.5px] italic text-muted-foreground">{lang === "es" ? "Ninguna zona marcada en esta pasada." : "No areas marked on this pass."}</p>}
       <p className="px-5 py-3 text-[14px] italic text-faint">
         {flagsAreExamples()
-          ? `${t(lang, "sampleFlag")}.`
+          ? `${t(lang, "sampleFlag")}.${detectorFoundNone() ? (lang === "es" ? " El detector revisó estas pasadas y no encontró drenaje real: lo que se secó, se secó como lo de alrededor (la sequía)." : " The detector checked these passes and found no real drainage: what dried out dried like the ground around it (the drought).") : ""}`
           : lang === "es"
             ? "Zonas que suelen tener agua en esta época pero salieron secas en varias pasadas seguidas, más secas que su alrededor. Hay que revisarlas en el campo: también puede ser sequía, un error del radar o un cauce que cambió. No señalan a nadie."
             : "Areas usually wet at this time of year but dry on several passes in a row, drier than their surroundings. Each needs checking on the ground: drought, a radar miss or a channel that moved are also possible. They name no one."}
       </p>
+      {!flagsAreExamples() && (
+        <ForResidents lang={lang} className="mx-5 mb-3">
+          {meansDrainage(lang, flags.length)}
+        </ForResidents>
+      )}
       <TurbiditySignal lang={lang} pass={pass} onImage={onTurbidity} />
     </section>
   );
