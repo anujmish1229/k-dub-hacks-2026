@@ -21,7 +21,19 @@ def _discover() -> list[dict]:
 
 
 def water_on(date: str) -> np.ndarray:
-    """Mosaic of OPERA water for one acquisition date on our grid: 1 water, 0 not water, 255 unknown."""
+    """Mosaic of OPERA water for one acquisition date on our grid: 1 water, 0 not water, 255 unknown.
+
+    Cached in cache/opera/<date>.npy: the normal, the pass checks and the time machine read the same dates."""
+    cached = CACHE / "opera" / f"{date}.npy"
+    if cached.exists():
+        return np.load(cached)
+    out = _mosaic(date)
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    np.save(cached, out)
+    return out
+
+
+def _mosaic(date: str) -> np.ndarray:
     out = np.full((ROWS, COLS), NODATA, np.uint8)
     for g in [g for g in _discover() if g["date"] == date]:
         wtr = read_cog_window(open_granule(OPERA_DSWX_S1, g["id"], suffix="_B01_WTR.tif"))
@@ -31,10 +43,16 @@ def water_on(date: str) -> np.ndarray:
     return out
 
 
-def nearest_date(date: str, days: int = 3) -> str | None:
+def dates_near(date: str, days: int = 3) -> list[str]:
+    """OPERA acquisition dates within `days` of `date`, closest first."""
     d0 = dt.date.fromisoformat(date)
-    dates = sorted({g["date"] for g in _discover()}, key=lambda d: abs((dt.date.fromisoformat(d) - d0).days))
-    return dates[0] if dates and abs((dt.date.fromisoformat(dates[0]) - d0).days) <= days else None
+    gap = lambda d: abs((dt.date.fromisoformat(d) - d0).days)  # noqa: E731
+    return sorted((d for d in {g["date"] for g in _discover()} if gap(d) <= days), key=gap)
+
+
+def nearest_date(date: str, days: int = 3) -> str | None:
+    near = dates_near(date, days)
+    return near[0] if near else None
 
 
 def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: float = 0.8) -> dict:

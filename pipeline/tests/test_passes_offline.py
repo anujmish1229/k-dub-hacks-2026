@@ -28,7 +28,7 @@ def fake_read(_p):
 
 def test_process_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(passes, "read_nisar", fake_read)
-    monkeypatch.setattr(opera, "nearest_date", lambda d: None)
+    monkeypatch.setattr(opera, "dates_near", lambda d, days=3: [])
     monkeypatch.setattr(passes, "WEB_DATA", tmp_path)
     p = {"id": "x", "date": "2026-11-24", "track": 105, "conceptId": "c"}
     m = passes.process(p, {"11": {"lowHa": 300, "medianHa": 400, "highHa": 500, "dates": 6}})

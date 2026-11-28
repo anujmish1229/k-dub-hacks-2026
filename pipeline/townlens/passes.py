@@ -9,6 +9,7 @@ Writes:
   web/src/data/passes.json                    each pass gains a "measured" block; "sample" stays as fallback
 """
 import argparse
+import time
 import json
 
 import h5py
@@ -25,6 +26,7 @@ from .grid import INSIDE, ha, to_grid
 from .process import NODATA, OPEN, VEG, agreement, classify
 
 GRIDS = "/science/LSAR/GCOV/grids/frequencyA"
+MIN_CHECK_SHARE = 0.3  # an OPERA map must overlap at least 30% of the refuge to count as a check
 WEB_PASSES = WEB_DATA.parent.parent / "src" / "data" / "passes.json"
 
 
@@ -66,13 +68,18 @@ def process(p: dict, normal: dict) -> dict:
     open_ha, veg_ha = ha(cls == OPEN), ha(cls == VEG)
     coverage = float(((cls != NODATA) & INSIDE).sum() / INSIDE.sum())
 
+    # Score against the closest OPERA map that actually sees most of the refuge: a map that is mostly
+    # masked (a partial frame, or no data) gives a meaningless score from a few hundred pixels.
     check = None
-    d = opera.nearest_date(p["date"])
-    if d:
+    for d in opera.dates_near(p["date"]):
         ref = opera.water_on(d)
         valid = (ref != opera.NODATA) & (cls != NODATA) & INSIDE
+        if valid.sum() < MIN_CHECK_SHARE * INSIDE.sum():
+            print(f"  OPERA {d}: only {int(valid.sum())} overlapping pixels, trying the next date")
+            continue
         # OPERA (C-band and optical) maps open water; compare like with like
         check = {"operaDate": d, **agreement(np.where(cls == VEG, 0, cls), ref == opera.WATER, valid)}
+        break
 
     month = normal.get(str(int(p["date"][5:7]))) or normal.get(int(p["date"][5:7]))
     png = f"passes/{p['date']}-{p['track']}.png"
@@ -94,10 +101,14 @@ def run(argv: list[str]):
     ap.add_argument("--last", type=int, default=0)
     ap.add_argument("--track", type=int)
     ap.add_argument("--skip-normal", action="store_true")
+    ap.add_argument("--missing", action="store_true", help="only passes the web app has no measurement for yet")
     a = ap.parse_args(argv)
 
     found = json.loads((CACHE / "discover.json").read_text())["nisar"]
     todo = [p for p in found if a.track is None or p["track"] == a.track]
+    if a.missing:
+        done = {p["id"] for p in json.loads(WEB_PASSES.read_text()) if p.get("measured")}
+        todo = [p for p in todo if p["id"] not in done]
     if a.last:
         todo = todo[-a.last :]
 
@@ -112,10 +123,20 @@ def run(argv: list[str]):
     by_id = {p["id"]: p for p in web}
     for p in todo:
         print(f"{p['date']} track {p['track']}{p['direction'][0].upper()} ...", flush=True)
-        try:
-            m = process(p, normal)
-        except Exception as e:  # keep going: one bad pass shouldn't stop the rest
-            print(f"  skipped: {e}")
+        m = None
+        for attempt in range(3):
+            try:
+                m = process(p, normal)
+                break
+            except Exception as e:  # keep going: one bad pass shouldn't stop the rest
+                flaky = any(s in str(e) for s in ("NameResolution", "Max retries", "Connection", "Timeout", "timed out"))
+                if flaky and attempt < 2:
+                    print(f"  network trouble, retrying in 20 s ({type(e).__name__})", flush=True)
+                    time.sleep(20)
+                    continue
+                print(f"  skipped: {e}", flush=True)
+                break
+        if m is None:
             continue
         print(f"  open {m['openWaterHa']} ha, under vegetation {m['vegWaterHa']} ha, check {m['check']}")
         entry = by_id.get(p["id"])

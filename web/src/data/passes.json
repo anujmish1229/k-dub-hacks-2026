@@ -16,6 +16,27 @@
    "normalHa": 1038,
    "normalLowHa": 913,
    "normalHighHa": 1142
+  },
+  "measured": {
+   "openWaterHa": 452,
+   "vegWaterHa": 84,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 412,
+    "medianHa": 516,
+    "highHa": 997,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -12,
+   "check": {
+    "operaDate": "2026-06-22",
+    "precision": 0.9,
+    "recall": 0.873,
+    "f1": 0.886,
+    "pixels": 201588
+   },
+   "overlay": "/data/passes/2026-06-21-105.png"
   }
  },
  {
@@ -35,6 +56,21 @@
    "normalHa": 1060,
    "normalLowHa": 932,
    "normalHighHa": 1166
+  },
+  "measured": {
+   "openWaterHa": 467,
+   "vegWaterHa": 109,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 412,
+    "medianHa": 516,
+    "highHa": 997,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -10,
+   "check": null,
+   "overlay": "/data/passes/2026-06-26-170.png"
   }
  },
  {
@@ -54,6 +90,21 @@
    "normalHa": 1088,
    "normalLowHa": 958,
    "normalHighHa": 1197
+  },
+  "measured": {
+   "openWaterHa": 487,
+   "vegWaterHa": 111,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -38,
+   "check": null,
+   "overlay": "/data/passes/2026-07-03-105.png"
   }
  },
  {
@@ -73,6 +124,21 @@
    "normalHa": 1108,
    "normalLowHa": 975,
    "normalHighHa": 1218
+  },
+  "measured": {
+   "openWaterHa": 747,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -5,
+   "check": null,
+   "overlay": "/data/passes/2026-07-08-170.png"
   }
  },
  {
@@ -92,6 +158,21 @@
    "normalHa": 1132,
    "normalLowHa": 996,
    "normalHighHa": 1245
+  },
+  "measured": {
+   "openWaterHa": 830,
+   "vegWaterHa": 300,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 6,
+   "check": null,
+   "overlay": "/data/passes/2026-07-15-105.png"
   }
  },
  {
@@ -111,6 +192,21 @@
    "normalHa": 1147,
    "normalLowHa": 1010,
    "normalHighHa": 1262
+  },
+  "measured": {
+   "openWaterHa": 1012,
+   "vegWaterHa": 361,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 29,
+   "check": null,
+   "overlay": "/data/passes/2026-07-20-170.png"
   }
  },
  {
@@ -130,6 +226,21 @@
    "normalHa": 1167,
    "normalLowHa": 1027,
    "normalHighHa": 1284
+  },
+  "measured": {
+   "openWaterHa": 852,
+   "vegWaterHa": 324,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 8,
+   "check": null,
+   "overlay": "/data/passes/2026-07-27-105.png"
   }
  },
  {
@@ -149,6 +260,21 @@
    "normalHa": 1199,
    "normalLowHa": 1055,
    "normalHighHa": 1319
+  },
+  "measured": {
+   "openWaterHa": 630,
+   "vegWaterHa": 359,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 365,
+    "medianHa": 515,
+    "highHa": 613,
+    "dates": 4
+   },
+   "pctOpenVsNormal": 22,
+   "check": null,
+   "overlay": "/data/passes/2026-08-13-170.png"
   }
  },
  {
@@ -168,6 +294,21 @@
    "normalHa": 1206,
    "normalLowHa": 1061,
    "normalHighHa": 1327
+  },
+  "measured": {
+   "openWaterHa": 1065,
+   "vegWaterHa": 653,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 365,
+    "medianHa": 515,
+    "highHa": 613,
+    "dates": 4
+   },
+   "pctOpenVsNormal": 107,
+   "check": null,
+   "overlay": "/data/passes/2026-08-20-105.png"
   }
  },
  {
@@ -187,6 +328,21 @@
    "normalHa": 1209,
    "normalLowHa": 1064,
    "normalHighHa": 1330
+  },
+  "measured": {
+   "openWaterHa": 916,
+   "vegWaterHa": 540,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 365,
+    "medianHa": 515,
+    "highHa": 613,
+    "dates": 4
+   },
+   "pctOpenVsNormal": 78,
+   "check": null,
+   "overlay": "/data/passes/2026-08-25-170.png"
   }
  },
  {
@@ -206,6 +362,21 @@
    "normalHa": 1209,
    "normalLowHa": 1064,
    "normalHighHa": 1330
+  },
+  "measured": {
+   "openWaterHa": 859,
+   "vegWaterHa": 603,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 67,
+   "check": null,
+   "overlay": "/data/passes/2026-09-01-105.png"
   }
  },
  {
@@ -225,6 +396,21 @@
    "normalHa": 1208,
    "normalLowHa": 1063,
    "normalHighHa": 1328
+  },
+  "measured": {
+   "openWaterHa": 663,
+   "vegWaterHa": 483,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 29,
+   "check": null,
+   "overlay": "/data/passes/2026-09-06-170.png"
   }
  },
  {
@@ -244,6 +430,21 @@
    "normalHa": 1201,
    "normalLowHa": 1057,
    "normalHighHa": 1321
+  },
+  "measured": {
+   "openWaterHa": 531,
+   "vegWaterHa": 561,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 3,
+   "check": null,
+   "overlay": "/data/passes/2026-09-13-105.png"
   }
  },
  {
@@ -263,6 +464,21 @@
    "normalHa": 1194,
    "normalLowHa": 1051,
    "normalHighHa": 1314
+  },
+  "measured": {
+   "openWaterHa": 650,
+   "vegWaterHa": 411,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 26,
+   "check": null,
+   "overlay": "/data/passes/2026-09-18-170.png"
   }
  },
  {
@@ -282,6 +498,27 @@
    "normalHa": 1182,
    "normalLowHa": 1040,
    "normalHighHa": 1301
+  },
+  "measured": {
+   "openWaterHa": 566,
+   "vegWaterHa": 405,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 10,
+   "check": {
+    "operaDate": "2026-09-26",
+    "precision": 0.768,
+    "recall": 0.871,
+    "f1": 0.816,
+    "pixels": 195737
+   },
+   "overlay": "/data/passes/2026-09-25-105.png"
   }
  },
  {
@@ -301,6 +538,21 @@
    "normalHa": 1171,
    "normalLowHa": 1030,
    "normalHighHa": 1288
+  },
+  "measured": {
+   "openWaterHa": 712,
+   "vegWaterHa": 577,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 38,
+   "check": null,
+   "overlay": "/data/passes/2026-09-30-170.png"
   }
  },
  {
@@ -320,6 +572,27 @@
    "normalHa": 1153,
    "normalLowHa": 1015,
    "normalHighHa": 1268
+  },
+  "measured": {
+   "openWaterHa": 577,
+   "vegWaterHa": 334,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": 21,
+   "check": {
+    "operaDate": "2026-10-08",
+    "precision": 0.791,
+    "recall": 0.829,
+    "f1": 0.809,
+    "pixels": 202088
+   },
+   "overlay": "/data/passes/2026-10-07-105.png"
   }
  },
  {
@@ -339,6 +612,27 @@
    "normalHa": 1138,
    "normalLowHa": 1001,
    "normalHighHa": 1252
+  },
+  "measured": {
+   "openWaterHa": 502,
+   "vegWaterHa": 459,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": 5,
+   "check": {
+    "operaDate": "2026-10-15",
+    "precision": 0.772,
+    "recall": 0.876,
+    "f1": 0.821,
+    "pixels": 197587
+   },
+   "overlay": "/data/passes/2026-10-12-170.png"
   }
  },
  {
@@ -358,6 +652,27 @@
    "normalHa": 1114,
    "normalLowHa": 980,
    "normalHighHa": 1225
+  },
+  "measured": {
+   "openWaterHa": 291,
+   "vegWaterHa": 332,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": -39,
+   "check": {
+    "operaDate": "2026-10-20",
+    "precision": 0.954,
+    "recall": 0.604,
+    "f1": 0.74,
+    "pixels": 202974
+   },
+   "overlay": "/data/passes/2026-10-19-105.png"
   }
  },
  {
@@ -377,6 +692,21 @@
    "normalHa": 1095,
    "normalLowHa": 964,
    "normalHighHa": 1205
+  },
+  "measured": {
+   "openWaterHa": 512,
+   "vegWaterHa": 212,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": 7,
+   "check": null,
+   "overlay": "/data/passes/2026-10-24-170.png"
   }
  },
  {
@@ -396,6 +726,27 @@
    "normalHa": 1067,
    "normalLowHa": 939,
    "normalHighHa": 1174
+  },
+  "measured": {
+   "openWaterHa": 378,
+   "vegWaterHa": 92,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": -21,
+   "check": {
+    "operaDate": "2026-11-01",
+    "precision": 0.818,
+    "recall": 0.887,
+    "f1": 0.851,
+    "pixels": 200779
+   },
+   "overlay": "/data/passes/2026-10-31-105.png"
   }
  },
  {
@@ -415,6 +766,21 @@
    "normalHa": 1046,
    "normalLowHa": 920,
    "normalHighHa": 1150
+  },
+  "measured": {
+   "openWaterHa": 397,
+   "vegWaterHa": 116,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -37,
+   "check": null,
+   "overlay": "/data/passes/2026-11-05-170.png"
   }
  },
  {
@@ -434,6 +800,27 @@
    "normalHa": 1014,
    "normalLowHa": 892,
    "normalHighHa": 1115
+  },
+  "measured": {
+   "openWaterHa": 403,
+   "vegWaterHa": 97,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -36,
+   "check": {
+    "operaDate": "2026-11-13",
+    "precision": 0.76,
+    "recall": 0.916,
+    "f1": 0.831,
+    "pixels": 196972
+   },
+   "overlay": "/data/passes/2026-11-12-105.png"
   }
  },
  {
@@ -453,6 +840,27 @@
    "normalHa": 990,
    "normalLowHa": 872,
    "normalHighHa": 1089
+  },
+  "measured": {
+   "openWaterHa": 363,
+   "vegWaterHa": 55,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -42,
+   "check": {
+    "operaDate": "2026-11-20",
+    "precision": 0.531,
+    "recall": 0.951,
+    "f1": 0.682,
+    "pixels": 196994
+   },
+   "overlay": "/data/passes/2026-11-17-170.png"
   }
  },
  {
@@ -472,6 +880,21 @@
    "normalHa": 956,
    "normalLowHa": 842,
    "normalHighHa": 1052
+  },
+  "measured": {
+   "openWaterHa": 295,
+   "vegWaterHa": 72,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -53,
+   "check": null,
+   "overlay": "/data/passes/2026-11-24-105.png"
   }
  }
 ]
