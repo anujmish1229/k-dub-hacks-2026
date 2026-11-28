@@ -43,6 +43,9 @@ Close with: *"SDG indicator 6.6.1, for one community, every 6 days, in their han
 - Eight more watched wetlands across the Americas (Great Salt Lake, Lake Titicaca, Pantanal, Atchafalaya Basin, Everglades, Paraná Delta, Palo Verde, Térraba-Sierpe), each with a sourced problem.
 - **Draw any area in the Americas and measure it with NISAR in about 3–5 minutes.** Tested on Lake Okeechobee's shore (F1 0.99) and Lake Istokpoga (F1 0.98).
 - Sites where the check fails show **no number** instead of a wrong one (Paraná Delta, Palo Verde, Everglades). Say this: it's a trust feature.
+- **The Future:** a month-by-month projection, 1–24 months ahead, for the site or a drawn area, under conditions you pick (usual, dry or wet year; today's dryness fading or continuing; more or less water use upstream). It shows the places that could dry out first. Always say **"a projection from past patterns, not a forecast"**; the dry-year and wet-year settings are scenarios, not predictions. Don't quote a projected number as what *will* happen.
+- **At risk + solutions:** zones losing water, with a first-look idea drawn on the map (re-wet by gravity from a higher river, or plug where it drains out). The site says every idea needs a site visit, a technical study and a permit; say the same.
+- **Report builder:** tick what goes into the report for SINAC; the defaults (the number, the figures, limits, sources) make a complete report in one click.
 
 ### 6. It can last
 - Free for communities. Paid by the programs that already have to measure this: SINAC and conservation programs, Costa Rica's payments for ecosystem services (FONAFIFO), blue-carbon and restoration projects.
@@ -76,7 +79,7 @@ Tips: cut the dead time while maps load; keep the website's technical layers to 
 2. **Website, 45 s.** Lens through the cloud; Nov 24 pass; −53%; the OPERA check; play the time machine across the 2024–25 dry season.
 3. **Phone, 60 s.** Settings > long-press "Demo tools" > simulate the Nov 24 pass, lock the phone, the alert arrives, tap it → Hoy. Read the sentence. Tap **Escuchar** for two seconds. Tap the boat answer → the route on the map.
 4. **Report, 30 s.** Reportar → Está seco → "El satélite también vio esto." → Hoy → Informe para SINAC → share sheet.
-5. **Scale, 20 s.** Website: choose a place, the watched wetlands across the Americas. Don't start a live measurement on stage (3–5 minutes); show one measured earlier under "Measured by visitors".
+5. **Scale and the future, 30 s.** Website: open the Future on Caño Negro (usual year, 6 months) and play it: "a projection from past patterns, not a forecast". Then choose a place: the watched wetlands across the Americas. Don't start a live measurement on stage (3–5 minutes); show one measured earlier under "Measured by visitors".
 6. **Close, 10 s.** The 6.6.1 line.
 
 **Backup:** the recorded video on the laptop and on the phone; screenshots of every step in a folder. If the alert doesn't arrive in 5 s, skip it and open the app.
@@ -92,6 +95,8 @@ Tips: cut the dead time while maps load; keep the website's technical layers to 
 - **"Can radar see depth or pollution?"** No, and the app says so on every screen. Pollution comes from resident reports (and, if built, a turbidity signal on clear days).
 - **"Why would a resident use this?"** It answers their questions in plain Spanish, reads aloud, works offline, and turns what they see into evidence SINAC accepts.
 - **"Are the drainage flags real?"** *(If the detector isn't done:)* They're labelled examples of how the notice will look; the detector is the next step. *(If it is:)* They're areas usually wet but dry for several passes, always marked "needs checking on the ground", never naming anyone.
+- **"Can you predict the dry season?"** No one can forecast rainfall a year out. The Future projects from the past two years of monthly maps under conditions you choose, and the band widens every month for that reason.
+- **"Who would build the solutions?"** Nobody on our say-so. They're first looks from the data, to start a conversation with SINAC; a site visit, a hydrologist and a permit decide.
 - **"What happens after the hackathon?"** Free for communities; paid by conservation and restoration programs that must measure this anyway. Next: real push alerts, shared field reports, more communities.
 - **"What did you build vs. use?"** Open NASA/ESA/JRC data; our pipeline, classifier, checks, website and iPhone app. Built from Friday evening.
 
