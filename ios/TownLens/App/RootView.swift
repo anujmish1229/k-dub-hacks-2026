@@ -32,6 +32,7 @@ struct RootView: View {
             let a = ProcessInfo.processInfo.arguments
             if a.contains("-seedCheck") { seedDemoCheck() }
             if a.contains("-showReport") { model.showReport = true }
+            if a.contains("-showSettings") { model.showSettings = true }
         }
     }
 }
