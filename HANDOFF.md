@@ -13,7 +13,7 @@ Full product definition, sources and demo script: `plan.md`. Product context for
 | Path | What |
 |---|---|
 | `plan.md` | Current product plan (Caño Negro). Researched problem with sources, SDG fit, competitors, features, limits, demo story |
-| `PRODUCT.md`, `DESIGN.md`, `.impeccable/` | Design-workflow files (Impeccable skill): product truth, design system, surface briefs with direction contracts, saved concept roll |
+| `PRODUCT.md`, `DESIGN.md` | Product truth and the design system |
 | `web/` | The app (React 18 + TypeScript + Vite 6 + Tailwind v4 + MapLibre 6 + three.js 0.187) |
 | `pipeline/` | Python data pipeline (uv, Python 3.11) that writes the app's data files |
 | `town-lens-atchafalaya-plan.md`, `town-lens-sentinel1-notes.md`, `townboard-track4-plan.md` | Earlier, superseded plans (kept for reference) |

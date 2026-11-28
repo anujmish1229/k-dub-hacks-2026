@@ -16,7 +16,7 @@ The website shows Caño Negro's water from space. The iPhone app puts the people
 | How | **Native SwiftUI** | Swift 6, SwiftUI, MapKit, RealityKit/ARKit, WidgetKit, App Intents. Xcode 27.2 and iOS 27 simulators are installed |
 | Apple account | **Free Apple ID** | Runs on your iPhone from Xcode (the install expires after 7 days). No real push notifications and no TestFlight until you enrol ($99/year), so alerts are local notifications for the demo |
 | Demo phone | **Recent iPhone Pro (LiDAR)** | The AR model sits firmly on the table and hides behind real objects |
-| Builder | **Claude, in its own session** | Works from this plan in `ios/`, checks in with you at each milestone |
+| Builder | **The team** | Works from this plan in `ios/`, with a check-in at each milestone |
 | Language | Follows the phone's language, with a switch in Settings | Spanish phones get Spanish; your demo phone shows English |
 
 ## Who it's for
@@ -164,7 +164,7 @@ The app reads **the same files the website publishes**, so the pipeline doesn't 
 
 ### Making the Xcode project
 
-Neither Homebrew nor XcodeGen is installed. The builder session should either:
+Neither Homebrew nor XcodeGen is installed. Either:
 - download the XcodeGen release binary from its GitHub releases page into `~/.local/bin` **after asking you**, then generate the project from `project.yml` (readable and easy to change), or
 - write a small `TownLens.xcodeproj` by hand using Xcode's synchronized folders, so files added to a folder are picked up without editing the project.
 
@@ -184,7 +184,7 @@ The deployment target is **iOS 18** (`RealityView` on iPhone needs it). Signing 
 
 ## Build schedule
 
-The builder session checks in with you at each ★ (screenshots from the simulator, or a short screen recording from your iPhone for AR and the camera).
+Check in at each ★ (screenshots from the simulator, or a short screen recording from your iPhone for AR and the camera).
 
 | When | Milestone | Done when |
 |---|---|---|
@@ -224,7 +224,7 @@ The builder session checks in with you at each ★ (screenshots from the simulat
 - **Who receives field checks** after the hackathon (the association, SINAC, both) and the privacy rules for photos and locations.
 - **Enrolling** in the Apple Developer Program, which unlocks TestFlight for residents and real push.
 
-## Instructions for the builder session
+## Instructions for building it
 
 - Read `HANDOFF.md`, `DESIGN.md`, `PRODUCT.md` and this plan first.
 - Work only in `ios/`. The one exception is reading the web data files, which `sync-data.sh` copies.

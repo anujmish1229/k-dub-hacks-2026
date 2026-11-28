@@ -204,7 +204,7 @@ Add `.env*.local` to `.gitignore`, then copy the same values into the Vercel pro
 - **The shared TownBoard bar** at the top of every town site has the network logo, "← previous town / next town →" and the alert bell. Each town keeps its own identity below it.
 - **Gemini outputs the layout JSON**, validated against a Zod schema, so the generator can pick boards and order them per town (e.g. a lake town gets a "Water levels" board).
 
-Use the `impeccable` design skill in Claude Code tomorrow to set up the design tokens and review the UI.
+Set up the design tokens and review the UI tomorrow.
 
 ---
 
