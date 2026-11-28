@@ -51,6 +51,8 @@ struct ReportScreen: View {
         .environment(\.lang, lang)
         .presentationBackground(Pal.sand)
         .task { pdf = ReportPages.renderPDF(pages, name: "TownLens-\(model.pass.date)") }
+        // the PDF holds precise positions, photos and notes: it lives only while this screen is open
+        .onDisappear { ReportPages.removeRenderedReports() }
     }
 }
 
@@ -74,11 +76,34 @@ enum ReportPages {
         return out
     }
 
+    /** rendered reports go here, never into the shared temporary folder root */
+    static var reportsDir: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Reports", isDirectory: true) }
+
+    /// Deletes every rendered report: called when the report screen closes and at launch (in case the app was killed).
+    static func removeRenderedReports() {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: reportsDir.path) else { return }
+        do { try fm.removeItem(at: reportsDir) } catch {
+            Log.report.error("Removing rendered reports failed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     @MainActor
     static func renderPDF(_ pages: [AnyView], name: String) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
+        let fm = FileManager.default
+        do {
+            try fm.createDirectory(at: reportsDir, withIntermediateDirectories: true,
+                                   attributes: [.protectionKey: FileProtectionType.complete])
+        } catch {
+            Log.report.error("Creating the reports folder failed: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+        let url = reportsDir.appendingPathComponent("\(name).pdf")
         var box = CGRect(origin: .zero, size: size)
-        guard let ctx = CGContext(url as CFURL, mediaBox: &box, nil) else { return nil }
+        guard let ctx = CGContext(url as CFURL, mediaBox: &box, nil) else {
+            Log.report.error("Opening the PDF context failed")
+            return nil
+        }
         for p in pages {
             let r = ImageRenderer(content: p.frame(width: size.width, height: size.height))
             r.proposedSize = .init(size)
@@ -87,6 +112,11 @@ enum ReportPages {
             ctx.endPDFPage()
         }
         ctx.closePDF()
+        do {
+            try fm.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+        } catch {
+            Log.report.error("Protecting the PDF failed: \(String(describing: error), privacy: .public)")
+        }
         return url
     }
 }
@@ -248,7 +278,7 @@ private struct ChecksPage: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(start + i + 1). \(c.obs.title.in(lang))").font(Typo.serif(16, italic: true)).padding(.bottom, 4)
                         PaperRow(k: lang == .es ? "Hora" : "Time", v: c.date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(lang.locale)))
-                        PaperRow(k: "GPS", v: String(format: "%.5f° N, %.5f° W", c.lat, abs(c.lon)))
+                        PaperRow(k: "GPS", v: formatCoordinate(lat: c.lat, lon: c.lon, lang: lang))
                         PaperRow(k: "\(L.radarAt(lang, ["date": lang.date(c.passDate, year: false)]).replacingOccurrences(of: ":", with: "")) \(c.passCode)",
                                  v: SpotReading.from(key: c.radarReading).radarSays.in(lang).replacingOccurrences(of: ".", with: ""))
                         Text(c.agree.text.in(lang)).font(Typo.serif(13)).padding(.top, 6)

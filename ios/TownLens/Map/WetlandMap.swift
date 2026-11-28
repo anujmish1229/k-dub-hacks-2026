@@ -351,9 +351,9 @@ enum Basemap {
     static let attribution = "Sentinel-2 cloudless 2023 by EOX (Copernicus Sentinel data), CC BY-NC-SA 4.0"
     /** the map's photo is wider than the pipeline grid, so the imagery stays one continuous field at any zoom the map allows */
     static let sw = LonLat(-84.93, 10.73), ne = LonLat(-84.61, 11.03)
-    static let url = Bundle.main.url(forResource: "Data", withExtension: nil)!.appendingPathComponent("basemap-wide.jpg")
+    static let url = Bundle.main.url(forResource: "Data", withExtension: nil)?.appendingPathComponent("basemap-wide.jpg")
     static let image: CGImage? = {
-        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        guard let url, let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(src, 0, nil)
     }()
 }

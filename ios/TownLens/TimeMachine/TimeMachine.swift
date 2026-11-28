@@ -19,7 +19,14 @@ final class TimeMachine {
     var show: Show = .water { didSet { if show != oldValue { refresh() } } }
     /** an outlook month is selected (months only); the map keeps the last real frame */
     var outlookIndex: Int?
-    var playing = false { didSet { if playing { play() } } }
+    var playing = false {
+        didSet {
+            // only a false → true change starts playback, so setting true twice can't run two loops
+            if playing && !oldValue { play() }
+            if !playing { playTask?.cancel(); playTask = nil }
+        }
+    }
+    private var playTask: Task<Void, Never>?
 
     private(set) var image: CGImage?
     private(set) var change: ChangeMap?
@@ -66,8 +73,9 @@ final class TimeMachine {
                 if let m = store.waterMap(png) { img = WaterImages.water(m) }
             case .change:
                 if let prev, let a = store.waterMap(prev), let b = store.waterMap(png) {
-                    ch = TownLensKit.change(before: a, after: b)
-                    img = WaterImages.change(ch!)
+                    let c = TownLensKit.change(before: a, after: b)
+                    ch = c
+                    img = WaterImages.change(c)
                 } else if let m = store.waterMap(png) { img = WaterImages.water(m) }
             case .often:
                 let maps = all.compactMap { store.waterMap($0) }
@@ -99,10 +107,11 @@ final class TimeMachine {
     private func play() {
         if index >= frames.count - 1 { index = 0 }
         outlookIndex = nil
-        Task { @MainActor in
-            while playing {
+        playTask?.cancel()
+        playTask = Task { @MainActor in
+            while playing && !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(source == .month ? 650 : 450))
-                guard playing else { break }
+                guard playing, !Task.isCancelled else { break }
                 if index >= frames.count - 1 { playing = false; break }
                 index += 1
             }

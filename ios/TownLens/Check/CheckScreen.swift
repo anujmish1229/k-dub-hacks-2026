@@ -23,13 +23,12 @@ extension FieldObservation {
         }
     }
 
-    var tone: Color {
+    /** the map pattern for observations the radar also sees */
+    var swatch: Swatch.Kind? {
         switch self {
-        case .water: Pal.water
-        case .dry: Pal.dry
-        case .canal: Pal.cedar
-        case .fire: Pal.alert
-        case .pollution: Pal.ink2
+        case .water: .open
+        case .dry: .dry
+        default: nil
         }
     }
 }
@@ -114,6 +113,7 @@ struct CheckScreen: View {
     @State private var observation: FieldObservation?
     @State private var note = ""
     @State private var savedFlash = false
+    @State private var saveError: Tr?
     @State private var open: FieldCheckRecord?
 
     var body: some View {
@@ -147,12 +147,17 @@ struct CheckScreen: View {
                         .background(Pal.paper, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Pal.ruleStrong, lineWidth: 1))
 
+                    let canSave = observation != nil && location.usableFix != nil
                     Button(L.sendCheck.in(lang)) { save(pass) }
                         .buttonStyle(PrimaryButtonStyle())
-                        .disabled(observation == nil)
-                        .opacity(observation == nil ? 0.45 : 1)
+                        .disabled(!canSave)
+                        .opacity(canSave ? 1 : 0.45)
                     if savedFlash {
                         Label(L.saved.in(lang), systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(Pal.green)
+                    }
+                    if let saveError {
+                        Label(saveError.in(lang), systemImage: "exclamationmark.triangle.fill")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Pal.alert)
                     }
 
                     savedList
@@ -169,8 +174,7 @@ struct CheckScreen: View {
         .sheet(item: $open) { c in CheckDetail(check: c).presentationDetents([.medium, .large]) }
         .onAppear {
             location.start()
-            let a = ProcessInfo.processInfo.arguments
-            if let i = a.firstIndex(of: "-checkObs"), i + 1 < a.count { observation = FieldObservation(rawValue: a[i + 1]) }
+            if let o = LaunchArgs.value("-checkObs") { observation = FieldObservation(rawValue: o) }
         }
         .onDisappear { location.stop() }
     }
@@ -207,14 +211,14 @@ struct CheckScreen: View {
     }
 
     func reading(_ pass: Pass) -> SpotReading? {
-        guard let l = location.location else { return nil }
+        guard let l = location.usableFix else { return nil }
         return spotReading(map: model.store.waterMap(for: pass), at: LonLat(l.coordinate), passDate: pass.date)
     }
 
     @ViewBuilder func comparison(_ pass: Pass) -> some View {
         PanelCard {
             VStack(alignment: .leading, spacing: 8) {
-                if let l = location.location, let r = reading(pass), let o = observation {
+                if let l = location.usableFix, let r = reading(pass), let o = observation {
                     let a = agreement(o, r)
                     Label {
                         Text(a.plain.in(lang)).font(Typo.panel(21))
@@ -226,7 +230,7 @@ struct CheckScreen: View {
                         .font(.body)
                     if a == .agrees { Text(L.evidenceNote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3) }
                     Hairline().padding(.vertical, 2)
-                    Text("\(L.whereYouAre.in(lang)): " + String(format: "%.5f° N, %.5f° %@", l.coordinate.latitude, abs(l.coordinate.longitude), lang == .es ? "O" : "W"))
+                    Text("\(L.whereYouAre.in(lang)): " + formatCoordinate(lat: l.coordinate.latitude, lon: l.coordinate.longitude, lang: lang))
                         .font(.caption.monospacedDigit()).foregroundStyle(Pal.ink3)
                     if location.isSimulated {
                         Text(L.simulatedLocation.in(lang)).font(.caption).foregroundStyle(Pal.ink3)
@@ -240,22 +244,43 @@ struct CheckScreen: View {
     }
 
     func save(_ pass: Pass) {
-        guard let o = observation else { return }
-        let l = location.location
+        // a check without a real position is not evidence: never record 0,0
+        guard let o = observation, let l = location.usableFix else { return }
         let r = reading(pass) ?? .outside
-        let rec = FieldCheckRecord(lat: l?.coordinate.latitude ?? 0, lon: l?.coordinate.longitude ?? 0, observation: o, note: note,
+        let rec = FieldCheckRecord(lat: l.coordinate.latitude, lon: l.coordinate.longitude, observation: o, note: note,
                                    radarReading: r.key, agreement: agreement(o, r), passDate: pass.date, passCode: pass.code,
                                    simulatedLocation: location.isSimulated, photo: photo?.jpegForCheck())
         context.insert(rec)
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            context.delete(rec)
+            Log.checks.error("Saving a field check failed: \(String(describing: error), privacy: .public)")
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            withAnimation(.settle) { saveError = L.saveFailed; savedFlash = false }
+            return
+        }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation(.settle) {
             photo = nil
             observation = nil
             note = ""
+            saveError = nil
             savedFlash = true
         }
         Task { try? await Task.sleep(for: .seconds(3)); withAnimation { savedFlash = false } }
+    }
+
+    func delete(_ c: FieldCheckRecord) {
+        context.delete(c)
+        do {
+            try context.save()
+            saveError = nil
+        } catch {
+            context.rollback()
+            Log.checks.error("Deleting a field check failed: \(String(describing: error), privacy: .public)")
+            withAnimation(.settle) { saveError = L.deleteFailed }
+        }
     }
 
     var savedList: some View {
@@ -271,7 +296,7 @@ struct CheckScreen: View {
                             .buttonStyle(PressStyle())
                             .accessibilityIdentifier("checkRow")
                             .contextMenu {
-                                Button(role: .destructive) { context.delete(c); try? context.save() } label: { Label(L.delete.in(lang), systemImage: "trash") }
+                                Button(role: .destructive) { delete(c) } label: { Label(L.delete.in(lang), systemImage: "trash") }
                             }
                     }
                 }
@@ -282,7 +307,7 @@ struct CheckScreen: View {
     }
 }
 
-/// A big picture button for what you see.
+/// A large text button for what you see. Water and dry carry the same patterns the maps use.
 struct ChoiceTile: View {
     @Environment(\.lang) var lang
     let obs: FieldObservation
@@ -291,19 +316,16 @@ struct ChoiceTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
-                Roundel(symbol: obs.symbol, tone: selected ? Pal.green : Pal.green.opacity(0.85), size: 46)
+            HStack(spacing: 10) {
+                if let k = obs.swatch { Swatch(kind: k, size: 18) }
                 Text(obs.title.in(lang)).font(.headline).foregroundStyle(Pal.ink).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if selected { Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(Pal.green) }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-            .background(selected ? Pal.greenWash : Pal.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(selected ? Pal.green : Pal.cedar.opacity(0.45), lineWidth: selected ? 2.5 : 1.2))
-            .overlay(alignment: .topTrailing) {
-                if selected {
-                    Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Pal.green).padding(10)
-                }
-            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .background(selected ? Pal.greenWash : Pal.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(selected ? Pal.green : Pal.rule, lineWidth: selected ? 2 : 1))
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(obs.title.in(lang))
@@ -321,8 +343,10 @@ struct CheckRow: View {
                 if let d = check.photo, let img = UIImage(data: d) {
                     Image(uiImage: img).resizable().scaledToFill()
                 } else {
-                    Image(systemName: check.obs.symbol).font(.title3).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Pal.green)
+                    ZStack {
+                        Pal.paperDim
+                        if let k = check.obs.swatch { Swatch(kind: k, size: 26) }
+                    }
                 }
             }
             .frame(width: 56, height: 56)

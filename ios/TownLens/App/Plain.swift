@@ -99,7 +99,7 @@ extension TownLensKit.DataStore {
 extension Lang {
     /** "noviembre" / "November" */
     func monthWord(_ iso: String) -> String {
-        let m = Int(iso.dropFirst(5).prefix(2)) ?? 1
+        let m = min(12, max(1, Int(iso.dropFirst(5).prefix(2)) ?? 1))
         let es = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
         let en = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
         return (self == .es ? es : en)[m - 1]
@@ -119,10 +119,12 @@ extension Lang {
 
     func addDays(_ iso: String, _ n: Int) -> String {
         let p = iso.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return iso }
         var c = DateComponents(); c.year = p[0]; c.month = p[1]; c.day = p[2]
         let cal = Calendar(identifier: .gregorian)
-        let d = cal.date(byAdding: .day, value: n, to: cal.date(from: c) ?? .now) ?? .now
+        guard let start = cal.date(from: c), let d = cal.date(byAdding: .day, value: n, to: start) else { return iso }
         let q = cal.dateComponents([.year, .month, .day], from: d)
-        return String(format: "%04d-%02d-%02d", q.year!, q.month!, q.day!)
+        guard let y = q.year, let m = q.month, let day = q.day else { return iso }
+        return String(format: "%04d-%02d-%02d", y, m, day)
     }
 }

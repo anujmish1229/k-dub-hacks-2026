@@ -46,7 +46,7 @@ final class ARController: NSObject, ARSessionDelegate {
         #if targetEnvironment(simulator)
         isAR = false
         #else
-        isAR = ARWorldTrackingConfiguration.isSupported && !ProcessInfo.processInfo.arguments.contains("-noAR")
+        isAR = ARWorldTrackingConfiguration.isSupported && !LaunchArgs.all.contains("-noAR")
         #endif
         super.init()
     }

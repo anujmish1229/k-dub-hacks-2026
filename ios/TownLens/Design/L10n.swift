@@ -150,6 +150,8 @@ enum L {
     static let note = t("Nota (opcional)", "Note (optional)")
     static let save = t("Guardar revisión", "Save check")
     static let saved = t("Guardada en este teléfono.", "Saved on this phone.")
+    static let saveFailed = t("No se pudo guardar. Intente de nuevo.", "Could not save. Please try again.")
+    static let deleteFailed = t("No se pudo borrar. Intente de nuevo.", "Could not delete. Please try again.")
     static let radarAt = t("Radar, {date}:", "Radar, {date}:")
     static let radarSaysOpen = t("agua abierta aquí.", "open water here.")
     static let radarSaysVeg = t("agua bajo vegetación aquí.", "water under vegetation here.")

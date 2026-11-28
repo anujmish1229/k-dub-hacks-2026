@@ -199,8 +199,9 @@ final class TerrainModel: @unchecked Sendable {
     /// Land cover (ESA WorldCover) composited on a dark ground so the semi-transparent PNG reads as solid.
     static func coverTexture(_ url: URL) -> CGImage? {
         guard let src = CGImageSourceCreateWithURL(url as CFURL, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
-        let ctx = CGContext(data: nil, width: img.width, height: img.height, bitsPerComponent: 8, bytesPerRow: 0,
-                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: img.width, height: img.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: srgb, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
         ctx.setFillColor(UIColor(white: 0.16, alpha: 1).cgColor)
         ctx.fill(CGRect(x: 0, y: 0, width: img.width, height: img.height))
         ctx.draw(img, in: CGRect(x: 0, y: 0, width: img.width, height: img.height))

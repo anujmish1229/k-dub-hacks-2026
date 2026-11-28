@@ -12,13 +12,12 @@ struct IntroScreen: View {
             HStack {
                 Spacer()
                 Button { model.finishIntro() } label: {
-                    Text(L.skip.in(lang)).font(.body.weight(.semibold)).foregroundStyle(.white)
+                    Text(L.skip.in(lang)).font(.body.weight(.semibold)).foregroundStyle(Pal.ink2)
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .padding(.horizontal, 20)
             }
             .frame(height: 44)
-            .background(Pal.green)
 
             TabView(selection: $page) {
                 panel(art: AnyView(LagoonPicture(today: model.store.waterMap(for: model.store.latest),
@@ -120,21 +119,28 @@ struct SatelliteArt: View {
 }
 
 /// Alerts and reports, as the panel's pictograms.
+/// What helping looks like: a report and the satellite's answer, as the Reportar tab shows them.
 struct HelpArt: View {
+    @Environment(\.lang) var lang
     var body: some View {
-        HStack(spacing: 14) {
-            Roundel(symbol: "bell.badge.fill", size: 76)
-            Roundel(symbol: "camera.fill", size: 76)
-            Roundel(symbol: "doc.text.fill", size: 76)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Swatch(kind: .dry, size: 18)
+                Text(L.obsDryLong.in(lang)).font(.headline)
+                Spacer()
+                Text(lang == .es ? "hace 2 min" : "2 min ago").font(.caption).foregroundStyle(Pal.ink3)
+            }
+            Hairline()
+            Label(L.satAgrees.in(lang), systemImage: "checkmark.circle.fill")
+                .font(Typo.panel(19))
+                .foregroundStyle(Pal.green)
+            Text(lang == .es ? "Va en el informe para SINAC, con fecha y lugar." : "It goes in the report for SINAC, with date and place.")
+                .font(.subheadline).foregroundStyle(Pal.ink2)
         }
-        .padding(.vertical, 30)
-        .frame(maxWidth: .infinity)
+        .padding(18)
+        .background(Pal.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Pal.rule, lineWidth: 1))
+        .padding(.vertical, 16)
         .accessibilityHidden(true)
-    }
-
-    func tile(_ s: String, _ c: Color) -> some View {
-        Image(systemName: s).font(.system(size: 34, weight: .semibold)).foregroundStyle(.white)
-            .frame(width: 76, height: 76)
-            .background(c, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }

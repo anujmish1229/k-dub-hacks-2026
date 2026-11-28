@@ -67,16 +67,23 @@ public struct Figures: Hashable, Sendable {
 
     public var totalHa: Int { openWaterHa + vegWaterHa }
     /** water vs normal, whole percent */
-    public var pctVsNormal: Int { jsRound((Double(compareHa) / Double(normalHa) - 1) * 100) }
-    public var lowPct: Int { jsRound((Double(normalLowHa) / Double(normalHa) - 1) * 100) }
-    public var highPct: Int { jsRound((Double(normalHighHa) / Double(normalHa) - 1) * 100) }
+    public var pctVsNormal: Int { pct(compareHa) }
+    public var lowPct: Int { pct(normalLowHa) }
+    public var highPct: Int { pct(normalHighHa) }
+    /** percent above or below the normal median; 0 when there is no usable normal */
+    private func pct(_ ha: Int) -> Int { normalHa > 0 ? jsRound((Double(ha) / Double(normalHa) - 1) * 100) : 0 }
 
     public enum Verdict: Sendable { case drier, normal, wetter }
     public var verdict: Verdict { pctVsNormal < lowPct ? .drier : pctVsNormal > highPct ? .wetter : .normal }
 }
 
 /// Math.round from JavaScript (halves round up), so numbers match the website exactly.
-public func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
+/// Non-finite or out-of-range input gives 0 rather than trapping in `Int(_:)`.
+public func jsRound(_ x: Double) -> Int {
+    let r = (x + 0.5).rounded(.down)
+    guard r.isFinite, abs(r) < 9e15 else { return 0 }
+    return Int(r)
+}
 
 extension Pass {
     public var figures: Figures {

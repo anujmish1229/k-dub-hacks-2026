@@ -52,11 +52,21 @@ final class AppModel {
     var pass: Pass { store.passes[passIndex] }
 
     private init() {
-        let root = Bundle.main.url(forResource: "Data", withExtension: nil)!
-        store = try! DataStore(root: root)
+        // The snapshot ships inside the app, so failing here means a broken build, not bad user input:
+        // stop with a message that names the cause instead of a bare force-unwrap trap.
+        guard let root = Bundle.main.url(forResource: "Data", withExtension: nil) else {
+            Log.data.fault("Bundled Data folder is missing; run scripts/sync-data.sh and rebuild")
+            fatalError("Town Lens: bundled Data folder is missing (run scripts/sync-data.sh)")
+        }
+        do {
+            store = try DataStore(root: root)
+        } catch {
+            Log.data.fault("Bundled data snapshot is unreadable: \(String(describing: error), privacy: .public)")
+            fatalError("Town Lens: bundled data snapshot is unreadable: \(error)")
+        }
         passIndex = store.passes.count - 1
         langSetting = UserDefaults.standard.string(forKey: "lang") ?? ""
-        let a0 = ProcessInfo.processInfo.arguments
+        let a0 = LaunchArgs.all
         showIntro = a0.contains("-showIntro") || (!UserDefaults.standard.bool(forKey: "introSeen") && !a0.contains("-skipIntro"))
         let store = self.store
         Task.detached(priority: .utility) {
@@ -65,9 +75,8 @@ final class AppModel {
             await MainActor.run { AppModel.shared.latestBoat = r }
         }
         // the UI-test and screenshot hooks
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-tab"), i + 1 < args.count, let t = Tab(rawValue: args[i + 1]) { tab = t }
-        if let i = args.firstIndex(of: "-langOverride"), i + 1 < args.count { langSetting = args[i + 1] }
+        if let t = LaunchArgs.value("-tab").flatMap(Tab.init(rawValue:)) { tab = t }
+        if let l = LaunchArgs.value("-langOverride") { langSetting = l }
     }
 
     func plain(_ p: Pass? = nil) -> Plain {

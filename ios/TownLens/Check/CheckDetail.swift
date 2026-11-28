@@ -7,6 +7,7 @@ struct CheckDetail: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var context
     let check: FieldCheckRecord
+    @State private var deleteFailed = false
 
     var body: some View {
         let reading = SpotReading.from(key: check.radarReading)
@@ -31,19 +32,28 @@ struct CheckDetail: View {
                 if !check.note.isEmpty { Text("“\(check.note)”").font(.body) }
                 VStack(spacing: 0) {
                     LedgerRow(lang == .es ? "Fecha" : "Date", check.date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(lang.locale)))
-                    LedgerRow("GPS", String(format: "%.5f° N, %.5f° W", check.lat, abs(check.lon)))
+                    LedgerRow("GPS", formatCoordinate(lat: check.lat, lon: check.lon, lang: lang))
                     LedgerRow("NISAR", check.passCode)
                 }
                 if check.simulatedLocation { Text(L.simulatedLocation.in(lang)).font(.footnote).foregroundStyle(Pal.ink3) }
                 Text(L.evidenceNote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3)
                 Button(role: .destructive) {
-                    context.delete(check); try? context.save(); dismiss()
+                    context.delete(check)
+                    do {
+                        try context.save()
+                        dismiss()
+                    } catch {
+                        context.rollback()
+                        Log.checks.error("Deleting a field check failed: \(String(describing: error), privacy: .public)")
+                        deleteFailed = true
+                    }
                 } label: {
                     Label(L.delete.in(lang), systemImage: "trash").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .tint(Pal.alert)
                 .controlSize(.large)
+                if deleteFailed { Text(L.deleteFailed.in(lang)).font(.footnote).foregroundStyle(Pal.alert) }
             }
             .padding(20)
         }

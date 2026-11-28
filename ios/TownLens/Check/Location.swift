@@ -32,8 +32,26 @@ final class Location: NSObject, CLLocationManagerDelegate {
 
     var isSimulated: Bool { Self.demoOn || (location?.sourceInformation?.isSimulatedBySoftware ?? false) }
 
+    /** a field check needs a position within this many metres */
+    static let maxAccuracyM: CLLocationAccuracy = 100
+    /** and no older than this */
+    static let maxAgeS: TimeInterval = 120
+
+    /// Whether a fix is good enough to record as evidence: a real accuracy, within 100 m, under two minutes old.
+    nonisolated static func isUsable(_ l: CLLocation, now: Date = .now) -> Bool {
+        l.horizontalAccuracy >= 0 && l.horizontalAccuracy <= maxAccuracyM && abs(now.timeIntervalSince(l.timestamp)) <= maxAgeS
+    }
+
+    /// The position a field check may be saved with, or nil while there is none (never 0,0).
+    var usableFix: CLLocation? {
+        guard let l = location else { return nil }
+        if Self.demoOn { return l }
+        return Self.isUsable(l) ? l : nil
+    }
+
     nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
-        guard let l = locs.last else { return }
+        // ignore cached, invalid or coarse fixes: a stale position would be stored as evidence
+        guard let l = locs.last(where: { Location.isUsable($0) }) else { return }
         Task { @MainActor in
             if Location.demoOn { return }
             self.location = l; self.failed = false

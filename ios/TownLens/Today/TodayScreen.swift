@@ -17,7 +17,7 @@ struct TodayScreen: View {
         VStack(spacing: 0) {
             HeaderBand(title: L.lagoonToday.in(lang), subtitle: L.photoOf(lang, ["date": lang.longDate(pass.date, weekday: false)])) {
                 Button { model.showSettings = true } label: {
-                    Image(systemName: "gearshape").font(.system(size: 19, weight: .semibold)).foregroundStyle(.white.opacity(0.9))
+                    Image(systemName: "gearshape").font(.system(size: 19, weight: .regular)).foregroundStyle(Pal.ink2)
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(PressStyle())
@@ -26,10 +26,10 @@ struct TodayScreen: View {
                 Button { speaker.toggle(plain.spoken, lang: lang, clip: "\(pass.id)-\(lang.rawValue)") } label: {
                     Label((speaker.speaking ? L.stopReading : L.listen).in(lang), systemImage: speaker.speaking ? "stop.fill" : "speaker.wave.2.fill")
                         .font(.headline)
-                        .foregroundStyle(Pal.green)
-                        .padding(.horizontal, 14)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
                         .frame(minHeight: 44)
-                        .background(Pal.paper, in: Capsule())
+                        .background(Pal.green, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -67,19 +67,19 @@ struct TodayScreen: View {
                             model.mapRequest = .boat
                             model.tab = .map
                         }
-                        Hairline().padding(.leading, 64)
+                        Hairline().padding(.leading, 16)
                         AnswerRow(symbol: "exclamationmark.triangle.fill", question: L.qDrain.in(lang),
                                   answer: plain.drainCount > 0 ? L.aDrain(lang, ["n": "\(plain.drainCount)"]) : L.aDrainNone.in(lang),
                                   note: plain.drainCount > 0 ? (Flag.areExamples ? L.drainExample.in(lang) : L.verify.in(lang) + ".") : nil, tone: plain.drainCount > 0 ? Pal.dry : Pal.green) {
                             model.mapFocusFlag = Flag.samples.first?.id
                             model.tab = .map
                         }
-                        Hairline().padding(.leading, 64)
+                        Hairline().padding(.leading, 16)
                         AnswerRow(symbol: "spigot.fill", question: L.qWells.in(lang),
                                   answer: plain.wellsHigh.map { L.aWells(lang, ["n": "\($0)"]) } ?? L.wellsAdvice.in(lang),
                                   note: L.wellsAdvice.in(lang)) { showWells = true }
                         if let next = plain.next {
-                            Hairline().padding(.leading, 64)
+                            Hairline().padding(.leading, 16)
                             AnswerRow(symbol: "calendar", question: L.qNext.in(lang), answer: next, note: L.notForecast.in(lang)) {
                                 model.mapRequest = .time
                                 model.tab = .map
@@ -131,7 +131,6 @@ struct AnswerRow: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 14) {
-                Roundel(symbol: symbol, tone: tone, size: 36)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(question).font(.headline).foregroundStyle(Pal.ink)
                     Text(answer).font(.body).foregroundStyle(Pal.ink2).fixedSize(horizontal: false, vertical: true)
@@ -141,8 +140,8 @@ struct AnswerRow: View {
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Pal.ruleStrong).padding(.top, 4)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -157,7 +156,6 @@ struct HowWeKnow: View {
     let pass: Pass
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Roundel(symbol: "antenna.radiowaves.left.and.right")
             VStack(alignment: .leading, spacing: 6) {
                 Text(L.howTitle.in(lang)).font(Typo.title)
                 Text(L.howBody.in(lang)).font(.body).foregroundStyle(Pal.ink2).fixedSize(horizontal: false, vertical: true)
@@ -167,7 +165,8 @@ struct HowWeKnow: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Pal.greenWash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Pal.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Pal.rule, lineWidth: 1))
     }
 }
 

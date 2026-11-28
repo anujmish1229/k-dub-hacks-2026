@@ -1,5 +1,7 @@
+import CoreLocation
 import CoreGraphics
 import SwiftData
+import SwiftUI
 import TownLensKit
 import XCTest
 @testable import TownLens
@@ -76,6 +78,42 @@ final class AppTests: XCTestCase {
         XCTAssertGreaterThan(GeoData.refuge.count, 10)
         XCTAssertGreaterThan(GeoData.rivers.count, 5)
         XCTAssertNotNil(Basemap.image)
+    }
+
+    /// A field check is evidence: it may only be saved with a real, recent, accurate position (never 0,0).
+    @MainActor
+    func testFieldCheckNeedsAUsableFix() {
+        let c = CLLocationCoordinate2D(latitude: 10.88, longitude: -84.774)
+        func fix(accuracy: Double, age: TimeInterval) -> CLLocation {
+            CLLocation(coordinate: c, altitude: 30, horizontalAccuracy: accuracy, verticalAccuracy: 5, timestamp: Date().addingTimeInterval(-age))
+        }
+        XCTAssertTrue(Location.isUsable(fix(accuracy: 8, age: 1)))
+        XCTAssertFalse(Location.isUsable(fix(accuracy: -1, age: 1)), "invalid fix")
+        XCTAssertFalse(Location.isUsable(fix(accuracy: 500, age: 1)), "too coarse")
+        XCTAssertFalse(Location.isUsable(fix(accuracy: 8, age: 600)), "stale cached fix")
+        let demo = UserDefaults.standard.bool(forKey: "demoLocation")
+        UserDefaults.standard.set(false, forKey: "demoLocation")
+        defer { UserDefaults.standard.set(demo, forKey: "demoLocation") }
+        let l = Location()
+        XCTAssertNil(l.usableFix, "no position yet, so the save button stays disabled")
+        l.location = fix(accuracy: 8, age: 600)
+        XCTAssertNil(l.usableFix, "a fix that went stale on screen can't be saved")
+        l.location = fix(accuracy: 8, age: 1)
+        XCTAssertNotNil(l.usableFix)
+    }
+
+    func testCoordinatesUseTheirHemisphere() {
+        XCTAssertEqual(formatCoordinate(lat: 10.88, lon: -84.774, lang: .en), "10.88000° N, 84.77400° W")
+        XCTAssertEqual(formatCoordinate(lat: 10.88, lon: -84.774, lang: .es), "10.88000° N, 84.77400° O")
+        XCTAssertEqual(formatCoordinate(lat: -1.5, lon: 2.25, lang: .en), "1.50000° S, 2.25000° E")
+    }
+
+    func testRenderedReportIsProtectedAndRemoved() throws {
+        let url = try XCTUnwrap(ReportPages.renderPDF([AnyView(Text("x"))], name: "test-report"))
+        XCTAssertTrue(url.path.hasPrefix(ReportPages.reportsDir.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        ReportPages.removeRenderedReports()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
     func testFieldCheckStorageRoundTrip() throws {

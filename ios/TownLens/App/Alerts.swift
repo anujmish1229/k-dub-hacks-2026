@@ -5,7 +5,7 @@ import UserNotifications
 /// Test runs pass -silent: read-aloud plays at zero volume and alerts arrive without a sound, so tests can run
 /// next to someone watching a movie. Everything else behaves the same.
 enum Quiet {
-    static let on = ProcessInfo.processInfo.arguments.contains("-silent")
+    static let on = LaunchArgs.all.contains("-silent")
 }
 
 /// Local notifications: a free Apple ID has no push, so the app checks its data against the last pass it has seen.

@@ -33,4 +33,3 @@ struct StatusProvider: TimelineProvider {
         completion(Timeline(entries: [StatusEntry(date: .now, status: load())], policy: .after(.now.addingTimeInterval(6 * 3600))))
     }
 }
-

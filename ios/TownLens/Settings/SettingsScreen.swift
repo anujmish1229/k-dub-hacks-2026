@@ -7,7 +7,7 @@ struct SettingsScreen: View {
     @Environment(\.dismiss) var dismiss
     @State private var alertsOn = false
     @State private var demoNote: String?
-    @State private var showDemo = ProcessInfo.processInfo.arguments.contains("-demo")
+    @State private var showDemo = LaunchArgs.all.contains("-demo")
     @AppStorage("demoLocation") private var demoLocation = false
     @State private var speaker = Speaker()
 

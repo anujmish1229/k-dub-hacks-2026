@@ -30,11 +30,11 @@ struct RootView: View {
         .sheet(isPresented: $model.showReport) { ReportScreen() }
         .fullScreenCover(isPresented: $model.showIntro) { IntroScreen() }
         .overlay {
-            if ProcessInfo.processInfo.arguments.contains("-widgetPreview") { WidgetPreview() }
+            if LaunchArgs.all.contains("-widgetPreview") { WidgetPreview() }
         }
         .task {
             // screenshot hooks
-            let a = ProcessInfo.processInfo.arguments
+            let a = LaunchArgs.all
             if a.contains("-seedCheck") { seedDemoCheck() }
             if a.contains("-showReport") { model.showReport = true }
             if a.contains("-showSettings") { model.showSettings = true }
@@ -54,7 +54,7 @@ extension RootView {
         context.insert(FieldCheckRecord(lat: p.lat, lon: p.lon, observation: .dry, note: "Barro seco donde se amarraban los botes.",
                                         radarReading: r.key, agreement: agreement(.dry, r), passDate: pass.date, passCode: pass.code,
                                         simulatedLocation: true, photo: img.jpegData(compressionQuality: 0.8)))
-        try? context.save()
+        do { try context.save() } catch { Log.checks.error("Seeding the demo check failed: \(String(describing: error), privacy: .public)") }
     }
 }
 

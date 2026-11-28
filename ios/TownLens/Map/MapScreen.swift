@@ -19,6 +19,8 @@ struct MapScreen: View {
     @State private var boatFrom: LonLat = Geo.riverEntry
     @State private var boat: BoatRoute?
     @State private var busy = false
+    /** the running flow or boat computation; a new press cancels it so an older result can't land on top of a newer one */
+    @State private var job: Task<Void, Never>?
     @State private var openCheck: FieldCheckRecord?
     @State private var images: [String: CGImage] = [:]
 
@@ -33,10 +35,10 @@ struct MapScreen: View {
                 } label: {
                     Label(L.more.in(lang), systemImage: "ellipsis")
                         .font(.headline)
-                        .foregroundStyle(Pal.green)
+                        .foregroundStyle(Pal.ink)
                         .padding(.horizontal, 16)
                         .frame(height: 44)
-                        .background(Capsule().fill(Pal.paper))
+                        .overlay(Capsule().stroke(Pal.ink, lineWidth: 2))
                 }
                 .accessibilityIdentifier("mapMore")
             }
@@ -196,6 +198,7 @@ struct MapScreen: View {
 
     func closeTool() {
         tm?.playing = false
+        job?.cancel(); job = nil; busy = false
         tool = nil
     }
 
@@ -231,9 +234,11 @@ struct MapScreen: View {
             flowStart = p
             guard let g = model.store.grids() else { return }
             busy = true
-            Task.detached(priority: .userInitiated) {
-                let r = flowPath(g, from: p)
-                await MainActor.run { flow = r; busy = false }
+            job?.cancel()
+            job = Task {
+                let r = await Task.detached(priority: .userInitiated) { flowPath(g, from: p) }.value
+                guard !Task.isCancelled, flowStart == p else { return }
+                flow = r; busy = false
             }
         case .boat:
             boatFrom = p
@@ -245,16 +250,19 @@ struct MapScreen: View {
         guard let m = model.store.waterMap(for: model.pass) else { return }
         let from = boatFrom
         let occ = GeoData.channels
+        let passID = model.pass.id
         busy = true
-        Task.detached(priority: .userInitiated) {
-            let r = boatRoute(map: m, channels: occ, from: from, to: Geo.lagoonCenter)
-            await MainActor.run { boat = r; busy = false }
+        job?.cancel()
+        job = Task {
+            let r = await Task.detached(priority: .userInitiated) { boatRoute(map: m, channels: occ, from: from, to: Geo.lagoonCenter) }.value
+            guard !Task.isCancelled, boatFrom == from, model.pass.id == passID else { return }
+            boat = r; busy = false
         }
     }
 
     /// Screenshot hooks: -mapSource month, -mapShow change|often, -mapSpot lon,lat, -mapTool time|flow|boat, -mapLayer normal|change
     func applyDebugArgs(_ t: TimeMachine) {
-        let a = ProcessInfo.processInfo.arguments
+        let a = LaunchArgs.all
         func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
         if arg("-mapSource") == "month" { t.source = .month }
         if let i = arg("-mapIndex").flatMap(Int.init) { t.index = i }

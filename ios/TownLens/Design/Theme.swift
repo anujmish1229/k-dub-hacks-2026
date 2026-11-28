@@ -12,27 +12,28 @@ extension Color {
 }
 
 enum Pal {
-    static let sand = Color(hex: 0xF1ECE0)
-    static let paper = Color(hex: 0xFBF8F1)
-    static let paperDim = Color(hex: 0xF7F2E7)
-    static let green = Color(hex: 0x2E5E3E)
-    static let greenDeep = Color(hex: 0x214A2E)
-    static let greenWash = Color(hex: 0xE3ECE1)
-    static let cedar = Color(hex: 0x8A5A36)
-    static let rule = Color(hex: 0xE3DACA)
-    static let ruleStrong = Color(hex: 0xCDBFA6)
-    static let ink = Color(hex: 0x1C2420)
-    static let ink2 = Color(hex: 0x46524B)
-    static let ink3 = Color(hex: 0x5F6963)
-    // evidence
-    static let water = Color(hex: 0x1F6FB8)
-    static let waterPale = Color(hex: 0x9EC1E4)
-    static let riverLine = Color(hex: 0xBBD3EA)
-    static let waterInk = Color(hex: 0x175A96)
-    static let dry = Color(hex: 0xB5541E)
-    static let dryWash = Color(hex: 0xF7E4D6)
-    static let land = Color(hex: 0xE6EBDA)
-    static let alert = Color(hex: 0xB3261E)
+    // the same palette as the website (web/src/index.css)
+    static let sand = Color(hex: 0xF5F2EA)      // ground
+    static let paper = Color(hex: 0xFFFFFF)     // cards, panels
+    static let paperDim = Color(hex: 0xFAF8F3)
+    static let green = Color(hex: 0x1E5B45)     // the one action colour
+    static let greenDeep = Color(hex: 0x164634)
+    static let greenWash = Color(hex: 0xE4EEE8)
+    static let cedar = Color(hex: 0xCFC7B6)     // card edges
+    static let rule = Color(hex: 0xE3DDD0)
+    static let ruleStrong = Color(hex: 0xCFC7B6)
+    static let ink = Color(hex: 0x15201B)
+    static let ink2 = Color(hex: 0x55605A)
+    static let ink3 = Color(hex: 0x66706A)
+    // data
+    static let water = Color(hex: 0x2B6CB0)
+    static let waterPale = Color(hex: 0xA9C6E6)
+    static let riverLine = Color(hex: 0xC5D7EA)
+    static let waterInk = Color(hex: 0x1F5A99)
+    static let dry = Color(hex: 0xB4532A)
+    static let dryWash = Color(hex: 0xF5E5DC)
+    static let land = Color(hex: 0xE9ECDF)
+    static let alert = Color(hex: 0xC0392B)
 }
 
 /// The old evidence colours, still used by the satellite-map overlays and the PDF report.
@@ -84,7 +85,7 @@ extension Animation {
 
 // MARK: - Panel parts
 
-/// The SINAC green band at the top of every screen: the title with a small control on its row,
+/// The top of every screen (like the website's top bar): the title with a small control on its row,
 /// the date beneath with the screen's one action beside it. At accessibility sizes the rows stack and the
 /// title stays the largest text.
 struct HeaderBand<Trailing: View, Action: View>: View {
@@ -95,12 +96,12 @@ struct HeaderBand<Trailing: View, Action: View>: View {
     @ViewBuilder var action: Action
 
     var titleText: some View {
-        Text(title).font(Typo.display).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+        Text(title).font(Typo.display).foregroundStyle(Pal.ink).accessibilityAddTraits(.isHeader)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     var subtitleText: some View {
-        Text(subtitle ?? "").font(.subheadline).foregroundStyle(.white.opacity(0.88))
+        Text(subtitle ?? "").font(.subheadline).foregroundStyle(Pal.ink2)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -127,7 +128,8 @@ struct HeaderBand<Trailing: View, Action: View>: View {
         .padding(.top, 6)
         .padding(.bottom, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Pal.green.ignoresSafeArea(edges: .top))
+        .background(Pal.sand.ignoresSafeArea(edges: .top))
+        .overlay(alignment: .bottom) { Rectangle().fill(Pal.rule).frame(height: 1) }
     }
 }
 
@@ -202,7 +204,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.vertical, 15)
             .padding(.horizontal, 20)
             .frame(maxWidth: full ? .infinity : nil, minHeight: 50)
-            .background(configuration.isPressed ? Pal.greenDeep : Pal.green, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(configuration.isPressed ? Pal.greenDeep : Pal.green, in: Capsule())
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.spring(duration: 0.25), value: configuration.isPressed)
@@ -213,12 +215,12 @@ struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(Pal.green)
+            .foregroundStyle(configuration.isPressed ? Color.white : Pal.ink)
             .padding(.vertical, 13)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 18)
             .frame(minHeight: 48)
-            .background(configuration.isPressed ? Pal.greenWash : Pal.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Pal.green.opacity(0.5), lineWidth: 1.5))
+            .background(configuration.isPressed ? Pal.ink : Color.clear, in: Capsule())
+            .overlay(Capsule().stroke(Pal.ink, lineWidth: 2))
             .contentShape(Rectangle())
     }
 }
@@ -303,21 +305,6 @@ struct Swatch: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-    }
-}
-
-/// The interpretive panel's pictogram: a white symbol on a coloured disc, one weight everywhere.
-struct Roundel: View {
-    let symbol: String
-    var tone: Color = Pal.green
-    var size: CGFloat = 36
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.46, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(tone, in: Circle())
-            .accessibilityHidden(true)
     }
 }
 

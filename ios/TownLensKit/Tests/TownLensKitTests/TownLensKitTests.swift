@@ -7,7 +7,8 @@ let dataRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     .appendingPathComponent("TownLens/Resources/Data")
 
-let store = try! DataStore(root: dataRoot)
+// swiftlint:disable:next force_try
+let store = try! DataStore(root: dataRoot) // a missing snapshot should stop the whole suite at once
 
 @Test func latestPassMatchesWebsite() {
     let p = store.latest
@@ -68,11 +69,12 @@ let store = try! DataStore(root: dataRoot)
 
 @Test func boatRouteFindsAWay() throws {
     let m = try #require(store.waterMap(for: store.latest))
-    let rivers = try JSONSerialization.jsonObject(with: Data(contentsOf: dataRoot.appendingPathComponent("osm-rivers.geojson"))) as! [String: Any]
-    let lines = (rivers["features"] as! [[String: Any]]).compactMap { f -> [LonLat]? in
-        let g = f["geometry"] as! [String: Any]
-        guard g["type"] as? String == "LineString" else { return nil }
-        return (g["coordinates"] as! [[Double]]).map { LonLat($0[0], $0[1]) }
+    let rivers = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: dataRoot.appendingPathComponent("osm-rivers.geojson"))) as? [String: Any])
+    let features = try #require(rivers["features"] as? [[String: Any]])
+    let lines = features.compactMap { f -> [LonLat]? in
+        guard let g = f["geometry"] as? [String: Any], g["type"] as? String == "LineString",
+              let coords = g["coordinates"] as? [[Double]] else { return nil }
+        return coords.filter { $0.count >= 2 }.map { LonLat($0[0], $0[1]) }
     }
     let r = try #require(boatRoute(map: m, channels: channelMask(lines), from: Geo.riverEntry, to: Geo.lagoonCenter))
     #expect(r.dryKm < r.km / 2)
@@ -84,5 +86,5 @@ let store = try! DataStore(root: dataRoot)
     // Demo/CanoNegro.gpx: the field-check demo spot should read dry on Nov 24
     let p = LonLat(-84.7740, 10.8800)
     let r = spotReading(map: store.waterMap(for: store.latest), at: p, passDate: store.latest.date)
-    print("demo spot reads", r)
+    #expect(r == .dry, "the demo spot must read dry, or the live field-check demo shows the wrong answer")
 }

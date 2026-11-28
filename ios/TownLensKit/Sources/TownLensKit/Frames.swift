@@ -26,7 +26,7 @@ extension DataStore {
         guard let h = history else { return [] }
         return h.frames.map { f in
             TimeFrame(id: "m-\(f.month)", source: .month, date: f.date, label: f.month, ha: f.openWaterHa, vegHa: nil,
-                      compareHa: f.openWaterHa, normal: h.normal[String(Int(f.month.suffix(2))!)], png: f.png, sample: false)
+                      compareHa: f.openWaterHa, normal: Int(f.month.suffix(2)).flatMap { h.normal[String($0)] }, png: f.png, sample: false)
         }
     }
 
@@ -50,7 +50,8 @@ public struct ChangeMap: Sendable {
 }
 
 /// Change between two maps: new water, water lost, unchanged water.
-public func change(before a: WaterMap, after b: WaterMap) -> ChangeMap {
+public func change(before a0: WaterMap, after b: WaterMap) -> ChangeMap {
+    let a = a0.resampled(w: b.w, h: b.h)
     var cells = [ChangeMap.Cell](repeating: .none, count: b.w * b.h)
     var gained = 0, lost = 0
     for i in 0..<(b.w * b.h) {
@@ -67,7 +68,10 @@ public func change(before a: WaterMap, after b: WaterMap) -> ChangeMap {
 public func howOften(_ maps: [WaterMap]) -> (w: Int, h: Int, share: [Float]) {
     guard let first = maps.first else { return (0, 0, []) }
     var count = [UInt16](repeating: 0, count: first.w * first.h)
-    for m in maps { for i in 0..<count.count where m.cls[i].isWet { count[i] += 1 } }
+    for m0 in maps {
+        let m = m0.resampled(w: first.w, h: first.h)
+        for i in 0..<count.count where m.cls[i].isWet { count[i] += 1 }
+    }
     let n = Float(maps.count)
     return (first.w, first.h, count.map { Float($0) / n })
 }
@@ -100,8 +104,8 @@ public let outlookCarry = [0.7, 0.45, 0.25]
 /// shifted by today's difference from normal with a weight that fades month by month.
 public func outlook(_ h: History) -> Outlook? {
     guard let last = h.frames.last, let m0 = Int(last.month.suffix(2)), let n0 = h.normal[String(m0)], n0.medianHa > 0 else { return nil }
+    guard var y = Int(last.month.prefix(4)), (1...12).contains(m0) else { return nil }
     let anomaly = Double(last.openWaterHa) / Double(n0.medianHa) - 1
-    var y = Int(last.month.prefix(4))!
     var m = m0
     var months: [OutlookMonth] = []
     for k in 0..<3 {

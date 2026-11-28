@@ -12,15 +12,20 @@ public final class DataStore: @unchecked Sendable {
     private var gridsCache: Grids?
     private let lock = NSLock()
 
+    public enum LoadError: Error, Equatable { case noPasses }
+
     public init(root: URL) throws {
         self.root = root
         let dec = JSONDecoder()
         passes = try dec.decode([Pass].self, from: Data(contentsOf: root.appendingPathComponent("passes.json")))
             .sorted { ($0.date, $0.time) < ($1.date, $1.time) }
+        // every screen shows the newest pass, so a snapshot without one is unusable
+        guard !passes.isEmpty else { throw LoadError.noPasses }
         history = try? dec.decode(History.self, from: Data(contentsOf: root.appendingPathComponent("history.json")))
         jrc = try? dec.decode(JRCStats.self, from: Data(contentsOf: root.appendingPathComponent("jrc.json")))
     }
 
+    /** never traps: init refuses a snapshot with no passes */
     public var latest: Pass { passes[passes.count - 1] }
 
     /// Previous pass on the same track: only same-track pairs are compared.
@@ -52,8 +57,8 @@ public final class DataStore: @unchecked Sendable {
         let dir = root.appendingPathComponent("model")
         guard let meta = try? JSONDecoder().decode(ModelMeta.self, from: Data(contentsOf: dir.appendingPathComponent("meta.json"))),
               let e = try? Data(contentsOf: dir.appendingPathComponent("elevation.bin")),
-              let o = try? Data(contentsOf: dir.appendingPathComponent("occurrence.bin")) else { return nil }
-        let g = Grids(meta: meta, elevation: e, occurrence: o)
+              let o = try? Data(contentsOf: dir.appendingPathComponent("occurrence.bin")),
+              let g = Grids(meta: meta, elevation: e, occurrence: o) else { return nil }
         gridsCache = g
         return g
     }

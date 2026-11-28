@@ -53,15 +53,13 @@ struct StatusWidgetView: View {
 
     func band(_ s: Status) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "water.waves").font(.caption.weight(.bold))
-            Text("Caño Negro").font(Typo.panel(13))
+            Text("Caño Negro").font(Typo.panel(14))
             Spacer(minLength: 0)
-            Text(lang.date(s.pass.date, year: false)).font(.caption2.weight(.semibold))
+            Text(lang.date(s.pass.date, year: false)).font(.caption2.weight(.semibold)).foregroundStyle(Pal.ink2)
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Pal.green, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .foregroundStyle(Pal.ink)
+        .padding(.bottom, 6)
+        .overlay(alignment: .bottom) { Rectangle().fill(Pal.rule).frame(height: 1) }
     }
 
     func small(_ s: Status) -> some View {

@@ -116,9 +116,11 @@ struct LagoonPicture: View {
 
         init(today: WaterMap?, normal: WaterMap?) {
             let step = LagoonPicture.step
-            let center = PipelineGrid.cell(Geo.lagoonCenter)!
+            // Geo.lagoonCenter is a fixed point inside the grid; the fallback is the crop's centre
+            let center = PipelineGrid.cell(Geo.lagoonCenter) ?? (c: (LagoonPicture.c0 + LagoonPicture.c1) / 2, r: (LagoonPicture.r0 + LagoonPicture.r1) / 2)
             func scan(_ m: WaterMap?, _ into: inout [Cell]) {
-                guard let m else { return }
+                // the crop is in pipeline-grid cells; a map of another size would index out of range
+                guard let m, m.w >= LagoonPicture.c1, m.h >= LagoonPicture.r1, m.cls.count == m.w * m.h else { return }
                 for r in stride(from: LagoonPicture.r0, to: LagoonPicture.r1, by: step) {
                     for c in stride(from: LagoonPicture.c0, to: LagoonPicture.c1, by: step) {
                         var wet = 0, veg = 0

@@ -38,8 +38,23 @@ public struct WaterMap: Sendable {
     public let h: Int
     public let cls: [WaterClass]
 
+    /// `cls` must hold `w × h` cells; a short array is padded with dry cells and a long one is cut, so indexing never traps.
     public init(w: Int, h: Int, cls: [WaterClass]) {
-        self.w = w; self.h = h; self.cls = cls
+        let w = max(0, w), h = max(0, h), n = w * h
+        self.w = w; self.h = h
+        self.cls = cls.count == n ? cls : Array(cls.prefix(n)) + [WaterClass](repeating: .none, count: max(0, n - cls.count))
+    }
+
+    /// This map on a `w × h` grid over the same area (nearest cell), so maps exported at different sizes still compare.
+    public func resampled(w tw: Int, h th: Int) -> WaterMap {
+        if tw == w && th == h { return self }
+        guard w > 0, h > 0, tw > 0, th > 0 else { return WaterMap(w: tw, h: th, cls: []) }
+        var out = [WaterClass](repeating: .none, count: tw * th)
+        for r in 0..<th {
+            let sr = min(h - 1, r * h / th)
+            for c in 0..<tw { out[r * tw + c] = cls[sr * w + min(w - 1, c * w / tw)] }
+        }
+        return WaterMap(w: tw, h: th, cls: out)
     }
 
     public init?(pngURL: URL) {
@@ -90,22 +105,29 @@ public struct Grids: Sendable {
     public let occ: [UInt8]
     public let meta: ModelMeta
 
-    public init(meta: ModelMeta, elevation: Data, occurrence: Data) {
+    /// Fails (nil) unless the files match the metadata exactly: 4 bounds, positive size,
+    /// 2 bytes of elevation and 1 byte of occurrence per cell. A truncated file must not become a map of zeros.
+    public init?(meta: ModelMeta, elevation: Data, occurrence: Data) {
+        guard meta.bounds.count >= 4, meta.width > 0, meta.height > 0, meta.cellDeg > 0,
+              meta.bounds.allSatisfy(\.isFinite) else { return nil }
+        let n = meta.width * meta.height
+        guard elevation.count == n * 2, occurrence.count == n else { return nil }
         self.meta = meta
         w = meta.width
         h = meta.height
         west = meta.bounds[0]
         north = meta.bounds[3]
         cellDeg = meta.cellDeg
-        let n = w * h
         var e = [Float](repeating: 0, count: n)
+        let scale = Float(meta.elevationScale)
         elevation.withUnsafeBytes { buf in
-            let u = buf.bindMemory(to: UInt16.self)
-            let scale = Float(meta.elevationScale)
-            for i in 0..<min(n, u.count) { e[i] = Float(UInt16(littleEndian: u[i])) * scale }
+            for i in 0..<n {
+                let lo = UInt16(buf[i * 2]), hi = UInt16(buf[i * 2 + 1])
+                e[i] = Float(lo | hi << 8) * scale
+            }
         }
         elev = e
-        occ = [UInt8](occurrence.prefix(n))
+        occ = [UInt8](occurrence)
     }
 
     public func index(_ p: LonLat) -> Int? {

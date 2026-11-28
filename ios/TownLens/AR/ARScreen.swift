@@ -25,7 +25,7 @@ struct ARScreen: View {
         .onAppear {
             if ar == nil {
                 let c = ARController(store: model.store)
-                let a = ProcessInfo.processInfo.arguments
+                let a = LaunchArgs.all
                 if let i = a.firstIndex(of: "-arMonth"), i + 1 < a.count, let m = Int(a[i + 1]) { c.monthIndex = m }
                 if a.contains("-arCut") { c.cutOn = true }
                 if a.contains("-arLevel") { c.mode = .level; c.levelDelta = 1.5 }

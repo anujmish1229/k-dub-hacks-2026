@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0105531A4137003E351169D3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D1B7DFD414979599B2000B30 /* Assets.xcassets */; };
+		0290D96D4A7DF5C75B7D01F7 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59E4731097A0B2C11F04CB74 /* Log.swift */; };
 		042D462692D96B295BC23AB9 /* TownLensWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EC4CD9536CFBF037AF0B9179 /* TownLensWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0A4CE19AD67443EBC1AEC9FA /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E2F7C8C16DC36C97EB8DAB /* L10n.swift */; };
 		0BF9C2B9AF1A1F991F839F0C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F87E255D9212B0348F33AA03 /* RootView.swift */; };
@@ -45,6 +46,7 @@
 		A822610AA7C2E249F33555CB /* WaterImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16256ED3A8730F3EB5FA2A00 /* WaterImages.swift */; };
 		AA14ECF67009D1CFADD30B39 /* TimeMachinePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A43508E0ABC498901794450E /* TimeMachinePanel.swift */; };
 		B756CEAFAAEF8CCAB7A3115F /* WidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F3FF2FDD94E06D1E15258A /* WidgetTests.swift */; };
+		B8E36162795F4E86D36776C7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3E02099A4BCF996F5D3FE3EE /* PrivacyInfo.xcprivacy */; };
 		BC8D74EAAE575E1064484395 /* TerrainModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF12DED6E060B15961CB27A /* TerrainModel.swift */; };
 		BE5CC51BFF1F36C109860C6E /* OFL-AtkinsonHyperlegible.txt in Resources */ = {isa = PBXBuildFile; fileRef = 46EB37AFCE9B0967BEA1CF07 /* OFL-AtkinsonHyperlegible.txt */; };
 		C5422E16D74C3B083D9C0567 /* GeoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10EAC658BC4C219A3D93BF7D /* GeoData.swift */; };
@@ -116,6 +118,7 @@
 		2AF12DED6E060B15961CB27A /* TerrainModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainModel.swift; sourceTree = "<group>"; };
 		2D7A3D6FD29ECB09107F816A /* TownLens.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TownLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		36E2F7C8C16DC36C97EB8DAB /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		3E02099A4BCF996F5D3FE3EE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4216E4C58A358B9FC6452456 /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = TownLensWidget/Data; sourceTree = SOURCE_ROOT; };
 		433C64AC49AC446376B16872 /* TownLensUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TownLensUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		437397608ED26104864D0511 /* TodayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayScreen.swift; sourceTree = "<group>"; };
@@ -124,6 +127,7 @@
 		52423C327497C4DFA9BE18CB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		54CA71AA3C85366931CB1C00 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		5558DA696D2D549AAD4DA732 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
+		59E4731097A0B2C11F04CB74 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 		628A3FEFC80E7C383B63442A /* LagoonPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LagoonPicture.swift; sourceTree = "<group>"; };
 		6E960500BA41E614FB1834D5 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		7406B8C69D8F24C8C55CD3D2 /* TimeMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachine.swift; sourceTree = "<group>"; };
@@ -276,6 +280,7 @@
 				1F6543CC9696DB0711A972B0 /* Alerts.swift */,
 				DEDCD87D6D285D4DDE8BFB41 /* AppModel.swift */,
 				241E38B1005994C001F18523 /* Intents.swift */,
+				59E4731097A0B2C11F04CB74 /* Log.swift */,
 				C6F9EA565471E49088B7F4E6 /* Plain.swift */,
 				F87E255D9212B0348F33AA03 /* RootView.swift */,
 				F93D2EA50537FCC643E865E2 /* TownLensApp.swift */,
@@ -340,6 +345,7 @@
 				D1B7DFD414979599B2000B30 /* Assets.xcassets */,
 				D7D9832AEDED67DB097BE190 /* Info.plist */,
 				E0EDB728E82698D926D3DD46 /* Localizable.xcstrings */,
+				3E02099A4BCF996F5D3FE3EE /* PrivacyInfo.xcprivacy */,
 				8C10517242D818D77983066A /* App */,
 				8AC7F9E022594245577BB096 /* AR */,
 				C70A325B5DC44C025B10C022 /* Check */,
@@ -549,6 +555,7 @@
 				CB54B07B2592EE9ECDAB8E11 /* Data in Resources */,
 				4DB7C219B005CAACC5D54C97 /* Localizable.xcstrings in Resources */,
 				2B49A332278394EEE385EA37 /* OFL-AtkinsonHyperlegible.txt in Resources */,
+				B8E36162795F4E86D36776C7 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -597,6 +604,7 @@
 				118074708BEC581B5BCDEE75 /* L10n.swift in Sources */,
 				7D5872F3468DCE2408960482 /* LagoonPicture.swift in Sources */,
 				8DFCC0CD1F532EAB00D63F65 /* Location.swift in Sources */,
+				0290D96D4A7DF5C75B7D01F7 /* Log.swift in Sources */,
 				16281C2FA01DC83E8C37D141 /* MapScreen.swift in Sources */,
 				A4B606F5A0012B6309A2D37C /* Plain.swift in Sources */,
 				F85E11817746D68458996C2E /* ReportScreen.swift in Sources */,
