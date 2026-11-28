@@ -1,0 +1,332 @@
+[
+ {
+  "id": "NISAR_L2_PR_GCOV_031_097_D_097_2005_DHDH_A_20260924T224522_20260924T224556_P05023_N_F_J_001",
+  "cycle": 31,
+  "track": 97,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-09-24",
+  "time": "22:45",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 50250,
+   "vegWaterHa": 15,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 48385,
+    "medianHa": 48538,
+    "highHa": 48692,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 4,
+   "check": {
+    "operaDate": "2026-09-26",
+    "precision": 0.981,
+    "recall": 0.992,
+    "f1": 0.987,
+    "pixels": 341920
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-09-24-97.png"
+  },
+  "n": 1
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_031_118_A_169_2005_DHDH_A_20260926T102402_20260926T102436_P05023_N_F_J_001",
+  "cycle": 31,
+  "track": 118,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-09-26",
+  "time": "10:24",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 48215,
+   "vegWaterHa": 5,
+   "coverage": 1.0,
+   "openThresholdDb": -17.07,
+   "normal": {
+    "lowHa": 48385,
+    "medianHa": 48538,
+    "highHa": 48692,
+    "dates": 2
+   },
+   "pctOpenVsNormal": -1,
+   "check": {
+    "operaDate": "2026-09-26",
+    "precision": 0.994,
+    "recall": 0.977,
+    "f1": 0.985,
+    "pixels": 341920
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-09-26-118.png"
+  },
+  "n": 2
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_097_D_097_2005_SHSH_A_20261006T224522_20261006T224556_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 97,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-10-06",
+  "time": "22:45",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 49407,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.68,
+   "normal": {
+    "lowHa": 47986,
+    "medianHa": 47993,
+    "highHa": 47999,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 3,
+   "check": {
+    "operaDate": "2026-10-07",
+    "precision": 0.984,
+    "recall": 0.989,
+    "f1": 0.986,
+    "pixels": 355500
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-10-06-97.png"
+  },
+  "n": 3
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_118_A_169_2005_DHDH_A_20261008T102402_20261008T102436_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 118,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-10-08",
+  "time": "10:24",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 48188,
+   "vegWaterHa": 5,
+   "coverage": 1.0,
+   "openThresholdDb": -17.32,
+   "normal": {
+    "lowHa": 47986,
+    "medianHa": 47993,
+    "highHa": 47999,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 0,
+   "check": {
+    "operaDate": "2026-10-08",
+    "precision": 0.994,
+    "recall": 0.977,
+    "f1": 0.985,
+    "pixels": 341521
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-10-08-118.png"
+  },
+  "n": 4
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_118_A_169_2005_DHDH_A_20261020T102402_20261020T102436_P05023_N_F_J_001",
+  "cycle": 33,
+  "track": 118,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-10-20",
+  "time": "10:24",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 48752,
+   "vegWaterHa": 4,
+   "coverage": 1.0,
+   "openThresholdDb": -15.55,
+   "normal": {
+    "lowHa": 47986,
+    "medianHa": 47993,
+    "highHa": 47999,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 2,
+   "check": {
+    "operaDate": "2026-10-20",
+    "precision": 0.99,
+    "recall": 0.977,
+    "f1": 0.984,
+    "pixels": 343701
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-10-20-118.png"
+  },
+  "n": 5
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_097_D_097_2005_SHSH_A_20261030T224522_20261030T224557_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 97,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-10-30",
+  "time": "22:45",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 50519,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.17,
+   "normal": {
+    "lowHa": 47986,
+    "medianHa": 47993,
+    "highHa": 47999,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 5,
+   "check": {
+    "operaDate": "2026-10-31",
+    "precision": 0.966,
+    "recall": 0.994,
+    "f1": 0.98,
+    "pixels": 372436
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-10-30-97.png"
+  },
+  "n": 6
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_118_A_169_2005_DHDH_A_20261101T102402_20261101T102437_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 118,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-11-01",
+  "time": "10:24",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 48465,
+   "vegWaterHa": 6,
+   "coverage": 1.0,
+   "openThresholdDb": -16.77,
+   "normal": {
+    "lowHa": 47747,
+    "medianHa": 48050,
+    "highHa": 48354,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 1,
+   "check": {
+    "operaDate": "2026-11-01",
+    "precision": 0.993,
+    "recall": 0.975,
+    "f1": 0.984,
+    "pixels": 346595
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-11-01-118.png"
+  },
+  "n": 7
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_097_D_097_2005_DHDH_A_20261111T224523_20261111T224557_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 97,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-11-11",
+  "time": "22:45",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 49667,
+   "vegWaterHa": 44,
+   "coverage": 1.0,
+   "openThresholdDb": -14.72,
+   "normal": {
+    "lowHa": 47747,
+    "medianHa": 48050,
+    "highHa": 48354,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 3,
+   "check": {
+    "operaDate": "2026-11-12",
+    "precision": 0.98,
+    "recall": 0.992,
+    "f1": 0.986,
+    "pixels": 375663
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-11-11-97.png"
+  },
+  "n": 8
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_118_A_169_2005_DHDH_A_20261113T102402_20261113T102437_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 118,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-11-13",
+  "time": "10:24",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 49018,
+   "vegWaterHa": 9,
+   "coverage": 1.0,
+   "openThresholdDb": -15.74,
+   "normal": {
+    "lowHa": 47747,
+    "medianHa": 48050,
+    "highHa": 48354,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 2,
+   "check": {
+    "operaDate": "2026-11-13",
+    "precision": 0.985,
+    "recall": 0.988,
+    "f1": 0.987,
+    "pixels": 347067
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-11-13-118.png"
+  },
+  "n": 9
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_036_097_D_097_2005_SHSH_A_20261123T224523_20261123T224558_P05036_N_F_J_001",
+  "cycle": 36,
+  "track": 97,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-11-23",
+  "time": "22:45",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 50747,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.17,
+   "normal": {
+    "lowHa": 47747,
+    "medianHa": 48050,
+    "highHa": 48354,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 6,
+   "check": {
+    "operaDate": "2026-11-24",
+    "precision": 0.965,
+    "recall": 0.996,
+    "f1": 0.98,
+    "pixels": 372198
+   },
+   "overlay": "/data/sites/lake-titicaca-lago-menor/passes/2026-11-23-97.png"
+  },
+  "n": 10
+ }
+]

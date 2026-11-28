@@ -1,0 +1,320 @@
+[
+ {
+  "id": "NISAR_L2_PR_GCOV_031_111_D_105_2005_DHDH_A_20260925T220814_20260925T220848_P05023_N_F_J_001",
+  "cycle": 31,
+  "track": 111,
+  "direction": "descending",
+  "frame": 105,
+  "date": "2026-09-25",
+  "time": "22:08",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 13043,
+   "vegWaterHa": 362,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4440,
+    "medianHa": 4440,
+    "highHa": 4440,
+    "dates": 1
+   },
+   "pctOpenVsNormal": 194,
+   "check": {
+    "operaDate": "2026-09-25",
+    "precision": 0.261,
+    "recall": 0.567,
+    "f1": 0.358,
+    "pixels": 470395
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-09-25-111.png"
+  },
+  "n": 1
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_089_A_161_2005_DHDH_A_20261006T100254_20261006T100328_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 89,
+  "direction": "ascending",
+  "frame": 161,
+  "date": "2026-10-06",
+  "time": "10:02",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 14747,
+   "vegWaterHa": 83,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4125,
+    "medianHa": 4317,
+    "highHa": 4510,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 242,
+   "check": {
+    "operaDate": "2026-10-07",
+    "precision": 0.408,
+    "recall": 0.867,
+    "f1": 0.555,
+    "pixels": 455575
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-10-06-89.png"
+  },
+  "n": 2
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_111_D_105_2005_DHDH_A_20261007T220814_20261007T220848_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 111,
+  "direction": "descending",
+  "frame": 105,
+  "date": "2026-10-07",
+  "time": "22:08",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 9206,
+   "vegWaterHa": 1696,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4125,
+    "medianHa": 4317,
+    "highHa": 4510,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 113,
+   "check": {
+    "operaDate": "2026-10-07",
+    "precision": 0.331,
+    "recall": 0.434,
+    "f1": 0.376,
+    "pixels": 455575
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-10-07-111.png"
+  },
+  "n": 3
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_089_A_161_2005_DHDH_A_20261018T100254_20261018T100328_P05023_N_F_J_001",
+  "cycle": 33,
+  "track": 89,
+  "direction": "ascending",
+  "frame": 161,
+  "date": "2026-10-18",
+  "time": "10:02",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 21235,
+   "vegWaterHa": 76,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4125,
+    "medianHa": 4317,
+    "highHa": 4510,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 392,
+   "check": {
+    "operaDate": "2026-10-19",
+    "precision": 0.389,
+    "recall": 0.875,
+    "f1": 0.538,
+    "pixels": 421051
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-10-18-89.png"
+  },
+  "n": 4
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_111_D_105_2005_DHDH_A_20261019T220814_20261019T220849_P05023_N_F_J_001",
+  "cycle": 33,
+  "track": 111,
+  "direction": "descending",
+  "frame": 105,
+  "date": "2026-10-19",
+  "time": "22:08",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 19647,
+   "vegWaterHa": 361,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4125,
+    "medianHa": 4317,
+    "highHa": 4510,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 355,
+   "check": {
+    "operaDate": "2026-10-19",
+    "precision": 0.288,
+    "recall": 0.586,
+    "f1": 0.386,
+    "pixels": 421051
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-10-19-111.png"
+  },
+  "n": 5
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_111_D_105_2005_DHDH_A_20261031T220814_20261031T220849_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 111,
+  "direction": "descending",
+  "frame": 105,
+  "date": "2026-10-31",
+  "time": "22:08",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 28552,
+   "vegWaterHa": 201,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4125,
+    "medianHa": 4317,
+    "highHa": 4510,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 561,
+   "check": {
+    "operaDate": "2026-10-31",
+    "precision": 0.307,
+    "recall": 0.682,
+    "f1": 0.424,
+    "pixels": 378930
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-10-31-111.png"
+  },
+  "n": 6
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_089_A_161_2005_DHDH_A_20261111T100254_20261111T100324_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 89,
+  "direction": "ascending",
+  "frame": 161,
+  "date": "2026-11-11",
+  "time": "10:02",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 43691,
+   "vegWaterHa": 66,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4028,
+    "medianHa": 4034,
+    "highHa": 4040,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 983,
+   "check": {
+    "operaDate": "2026-11-12",
+    "precision": 0.411,
+    "recall": 0.945,
+    "f1": 0.573,
+    "pixels": 329894
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-11-11-89.png"
+  },
+  "n": 7
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_111_D_105_2005_DHDH_A_20261112T220815_20261112T220849_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 111,
+  "direction": "descending",
+  "frame": 105,
+  "date": "2026-11-12",
+  "time": "22:08",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 39638,
+   "vegWaterHa": 251,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4028,
+    "medianHa": 4034,
+    "highHa": 4040,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 883,
+   "check": {
+    "operaDate": "2026-11-12",
+    "precision": 0.386,
+    "recall": 0.765,
+    "f1": 0.513,
+    "pixels": 329894
+   },
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-11-12-111.png"
+  },
+  "n": 8
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_036_089_A_161_2005_DHDH_A_20261123T100255_20261123T100325_P05036_N_F_J_001",
+  "cycle": 36,
+  "track": 89,
+  "direction": "ascending",
+  "frame": 161,
+  "date": "2026-11-23",
+  "time": "10:02",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 55307,
+   "vegWaterHa": 64,
+   "coverage": 1.0,
+   "openThresholdDb": -14.75,
+   "normal": {
+    "lowHa": 4028,
+    "medianHa": 4034,
+    "highHa": 4040,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 1271,
+   "check": null,
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-11-23-89.png"
+  },
+  "n": 9
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_036_111_D_105_2005_DHDH_A_20261124T220815_20261124T220850_P05036_N_F_J_001",
+  "cycle": 36,
+  "track": 111,
+  "direction": "descending",
+  "frame": 105,
+  "date": "2026-11-24",
+  "time": "22:08",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 49594,
+   "vegWaterHa": 320,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 4028,
+    "medianHa": 4034,
+    "highHa": 4040,
+    "dates": 2
+   },
+   "pctOpenVsNormal": 1129,
+   "check": null,
+   "overlay": "/data/sites/parana-delta-rosario/passes/2026-11-24-111.png"
+  },
+  "n": 10
+ }
+]

@@ -1,0 +1,20 @@
+{
+ "width": 897,
+ "height": 793,
+ "bounds": [
+  -91.83,
+  30.17,
+  -91.57,
+  30.4
+ ],
+ "cellDeg": 0.00029,
+ "elevationScale": 0.1,
+ "minM": 0.8,
+ "maxM": 8.1,
+ "lagoonSurfaceM": 1.5,
+ "maxEstimatedDepthM": 3.0,
+ "sources": [
+  "AWS Terrain Tiles (SRTM and others)",
+  "NASA OPERA DSWx-S1 monthly water"
+ ]
+}

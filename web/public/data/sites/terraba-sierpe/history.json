@@ -1,0 +1,255 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2024-08",
+   "date": "2024-08-31",
+   "openWaterHa": 2865,
+   "coverage": 0.976,
+   "png": "/data/sites/terraba-sierpe/history/2024-08.png"
+  },
+  {
+   "month": "2024-09",
+   "date": "2024-09-24",
+   "openWaterHa": 2943,
+   "coverage": 0.976,
+   "png": "/data/sites/terraba-sierpe/history/2024-09.png"
+  },
+  {
+   "month": "2024-10",
+   "date": "2024-10-18",
+   "openWaterHa": 2972,
+   "coverage": 0.956,
+   "png": "/data/sites/terraba-sierpe/history/2024-10.png"
+  },
+  {
+   "month": "2024-11",
+   "date": "2024-11-23",
+   "openWaterHa": 3006,
+   "coverage": 0.946,
+   "png": "/data/sites/terraba-sierpe/history/2024-11.png"
+  },
+  {
+   "month": "2024-12",
+   "date": "2024-12-17",
+   "openWaterHa": 3032,
+   "coverage": 0.951,
+   "png": "/data/sites/terraba-sierpe/history/2024-12.png"
+  },
+  {
+   "month": "2025-01",
+   "date": "2025-01-22",
+   "openWaterHa": 2878,
+   "coverage": 0.964,
+   "png": "/data/sites/terraba-sierpe/history/2025-01.png"
+  },
+  {
+   "month": "2025-02",
+   "date": "2025-02-15",
+   "openWaterHa": 2982,
+   "coverage": 0.988,
+   "png": "/data/sites/terraba-sierpe/history/2025-02.png"
+  },
+  {
+   "month": "2025-03",
+   "date": "2025-03-23",
+   "openWaterHa": 2807,
+   "coverage": 0.985,
+   "png": "/data/sites/terraba-sierpe/history/2025-03.png"
+  },
+  {
+   "month": "2025-04",
+   "date": "2025-04-16",
+   "openWaterHa": 2982,
+   "coverage": 0.988,
+   "png": "/data/sites/terraba-sierpe/history/2025-04.png"
+  },
+  {
+   "month": "2025-05",
+   "date": "2025-05-22",
+   "openWaterHa": 2797,
+   "coverage": 0.902,
+   "png": "/data/sites/terraba-sierpe/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-15",
+   "openWaterHa": 3021,
+   "coverage": 0.886,
+   "png": "/data/sites/terraba-sierpe/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-21",
+   "openWaterHa": 2604,
+   "coverage": 0.894,
+   "png": "/data/sites/terraba-sierpe/history/2025-07.png"
+  },
+  {
+   "month": "2025-08",
+   "date": "2025-08-14",
+   "openWaterHa": 2971,
+   "coverage": 0.978,
+   "png": "/data/sites/terraba-sierpe/history/2025-08.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-19",
+   "openWaterHa": 2840,
+   "coverage": 0.973,
+   "png": "/data/sites/terraba-sierpe/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-13",
+   "openWaterHa": 2906,
+   "coverage": 0.97,
+   "png": "/data/sites/terraba-sierpe/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-18",
+   "openWaterHa": 2880,
+   "coverage": 0.929,
+   "png": "/data/sites/terraba-sierpe/history/2025-11.png"
+  },
+  {
+   "month": "2025-12",
+   "date": "2025-12-24",
+   "openWaterHa": 3026,
+   "coverage": 0.94,
+   "png": "/data/sites/terraba-sierpe/history/2025-12.png"
+  },
+  {
+   "month": "2026-01",
+   "date": "2026-01-17",
+   "openWaterHa": 2951,
+   "coverage": 0.961,
+   "png": "/data/sites/terraba-sierpe/history/2026-01.png"
+  },
+  {
+   "month": "2026-02",
+   "date": "2026-02-22",
+   "openWaterHa": 3026,
+   "coverage": 0.992,
+   "png": "/data/sites/terraba-sierpe/history/2026-02.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-18",
+   "openWaterHa": 2898,
+   "coverage": 0.989,
+   "png": "/data/sites/terraba-sierpe/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-23",
+   "openWaterHa": 3017,
+   "coverage": 0.991,
+   "png": "/data/sites/terraba-sierpe/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-17",
+   "openWaterHa": 3059,
+   "coverage": 0.919,
+   "png": "/data/sites/terraba-sierpe/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-22",
+   "openWaterHa": 3025,
+   "coverage": 0.893,
+   "png": "/data/sites/terraba-sierpe/history/2026-06.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-21",
+   "openWaterHa": 2994,
+   "coverage": 0.916,
+   "png": "/data/sites/terraba-sierpe/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-15",
+   "openWaterHa": 3033,
+   "coverage": 0.985,
+   "png": "/data/sites/terraba-sierpe/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-20",
+   "openWaterHa": 2933,
+   "coverage": 0.977,
+   "png": "/data/sites/terraba-sierpe/history/2026-11.png"
+  }
+ ],
+ "normal": {
+  "8": {
+   "lowHa": 2859,
+   "medianHa": 2900,
+   "highHa": 2960,
+   "dates": 4
+  },
+  "10": {
+   "lowHa": 2894,
+   "medianHa": 2906,
+   "highHa": 2928,
+   "dates": 3
+  },
+  "11": {
+   "lowHa": 2735,
+   "medianHa": 2880,
+   "highHa": 2881,
+   "dates": 3
+  },
+  "12": {
+   "lowHa": 2900,
+   "medianHa": 2982,
+   "highHa": 3030,
+   "dates": 5
+  },
+  "1": {
+   "lowHa": 2878,
+   "medianHa": 2878,
+   "highHa": 2878,
+   "dates": 1
+  },
+  "2": {
+   "lowHa": 2938,
+   "medianHa": 2961,
+   "highHa": 2977,
+   "dates": 3
+  },
+  "3": {
+   "lowHa": 2682,
+   "medianHa": 2738,
+   "highHa": 2793,
+   "dates": 2
+  },
+  "4": {
+   "lowHa": 2975,
+   "medianHa": 2979,
+   "highHa": 2981,
+   "dates": 3
+  },
+  "5": {
+   "lowHa": 2810,
+   "medianHa": 2861,
+   "highHa": 2911,
+   "dates": 2
+  },
+  "6": {
+   "lowHa": 2839,
+   "medianHa": 2973,
+   "highHa": 3011,
+   "dates": 3
+  },
+  "7": {
+   "lowHa": 2638,
+   "medianHa": 2774,
+   "highHa": 2910,
+   "dates": 2
+  }
+ }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { areaStats, loadGrids, type AreaStats, type Ring } from "../lib/area";
-import { GRID_CELL_HA, waterInRing } from "../lib/frames";
+import { gridCellHa, waterInRing } from "../lib/frames";
 import { fmtDate, fmtNum, type Lang } from "../i18n";
 
 type Props = {
@@ -12,6 +12,8 @@ type Props = {
   passDate?: string;
   /** monthly water maps (time machine), oldest first */
   months?: { label: string; url: string }[];
+  /** open the 3D view cut to the drawn area */
+  onShow3D?: () => void;
   drawing: "A" | "B" | null;
   onDraw: (id: "A" | "B" | null) => void;
   onClear: () => void;
@@ -43,7 +45,7 @@ function useWater(ring: Ring | undefined, overlay: string | null | undefined, mo
   useEffect(() => {
     let live = true;
     setNow(null);
-    if (ring && overlay) waterInRing(overlay, ring, GRID_CELL_HA).then((v) => live && setNow(v));
+    if (ring && overlay) waterInRing(overlay, ring, gridCellHa()).then((v) => live && setNow(v));
     return () => {
       live = false;
     };
@@ -52,7 +54,7 @@ function useWater(ring: Ring | undefined, overlay: string | null | undefined, mo
     let live = true;
     setSeries(null);
     if (ring && months?.length)
-      Promise.all(months.map((m) => waterInRing(m.url, ring, GRID_CELL_HA).then((ha) => ({ label: m.label, ha })))).then((v) => live && setSeries(v));
+      Promise.all(months.map((m) => waterInRing(m.url, ring, gridCellHa()).then((ha) => ({ label: m.label, ha })))).then((v) => live && setSeries(v));
     return () => {
       live = false;
     };
@@ -71,7 +73,7 @@ function Spark({ series }: { series: { label: string; ha: number }[] }) {
   );
 }
 
-export function AreaPanel({ lang, areas, drawing, onDraw, onClear, onClose, passOverlay, passDate, months }: Props) {
+export function AreaPanel({ lang, areas, drawing, onDraw, onClear, onClose, passOverlay, passDate, months, onShow3D }: Props) {
   const es = lang === "es";
   const A = useStats(areas.A);
   const B = useStats(areas.B);
@@ -205,6 +207,11 @@ export function AreaPanel({ lang, areas, drawing, onDraw, onClear, onClose, pass
         {drawing && (
           <button onClick={() => onDraw(null)} className="border border-border-strong px-4 py-2 text-[16px] hover:bg-secondary">
             {es ? "Cancelar" : "Cancel"}
+          </button>
+        )}
+        {A && !drawing && onShow3D && (
+          <button onClick={onShow3D} className="border border-border-strong px-4 py-2 text-[16px] hover:bg-secondary">
+            {es ? "Ver en 3D" : "See it in 3D"}
           </button>
         )}
         {A && !drawing && (

@@ -1,6 +1,7 @@
 // Stats for a hand-drawn area, from the real grids the pipeline writes:
 // JRC water history, FABDEM ground elevation, ESA WorldCover land cover, drinking-water risk points.
 import terrain from "../../public/data/terrain.json";
+import { bounds, dataUrl, isFlagship, KM_PER_DEG_LAT } from "./site";
 
 export type Ring = [number, number][]; // lon, lat, closed or open
 
@@ -31,7 +32,7 @@ export type Grids = {
   coverWest: number;
   coverNorth: number;
   coverCellDeg: number;
-  risk: { lon: number; lat: number; risk: "high" | "medium" | "low" }[];
+  risk: { lon: number; lat: number; risk: "high" | "medium" | "low"; name?: string | null; kind?: string; flood?: boolean; lowLying?: boolean; farmSharePct?: number }[];
   refuge: Ring;
 };
 
@@ -40,24 +41,33 @@ let cache: Promise<Grids> | null = null;
 export function loadGrids(): Promise<Grids> {
   if (cache) return cache;
   cache = (async () => {
-    const meta = await (await fetch("/data/model/meta.json")).json();
+    const meta = await (await fetch(dataUrl("model/meta.json"))).json();
+    const empty = { type: "FeatureCollection", features: [] };
+    const json = (u: string) => fetch(u).then((r) => (r.ok ? r.json() : empty)).catch(() => empty);
     const [eb, ob, riskFc, refugeFc] = await Promise.all([
-      fetch("/data/model/elevation.bin").then((r) => r.arrayBuffer()),
-      fetch("/data/model/occurrence.bin").then((r) => r.arrayBuffer()),
-      fetch("/data/water-risk.geojson").then((r) => r.json()),
-      fetch("/data/osm-refuge.geojson").then((r) => r.json()),
+      fetch(dataUrl("model/elevation.bin")).then((r) => r.arrayBuffer()),
+      fetch(dataUrl("model/occurrence.bin")).then((r) => r.arrayBuffer()),
+      isFlagship() ? json(dataUrl("water-risk.geojson")) : Promise.resolve(empty),
+      json(dataUrl("osm-refuge.geojson")),
     ]);
     const raw = new Uint16Array(eb);
     const elev = new Float32Array(raw.length);
     for (let i = 0; i < raw.length; i++) elev[i] = raw[i] * meta.elevationScale;
-    const img = new Image();
-    img.src = "/data/landcover.png";
-    await img.decode();
+    // land cover (ESA WorldCover) exists for the flagship only; elsewhere an empty 1×1 layer
     const cv = document.createElement("canvas");
-    cv.width = img.width;
-    cv.height = img.height;
     const g = cv.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" })!;
-    g.drawImage(img, 0, 0);
+    if (isFlagship()) {
+      const img = new Image();
+      // onload, not img.decode(): decode() can stay pending while the tab is in the background
+      await new Promise<void>((res) => {
+        img.onload = () => res();
+        img.onerror = () => res();
+        img.src = dataUrl("landcover.png");
+      });
+      cv.width = img.width;
+      cv.height = img.height;
+      g.drawImage(img, 0, 0);
+    } else cv.width = cv.height = 1;
     const [west, , east, north] = meta.bounds as number[];
     return {
       w: meta.width,
@@ -67,22 +77,34 @@ export function loadGrids(): Promise<Grids> {
       north,
       elev,
       occ: new Uint8Array(ob),
-      coverW: img.width,
-      coverH: img.height,
-      coverPx: g.getImageData(0, 0, img.width, img.height).data,
+      coverW: cv.width,
+      coverH: cv.height,
+      coverPx: g.getImageData(0, 0, cv.width, cv.height).data,
       coverWest: west,
       coverNorth: north,
-      coverCellDeg: (east - west) / img.width,
-      risk: riskFc.features.map((f: { geometry: { coordinates: number[] }; properties: { risk: "high" | "medium" | "low" } }) => ({
-        lon: f.geometry.coordinates[0],
-        lat: f.geometry.coordinates[1],
-        risk: f.properties.risk,
-      })),
-      refuge: refugeFc.features[0].geometry.coordinates[0],
+      coverCellDeg: (east - west) / cv.width,
+      risk: riskFc.features.map(
+        (f: { geometry: { coordinates: number[] }; properties: { risk: "high" | "medium" | "low"; name?: string | null; kind?: string; flood?: boolean; lowLying?: boolean; farmSharePct?: number } }) => ({
+          lon: f.geometry.coordinates[0],
+          lat: f.geometry.coordinates[1],
+          risk: f.properties.risk,
+          name: f.properties.name ?? null,
+          kind: f.properties.kind,
+          flood: f.properties.flood,
+          lowLying: f.properties.lowLying,
+          farmSharePct: f.properties.farmSharePct,
+        }),
+      ),
+      // the site outline, or the whole box when the site has none
+      refuge: refugeFc.features[0]?.geometry.coordinates[0] ?? (() => {
+        const b = bounds();
+        return [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s], [b.w, b.n]];
+      })(),
     };
   })();
   return cache;
 }
+
 
 export function inside(ring: Ring, lon: number, lat: number) {
   let c = false;
@@ -94,14 +116,14 @@ export function inside(ring: Ring, lon: number, lat: number) {
   return c;
 }
 
-const KM_PER_DEG_LON = 111.32 * Math.cos((10.88 * Math.PI) / 180);
-const KM_PER_DEG_LAT = 110.6;
 
 export function areaStats(g: Grids, ring: Ring): AreaStats {
   const lons = ring.map((p) => p[0]);
   const lats = ring.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
-  const cellHa = g.cellDeg * KM_PER_DEG_LON * g.cellDeg * KM_PER_DEG_LAT * 100;
+  // km per degree of longitude at the grid's middle latitude, so this works for any site
+  const kmLon = 111.32 * Math.cos(((g.north - (g.h * g.cellDeg) / 2) * Math.PI) / 180);
+  const cellHa = g.cellDeg * kmLon * g.cellDeg * KM_PER_DEG_LAT * 100;
 
   let cells = 0, ever = 0, mostly = 0, seasonal = 0, inRefuge = 0;
   let eMin = Infinity, eMax = -Infinity, eSum = 0;
@@ -154,7 +176,7 @@ export function areaStats(g: Grids, ring: Ring): AreaStats {
       if (best) best.n++;
     }
   }
-  const coverHa = g.coverCellDeg * KM_PER_DEG_LON * g.coverCellDeg * KM_PER_DEG_LAT * 100;
+  const coverHa = g.coverCellDeg * kmLon * g.coverCellDeg * KM_PER_DEG_LAT * 100;
 
   const homes = { high: 0, medium: 0, low: 0 };
   for (const p of g.risk) if (inside(ring, p.lon, p.lat)) homes[p.risk]++;

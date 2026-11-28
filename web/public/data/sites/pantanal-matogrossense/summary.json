@@ -1,0 +1,21 @@
+{
+ "name": "Pantanal",
+ "refugeHa": 66061,
+ "everWetHa": 15644,
+ "mostlyWetHa": 5544,
+ "elevation": {
+  "minM": 90.0,
+  "maxM": 331.0
+ },
+ "months": 26,
+ "firstMonth": "2024-08",
+ "lastMonth": "2026-11",
+ "historySource": "NASA OPERA DSWx-S1 monthly maps",
+ "everWetSpan": "2024–2026",
+ "latest": {
+  "date": "2026-11-24",
+  "openWaterHa": 10602,
+  "vegWaterHa": 0,
+  "pctOpenVsNormal": 85
+ }
+}

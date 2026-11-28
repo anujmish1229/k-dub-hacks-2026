@@ -33,5 +33,10 @@ function aiApi(): Plugin {
 export default defineConfig(({ mode }) => {
   // make SPUR_* from .env.local visible to the dev middleware (never exposed to the client: no VITE_ prefix)
   Object.assign(process.env, loadEnv(mode, process.cwd(), "SPUR_"));
-  return { plugins: [react(), tailwindcss(), aiApi()] };
+  // "Measure with NISAR": areas drawn anywhere are processed by the pipeline's own server (pipeline/serve.py)
+  const measure = "http://127.0.0.1:8787";
+  return {
+    plugins: [react(), tailwindcss(), aiApi()],
+    server: { proxy: { "/api/measure": measure, "/api/areas": measure, "^/data/sites/area-": measure } },
+  };
 });

@@ -6,7 +6,7 @@ export const copy = {
   navProblem: { es: "El problema", en: "The problem" },
   navHow: { es: "Cómo funciona", en: "How it works" },
   navData: { es: "Datos", en: "Data" },
-  open: { es: "Abrir el mapa", en: "Open the map" },
+  open: { es: "Elegir un lugar", en: "Choose a place" },
   how: { es: "Cómo funciona", en: "How it works" },
 
   fig1Unit: { es: "ha", en: "ha" },
@@ -130,8 +130,8 @@ export const copy = {
   ] as [string, string][],
 
   honest: {
-    es: "Las fechas de las pasadas y el histórico JRC son reales. Las áreas de agua del mapa son de ejemplo hasta procesar el radar, y lo indica en pantalla.",
-    en: "Pass dates and the JRC history are real. The map's water areas are sample values until the radar is processed, and the screen says so.",
+    es: "Cada pasada, área de agua y el histórico JRC son reales, medidos con archivos de la NASA. Las dos zonas de posible drenaje son ejemplos, y la pantalla lo indica.",
+    en: "Every pass, water area and the JRC history is real, measured from NASA files. The two possible-drainage areas are examples, and the screen says so.",
   },
   closeTitle: { es: "Véalo usted", en: "See it yourself" },
   footnote: { es: "Guía de planificación. El radar no mide la profundidad.", en: "Planning aid only. Radar does not measure depth." },

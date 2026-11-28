@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { aiAsk, aiSummary, numbersFor } from "../lib/ai";
 import { Bell, Droplets, Flame, Shovel, Sun, TriangleAlert, X } from "lucide-react";
 import { steps } from "../data/steps";
-import { figures, passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import { figures, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
 import { areaStats, loadGrids, type AreaStats, type Ring } from "../lib/area";
+import { dataUrl, isFlagship, site } from "../lib/site";
+import { fixFeatures, planFix, type FixPlan, type RiverLine } from "../lib/fix";
 import type { CanalResult, FlowResult } from "../lib/sim";
 
 const panel = "border border-border bg-panel";
@@ -169,10 +171,139 @@ export function ResidentsPanel({ lang, pass, onClose }: { lang: Lang; pass: Pass
 
 /* ---------- Posible drenaje list ---------- */
 
-export function DrainPanel({ lang, pass, focus, onFocus, onClose }: { lang: Lang; pass: Pass; focus: string | null; onFocus: (id: string) => void; onClose?: () => void }) {
-  const flags = sampleFlags.features.filter((f) => f.properties.firstSeen <= pass.date);
+/** The rivers (OpenStreetMap) as plain lines with their names, for the drainage fix. */
+let riversP: Promise<RiverLine[]> | null = null;
+export const loadRivers = () =>
+  (riversP ??= fetch(dataUrl("osm-rivers.geojson"))
+    .then((r) => (r.ok ? r.json() : { features: [] }))
+    .then((fc: { features: { properties: { name?: string } | null; geometry: GeoJSON.Geometry }[] }) =>
+      fc.features.flatMap((f) => {
+        const name = f.properties?.name ?? null;
+        if (f.geometry.type === "LineString") return [{ name, coords: f.geometry.coordinates as [number, number][] }];
+        if (f.geometry.type === "MultiLineString") return f.geometry.coordinates.map((c) => ({ name, coords: c as [number, number][] }));
+        return [];
+      }),
+    )
+    .catch(() => []));
+
+/** How a drained area could be re-wetted: bring water back by gravity if a higher river or lake is in reach,
+ *  and always the simpler fix of holding the water in where it drains out. */
+export function FixPlanView({ lang, plan }: { lang: Lang; plan: FixPlan | "loading" }) {
+  const es = lang === "es";
+  if (plan === "loading") return <p className="px-5 pb-3 text-[15px] italic text-muted-foreground">{es ? "Buscando cómo arreglarla…" : "Working out how it could be fixed…"}</p>;
+  const r = plan.redirect;
+  const m1 = (n: number) => n.toLocaleString(es ? "es-CR" : "en-US", { maximumFractionDigits: 1 });
+  const dir = (b: string) =>
+    es ? ({ north: "norte", "north-east": "noreste", east: "este", "south-east": "sureste", south: "sur", "south-west": "suroeste", west: "oeste", "north-west": "noroeste" } as Record<string, string>)[b] : b;
+  const src = r ? r.sourceName ?? (es ? "agua que está casi todos los años" : "water that is there most years") : "";
+  const hold = (
+    <>
+      {es
+        ? "El agua sale del área donde la línea ocre punteada cruza el borde (punto ocre). Un tapón de zanja o una pequeña presa vertedora ahí retiene la lluvia y las crecidas."
+        : "Water drains out where the ochre dotted line crosses the edge (ochre dot). A ditch plug or a small weir there keeps rain and floodwater in."}
+    </>
+  );
+  const Option = ({ n, title, best, children }: { n: number; title: string; best?: boolean; children: React.ReactNode }) => (
+    <div className="mt-2.5">
+      <div className="flex items-baseline gap-2">
+        <span className="font-mono text-[12px] text-faint">{n}</span>
+        <span className="text-[16.5px]">{title}</span>
+        {best && <span className="border border-border-strong px-1.5 py-px text-[12px] italic text-muted-foreground">{es ? "recomendado" : "recommended"}</span>}
+      </div>
+      <p className="mt-0.5 pl-5 text-[15px] leading-snug text-muted-foreground">{children}</p>
+    </div>
+  );
   return (
-    <section className={onClose ? `${panel} w-[360px]` : ""} aria-label={t(lang, "flags")}>
+    <div className="px-5 pb-3">
+      <div className="text-[13px] font-mono uppercase text-faint">{es ? "Cómo se podría arreglar" : "How it could be fixed"}</div>
+      {r?.plausible ? (
+        <>
+          <Option n={1} best title={r.kind === "breach" ? (es ? `Reconectar ${src}` : `Reconnect the ${src}`) : es ? `Traer agua de ${src}` : `Bring water from the ${src}`}>
+            {r.kind === "breach"
+              ? es
+                ? `${src} pasa junto a esta área, ${m1(r.headM)} m más alto que su suelo, pero un borde de unos ${m1(r.maxCutM)} m lo mantiene afuera. Abrir un paso en ese borde dejaría que su agua vuelva a entrar por gravedad.`
+                : `The ${src} runs right at this area's edge, ${m1(r.headM)} m above its ground, but a bank about ${m1(r.maxCutM)} m high keeps it out. Opening a gap in that bank would let its water spread back in by gravity.`
+              : es
+                ? `${src}, a ${m1(r.km)} km al ${dir(r.bearing)}, está ${m1(r.headM)} m más alto que el suelo de esta área. Un canal por la línea azul punteada, de hasta ${m1(r.maxCutM)} m de profundidad, traería su agua por gravedad.`
+                : `The ${src}, ${m1(r.km)} km to the ${dir(r.bearing)}, sits ${m1(r.headM)} m above this area's ground. A channel along the blue dashed line, at most ${m1(r.maxCutM)} m deep, would carry its water here by gravity.`}
+          </Option>
+          {plan.outlet && (
+            <Option n={2} title={es ? "O retener el agua" : "Or hold the water in"}>
+              {hold}
+            </Option>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="mt-1.5 text-[15px] leading-snug">
+            {plan.whyNot === "too-deep" && r
+              ? es
+                ? `Traer agua por gravedad no funciona aquí: el agua más alta cercana (${src}, a ${m1(r.km)} km) necesitaría un canal de hasta ${m1(r.maxCutM)} m de profundidad.`
+                : `Bringing water in by gravity doesn't work here: the nearest higher water (the ${src}, ${m1(r.km)} km away) would need a channel up to ${m1(r.maxCutM)} m deep.`
+              : es
+                ? "Traer agua por gravedad no funciona aquí: ningún río ni agua permanente a menos de 6 km está al menos 1 m más alto que este suelo."
+                : "Bringing water in by gravity doesn't work here: no river or year-round water within 6 km sits at least 1 m above this ground."}
+          </p>
+          {plan.outlet && (
+            <Option n={1} best title={es ? "Retener el agua" : "Hold the water in"}>
+              {hold}
+            </Option>
+          )}
+          <Option n={plan.outlet ? 2 : 1} title={es ? "Y dejar que se recupere" : "And let it recover"}>
+            {es
+              ? "Revisar lo que entra río arriba (bombeo, alcantarillas tapadas) y dejar que vuelva la vegetación del humedal."
+              : "Check what comes in upstream (pumping, blocked culverts) and let the wetland plants come back."}
+          </Option>
+        </>
+      )}
+      <p className="mt-3 text-[13.5px] italic leading-snug text-faint">
+        {es
+          ? `Primera mirada con el modelo del suelo (celdas de ~22 m, ±1 m en terreno plano; suelo del área ${m1(plan.groundM)} m). Antes de cualquier obra: medir niveles en el terreno, un hidrólogo, un permiso de SINAC y la gente río abajo que usa esa agua.`
+          : `A first look from the ground model (cells of about 22 m, off by about a metre in flat land; this area's ground is ${m1(plan.groundM)} m). Before any work: a level survey, a hydrologist, a SINAC permit, and the people downstream who use that water.`}
+      </p>
+    </div>
+  );
+}
+
+export function DrainPanel({
+  lang,
+  pass,
+  focus,
+  onFocus,
+  onClose,
+  onPlan,
+}: {
+  lang: Lang;
+  pass: Pass;
+  focus: string | null;
+  onFocus: (id: string) => void;
+  onClose?: () => void;
+  /** the focused area's fix, as map lines (or null) */
+  onPlan?: (fc: GeoJSON.FeatureCollection | null) => void;
+}) {
+  const flags = siteFlags().features.filter((f) => f.properties.firstSeen <= pass.date);
+  const [plan, setPlan] = useState<FixPlan | "loading" | null>(null);
+  useEffect(() => {
+    let live = true;
+    const f = flags.find((x) => x.properties.id === focus);
+    if (!f) {
+      setPlan(null);
+      onPlan?.(null);
+      return;
+    }
+    setPlan("loading");
+    Promise.all([loadGrids(), loadRivers()]).then(([g, rivers]) => {
+      if (!live) return;
+      const p = planFix(g, f.geometry.coordinates[0] as Ring, rivers);
+      setPlan(p);
+      onPlan?.(p ? fixFeatures(p) : null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <section className={onClose ? `${panel} w-[400px]` : ""} aria-label={t(lang, "flags")}>
       <div className="flex items-baseline justify-between px-5 pt-4">
         <h2 className="text-[24px] italic">{t(lang, "flags")}</h2>
         {onClose && (
@@ -201,7 +332,9 @@ export function DrainPanel({ lang, pass, focus, onFocus, onClose }: { lang: Lang
                     : `Dry for ${p.passesDry} passes in a row since ${fmtDate(lang, p.firstSeen)}; normally wet in November.`}
                 </div>
                 <div className="mt-1 text-[14.5px] italic text-dry">{t(lang, "verify")}</div>
+                {!on && <div className="mt-1 text-[14.5px] italic text-muted-foreground underline underline-offset-4">{lang === "es" ? "Ver cómo se podría arreglar" : "See how it could be fixed"}</div>}
               </button>
+              {on && plan && <FixPlanView lang={lang} plan={plan} />}
             </li>
           );
         })}
@@ -271,7 +404,12 @@ export function AlertsPanel({ lang }: { lang: Lang }) {
 
 /* ---------- Informe (printable) ---------- */
 
-type ReportExtras = { shareUrl?: string; areas?: { A?: Ring; B?: Ring }; flow?: FlowResult | null; canal?: CanalResult | null };
+type ReportExtras = {
+  shareUrl?: string;
+  areas?: { A?: Ring; B?: Ring };
+  flow?: FlowResult | null;
+  canal?: CanalResult | null;
+};
 
 export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }: { lang: Lang; pass: Pass; onClose: () => void } & ReportExtras) {
   const es = lang === "es";
@@ -299,7 +437,7 @@ export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }:
   const isSample = figures(pass).isSample;
   const pct = pctVsNormal(pass);
   const prev = previousSameTrack(pass);
-  const flags = sampleFlags.features.filter((f) => f.properties.firstSeen <= pass.date);
+  const flags = siteFlags().features.filter((f) => f.properties.firstSeen <= pass.date);
   const today = new Date().toISOString().slice(0, 10);
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-[2px] print:static print:bg-white" role="dialog" aria-modal aria-label={t(lang, "reportTitle")}>
@@ -330,8 +468,8 @@ export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }:
             {t(lang, "generated")} {today}
           </div>
         </header>
-        <p className="mt-4 text-[16px]">{t(lang, "reportFor")}</p>
-        <p className="text-[16px]">Refugio Nacional de Vida Silvestre Caño Negro, sitio Ramsar</p>
+        <p className="mt-4 text-[16px]">{isFlagship() ? t(lang, "reportFor") : es ? `Para: la comunidad y la autoridad que maneja ${site.place}` : `For: the community and the agency that manages ${site.place}`}</p>
+        <p className="text-[16px]">{isFlagship() ? (es ? "Refugio Nacional de Vida Silvestre Caño Negro, sitio Ramsar" : "Caño Negro National Wildlife Refuge, Ramsar site") : `${site.name}, ${site.country}`}</p>
 
         <section className="mt-6 grid grid-cols-[1fr_auto] gap-x-6 border-y border-[#111] py-4">
           <div>
@@ -369,6 +507,8 @@ export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }:
           </dl>
         </section>
 
+        {(isFlagship() || flags.length > 0) && (
+          <>
         <h2 className="mt-6 text-[22px] italic">
           {t(lang, "flags")}
           <span className="ml-3 border border-[#111] px-1.5 py-px align-[3px] text-[13px] not-italic">{t(lang, "sampleFlag")}</span>
@@ -396,6 +536,8 @@ export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }:
           </tbody>
         </table>
         <p className="mt-2 text-[15px] italic">{t(lang, "verify")}.</p>
+          </>
+        )}
 
         {stats.length > 0 && (
           <>
@@ -444,8 +586,8 @@ export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }:
             {canal && (
               <p className="mt-1 text-[15px]">
                 {es
-                  ? `Un canal de ${canal.lengthKm.toFixed(2)} km con fondo a ${canal.bedM.toFixed(1)} m podría drenar unas ${fmtNum(lang, canal.atRiskHa)} ha de humedal (${fmtNum(lang, canal.mostlyWetHa)} ha que se inundan casi siempre). Drenar o rellenar un humedal está prohibido en Costa Rica (Ley 7554, art. 45).`
-                  : `A ${canal.lengthKm.toFixed(2)} km canal with its bed at ${canal.bedM.toFixed(1)} m could drain about ${fmtNum(lang, canal.atRiskHa)} ha of wetland (${fmtNum(lang, canal.mostlyWetHa)} ha that floods almost every year). Draining or filling a wetland is prohibited in Costa Rica (Law 7554, art. 45).`}
+                  ? `Un canal de ${canal.lengthKm.toFixed(2)} km con fondo a ${canal.bedM.toFixed(1)} m podría drenar unas ${fmtNum(lang, canal.atRiskHa)} ha de humedal (${fmtNum(lang, canal.mostlyWetHa)} ha que se inundan casi siempre).${site.country === "Costa Rica" ? " Drenar o rellenar un humedal está prohibido en Costa Rica (Ley 7554, art. 45)." : ""}`
+                  : `A ${canal.lengthKm.toFixed(2)} km canal with its bed at ${canal.bedM.toFixed(1)} m could drain about ${fmtNum(lang, canal.atRiskHa)} ha of wetland (${fmtNum(lang, canal.mostlyWetHa)} ha that floods almost every year).${site.country === "Costa Rica" ? " Draining or filling a wetland is prohibited in Costa Rica (Law 7554, art. 45)." : ""}`}
               </p>
             )}
             <p className="mt-1 text-[14px] italic">{es ? "Simulación simplificada sobre la altura del suelo (Copernicus DEM) y la historia del agua (JRC); no es un modelo hidrológico." : "A simplified simulation on ground height (Copernicus DEM) and water history (JRC); not a hydrological model."}</p>

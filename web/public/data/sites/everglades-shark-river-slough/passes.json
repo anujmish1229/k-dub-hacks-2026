@@ -1,0 +1,240 @@
+[
+ {
+  "id": "NISAR_L2_PR_GCOV_031_170_D_076_4005_DHDH_A_20260930T000512_20260930T000547_P05023_N_F_J_001",
+  "cycle": 31,
+  "track": 170,
+  "direction": "descending",
+  "frame": 76,
+  "date": "2026-09-30",
+  "time": "00:05",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 17492,
+   "vegWaterHa": 86,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": {
+    "operaDate": "2026-09-30",
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pixels": 124330
+   },
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-09-30-170.png"
+  },
+  "n": 1
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_047_A_014_2005_DHDH_M_20261003T104408_20261003T104439_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 47,
+  "direction": "ascending",
+  "frame": 14,
+  "date": "2026-10-03",
+  "time": "10:44",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 15596,
+   "vegWaterHa": 53,
+   "coverage": 0.968,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": {
+    "operaDate": "2026-09-30",
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pixels": 120666
+   },
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-10-03-47.png"
+  },
+  "n": 2
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_170_D_075_4005_DHDH_A_20261012T000439_20261012T000514_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 170,
+  "direction": "descending",
+  "frame": 75,
+  "date": "2026-10-12",
+  "time": "00:04",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 9495,
+   "vegWaterHa": 55,
+   "coverage": 0.564,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": null,
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-10-12-170.png"
+  },
+  "n": 3
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_047_A_014_2005_DHDH_M_20261015T104408_20261015T104439_P05023_N_F_J_001",
+  "cycle": 33,
+  "track": 47,
+  "direction": "ascending",
+  "frame": 14,
+  "date": "2026-10-15",
+  "time": "10:44",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 14758,
+   "vegWaterHa": 46,
+   "coverage": 0.944,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": null,
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-10-15-47.png"
+  },
+  "n": 4
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_170_D_076_4005_DHDH_A_20261024T000513_20261024T000547_P05036_N_F_J_001",
+  "cycle": 33,
+  "track": 170,
+  "direction": "descending",
+  "frame": 76,
+  "date": "2026-10-24",
+  "time": "00:05",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 15647,
+   "vegWaterHa": 42,
+   "coverage": 0.97,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": {
+    "operaDate": "2026-10-24",
+    "precision": 0.012,
+    "recall": 0.951,
+    "f1": 0.024,
+    "pixels": 106522
+   },
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-10-24-170.png"
+  },
+  "n": 5
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_047_A_015_4005_DHDH_A_20261027T104438_20261027T104513_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 47,
+  "direction": "ascending",
+  "frame": 15,
+  "date": "2026-10-27",
+  "time": "10:44",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 14744,
+   "vegWaterHa": 30,
+   "coverage": 0.688,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": null,
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-10-27-47.png"
+  },
+  "n": 6
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_170_D_076_4005_DHDH_A_20261105T000513_20261105T000548_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 170,
+  "direction": "descending",
+  "frame": 76,
+  "date": "2026-11-05",
+  "time": "00:05",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 27133,
+   "vegWaterHa": 60,
+   "coverage": 1.0,
+   "openThresholdDb": -14.46,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": null,
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-11-05-170.png"
+  },
+  "n": 7
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_047_A_015_4005_DHDH_A_20261108T104439_20261108T104513_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 47,
+  "direction": "ascending",
+  "frame": 15,
+  "date": "2026-11-08",
+  "time": "10:44",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 12017,
+   "vegWaterHa": 35,
+   "coverage": 0.471,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": null,
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-11-08-47.png"
+  },
+  "n": 8
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_170_D_076_4005_DHDH_A_20261117T000513_20261117T000548_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 170,
+  "direction": "descending",
+  "frame": 76,
+  "date": "2026-11-17",
+  "time": "00:05",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 27564,
+   "vegWaterHa": 54,
+   "coverage": 1.0,
+   "openThresholdDb": -14.63,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": null,
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-11-17-170.png"
+  },
+  "n": 9
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_036_047_A_015_4005_DHDH_A_20261120T104439_20261120T104514_P05036_N_F_J_001",
+  "cycle": 36,
+  "track": 47,
+  "direction": "ascending",
+  "frame": 15,
+  "date": "2026-11-20",
+  "time": "10:44",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 17698,
+   "vegWaterHa": 58,
+   "coverage": 0.657,
+   "openThresholdDb": -14.0,
+   "normal": null,
+   "pctOpenVsNormal": null,
+   "check": null,
+   "overlay": "/data/sites/everglades-shark-river-slough/passes/2026-11-20-47.png"
+  },
+  "n": 10
+ }
+]

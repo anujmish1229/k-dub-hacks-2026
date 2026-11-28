@@ -1,0 +1,275 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2024-08",
+   "date": "2024-08-29",
+   "openWaterHa": 48396,
+   "coverage": 0.92,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2024-08.png"
+  },
+  {
+   "month": "2024-09",
+   "date": "2024-09-22",
+   "openWaterHa": 48186,
+   "coverage": 0.903,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2024-09.png"
+  },
+  {
+   "month": "2024-10",
+   "date": "2024-10-16",
+   "openWaterHa": 47985,
+   "coverage": 0.898,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2024-10.png"
+  },
+  {
+   "month": "2024-11",
+   "date": "2024-11-21",
+   "openWaterHa": 47673,
+   "coverage": 0.94,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2024-11.png"
+  },
+  {
+   "month": "2024-12",
+   "date": "2024-12-21",
+   "openWaterHa": 47831,
+   "coverage": 0.96,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2024-12.png"
+  },
+  {
+   "month": "2025-01",
+   "date": "2025-01-20",
+   "openWaterHa": 48355,
+   "coverage": 0.971,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-01.png"
+  },
+  {
+   "month": "2025-02",
+   "date": "2025-02-19",
+   "openWaterHa": 48853,
+   "coverage": 0.969,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-02.png"
+  },
+  {
+   "month": "2025-03",
+   "date": "2025-03-21",
+   "openWaterHa": 48817,
+   "coverage": 0.919,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-03.png"
+  },
+  {
+   "month": "2025-04",
+   "date": "2025-04-15",
+   "openWaterHa": 45806,
+   "coverage": 0.859,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-04.png"
+  },
+  {
+   "month": "2025-05",
+   "date": "2025-05-20",
+   "openWaterHa": 48597,
+   "coverage": 0.932,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-19",
+   "openWaterHa": 48542,
+   "coverage": 0.908,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-14",
+   "openWaterHa": 45465,
+   "coverage": 0.87,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-07.png"
+  },
+  {
+   "month": "2025-08",
+   "date": "2025-08-18",
+   "openWaterHa": 48858,
+   "coverage": 0.941,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-08.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-23",
+   "openWaterHa": 48622,
+   "coverage": 0.946,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-18",
+   "openWaterHa": 45595,
+   "coverage": 0.891,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-22",
+   "openWaterHa": 48345,
+   "coverage": 0.984,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-11.png"
+  },
+  {
+   "month": "2025-12",
+   "date": "2025-12-17",
+   "openWaterHa": 44922,
+   "coverage": 0.909,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2025-12.png"
+  },
+  {
+   "month": "2026-01",
+   "date": "2026-01-21",
+   "openWaterHa": 48609,
+   "coverage": 0.967,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-01.png"
+  },
+  {
+   "month": "2026-02",
+   "date": "2026-02-20",
+   "openWaterHa": 48547,
+   "coverage": 0.968,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-02.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-22",
+   "openWaterHa": 48755,
+   "coverage": 0.957,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-16",
+   "openWaterHa": 45556,
+   "coverage": 0.871,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-21",
+   "openWaterHa": 48628,
+   "coverage": 0.94,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-20",
+   "openWaterHa": 48549,
+   "coverage": 0.901,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-06.png"
+  },
+  {
+   "month": "2026-07",
+   "date": "2026-07-16",
+   "openWaterHa": 45811,
+   "coverage": 0.871,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-07.png"
+  },
+  {
+   "month": "2026-08",
+   "date": "2026-08-14",
+   "openWaterHa": 48655,
+   "coverage": 0.908,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-08.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-13",
+   "openWaterHa": 48676,
+   "coverage": 0.927,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-19",
+   "openWaterHa": 48281,
+   "coverage": 0.899,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-13",
+   "openWaterHa": 44768,
+   "coverage": 0.88,
+   "png": "/data/sites/lake-titicaca-lago-menor/history/2026-11.png"
+  }
+ ],
+ "normal": {
+  "8": {
+   "lowHa": 46074,
+   "medianHa": 48418,
+   "highHa": 48770,
+   "dates": 3
+  },
+  "9": {
+   "lowHa": 48385,
+   "medianHa": 48538,
+   "highHa": 48692,
+   "dates": 2
+  },
+  "10": {
+   "lowHa": 47986,
+   "medianHa": 47993,
+   "highHa": 47999,
+   "dates": 2
+  },
+  "11": {
+   "lowHa": 47747,
+   "medianHa": 48050,
+   "highHa": 48354,
+   "dates": 2
+  },
+  "12": {
+   "lowHa": 45591,
+   "medianHa": 48268,
+   "highHa": 48313,
+   "dates": 3
+  },
+  "1": {
+   "lowHa": 47753,
+   "medianHa": 48220,
+   "highHa": 48558,
+   "dates": 5
+  },
+  "2": {
+   "lowHa": 48561,
+   "medianHa": 48628,
+   "highHa": 48846,
+   "dates": 5
+  },
+  "3": {
+   "lowHa": 48720,
+   "medianHa": 48861,
+   "highHa": 49057,
+   "dates": 5
+  },
+  "4": {
+   "lowHa": 48700,
+   "medianHa": 48758,
+   "highHa": 48783,
+   "dates": 5
+  },
+  "5": {
+   "lowHa": 48584,
+   "medianHa": 48644,
+   "highHa": 48708,
+   "dates": 5
+  },
+  "6": {
+   "lowHa": 48539,
+   "medianHa": 48675,
+   "highHa": 48696,
+   "dates": 5
+  },
+  "7": {
+   "lowHa": 48436,
+   "medianHa": 48616,
+   "highHa": 48774,
+   "dates": 6
+  }
+ }
+}

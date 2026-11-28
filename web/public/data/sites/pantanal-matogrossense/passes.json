@@ -1,0 +1,326 @@
+[
+ {
+  "id": "NISAR_L2_PR_GCOV_031_132_A_169_2005_DHDH_A_20260927T094224_20260927T094259_P05023_N_F_J_001",
+  "cycle": 31,
+  "track": 132,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-09-27",
+  "time": "09:42",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 8480,
+   "vegWaterHa": 903,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 7870,
+    "medianHa": 7870,
+    "highHa": 7870,
+    "dates": 1
+   },
+   "pctOpenVsNormal": 8,
+   "check": {
+    "operaDate": "2026-09-25",
+    "precision": 0.953,
+    "recall": 0.807,
+    "f1": 0.874,
+    "pixels": 515346
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-09-27-132.png"
+  },
+  "n": 1
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_111_D_097_2005_SHSH_A_20261007T220345_20261007T220419_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 111,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-10-07",
+  "time": "22:03",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 8800,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 6985,
+    "medianHa": 9024,
+    "highHa": 9153,
+    "dates": 4
+   },
+   "pctOpenVsNormal": -2,
+   "check": {
+    "operaDate": "2026-10-07",
+    "precision": 0.973,
+    "recall": 0.834,
+    "f1": 0.898,
+    "pixels": 515260
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-10-07-111.png"
+  },
+  "n": 2
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_132_A_169_2005_DHDH_A_20261009T094224_20261009T094259_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 132,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-10-09",
+  "time": "09:42",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 8460,
+   "vegWaterHa": 671,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 6985,
+    "medianHa": 9024,
+    "highHa": 9153,
+    "dates": 4
+   },
+   "pctOpenVsNormal": -6,
+   "check": {
+    "operaDate": "2026-10-07",
+    "precision": 0.971,
+    "recall": 0.8,
+    "f1": 0.877,
+    "pixels": 515260
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-10-09-132.png"
+  },
+  "n": 3
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_111_D_097_2005_DHDH_A_20261019T220345_20261019T220419_P05023_N_F_J_001",
+  "cycle": 33,
+  "track": 111,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-10-19",
+  "time": "22:03",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 8753,
+   "vegWaterHa": 488,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 6985,
+    "medianHa": 9024,
+    "highHa": 9153,
+    "dates": 4
+   },
+   "pctOpenVsNormal": -3,
+   "check": {
+    "operaDate": "2026-10-19",
+    "precision": 0.985,
+    "recall": 0.824,
+    "f1": 0.898,
+    "pixels": 513933
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-10-19-111.png"
+  },
+  "n": 4
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_132_A_169_2005_DHDH_A_20261021T094225_20261021T094259_P05023_N_F_J_001",
+  "cycle": 33,
+  "track": 132,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-10-21",
+  "time": "09:42",
+  "crid": "P05023",
+  "collection": "provisional",
+  "measured": {
+   "openWaterHa": 8914,
+   "vegWaterHa": 463,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 6985,
+    "medianHa": 9024,
+    "highHa": 9153,
+    "dates": 4
+   },
+   "pctOpenVsNormal": -1,
+   "check": {
+    "operaDate": "2026-10-19",
+    "precision": 0.981,
+    "recall": 0.836,
+    "f1": 0.903,
+    "pixels": 513933
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-10-21-132.png"
+  },
+  "n": 5
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_111_D_097_2005_SHSH_A_20261031T220345_20261031T220420_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 111,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-10-31",
+  "time": "22:03",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 9229,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 6985,
+    "medianHa": 9024,
+    "highHa": 9153,
+    "dates": 4
+   },
+   "pctOpenVsNormal": 2,
+   "check": {
+    "operaDate": "2026-10-31",
+    "precision": 0.971,
+    "recall": 0.866,
+    "f1": 0.915,
+    "pixels": 514340
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-10-31-111.png"
+  },
+  "n": 6
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_132_A_169_2005_DHDH_A_20261102T094225_20261102T094259_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 132,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-11-02",
+  "time": "09:42",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 9370,
+   "vegWaterHa": 120,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 5717,
+    "medianHa": 5717,
+    "highHa": 5717,
+    "dates": 1
+   },
+   "pctOpenVsNormal": 64,
+   "check": {
+    "operaDate": "2026-10-31",
+    "precision": 0.96,
+    "recall": 0.869,
+    "f1": 0.912,
+    "pixels": 514340
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-11-02-132.png"
+  },
+  "n": 7
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_111_D_097_2005_DHDH_A_20261112T220346_20261112T220420_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 111,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-11-12",
+  "time": "22:03",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 9473,
+   "vegWaterHa": 61,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 5717,
+    "medianHa": 5717,
+    "highHa": 5717,
+    "dates": 1
+   },
+   "pctOpenVsNormal": 66,
+   "check": {
+    "operaDate": "2026-11-12",
+    "precision": 0.947,
+    "recall": 0.886,
+    "f1": 0.915,
+    "pixels": 514133
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-11-12-111.png"
+  },
+  "n": 8
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_132_A_169_2005_DHDH_A_20261114T094225_20261114T094300_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 132,
+  "direction": "ascending",
+  "frame": 169,
+  "date": "2026-11-14",
+  "time": "09:42",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 9381,
+   "vegWaterHa": 84,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 5717,
+    "medianHa": 5717,
+    "highHa": 5717,
+    "dates": 1
+   },
+   "pctOpenVsNormal": 64,
+   "check": {
+    "operaDate": "2026-11-12",
+    "precision": 0.948,
+    "recall": 0.879,
+    "f1": 0.912,
+    "pixels": 514133
+   },
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-11-14-132.png"
+  },
+  "n": 9
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_036_111_D_097_2005_SHSH_A_20261124T220346_20261124T220421_P05036_N_F_J_001",
+  "cycle": 36,
+  "track": 111,
+  "direction": "descending",
+  "frame": 97,
+  "date": "2026-11-24",
+  "time": "22:03",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 10602,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 5717,
+    "medianHa": 5717,
+    "highHa": 5717,
+    "dates": 1
+   },
+   "pctOpenVsNormal": 85,
+   "check": null,
+   "overlay": "/data/sites/pantanal-matogrossense/passes/2026-11-24-111.png"
+  },
+  "n": 10
+ }
+]

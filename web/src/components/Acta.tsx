@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { figures, passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
-import jrc from "../../public/data/jrc.json";
+import { figures, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
+import { isFlagship, siteSummary } from "../lib/site";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
 
 /** Dotted meter, Pathfinder-style: -30 % … +30 %, normal band ticked, the reading as a solid block. */
@@ -53,7 +53,7 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
   const delta = prev ? totalHa(pass) - totalHa(prev) : null;
   const verdict = pct < low ? t(lang, "verdictDrier") : pct > high ? t(lang, "verdictWetter") : t(lang, "verdictNormal");
   const sign = (n: number) => (n > 0 ? `+${fmtNum(lang, n)}` : n < 0 ? `−${fmtNum(lang, Math.abs(n))}` : "0");
-  const flags = sampleFlags.features.filter((f) => f.properties.firstSeen <= pass.date);
+  const flags = siteFlags().features.filter((f) => f.properties.firstSeen <= pass.date);
 
   return (
     <section className={compact ? "" : "w-[340px] border border-border bg-panel"} aria-label={`${t(lang, "record")} ${pass.n}`}>
@@ -86,7 +86,7 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
         <Row k={t(lang, "openWater")} v={`${fmtNum(lang, f.openWaterHa)} ha`} />
         <Row k={t(lang, "vegWater")} v={`${fmtNum(lang, f.vegWaterHa)} ha`} />
         <Row k={t(lang, "normalRange")} v={`${fmtNum(lang, f.normalLowHa)}–${fmtNum(lang, f.normalHighHa)} ha`} />
-        <Row k={t(lang, "jrcEver")} v={`${fmtNum(lang, jrc.refuge.everWaterHa)} ha`} />
+        <Row k={`${lang === "es" ? "Con agua alguna vez" : "Ever wet"}, ${siteSummary().everWetSpan}`} v={`${fmtNum(lang, siteSummary().everWetHa)} ha`} />
         <Row k={t(lang, "validation")} v={f.f1 !== null ? `F1 ${f.f1.toFixed(2)}` : <span className="font-serif text-[14px] italic text-muted-foreground">{t(lang, f.isSample ? "pending" : "noCheck")}</span>} />
         {prev && delta !== null && (
           <Row
@@ -113,7 +113,10 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
               </li>
             ))
           ) : (
-            <li className="py-[3px] text-[16px] italic text-muted-foreground">{t(lang, "flags")}: 0</li>
+            <li className="py-[3px] text-[16px] italic text-muted-foreground">
+              {/* outside the flagship no drainage check has run, so "0" would claim more than we know */}
+              {isFlagship() ? `${t(lang, "flags")}: 0` : lang === "es" ? "Posible drenaje: aún sin revisar aquí" : "Possible drainage: not checked here yet"}
+            </li>
           )}
           {/* the flags are hand-placed examples until a drainage detector runs on the measured passes */}
           {flags.length > 0 && <li className="pt-1 text-[13.5px] italic text-faint">{t(lang, "sampleFlag")}</li>}

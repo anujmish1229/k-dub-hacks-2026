@@ -1,4 +1,5 @@
 import terrain from "../../public/data/terrain.json";
+import { isFlagship } from "../lib/site";
 import { fmtNum, type Lang } from "../i18n";
 import type { ModelStats, ProfilePoint, Skin, Slice } from "./Terrain3D";
 
@@ -24,6 +25,10 @@ type Props = {
   profileKm: number;
   stats: ModelStats | null;
   compact?: boolean;
+  /** the model is cut to a lasso: counts are for that area, not the whole site */
+  clipped?: boolean;
+  /** offer the land-cover skin and legend (ESA WorldCover exists at the flagship only) */
+  allowCover?: boolean;
 };
 
 function Range({ label, value, display, min, max, step, onChange }: { label: string; value: number; display: string; min: number; max: number; step: number; onChange: (n: number) => void }) {
@@ -83,11 +88,14 @@ function Profile({ lang, data, km, level, lagoon }: { lang: Lang; data: ProfileP
 
 export function ModelPanel(p: Props) {
   const es = p.lang === "es";
+  const cov = p.allowCover ?? isFlagship();
   const cover = Object.values(terrain.cover) as { code: number; es: string; en: string; ha: number; rgb: number[] }[];
   return (
     <section className={p.compact ? "" : "w-[340px] border border-border bg-panel"} aria-label={es ? "Modelo 3D" : "3D model"}>
       <div className="px-4 pt-3">
-        <h2 className="text-[19px] italic">{es ? "Modelo 3D del refugio" : "3D model of the refuge"}</h2>
+        <h2 className="text-[19px] italic">
+          {p.clipped ? (es ? "Modelo 3D de su área" : "3D model of your area") : isFlagship() ? (es ? "Modelo 3D del refugio" : "3D model of the refuge") : es ? "Modelo 3D del área" : "3D model of the area"}
+        </h2>
         <p className="mt-0.5 text-[14.5px] leading-snug text-muted-foreground">
           {p.loading ? (es ? "Cargando la sección" : "Loading the section") : es ? "Arrastre para girar, rueda para acercar." : "Drag to orbit, scroll to zoom."}
         </p>
@@ -107,6 +115,7 @@ export function ModelPanel(p: Props) {
             </button>
           ))}
         </div>
+        {cov && (
         <div className="mt-2 flex border border-border" role="radiogroup" aria-label={es ? "Superficie" : "Surface"}>
           {(
             [
@@ -119,6 +128,7 @@ export function ModelPanel(p: Props) {
             </button>
           ))}
         </div>
+        )}
       </div>
 
       <div className="mt-2 border-t border-border px-4 py-2">
@@ -128,7 +138,7 @@ export function ModelPanel(p: Props) {
         </label>
         {p.slice.on && (
           <>
-            <Range label={es ? "Posición del corte" : "Cut position"} value={p.slice.pos} display={`${Math.round(p.slice.pos * 100)}%`} min={0.02} max={0.98} step={0.01} onChange={(v) => p.setSlice({ ...p.slice, pos: v })} />
+            <Range label={es ? "Posición del corte" : "Cut position"} value={p.slice.pos} display={`${Math.round(p.slice.pos * 100)}%`} min={0.02} max={1} step={0.01} onChange={(v) => p.setSlice({ ...p.slice, pos: v })} />
             <Range label={es ? "Orientación" : "Orientation"} value={p.slice.angle} display={`${p.slice.angle}°`} min={0} max={179} step={1} onChange={(v) => p.setSlice({ ...p.slice, angle: v })} />
             <div className="flex gap-2 pb-1">
               {(
@@ -174,20 +184,21 @@ export function ModelPanel(p: Props) {
         />
         {p.stats && (
           <p className="pb-1 text-[15px] leading-snug">
-            {es ? "Bajo el agua dentro del refugio:" : "Under water inside the refuge:"}{" "}
+            {p.clipped ? (es ? "Bajo el agua dentro de su área:" : "Under water inside your area:") : isFlagship() ? (es ? "Bajo el agua dentro del refugio:" : "Under water inside the refuge:") : es ? "Bajo el agua dentro del área:" : "Under water inside the area:"}{" "}
             <span className="font-mono text-[13px] tnum">{fmtNum(p.lang, p.stats.floodedHa)} ha</span>
             {p.waterDelta !== 0 && <span className="text-faint"> {es ? "(simulado)" : "(simulated)"}</span>}
           </p>
         )}
       </div>
 
-      {!p.compact && (
+      {!p.compact && cov && (
         <ul className="border-t border-border px-4 py-2">
           {cover.map((c) => (
             <li key={c.code} className="flex items-center gap-2.5 py-[1px] text-[14.5px]">
               <span className="size-3 shrink-0" style={{ background: `rgb(${c.rgb.join(",")})` }} />
               <span className="flex-1">{es ? c.es : c.en}</span>
-              <span className="font-mono text-[12px] text-muted-foreground tnum">{fmtNum(p.lang, c.ha)} ha</span>
+              {/* the totals are for the whole refuge, so they are left out for a lassoed area */}
+              {!p.clipped && <span className="font-mono text-[12px] text-muted-foreground tnum">{fmtNum(p.lang, c.ha)} ha</span>}
             </li>
           ))}
           <li className="flex items-center gap-2.5 py-[1px] text-[14.5px]">

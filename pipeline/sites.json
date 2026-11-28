@@ -1,0 +1,278 @@
+[
+ {
+  "slug": "cano-negro",
+  "name": "Caño Negro",
+  "country": "Costa Rica",
+  "place": "Caño Negro National Wildlife Refuge, Los Chiles",
+  "bbox": [
+   -84.85,
+   10.79,
+   -84.69,
+   10.97
+  ],
+  "center": [
+   -84.7835,
+   10.885
+  ],
+  "zoom": 12.7,
+  "res": 0.0002,
+  "focus": "-84.80,10.87,-84.76,10.90",
+  "flagship": true,
+  "problem": "The refuge's roughly 800-hectare lagoon nearly empties every dry season, and drainage canals for pineapple and cattle are making it worse; the community proves it to SINAC with aerial photos.",
+  "sources": [
+   "https://www.sinac.go.cr/",
+   "https://es.mongabay.com/2023/02/humedales-amenazados-por-ganaderia-agricultura-y-canales-de-drenaje-en-costa-rica/"
+  ],
+  "sdg": "6.6",
+  "labels": [
+   {
+    "key": "town",
+    "name": "Caño Negro",
+    "at": [
+     -84.78652,
+     10.89231
+    ],
+    "kind": "town"
+   },
+   {
+    "key": "lagoon",
+    "name": "Laguna Caño Negro",
+    "en": "Caño Negro Lagoon",
+    "at": [
+     -84.7795,
+     10.8775
+    ],
+    "kind": "water"
+   },
+   {
+    "key": "frio",
+    "name": "Río Frío",
+    "en": "Frío River",
+    "at": [
+     -84.7605,
+     10.9265
+    ],
+    "kind": "water"
+   }
+  ]
+ },
+ {
+  "slug": "great-salt-lake",
+  "name": "Great Salt Lake",
+  "country": "United States",
+  "place": "Farmington Bay and Antelope Island, Utah",
+  "bbox": [
+   -112.38,
+   40.8,
+   -112.03,
+   41.08
+  ],
+  "center": [
+   -112.205,
+   40.94
+  ],
+  "zoom": 11,
+  "res": 0.00039,
+  "osm": null,
+  "problem": "The lake's south arm sat around 4,189.7 ft through September and early October 2026, about a foot above its November 2022 record low of 4,188.5 ft (USGS Saltair gauge), after ending the 2025 water year at its third-lowest level since 1903. About 800 square miles of exposed lakebed, with Farmington Bay one of the two main dust hotspots, can blow dust from sediments that hold naturally occurring arsenic over the 2.5 million people of the Wasatch Front, including Farmington and Salt Lake City.",
+  "sources": [
+   "https://waterdata.usgs.gov/monitoring-location/10010000/",
+   "https://attheu.utah.edu/research/great-salt-lake-levels-remain-low-yet-salinity-remains-close-to-healthy-targets/",
+   "https://www.fox13now.com/news/great-salt-lake-collaborative/captured-by-satellite-great-salt-lakes-dust-threatens-air-quality-in-utah-cities"
+  ],
+  "sdg": "6.6"
+ },
+ {
+  "slug": "lake-titicaca-lago-menor",
+  "name": "Lake Titicaca",
+  "country": "Bolivia",
+  "place": "Lago Menor (Wiñaymarca), La Paz",
+  "bbox": [
+   -68.88,
+   -16.42,
+   -68.56,
+   -16.17
+  ],
+  "center": [
+   -68.72,
+   -16.295
+  ],
+  "zoom": 11,
+  "res": 0.00036,
+  "osm": {
+   "type": "relation",
+   "id": 10675802
+  },
+  "problem": "Lake Titicaca fell another 62 cm between 1 May and 26 October 2026, to 3,808.36 m against a 3,809 m average, after hitting its lowest level since 1946 in 2024 (Senamhi Puno). The pullback is most visible in the shallow Lago Menor, where crops are parched, a farmer says there is no fodder left for livestock, and residents who once travelled by boat now walk across the dried lakebed.",
+  "sources": [
+   "https://andina.pe/ingles/noticia-warning-lake-titicacas-water-level-has-dropped-by-62-cm-and-this-trend-will-continue-1097520.aspx",
+   "https://www.tbsnews.net/world/south-americas-andes-shrinking-lake-titicaca-rings-climate-alarm-bell-737226"
+  ],
+  "sdg": "6.6"
+ },
+ {
+  "slug": "pantanal-matogrossense",
+  "name": "Pantanal",
+  "country": "Brazil",
+  "place": "Pantanal Matogrossense National Park, Mato Grosso",
+  "bbox": [
+   -57.73,
+   -17.83,
+   -57.43,
+   -17.53
+  ],
+  "center": [
+   -57.58,
+   -17.68
+  ],
+  "zoom": 11,
+  "res": 0.00033,
+  "osm": {
+   "type": "relation",
+   "id": 10721586
+  },
+  "problem": "In October 2024 the Paraguay River at the Ladário gauge (Corumbá) fell to 62 cm below its reference level, the lowest since records began in 1900, and drought-driven fires had burned more than 1.3 million hectares of the Pantanal by early August, 440,000 ha in June alone. The low water hurt navigation, fishing, tourism and riverside livelihoods, and Indigenous and traditional communities were among those worst hit by the fires.",
+  "sources": [
+   "https://agenciabrasil.ebc.com.br/en/meio-ambiente/noticia/2024-10/paraguay-river-records-historic-low-driest-year-pantanal",
+   "https://www.worldweatherattribution.org/hot-dry-and-windy-conditions-that-drove-devastating-pantanal-wildfires-40-more-intense-due-to-climate-change"
+  ],
+  "sdg": "6.6"
+ },
+ {
+  "slug": "atchafalaya-basin",
+  "name": "Atchafalaya Basin",
+  "country": "United States",
+  "place": "Butte La Rose and Henderson, Louisiana",
+  "bbox": [
+   -91.83,
+   30.17,
+   -91.57,
+   30.4
+  ],
+  "center": [
+   -91.7,
+   30.285
+  ],
+  "zoom": 11.5,
+  "res": 0.00029,
+  "osm": null,
+  "problem": "The Atchafalaya Basin has historically supplied about 90% of Louisiana's wild crawfish, and the catch rises and falls with the river's late-fall and winter stage, so a weak flood pulse means a poor season. After the 2023 drought, one longtime basin crawfisherman's catch fell from about 1,000 lb a day to just over 100, and basin fishers say they got none of the drought aid that farmers received.",
+  "sources": [
+   "https://repository.lsu.edu/oceanography_coastal_pubs/1056",
+   "https://www.wwno.org/coastal-desk/2024-04-12/crawfish-prices-are-finally-dropping-but-farmers-and-fishers-say-theyre-still-struggling"
+  ],
+  "sdg": "6.6"
+ },
+ {
+  "slug": "everglades-shark-river-slough",
+  "name": "Everglades",
+  "country": "United States",
+  "place": "Shark River Slough, Everglades National Park, Florida",
+  "bbox": [
+   -80.88,
+   25.5,
+   -80.6,
+   25.77
+  ],
+  "center": [
+   -80.74,
+   25.635
+  ],
+  "zoom": 11.5,
+  "res": 0.00031,
+  "osm": {
+   "type": "relation",
+   "id": 13909443
+  },
+  "problem": "For decades the Tamiami Trail acted as a dam across the top of Shark River Slough, the park's main freshwater channel, and the drier marshes south of it saw more wildfires and exotic plants. Bridges (1 mile in 2013, 2.3 miles in 2019) and raised road sections are now sending more water south, but rising salinity signals saltwater moving inland, a threat to the wetland and to a key drinking-water source for millions of Floridians, including Miccosukee Tribe wells.",
+  "sources": [
+   "https://www.nps.gov/articles/000/removing-the-cork-in-the-bottle-reconstructing-tamiami-trail-to-restore-water-flow-to-everglades-national-park.htm",
+   "https://www.news4jax.com/news/national/2024/12/19/in-florida-a-race-is-on-to-save-the-everglades-and-protect-a-key-source-of-drinking-water/"
+  ],
+  "sdg": "6.6"
+ },
+ {
+  "slug": "parana-delta-rosario",
+  "name": "Paraná Delta",
+  "country": "Argentina",
+  "place": "Islas de Victoria, across from Rosario",
+  "bbox": [
+   -60.68,
+   -33.05,
+   -60.36,
+   -32.8
+  ],
+  "center": [
+   -60.52,
+   -32.925
+  ],
+  "zoom": 11,
+  "res": 0.00036,
+  "osm": {
+   "type": "relation",
+   "id": 8319203
+  },
+  "problem": "Repeated droughts and weak rains upstream in Brazil left the Paraná at its shallowest since 1944 in 2021; near Rosario it had already fallen to 0.08 m in May 2020, grounding ships and forcing many vessels to cut cargo at a key grain-export port. On the dried-out delta islands, fires, many apparently set on purpose, burned out of control in 2020 (over 1,450 MODIS hotspots by 22 July, the most since 2008) and again in 2022, threatening the wetland and the health of Rosario's residents.",
+  "sources": [
+   "https://science.nasa.gov/earth/earth-observatory/the-parched-parana-river-147031/",
+   "https://www.voanews.com/a/fires-around-major-river-ravage-wetlands-endanger-human-health-in-argentina-/6709231.html"
+  ],
+  "sdg": "6.6"
+ },
+ {
+  "slug": "palo-verde",
+  "name": "Palo Verde",
+  "country": "Costa Rica",
+  "place": "Palo Verde National Park, Guanacaste",
+  "bbox": [
+   -85.42,
+   10.24,
+   -85.19,
+   10.46
+  ],
+  "center": [
+   -85.305,
+   10.35
+  ],
+  "zoom": 11.5,
+  "res": 0.00026,
+  "osm": {
+   "type": "relation",
+   "id": 10323890
+  },
+  "problem": "Water concessions that cut the Tempisque River's average flow and the Arenal-Tempisque irrigation district (built 1985, expanded 1991 and 1997) are among the suspected causes of native cattail (Typha domingensis) spreading over about 2,800 ha of the Palo Verde marshes, along with the end of cattle grazing and changing rainfall; preliminary 2017 samples found 100–300 times the phosphorus of cattail-free wetlands. Lost open water means less habitat for the waterbirds this Ramsar site protects, and researchers say clearing cattail is key to bringing them back.",
+  "sources": [
+   "https://www.ambientico.una.ac.cr/wp-content/uploads/tainacan-items/5/28389/266_34-40.pdf",
+   "https://doi.org/10.1002/eap.2493"
+  ],
+  "sdg": "6.6"
+ },
+ {
+  "slug": "terraba-sierpe",
+  "name": "Térraba-Sierpe",
+  "country": "Costa Rica",
+  "place": "Térraba-Sierpe National Wetland, Osa",
+  "bbox": [
+   -83.66,
+   8.76,
+   -83.42,
+   9.05
+  ],
+  "center": [
+   -83.54,
+   8.905
+  ],
+  "zoom": 11.5,
+  "res": 0.00032,
+  "osm": {
+   "type": "relation",
+   "id": 10323976
+  },
+  "problem": "Costa Rica's largest wetland (30,650 ha, about 43% of the country's mangroves) is ringed by oil palm and rice along the Sierpe and Térraba rivers. Officials and researchers interviewed in 2022 described drainage and mangrove cutting at its edges and fertilizer runoff, though how far palm has reached into the wetland itself is disputed; local families depend on the mangroves for piangua gathering, fishing and tourism.",
+  "sources": [
+   "https://es.mongabay.com/2022/10/palma-aceitera-amenaza-al-humedal-mas-importante-de-costa-rica/",
+   "https://archivo.revistas.ucr.ac.cr/index.php/rbt/article/download/63638/63399?inline=1"
+  ],
+  "sdg": "6.6"
+ }
+]

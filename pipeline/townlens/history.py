@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 from . import opera
-from .config import CACHE, WEB_DATA
+from .config import CACHE, URL_BASE, WEB_DATA
 from .grid import INSIDE, ha
 
 MIN_COVERAGE = 0.8
@@ -26,10 +26,13 @@ def _png(water: np.ndarray, path):
     Image.fromarray(rgba, "RGBA").save(path, optimize=True)
 
 
-def run() -> dict:
+def run(last_months: int = 0) -> dict:
+    """`last_months` keeps only the latest N months (a drawn area: its long history comes from JRC instead)."""
     by_month: dict[str, list[str]] = defaultdict(list)
     for d in sorted({g["date"] for g in opera._discover()}):
         by_month[d[:7]].append(d)
+    if last_months:
+        by_month = dict(sorted(by_month.items())[-last_months:])
 
     frames = []
     for month, dates in sorted(by_month.items()):
@@ -47,7 +50,7 @@ def run() -> dict:
                 continue
             png = f"history/{month}.png"
             _png(m, WEB_DATA / png)
-            frames.append({"month": month, "date": d, "openWaterHa": round(ha(m == opera.WATER)), "coverage": round(seen, 3), "png": f"/data/{png}"})
+            frames.append({"month": month, "date": d, "openWaterHa": round(ha(m == opera.WATER)), "coverage": round(seen, 3), "png": f"{URL_BASE}/{png}"})
             print(f"{month}: {d}, open water {frames[-1]['openWaterHa']} ha, {seen:.0%} seen", flush=True)
             break
         else:

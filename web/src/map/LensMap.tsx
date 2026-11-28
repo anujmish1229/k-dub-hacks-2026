@@ -6,15 +6,16 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 maplibregl.setWorkerUrl(workerUrl);
 import { X } from "lucide-react";
-import { LAGOON_CENTER, sampleFlags, type Flag } from "../data";
+import { siteFlags, type Flag } from "../data";
+import { bounds, dataUrl, isFlagship, site, siteLabels } from "../lib/site";
 import { t, fmtDate, type Lang, type Key } from "../i18n";
 import { cloudDataUrl, dither } from "./textures";
 
-export type MapMode = "result" | "radar" | "history" | "terrain" | "drink";
+// (a "radar" mode, a dotted look drawn from the map outlines rather than NISAR data, was removed 28 Nov)
+export type MapMode = "result" | "history" | "terrain" | "drink";
 const EXAGGERATION = 14; // the land rises only ~25 m across the refuge
 
-// grid the pipeline writes overlays on (pipeline/townlens/config.py BBOX)
-const PIPELINE_BOUNDS = { w: -84.85, s: 10.79, e: -84.69, n: 10.97 };
+// overlays sit on the grid the pipeline writes for the current site (its bbox)
 const corners = (b: { w: number; s: number; e: number; n: number }): [[number, number], [number, number], [number, number], [number, number]] => [
   [b.w, b.n],
   [b.e, b.n],
@@ -60,6 +61,10 @@ type Props = {
   simImage?: string | null;
   /** an extra raster on the pipeline grid shown in place of the pass result (time machine, change map) */
   frameImage?: string | null;
+  /** what the lens is over as it moves (the build's "find hidden water" task) */
+  onHoverKind?: (kind: Hit["kind"]) => void;
+  /** hide the example drainage areas (the layer breakdown has no step for them) */
+  hideFlags?: boolean;
   /** measured class overlay for the selected pass (pipeline output), if any */
   overlay?: string | null;
   /** px reserved by floating UI, so the lens and camera avoid it */
@@ -69,31 +74,37 @@ type Props = {
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const ESRI_ATTR = "Imagery © Esri, Maxar, Earthstar Geographics";
 const OSM_ATTR = "Water, wetland and refuge outlines © OpenStreetMap contributors";
-const CLOUD_EXTENT: [[number, number], [number, number], [number, number], [number, number]] = [
-  [-84.875, 10.985],
-  [-84.665, 10.985],
-  [-84.665, 10.775],
-  [-84.875, 10.775],
-];
+const cloudExtent = (): [[number, number], [number, number], [number, number], [number, number]] => {
+  const b = bounds();
+  const p = 0.025;
+  return [
+    [b.w - p, b.n + p],
+    [b.e + p, b.n + p],
+    [b.e + p, b.s - p],
+    [b.w - p, b.s - p],
+  ];
+};
 
-const LABELS: { key: string; name: string; at: [number, number]; kind: "town" | "water" }[] = [
-  { key: "town", name: "Caño Negro", at: [-84.78652, 10.89231], kind: "town" },
-  { key: "lagoon", name: "Laguna Caño Negro", at: [-84.7795, 10.8775], kind: "water" },
-  { key: "frio", name: "Río Frío", at: [-84.7605, 10.9265], kind: "water" },
-];
 
-const analysisStyle: StyleSpecification = {
+const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+const JRC_TILES = "https://storage.googleapis.com/global-surface-water/tiles2021/occurrence/{z}/{x}/{y}.png";
+const JRC_ATTR = "Water history: EC JRC / Google, Global Surface Water 1984–2021";
+
+function analysisStyle(): StyleSpecification {
+  const flag = isFlagship();
+  const style: StyleSpecification = {
   version: 8,
   sources: {
     esri: { type: "raster", tiles: [ESRI], tileSize: 256, maxzoom: 18, attribution: ESRI_ATTR },
-    water: { type: "geojson", data: "/data/osm-water.geojson", attribution: OSM_ATTR },
-    wetland: { type: "geojson", data: "/data/osm-wetland.geojson" },
-    rivers: { type: "geojson", data: "/data/osm-rivers.geojson" },
-    refuge: { type: "geojson", data: "/data/osm-refuge.geojson" },
-    flags: { type: "geojson", data: sampleFlags, promoteId: "id" },
-    jrc: { type: "image", url: "/data/jrc-occurrence.png", coordinates: corners(PIPELINE_BOUNDS) },
-    landcover: { type: "image", url: "/data/landcover.png", coordinates: corners(PIPELINE_BOUNDS) },
-    risk: { type: "geojson", data: "/data/water-risk.geojson" },
+    water: { type: "geojson", data: dataUrl("osm-water.geojson"), attribution: OSM_ATTR },
+    wetland: { type: "geojson", data: flag ? dataUrl("osm-wetland.geojson") : EMPTY },
+    rivers: { type: "geojson", data: dataUrl("osm-rivers.geojson") },
+    refuge: { type: "geojson", data: flag || site.osm || site.custom ? dataUrl("osm-refuge.geojson") : EMPTY },
+    flags: { type: "geojson", data: siteFlags(), promoteId: "id" },
+    // the flagship has its own JRC and land-cover rasters; elsewhere the global JRC tiles stand in
+    jrc: flag ? { type: "image", url: dataUrl("jrc-occurrence.png"), coordinates: corners(bounds()) } : { type: "raster", tiles: [JRC_TILES], tileSize: 256, maxzoom: 13, attribution: JRC_ATTR },
+    ...(flag ? { landcover: { type: "image" as const, url: dataUrl("landcover.png"), coordinates: corners(bounds()) } } : {}),
+    risk: { type: "geojson", data: flag ? dataUrl("water-risk.geojson") : EMPTY },
     areas: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     sketch: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     sim: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
@@ -110,10 +121,6 @@ const analysisStyle: StyleSpecification = {
   layers: [
     { id: "ground", type: "background", paint: { "background-color": "#000" } },
     // radar look: 1-bit dither
-    { id: "radar-land", type: "background", paint: { "background-pattern": "dither-land" }, layout: { visibility: "none" } },
-    { id: "radar-veg", type: "fill", source: "wetland", paint: { "fill-pattern": "dither-veg" }, layout: { visibility: "none" } },
-    { id: "radar-water", type: "fill", source: "water", paint: { "fill-pattern": "dither-water" }, layout: { visibility: "none" } },
-    { id: "radar-rivers", type: "line", source: "rivers", paint: { "line-color": "#000", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 15, 5] }, layout: { visibility: "none" } },
     // result look
     { id: "photo-dim", type: "raster", source: "esri", paint: { "raster-saturation": -1, "raster-contrast": 0.1, "raster-brightness-max": 0.55 } },
     { id: "veg-fill", type: "fill", source: "wetland", paint: { "fill-pattern": "dots-veg" } },
@@ -138,7 +145,24 @@ const analysisStyle: StyleSpecification = {
     { id: "sim-canal", type: "line", source: "sim", filter: ["==", ["get", "kind"], "canal"], paint: { "line-color": "#d29a4e", "line-width": 3.5 } },
     { id: "sim-path-casing", type: "line", source: "sim", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#000", "line-width": 6, "line-opacity": 0.7 } },
     { id: "sim-path", type: "line", source: "sim", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#8ab6ff", "line-width": 2.5 } },
-    { id: "sim-pts", type: "circle", source: "sim", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": ["match", ["get", "kind"], "end", "#2f8ad6", "#f2f0ea"], "circle-stroke-color": "#000", "circle-stroke-width": 1.5 } },
+    // drainage fixes (lib/fix.ts): the route that would bring water back, and the route water leaves by
+    { id: "sim-outlet", type: "line", source: "sim", filter: ["==", ["get", "kind"], "outlet"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#d29a4e", "line-width": 2, "line-dasharray": [1.5, 1.5], "line-opacity": 0.9 } },
+    { id: "sim-fix-casing", type: "line", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#000", "line-width": 7, "line-opacity": 0.7 } },
+    { id: "sim-fix", type: "line", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "line-join": "round" }, paint: { "line-color": "#8ab6ff", "line-width": 3.5, "line-dasharray": [2, 1.2] } },
+    // At risk (lib/risk.ts): the path to a safer well site, bone dashed
+    { id: "sim-well", type: "line", source: "sim", filter: ["==", ["get", "kind"], "well"], paint: { "line-color": "#f2f0ea", "line-width": 2, "line-dasharray": [1, 1.5] } },
+    {
+      id: "sim-pts",
+      type: "circle",
+      source: "sim",
+      filter: ["all", ["==", ["geometry-type"], "Point"], ["!=", ["get", "kind"], "focus"]],
+      paint: {
+        "circle-radius": ["match", ["get", "kind"], "block", 7, "pond", 8, "well", 7, "source", 6, "home-high", 5.5, "home-medium", 4.5, 5],
+        "circle-color": ["match", ["get", "kind"], "end", "#2f8ad6", "source", "#2f8ad6", "pond", "#2f8ad6", "block", "#d29a4e", "home-high", "#ef5a5f", "home-medium", "#f5a524", "#f2f0ea"],
+        "circle-stroke-color": "#000",
+        "circle-stroke-width": 1.5,
+      },
+    },
     // drinking-water risk at homes: red high, amber medium, bone low
     {
       id: "risk-points",
@@ -154,20 +178,26 @@ const analysisStyle: StyleSpecification = {
       },
     },
   ],
-};
+  };
+  // drop layers whose source this site does not have (land cover is flagship only)
+  style.layers = style.layers.filter((l) => !("source" in l) || (l.source as string) in style.sources);
+  return style;
+}
 
-const photoStyle: StyleSpecification = {
-  version: 8,
-  sources: {
-    esri: { type: "raster", tiles: [ESRI], tileSize: 256, maxzoom: 18 },
-    refuge: { type: "geojson", data: "/data/osm-refuge.geojson" },
-  },
-  layers: [
-    { id: "ground", type: "background", paint: { "background-color": "#000" } },
-    { id: "photo", type: "raster", source: "esri", paint: { "raster-saturation": -0.25, "raster-brightness-max": 0.7 } },
-    { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#ffffff", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.85 } },
-  ],
-};
+function photoStyle(): StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      esri: { type: "raster", tiles: [ESRI], tileSize: 256, maxzoom: 18 },
+      refuge: { type: "geojson", data: isFlagship() || site.osm || site.custom ? dataUrl("osm-refuge.geojson") : EMPTY },
+    },
+    layers: [
+      { id: "ground", type: "background", paint: { "background-color": "#000" } },
+      { id: "photo", type: "raster", source: "esri", paint: { "raster-saturation": -0.25, "raster-brightness-max": 0.7 } },
+      { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#ffffff", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.85 } },
+    ],
+  };
+}
 
 function hatch(color: string, angle: 45 | 135) {
   const s = 8;
@@ -192,7 +222,7 @@ function hatch(color: string, angle: 45 | 135) {
 
 const VIS = (on: boolean) => (on ? "visible" : "none");
 
-export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding, drawing = null, areas, onDrawn, onPick = null, simLines, simImage = null, frameImage = null }: Props) {
+export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding, drawing = null, areas, onDrawn, onPick = null, simLines, simImage = null, frameImage = null, onHoverKind, hideFlags = false }: Props) {
   const baseRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -207,6 +237,10 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
   lensOnRef.current = lensOn;
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
+  const onHoverKindRef = useRef(onHoverKind);
+  onHoverKindRef.current = onHoverKind;
+  const frameRef = useRef(frameImage);
+  frameRef.current = frameImage;
   const lensRRef = useRef(lensR);
   lensRRef.current = lensR;
 
@@ -215,15 +249,15 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     setLensR(narrow ? 84 : 128);
     const base = new maplibregl.Map({
       container: baseRef.current!,
-      style: analysisStyle,
-      center: LAGOON_CENTER,
-      zoom: narrow ? 12 : 12.7,
-      minZoom: 10.5,
+      style: analysisStyle(),
+      center: site.center,
+      zoom: narrow ? site.zoom - 0.7 : site.zoom,
+      minZoom: Math.min(10.5, site.zoom - 2.5),
       maxZoom: 16.5,
       maxPitch: 75,
       maxBounds: [
-        [-85.05, 10.65],
-        [-84.5, 11.15],
+        [bounds().w - 0.3, bounds().s - 0.3],
+        [bounds().e + 0.3, bounds().n + 0.3],
       ],
       attributionControl: { compact: true },
       dragRotate: false,
@@ -231,9 +265,9 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     });
     const top = new maplibregl.Map({
       container: topRef.current!,
-      style: photoStyle,
-      center: LAGOON_CENTER,
-      zoom: narrow ? 12 : 12.7,
+      style: photoStyle(),
+      center: site.center,
+      zoom: narrow ? site.zoom - 0.7 : site.zoom,
       interactive: false,
       attributionControl: false,
     });
@@ -242,10 +276,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     mapRef.current = base;
 
     const addImages = () => {
-      if (base.hasImage("dither-land")) return;
-      base.addImage("dither-land", dither(64, 0.2, 3));
-      base.addImage("dither-water", dither(64, 0.012, 5));
-      base.addImage("dither-veg", dither(64, 0.62, 9));
+      if (base.hasImage("hatch-veg")) return;
       base.addImage("hatch-veg", hatch("rgba(127,176,255,0.85)", 135));
       // the classified result drawn in Pathfinder's dot grammar: dense = open water, sparse = under vegetation
       base.addImage("dots-water", dither(48, 0.9, 11, 3, 2, [47, 138, 214], true));
@@ -259,14 +290,14 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     });
 
     top.on("load", () => {
-      top.addSource("clouds", { type: "image", url: cloudDataUrl(), coordinates: CLOUD_EXTENT });
+      top.addSource("clouds", { type: "image", url: cloudDataUrl(), coordinates: cloudExtent() });
       top.addLayer({ id: "clouds", type: "raster", source: "clouds", paint: { "raster-opacity": 0.96, "raster-fade-duration": 0 } });
     });
 
     const sync = () => {
       top.jumpTo({ center: base.getCenter(), zoom: base.getZoom(), bearing: base.getBearing(), pitch: base.getPitch() });
       const pos: Record<string, { x: number; y: number }> = {};
-      for (const l of LABELS) {
+      for (const l of siteLabels()) {
         const p = base.project(l.at);
         pos[l.key] = { x: p.x, y: p.y };
       }
@@ -284,13 +315,13 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       base.resize();
       top.resize();
       sync();
-      const p = base.project([-84.782, 10.881]);
+      const p = base.project(site.center);
       moveLens(p.x, p.y);
     });
     ro.observe(baseRef.current!);
 
     const classify = (pt: maplibregl.Point, lngLat: maplibregl.LngLat): Hit => {
-      const layers = ["risk-points", "flags-fill", "water-fill", "veg-fill", "radar-water", "radar-veg"].filter((l) => base.getLayer(l));
+      const layers = ["risk-points", "flags-fill", "water-fill", "veg-fill"].filter((l) => base.getLayer(l));
       const box: [maplibregl.PointLike, maplibregl.PointLike] = [
         [pt.x - 6, pt.y - 6],
         [pt.x + 6, pt.y + 6],
@@ -306,7 +337,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       }
       const px = overlayRef.current?.current;
       if (px) {
-        const b = PIPELINE_BOUNDS;
+        const b = bounds();
         const col = Math.floor(((lngLat.lng - b.w) / (b.e - b.w)) * px.w);
         const row = Math.floor(((b.n - lngLat.lat) / (b.n - b.s)) * px.h);
         if (col >= 0 && row >= 0 && col < px.w && row < px.h) {
@@ -315,8 +346,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
           return { kind: "dry", lngLat: at, x: pt.x, y: pt.y };
         }
       }
-      if (ids.includes("water-fill") || ids.includes("radar-water")) return { kind: "open", lngLat: at, x: pt.x, y: pt.y };
-      if (ids.includes("veg-fill") || ids.includes("radar-veg")) return { kind: "veg", lngLat: at, x: pt.x, y: pt.y };
+      if (ids.includes("water-fill")) return { kind: "open", lngLat: at, x: pt.x, y: pt.y };
+      if (ids.includes("veg-fill")) return { kind: "veg", lngLat: at, x: pt.x, y: pt.y };
       return { kind: "dry", lngLat: at, x: pt.x, y: pt.y };
     };
 
@@ -332,7 +363,9 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         moveLens(e.point.x, e.point.y);
-        setHover(classify(e.point, e.lngLat));
+        const hit = classify(e.point, e.lngLat);
+        setHover(hit);
+        onHoverKindRef.current?.(hit.kind);
       });
     });
     base.on("mouseout", () => setHover(null));
@@ -372,7 +405,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
   // lens starts over the lagoon
   useEffect(() => {
     if (!ready || !mapRef.current) return;
-    const p = mapRef.current.project([-84.782, 10.881]);
+    const p = mapRef.current.project(site.center);
     moveLens(p.x, p.y);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, lensR]);
@@ -385,7 +418,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     topEl.style.opacity = lensOn ? "1" : "0";
     ring.style.display = lensOn ? "block" : "none";
     if (lensOn && mapRef.current) {
-      const p = mapRef.current.project([-84.782, 10.881]);
+      const p = mapRef.current.project(site.center);
       moveLens(p.x, p.y);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -401,13 +434,12 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     const m = mapRef.current;
     if (!ready || !m) return;
     if (!m.isStyleLoaded()) return;
-    const radar = mode === "radar";
     const terrain = mode === "terrain";
     const drink = mode === "drink";
     const history = mode === "history" || terrain || drink;
     m.setLayoutProperty("risk-points", "visibility", VIS(drink));
     const result = mode === "result";
-    m.setLayoutProperty("landcover", "visibility", VIS(terrain));
+    if (m.getLayer("landcover")) m.setLayoutProperty("landcover", "visibility", VIS(terrain));
     m.setLayoutProperty("hillshade", "visibility", VIS(terrain));
     if (terrain) {
       m.setTerrain({ source: "dem", exaggeration: EXAGGERATION });
@@ -422,13 +454,13 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     }
     const measured = !!overlay;
     const framed = !!frameImage; // a time-machine frame replaces the pass result
-    for (const id of ["radar-land", "radar-veg", "radar-water", "radar-rivers"]) m.setLayoutProperty(id, "visibility", VIS(radar));
-    m.setLayoutProperty("photo-dim", "visibility", VIS(!radar && !terrain));
+    m.setLayoutProperty("photo-dim", "visibility", VIS(!terrain));
     for (const id of ["veg-fill", "veg-line", "water-fill"]) m.setLayoutProperty(id, "visibility", VIS(result && !measured && !framed));
     m.setLayoutProperty("rivers-line", "visibility", VIS(result || history));
     m.setLayoutProperty("jrc", "visibility", VIS(history && !framed));
     if (m.getLayer("pass")) m.setLayoutProperty("pass", "visibility", VIS(result && measured && !framed));
-  }, [mode, ready, overlay, frameImage]);
+    for (const id of ["flags-fill", "flags-line"]) if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", VIS(!hideFlags));
+  }, [mode, ready, overlay, frameImage, hideFlags]);
 
   // measured overlay for the selected pass
   const overlayPixels = useRef<{ data: Uint8ClampedArray; w: number; h: number } | null>(null);
@@ -442,12 +474,13 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       return;
     }
     const src = m.getSource("pass") as maplibregl.ImageSource | undefined;
-    if (src) src.updateImage({ url: overlay, coordinates: corners(PIPELINE_BOUNDS) });
+    if (src) src.updateImage({ url: overlay, coordinates: corners(bounds()) });
     else {
-      m.addSource("pass", { type: "image", url: overlay, coordinates: corners(PIPELINE_BOUNDS) });
+      m.addSource("pass", { type: "image", url: overlay, coordinates: corners(bounds()) });
       m.addLayer({ id: "pass", type: "raster", source: "pass", paint: { "raster-fade-duration": 0, "raster-resampling": "nearest" } }, "flags-fill");
     }
-    m.setLayoutProperty("pass", "visibility", VIS(mode === "result"));
+    // a time-machine or build-step frame replaces the pass result, even when the pass layer arrives after it
+    m.setLayoutProperty("pass", "visibility", VIS(mode === "result" && !frameRef.current));
     // keep the pixels for the "water here?" card
     const img = new Image();
     img.onload = () => {
@@ -466,8 +499,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
   useEffect(() => {
     const m = mapRef.current;
     if (!ready || !m || !m.isStyleLoaded()) return;
-    sampleFlags.features.forEach((f) => m.setFeatureState({ source: "flags", id: f.properties.id }, { focus: f.properties.id === focusFlag }));
-    const f = sampleFlags.features.find((x) => x.properties.id === focusFlag);
+    siteFlags().features.forEach((f) => m.setFeatureState({ source: "flags", id: f.properties.id }, { focus: f.properties.id === focusFlag }));
+    const f = siteFlags().features.find((x) => x.properties.id === focusFlag);
     if (f) {
       m.easeTo({ center: f.properties.centroid, zoom: Math.max(m.getZoom(), 14), duration: 900 });
       m.once("moveend", () => {
@@ -497,7 +530,24 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     const m = mapRef.current;
     if (!ready || !m) return;
     (m.getSource("sim") as maplibregl.GeoJSONSource).setData(simLines ?? { type: "FeatureCollection", features: [] });
-  }, [simLines, ready]);
+    // a drainage fix can reach a river kilometres away: frame the whole plan
+    // (risky homes are drawn but not framed: they are spread over the whole site)
+    const fix = simLines?.features.filter((f) => ["fix", "outlet", "block", "source", "pond", "well", "focus"].includes(f.properties?.kind)) ?? [];
+    if (fix.length) {
+      const pts = fix.flatMap((f) => (f.geometry.type === "Point" ? [f.geometry.coordinates] : f.geometry.type === "LineString" ? f.geometry.coordinates : []));
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const pad = 0.004;
+      m.fitBounds(
+        [
+          [Math.min(...xs) - pad, Math.min(...ys) - pad],
+          [Math.max(...xs) + pad, Math.max(...ys) + pad],
+        ],
+        // the camera padding (setPadding) already keeps clear of the panels: only a margin here, or the two add up
+        // to more than the screen and MapLibre refuses to move
+        { padding: 40, maxZoom: 15, duration: 900 },
+      );
+    }
+  }, [simLines, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => imageLayer("sim-img", simImage, 0.95), [simImage, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => imageLayer("frame-img", frameImage, 1), [frameImage, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -511,9 +561,9 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       return;
     }
     const src = m.getSource(id) as maplibregl.ImageSource | undefined;
-    if (src) src.updateImage({ url, coordinates: corners(PIPELINE_BOUNDS) });
+    if (src) src.updateImage({ url, coordinates: corners(bounds()) });
     else {
-      m.addSource(id, { type: "image", url, coordinates: corners(PIPELINE_BOUNDS) });
+      m.addSource(id, { type: "image", url, coordinates: corners(bounds()) });
       m.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": opacity, "raster-fade-duration": 0, "raster-resampling": "nearest" } }, "flags-fill");
     }
   }
@@ -586,7 +636,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
-      <div ref={baseRef} style={{ position: "absolute", inset: 0 }} aria-label={lang === "es" ? "Mapa del humedal de Caño Negro" : "Map of the Caño Negro wetland"} />
+      <div ref={baseRef} style={{ position: "absolute", inset: 0 }} aria-label={lang === "es" ? `Mapa del humedal ${site.name}` : `Map of the ${site.name} wetland`} />
       <div ref={topRef} className="pointer-events-none transition-opacity duration-300" style={{ position: "absolute", inset: 0 }} aria-hidden />
       <div
         ref={ringRef}
@@ -594,7 +644,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
         style={{ width: lensR * 2, height: lensR * 2, boxShadow: "0 0 0 1px rgb(255 255 255 / 0.95)", willChange: "transform" }}
         aria-hidden
       />
-      {LABELS.map((l) => {
+      {siteLabels().map((l) => {
         const p = labelPos[l.key];
         if (!p) return null;
         return (
@@ -602,10 +652,10 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
             {l.kind === "town" ? (
               <span className="flex -translate-x-1 -translate-y-1/2 items-center gap-1.5 text-[15px] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]">
                 <span className="size-[7px] bg-white outline outline-1 outline-black/60" />
-                {l.name}
+                {lang === "en" && l.en ? l.en : l.name}
               </span>
             ) : (
-              <span className="block -translate-x-1/2 -translate-y-1/2 text-[14px] italic text-white/90 [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]">{l.name}</span>
+              <span className="block -translate-x-1/2 -translate-y-1/2 text-[14px] italic text-white/90 [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]">{lang === "en" && l.en ? l.en : l.name}</span>
             )}
           </div>
         );

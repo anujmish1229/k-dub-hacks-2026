@@ -8,6 +8,7 @@ import json
 from collections import defaultdict
 
 import numpy as np
+from rasterio.errors import WindowError
 
 from .config import CACHE, OPERA_DSWX_S1
 from .earthdata import open_granule
@@ -36,7 +37,10 @@ def water_on(date: str) -> np.ndarray:
 def _mosaic(date: str) -> np.ndarray:
     out = np.full((ROWS, COLS), NODATA, np.uint8)
     for g in [g for g in _discover() if g["date"] == date]:
-        wtr = read_cog_window(open_granule(OPERA_DSWX_S1, g["id"], suffix="_B01_WTR.tif"))
+        try:
+            wtr = read_cog_window(open_granule(OPERA_DSWX_S1, g["id"], suffix="_B01_WTR.tif"))
+        except WindowError:  # a tile CMR lists for the box whose raster does not actually reach it
+            continue
         m = np.where(np.isin(wtr, (1, 2)), WATER, np.where(wtr == 0, NOT_WATER, NODATA)).astype(np.uint8)
         fill = out == NODATA
         out[fill] = m[fill]
@@ -55,17 +59,29 @@ def nearest_date(date: str, days: int = 3) -> str | None:
     return near[0] if near else None
 
 
-def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: float = 0.8) -> dict:
-    """Open-water hectares inside the refuge per month, from OPERA history: p10/median/p90."""
+def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: float = 0.8, months: set[int] | None = None) -> dict:
+    """Open-water hectares inside the refuge per month, from OPERA history: p10/median/p90.
+
+    `months` limits the work to those calendar months (a drawn area only needs the months of its passes) and
+    merges them into the existing normal.json."""
     by_month: dict[int, list[str]] = defaultdict(list)
     for d in sorted({g["date"] for g in _discover()}):
-        if int(d[:4]) in years:
+        if int(d[:4]) in years and (months is None or int(d[5:7]) in months):
             by_month[int(d[5:7])].append(d)
-    out = {}
+    path = CACHE / "normal.json"
+    out = {int(k): v for k, v in json.loads(path.read_text()).items()} if months is not None and path.exists() else {}
+    # an area across two OPERA tiles is only fully seen on dates when both were acquired: try those first
+    # (sampling every n-th date once picked only single-tile dates and left a month with no normal at all)
+    tiles_on: dict[str, set] = defaultdict(set)
+    for g in _discover():
+        tiles_on[g["date"]].add(g["tile"])
     for month, dates in by_month.items():
-        step = max(1, len(dates) // per_month)
+        want = per_month * len(years)
+        order = sorted(dates, key=lambda d: (-len(tiles_on[d]), d))
         values = []
-        for d in dates[::step][: per_month * len(years)]:
+        for d in order[: want * 3]:
+            if len(values) >= want:
+                break
             m = water_on(d)
             seen = (m != NODATA) & INSIDE
             if seen.sum() < min_coverage * INSIDE.sum():
@@ -78,5 +94,5 @@ def normal_ranges(years=(2023, 2024, 2025), per_month: int = 4, min_coverage: fl
                 "highHa": round(float(np.percentile(values, 90))),
                 "dates": len(values),
             }
-    (CACHE / "normal.json").write_text(json.dumps(out, indent=1))
+    path.write_text(json.dumps(out, indent=1))
     return out

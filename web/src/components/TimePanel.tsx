@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { CARRY, type MonthNormal, type Outlook } from "../lib/frames";
 import type { Lang } from "../i18n";
+import { isFlagship } from "../lib/site";
 
 export type TimeSource = "months" | "passes";
 export type TimeShow = "water" | "change" | "often";
@@ -33,6 +34,12 @@ type Props = {
   outlook: Outlook | null;
   monthsReady: boolean;
   onClose?: () => void;
+  /** where playback shows: the result map, or draped on the 3D model */
+  playOn?: "map" | "3d";
+  /** playback speed, 1 = one frame every ~0.73 s */
+  speed?: number;
+  setSpeed?: (v: number) => void;
+  setPlayOn?: (v: "map" | "3d") => void;
 };
 
 const loc = (lang: Lang) => (lang === "es" ? "es-CR" : "en-US");
@@ -110,7 +117,7 @@ export function TimePanel(p: Props) {
               {f.sample && <span className="ml-1 self-center border border-border-strong px-1.5 py-px text-[12.5px] text-muted-foreground">{es ? "Datos de ejemplo" : "Sample data"}</span>}
             </div>
             <p className="mt-1 text-[15.5px] text-muted-foreground">
-              {es ? "de agua abierta en el refugio" : "of open water in the refuge"}
+              {isFlagship() ? (es ? "de agua abierta en el refugio" : "of open water in the refuge") : es ? "de agua abierta en el área" : "of open water in the area"}
               {f.vegHa ? (es ? `, más ${int(lang, f.vegHa)} ha bajo vegetación` : `, plus ${int(lang, f.vegHa)} ha under vegetation`) : ""}
             </p>
             {f.normal && vsNormal !== null && (
@@ -173,6 +180,22 @@ export function TimePanel(p: Props) {
             </ol>
           </div>
 
+          {p.setPlayOn && (
+            <div className="flex items-center gap-3 px-5 pt-3">
+              <span className="shrink-0 text-[14.5px] italic text-muted-foreground">{es ? "Ver en" : "Play on"}</span>
+              <div className="flex-1">
+                <Seg
+                  label={es ? "Ver en" : "Play on"}
+                  value={p.playOn ?? "map"}
+                  onChange={p.setPlayOn}
+                  items={[
+                    { id: "map", label: es ? "Mapa de resultado" : "Result map" },
+                    { id: "3d", label: es ? "Animación 3D" : "3D animation" },
+                  ]}
+                />
+              </div>
+            </div>
+          )}
           <div className="flex items-center gap-2 px-5 pt-3">
             <button onClick={() => step(-1)} disabled={index === 0} className="border border-border-strong p-1.5 hover:bg-secondary disabled:opacity-40" aria-label={es ? "Anterior" : "Previous"}>
               <ChevronLeft className="size-4" strokeWidth={1.5} />
@@ -203,6 +226,19 @@ export function TimePanel(p: Props) {
               aria-label={es ? "Fecha" : "Date"}
             />
           </div>
+          {p.setSpeed && (
+            <div className="flex items-center gap-3 px-5 pt-2.5">
+              <span className="shrink-0 text-[14.5px] italic text-muted-foreground">{es ? "Velocidad" : "Speed"}</span>
+              <div className="flex-1">
+                <Seg
+                  label={es ? "Velocidad" : "Speed"}
+                  value={String(p.speed ?? 1)}
+                  onChange={(v) => p.setSpeed!(Number(v))}
+                  items={["0.5", "1", "1.5", "2"].map((v) => ({ id: v, label: `${v.replace(".", es ? "," : ".")}×` }))}
+                />
+              </div>
+            </div>
+          )}
 
           <div className="mx-5 mt-3">
             <Seg

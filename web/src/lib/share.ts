@@ -1,6 +1,7 @@
 // A shareable link: the view someone is looking at, encoded in the URL hash so the static site needs no server.
-// /mapa#p=<pass id>&v=result&t=area&a=lon,lat;lon,lat;...&b=...&f=lon,lat&c=lon,lat;...&s=months&m=2026-11&w=change
+// /map#p=<pass id>&v=result&t=area&a=lon,lat;lon,lat;...&b=...&f=lon,lat&c=lon,lat;...&s=months&m=2026-11&w=change
 import type { LonLat } from "./sim";
+import { sitePath } from "./site";
 
 export type Shared = {
   pass?: string;
@@ -14,6 +15,8 @@ export type Shared = {
   source?: "months" | "passes";
   month?: string;
   show?: "water" | "change" | "often";
+  /** a possible-drainage area, opened with how it could be fixed */
+  drain?: string;
 };
 
 const pt = (p: LonLat) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
@@ -46,7 +49,8 @@ export function shareUrl(s: Shared): string {
   if (s.source) q.set("s", s.source);
   if (s.month) q.set("m", s.month);
   if (s.show) q.set("w", s.show);
-  return `${window.location.origin}/mapa#${q.toString()}`;
+  if (s.drain) q.set("d", s.drain);
+  return `${window.location.origin}${sitePath()}#${q.toString()}`;
 }
 
 export function readShared(): Shared {
@@ -59,8 +63,8 @@ export function readShared(): Shared {
   };
   return {
     pass: q.get("p") ?? undefined,
-    view: one("v", ["lens", "result", "radar", "history", "terrain", "drink"] as const),
-    tool: one("t", ["drain", "how", "residents", "drink", "area", "sim", "time"] as const),
+    view: one("v", ["lens", "result", "history", "terrain", "drink"] as const), // old "radar" links open the lens view
+    tool: one("t", ["drain", "how", "residents", "drink", "area", "sim", "time", "risk"] as const),
     A: parseLine(q.get("a")),
     B: parseLine(q.get("b")),
     simMode: one("sm", ["flow", "canal"] as const),
@@ -69,5 +73,6 @@ export function readShared(): Shared {
     source: one("s", ["months", "passes"] as const),
     month: q.get("m") ?? undefined,
     show: one("w", ["water", "change", "often"] as const),
+    drain: q.get("d") ?? undefined,
   };
 }

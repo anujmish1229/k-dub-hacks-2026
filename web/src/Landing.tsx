@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SITES, sitePath } from "./lib/site";
 import { ArrowRight } from "lucide-react";
 import { Mark, Segmented } from "./App";
 import { LensMap } from "./map/LensMap";
@@ -47,6 +48,7 @@ export default function Landing() {
             <a href="#problema" className="hover:text-foreground">{c(lang, copy.navProblem)}</a>
             <a href="#como" className="hover:text-foreground">{c(lang, copy.navHow)}</a>
             <a href="#datos" className="hover:text-foreground">{c(lang, copy.navData)}</a>
+            <a href="/map" className="hover:text-foreground">{lang === "es" ? "Las Américas" : "The Americas"}</a>
           </nav>
           <div className="flex items-center gap-2">
             <Segmented
@@ -56,9 +58,9 @@ export default function Landing() {
               ]}
               value={lang}
               onChange={setLang}
-              label="Idioma / Language"
+              label={lang === "es" ? "Idioma" : "Language"}
             />
-            <a href="/mapa" className="hidden border border-border-strong px-3.5 py-1.5 text-[16px] hover:bg-secondary sm:block">
+            <a href="/map" className="hidden border border-border-strong px-3.5 py-1.5 text-[16px] hover:bg-secondary sm:block">
               {c(lang, copy.open)}
             </a>
           </div>
@@ -77,7 +79,7 @@ export default function Landing() {
             <h1 className="mt-7 max-w-[22ch] text-[clamp(30px,3.2vw,42px)] italic leading-[1.08]">{c(lang, copy.headline)}</h1>
             <p className="mt-3 max-w-[56ch] text-[18px] leading-[1.45] text-muted-foreground">{c(lang, copy.sub)}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href="/mapa" className="flex items-center gap-2 bg-foreground px-5 py-3 text-[18px] text-black hover:bg-white">
+              <a href="/map" className="flex items-center gap-2 bg-foreground px-5 py-3 text-[18px] text-black hover:bg-white">
                 {c(lang, copy.open)} <ArrowRight className="size-4" strokeWidth={1.6} />
               </a>
               <a href="#como" className="border border-border-strong px-5 py-3 text-[18px] hover:bg-secondary">
@@ -132,6 +134,28 @@ export default function Landing() {
           <p className="max-w-[62ch] text-[21px] leading-[1.5]">{c(lang, copy.sdgBody)}</p>
         </Section>
 
+        <Section id="americas" title={lang === "es" ? "El mismo lente, en las Américas" : "The same lens, across the Americas"}>
+          <p className="max-w-[62ch] text-[19px] leading-[1.5] text-muted-foreground">
+            {lang === "es"
+              ? "Caño Negro es el caso que investigamos a fondo. El mismo radar pasa sobre humedales de todo el continente, así que vigilamos más y dejamos explorar cualquier otro lugar con la historia del agua de 1984 a 2021."
+              : "Caño Negro is the case we researched in depth. The same radar passes over wetlands across both continents, so we watch more of them, and anywhere else can be explored with its 1984 to 2021 water history."}
+          </p>
+          <ol className="mt-6 border-t border-border">
+            {SITES.map((x) => (
+              <li key={x.slug} className="grid gap-1 border-b border-border py-3.5 md:grid-cols-[16rem_1fr] md:gap-6">
+                <a href={sitePath(x)} className="text-[20px] italic hover:underline hover:underline-offset-4">
+                  {x.name}
+                  <span className="ml-2 text-[14px] not-italic text-faint">{x.country}</span>
+                </a>
+                <span className="text-[17px] leading-snug text-muted-foreground">{x.problem}</span>
+              </li>
+            ))}
+          </ol>
+          <a href="/map" className="mt-6 inline-flex items-center gap-2 border border-border-strong px-5 py-2.5 text-[18px] hover:bg-secondary">
+            {lang === "es" ? "Abrir el mapa de las Américas" : "Open the Americas map"} <ArrowRight className="size-4" strokeWidth={1.6} />
+          </a>
+        </Section>
+
         <Section title={c(lang, copy.forTitle)}>
           <dl className="border-t border-border">
             {copy.forRows.map((r, i) => (
@@ -158,9 +182,14 @@ export default function Landing() {
         <section className="border-t border-border">
           <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-6 px-6 py-24 md:flex-row md:items-end md:justify-between md:px-10">
             <h2 className="text-[clamp(44px,6vw,84px)] italic leading-none">{c(lang, copy.closeTitle)}</h2>
-            <a href="/mapa" className="flex items-center gap-2 bg-foreground px-6 py-3.5 text-[19px] text-black hover:bg-white">
-              {c(lang, copy.open)} <ArrowRight className="size-4" strokeWidth={1.6} />
-            </a>
+            <div className="flex flex-wrap items-center gap-4">
+              <a href={sitePath(SITES.find((x) => x.flagship)!)} className="flex items-center gap-2 border border-border-strong px-6 py-3.5 text-[19px] hover:bg-secondary">
+                {lang === "es" ? "Ver el ejemplo de Caño Negro" : "See the Caño Negro example"}
+              </a>
+              <a href="/map" className="flex items-center gap-2 bg-foreground px-6 py-3.5 text-[19px] text-black hover:bg-white">
+                {c(lang, copy.open)} <ArrowRight className="size-4" strokeWidth={1.6} />
+              </a>
+            </div>
           </div>
         </section>
       </main>

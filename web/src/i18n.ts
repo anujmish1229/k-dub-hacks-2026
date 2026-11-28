@@ -1,7 +1,6 @@
 export type Lang = "es" | "en";
 
 const dict = {
-  place: { es: "Caño Negro, Los Chiles, Costa Rica", en: "Caño Negro, Los Chiles, Costa Rica" },
   sampleBadge: { es: "Datos de ejemplo", en: "Sample data" },
   sampleNote: {
     es: "Las fechas de las pasadas son reales (NASA CMR). Las áreas de agua son de ejemplo hasta procesar el radar.",
@@ -38,7 +37,6 @@ const dict = {
   lensHint: { es: "Mueva el lente: debajo de las nubes, el radar ve el agua.", en: "Move the lens: under the clouds, radar sees the water." },
   lensOn: { es: "Lente", en: "Lens" },
   layerResult: { es: "Resultado", en: "Result" },
-  layerRadar: { es: "Radar", en: "Radar" },
   layerPhoto: { es: "Foto con nubes", en: "Cloudy photo" },
   hereTitle: { es: "¿Hay agua aquí?", en: "Is there water here?" },
   hereOpen: { es: "Agua abierta", en: "Open water" },
@@ -115,6 +113,7 @@ const dict = {
     en: "No satellite sees the ground under the water. Areas wet for more years are usually the lowest, and in the dry season the lagoon exposes much of its floor.",
   },
   terrainHint: { es: "Arrastre para girar el modelo. Rueda o pellizco para acercar.", en: "Drag to orbit the model. Scroll or pinch to zoom." },
+  toolRisk: { es: "En riesgo", en: "At risk" },
   toolDrink: { es: "Agua potable", en: "Drinking water" },
   riskHigh: { es: "Riesgo alto para el agua de beber", en: "High drinking-water risk" },
   riskMedium: { es: "Riesgo medio para el agua de beber", en: "Medium drinking-water risk" },

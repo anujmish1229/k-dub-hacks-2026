@@ -1,0 +1,233 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2024-09",
+   "date": "2024-09-25",
+   "openWaterHa": 44642,
+   "coverage": 0.971,
+   "png": "/data/sites/great-salt-lake/history/2024-09.png"
+  },
+  {
+   "month": "2024-10",
+   "date": "2024-10-19",
+   "openWaterHa": 51623,
+   "coverage": 0.968,
+   "png": "/data/sites/great-salt-lake/history/2024-10.png"
+  },
+  {
+   "month": "2024-11",
+   "date": "2024-11-24",
+   "openWaterHa": 52757,
+   "coverage": 0.976,
+   "png": "/data/sites/great-salt-lake/history/2024-11.png"
+  },
+  {
+   "month": "2024-12",
+   "date": "2024-12-18",
+   "openWaterHa": 45140,
+   "coverage": 0.969,
+   "png": "/data/sites/great-salt-lake/history/2024-12.png"
+  },
+  {
+   "month": "2025-01",
+   "date": "2025-01-23",
+   "openWaterHa": 57021,
+   "coverage": 0.979,
+   "png": "/data/sites/great-salt-lake/history/2025-01.png"
+  },
+  {
+   "month": "2025-02",
+   "date": "2025-02-16",
+   "openWaterHa": 57866,
+   "coverage": 0.974,
+   "png": "/data/sites/great-salt-lake/history/2025-02.png"
+  },
+  {
+   "month": "2025-03",
+   "date": "2025-03-24",
+   "openWaterHa": 54896,
+   "coverage": 0.974,
+   "png": "/data/sites/great-salt-lake/history/2025-03.png"
+  },
+  {
+   "month": "2025-05",
+   "date": "2025-05-23",
+   "openWaterHa": 50695,
+   "coverage": 0.963,
+   "png": "/data/sites/great-salt-lake/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-17",
+   "openWaterHa": 45649,
+   "coverage": 0.974,
+   "png": "/data/sites/great-salt-lake/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-22",
+   "openWaterHa": 43905,
+   "coverage": 0.969,
+   "png": "/data/sites/great-salt-lake/history/2025-07.png"
+  },
+  {
+   "month": "2025-08",
+   "date": "2025-08-16",
+   "openWaterHa": 43152,
+   "coverage": 0.972,
+   "png": "/data/sites/great-salt-lake/history/2025-08.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-20",
+   "openWaterHa": 43801,
+   "coverage": 0.97,
+   "png": "/data/sites/great-salt-lake/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-15",
+   "openWaterHa": 54682,
+   "coverage": 0.971,
+   "png": "/data/sites/great-salt-lake/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-19",
+   "openWaterHa": 48551,
+   "coverage": 0.969,
+   "png": "/data/sites/great-salt-lake/history/2025-11.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-19",
+   "openWaterHa": 45158,
+   "coverage": 0.966,
+   "png": "/data/sites/great-salt-lake/history/2026-03.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-18",
+   "openWaterHa": 56795,
+   "coverage": 0.957,
+   "png": "/data/sites/great-salt-lake/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-23",
+   "openWaterHa": 43395,
+   "coverage": 0.963,
+   "png": "/data/sites/great-salt-lake/history/2026-06.png"
+  },
+  {
+   "month": "2026-07",
+   "date": "2026-07-25",
+   "openWaterHa": 44964,
+   "coverage": 0.971,
+   "png": "/data/sites/great-salt-lake/history/2026-07.png"
+  },
+  {
+   "month": "2026-08",
+   "date": "2026-08-18",
+   "openWaterHa": 43569,
+   "coverage": 0.97,
+   "png": "/data/sites/great-salt-lake/history/2026-08.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-22",
+   "openWaterHa": 51318,
+   "coverage": 0.964,
+   "png": "/data/sites/great-salt-lake/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-17",
+   "openWaterHa": 50820,
+   "coverage": 0.966,
+   "png": "/data/sites/great-salt-lake/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-21",
+   "openWaterHa": 57952,
+   "coverage": 0.967,
+   "png": "/data/sites/great-salt-lake/history/2026-11.png"
+  }
+ ],
+ "normal": {
+  "8": {
+   "lowHa": 42797,
+   "medianHa": 42797,
+   "highHa": 42797,
+   "dates": 1
+  },
+  "9": {
+   "lowHa": 44718,
+   "medianHa": 44718,
+   "highHa": 44718,
+   "dates": 1
+  },
+  "10": {
+   "lowHa": 55022,
+   "medianHa": 56379,
+   "highHa": 57736,
+   "dates": 2
+  },
+  "11": {
+   "lowHa": 48579,
+   "medianHa": 48694,
+   "highHa": 51944,
+   "dates": 3
+  },
+  "12": {
+   "lowHa": 57817,
+   "medianHa": 57817,
+   "highHa": 57817,
+   "dates": 1
+  },
+  "1": {
+   "lowHa": 59986,
+   "medianHa": 59986,
+   "highHa": 59986,
+   "dates": 1
+  },
+  "2": {
+   "lowHa": 56479,
+   "medianHa": 57866,
+   "highHa": 59057,
+   "dates": 3
+  },
+  "3": {
+   "lowHa": 59393,
+   "medianHa": 59393,
+   "highHa": 59393,
+   "dates": 1
+  },
+  "4": {
+   "lowHa": 56494,
+   "medianHa": 56494,
+   "highHa": 56494,
+   "dates": 1
+  },
+  "5": {
+   "lowHa": 51128,
+   "medianHa": 51128,
+   "highHa": 51128,
+   "dates": 1
+  },
+  "6": {
+   "lowHa": 43945,
+   "medianHa": 44658,
+   "highHa": 46567,
+   "dates": 3
+  },
+  "7": {
+   "lowHa": 43962,
+   "medianHa": 43962,
+   "highHa": 43962,
+   "dates": 1
+  }
+ }
+}

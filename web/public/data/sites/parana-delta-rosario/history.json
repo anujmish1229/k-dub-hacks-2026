@@ -1,0 +1,147 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2025-05",
+   "date": "2025-05-20",
+   "openWaterHa": 4485,
+   "coverage": 0.975,
+   "png": "/data/sites/parana-delta-rosario/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-25",
+   "openWaterHa": 4227,
+   "coverage": 0.927,
+   "png": "/data/sites/parana-delta-rosario/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-19",
+   "openWaterHa": 4740,
+   "coverage": 0.883,
+   "png": "/data/sites/parana-delta-rosario/history/2025-07.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-29",
+   "openWaterHa": 4440,
+   "coverage": 0.906,
+   "png": "/data/sites/parana-delta-rosario/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-23",
+   "openWaterHa": 4077,
+   "coverage": 0.926,
+   "png": "/data/sites/parana-delta-rosario/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-16",
+   "openWaterHa": 4446,
+   "coverage": 0.973,
+   "png": "/data/sites/parana-delta-rosario/history/2025-11.png"
+  },
+  {
+   "month": "2025-12",
+   "date": "2025-12-22",
+   "openWaterHa": 3936,
+   "coverage": 0.978,
+   "png": "/data/sites/parana-delta-rosario/history/2025-12.png"
+  },
+  {
+   "month": "2026-01",
+   "date": "2026-01-21",
+   "openWaterHa": 4049,
+   "coverage": 0.979,
+   "png": "/data/sites/parana-delta-rosario/history/2026-01.png"
+  },
+  {
+   "month": "2026-02",
+   "date": "2026-02-20",
+   "openWaterHa": 4117,
+   "coverage": 0.986,
+   "png": "/data/sites/parana-delta-rosario/history/2026-02.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-22",
+   "openWaterHa": 4075,
+   "coverage": 0.984,
+   "png": "/data/sites/parana-delta-rosario/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-15",
+   "openWaterHa": 4343,
+   "coverage": 0.981,
+   "png": "/data/sites/parana-delta-rosario/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-21",
+   "openWaterHa": 3990,
+   "coverage": 0.966,
+   "png": "/data/sites/parana-delta-rosario/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-14",
+   "openWaterHa": 3902,
+   "coverage": 0.948,
+   "png": "/data/sites/parana-delta-rosario/history/2026-06.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-25",
+   "openWaterHa": 4640,
+   "coverage": 0.883,
+   "png": "/data/sites/parana-delta-rosario/history/2026-09.png"
+  }
+ ],
+ "normal": {
+  "9": {
+   "lowHa": 4440,
+   "medianHa": 4440,
+   "highHa": 4440,
+   "dates": 1
+  },
+  "10": {
+   "lowHa": 4125,
+   "medianHa": 4317,
+   "highHa": 4510,
+   "dates": 2
+  },
+  "11": {
+   "lowHa": 4028,
+   "medianHa": 4034,
+   "highHa": 4040,
+   "dates": 2
+  },
+  "12": {
+   "lowHa": 4045,
+   "medianHa": 4045,
+   "highHa": 4045,
+   "dates": 1
+  },
+  "5": {
+   "lowHa": 4485,
+   "medianHa": 4485,
+   "highHa": 4485,
+   "dates": 1
+  },
+  "6": {
+   "lowHa": 3785,
+   "medianHa": 3981,
+   "highHa": 4178,
+   "dates": 2
+  },
+  "7": {
+   "lowHa": 4740,
+   "medianHa": 4740,
+   "highHa": 4740,
+   "dates": 1
+  }
+ }
+}

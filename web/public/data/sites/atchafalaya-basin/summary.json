@@ -1,0 +1,21 @@
+{
+ "name": "Atchafalaya Basin",
+ "refugeHa": 63803,
+ "everWetHa": 6793,
+ "mostlyWetHa": 2466,
+ "elevation": {
+  "minM": 0.8,
+  "maxM": 8.1
+ },
+ "months": 26,
+ "firstMonth": "2024-08",
+ "lastMonth": "2026-11",
+ "historySource": "NASA OPERA DSWx-S1 monthly maps",
+ "everWetSpan": "2024–2026",
+ "latest": {
+  "date": "2026-11-24",
+  "openWaterHa": 1300,
+  "vegWaterHa": 307,
+  "pctOpenVsNormal": -55
+ }
+}

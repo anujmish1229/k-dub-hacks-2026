@@ -19,6 +19,10 @@ type Props = {
   busy: boolean;
   onClear: () => void;
   onClose?: () => void;
+  /** the legal note under the canal tool; the default is Costa Rica's wetland law */
+  legalNote?: string;
+  /** the data credit at the bottom */
+  sourceNote?: string;
 };
 
 const dec = (lang: Lang, n: number, d = 1) => n.toLocaleString(lang === "es" ? "es-CR" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -102,7 +106,7 @@ export function SimPanel(p: Props) {
     })[k];
 
   return (
-    <section className={p.onClose ? "w-[380px] border border-border bg-panel" : ""} aria-label={es ? "Simular" : "Simulate"}>
+    <section className={p.onClose ? "w-full border border-border bg-panel lg:w-[380px]" : ""} aria-label={es ? "Simular" : "Simulate"}>
       <div className="flex items-baseline justify-between px-5 pt-4">
         <h2 className="text-[24px] italic">{es ? "Simular" : "Simulate"}</h2>
         {p.onClose && (
@@ -216,9 +220,10 @@ export function SimPanel(p: Props) {
             <Range label={es ? "Alcance del drenaje" : "How far it drains"} value={p.reach} display={`${int(lang, p.reach)} m`} min={100} max={1000} step={50} onChange={p.setReach} />
           </div>
           <p className="mx-5 mt-2 border-l-2 border-dry pl-3 text-[14.5px] leading-snug">
-            {es
-              ? "En Costa Rica está prohibido drenar o rellenar un humedal (Ley Orgánica del Ambiente 7554, art. 45). Esto muestra lo que está en juego; no es un plan."
-              : "In Costa Rica, draining or filling a wetland is prohibited (Organic Environmental Law 7554, art. 45). This shows what is at stake; it is not a plan."}
+            {p.legalNote ??
+              (es
+                ? "En Costa Rica está prohibido drenar o rellenar un humedal (Ley Orgánica del Ambiente 7554, art. 45). Esto muestra lo que está en juego; no es un plan."
+                : "In Costa Rica, draining or filling a wetland is prohibited (Organic Environmental Law 7554, art. 45). This shows what is at stake; it is not a plan.")}
           </p>
           <div className="flex flex-wrap gap-2 px-5 pb-4 pt-3">
             {!p.canalDrawing && (
@@ -243,7 +248,7 @@ export function SimPanel(p: Props) {
           </button>
         </div>
       )}
-      <p className="border-t border-border px-5 py-2.5 font-mono text-[11px] text-faint">Copernicus DEM, JRC 1984-2021</p>
+      <p className="border-t border-border px-5 py-2.5 font-mono text-[11px] text-faint">{p.sourceNote ?? "Copernicus DEM, JRC 1984-2021"}</p>
     </section>
   );
 }

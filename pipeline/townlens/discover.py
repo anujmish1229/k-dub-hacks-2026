@@ -1,13 +1,13 @@
-"""Find every NISAR pass and OPERA water map over Caño Negro (NASA CMR, public, no login)."""
+"""Find every NISAR pass and OPERA water map over the site (NASA CMR, public, no login)."""
 import json
 import re
 
 import requests
 
-from .config import BBOX, CACHE, CMR, NISAR_PROVISIONAL, NISAR_VALIDATED, OPERA_DSWX_S1
+from .config import BBOX, CACHE, CMR, FOCUS, NISAR_PROVISIONAL, NISAR_VALIDATED, OPERA_DSWX_S1
 
-# the lagoon itself; frames that cover it cover the refuge
-LAGOON = "-84.80,10.87,-84.76,10.90"
+# the heart of the site; frames that cover it cover the site
+LAGOON = FOCUS
 NAME = re.compile(r"NISAR_L2_PR_GCOV_(\d+)_(\d+)_([AD])_(\d+)_.*?_(\d{8}T\d{6})_\d{8}T\d{6}_(P\d+)_")
 
 
@@ -65,7 +65,7 @@ def opera(temporal="2023-01-01T00:00:00Z,") -> list[dict]:
 
 
 def run() -> dict:
-    CACHE.mkdir(exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
     found = {"nisar": nisar(), "opera_s1": opera()}
     (CACHE / "discover.json").write_text(json.dumps(found, indent=1))
     return {

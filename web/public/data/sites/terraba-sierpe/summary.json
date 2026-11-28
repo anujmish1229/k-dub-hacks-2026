@@ -1,0 +1,21 @@
+{
+ "name": "Térraba-Sierpe",
+ "refugeHa": 19873,
+ "everWetHa": 3576,
+ "mostlyWetHa": 2705,
+ "elevation": {
+  "minM": 0.0,
+  "maxM": 850.0
+ },
+ "months": 26,
+ "firstMonth": "2024-08",
+ "lastMonth": "2026-11",
+ "historySource": "NASA OPERA DSWx-S1 monthly maps",
+ "everWetSpan": "2024–2026",
+ "latest": {
+  "date": "2026-11-24",
+  "openWaterHa": 2946,
+  "vegWaterHa": 89,
+  "pctOpenVsNormal": 2
+ }
+}

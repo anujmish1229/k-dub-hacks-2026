@@ -1,0 +1,261 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2024-08",
+   "date": "2024-08-30",
+   "openWaterHa": 2619,
+   "coverage": 0.98,
+   "png": "/data/sites/atchafalaya-basin/history/2024-08.png"
+  },
+  {
+   "month": "2024-09",
+   "date": "2024-09-23",
+   "openWaterHa": 2849,
+   "coverage": 0.985,
+   "png": "/data/sites/atchafalaya-basin/history/2024-09.png"
+  },
+  {
+   "month": "2024-10",
+   "date": "2024-10-17",
+   "openWaterHa": 2572,
+   "coverage": 0.985,
+   "png": "/data/sites/atchafalaya-basin/history/2024-10.png"
+  },
+  {
+   "month": "2024-11",
+   "date": "2024-11-22",
+   "openWaterHa": 3652,
+   "coverage": 0.985,
+   "png": "/data/sites/atchafalaya-basin/history/2024-11.png"
+  },
+  {
+   "month": "2024-12",
+   "date": "2024-12-16",
+   "openWaterHa": 3776,
+   "coverage": 0.986,
+   "png": "/data/sites/atchafalaya-basin/history/2024-12.png"
+  },
+  {
+   "month": "2025-01",
+   "date": "2025-01-21",
+   "openWaterHa": 4248,
+   "coverage": 0.976,
+   "png": "/data/sites/atchafalaya-basin/history/2025-01.png"
+  },
+  {
+   "month": "2025-02",
+   "date": "2025-02-14",
+   "openWaterHa": 4261,
+   "coverage": 0.978,
+   "png": "/data/sites/atchafalaya-basin/history/2025-02.png"
+  },
+  {
+   "month": "2025-03",
+   "date": "2025-03-22",
+   "openWaterHa": 4313,
+   "coverage": 0.982,
+   "png": "/data/sites/atchafalaya-basin/history/2025-03.png"
+  },
+  {
+   "month": "2025-04",
+   "date": "2025-04-15",
+   "openWaterHa": 4557,
+   "coverage": 0.985,
+   "png": "/data/sites/atchafalaya-basin/history/2025-04.png"
+  },
+  {
+   "month": "2025-05",
+   "date": "2025-05-09",
+   "openWaterHa": 4207,
+   "coverage": 0.982,
+   "png": "/data/sites/atchafalaya-basin/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-26",
+   "openWaterHa": 3487,
+   "coverage": 0.988,
+   "png": "/data/sites/atchafalaya-basin/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-20",
+   "openWaterHa": 3381,
+   "coverage": 0.99,
+   "png": "/data/sites/atchafalaya-basin/history/2025-07.png"
+  },
+  {
+   "month": "2025-08",
+   "date": "2025-08-13",
+   "openWaterHa": 3066,
+   "coverage": 0.984,
+   "png": "/data/sites/atchafalaya-basin/history/2025-08.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-18",
+   "openWaterHa": 2632,
+   "coverage": 0.987,
+   "png": "/data/sites/atchafalaya-basin/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-24",
+   "openWaterHa": 2664,
+   "coverage": 0.985,
+   "png": "/data/sites/atchafalaya-basin/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-29",
+   "openWaterHa": 2881,
+   "coverage": 0.984,
+   "png": "/data/sites/atchafalaya-basin/history/2025-11.png"
+  },
+  {
+   "month": "2025-12",
+   "date": "2025-12-23",
+   "openWaterHa": 3074,
+   "coverage": 0.979,
+   "png": "/data/sites/atchafalaya-basin/history/2025-12.png"
+  },
+  {
+   "month": "2026-01",
+   "date": "2026-01-16",
+   "openWaterHa": 3348,
+   "coverage": 0.98,
+   "png": "/data/sites/atchafalaya-basin/history/2026-01.png"
+  },
+  {
+   "month": "2026-02",
+   "date": "2026-02-21",
+   "openWaterHa": 4064,
+   "coverage": 0.983,
+   "png": "/data/sites/atchafalaya-basin/history/2026-02.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-17",
+   "openWaterHa": 4514,
+   "coverage": 0.987,
+   "png": "/data/sites/atchafalaya-basin/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-22",
+   "openWaterHa": 3730,
+   "coverage": 0.976,
+   "png": "/data/sites/atchafalaya-basin/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-16",
+   "openWaterHa": 3689,
+   "coverage": 0.978,
+   "png": "/data/sites/atchafalaya-basin/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-21",
+   "openWaterHa": 3425,
+   "coverage": 0.982,
+   "png": "/data/sites/atchafalaya-basin/history/2026-06.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-20",
+   "openWaterHa": 2581,
+   "coverage": 0.981,
+   "png": "/data/sites/atchafalaya-basin/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-14",
+   "openWaterHa": 2477,
+   "coverage": 0.981,
+   "png": "/data/sites/atchafalaya-basin/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-19",
+   "openWaterHa": 2762,
+   "coverage": 0.984,
+   "png": "/data/sites/atchafalaya-basin/history/2026-11.png"
+  }
+ ],
+ "normal": {
+  "8": {
+   "lowHa": 2708,
+   "medianHa": 3066,
+   "highHa": 3237,
+   "dates": 3
+  },
+  "9": {
+   "lowHa": 2564,
+   "medianHa": 2632,
+   "highHa": 2702,
+   "dates": 3
+  },
+  "10": {
+   "lowHa": 2536,
+   "medianHa": 2572,
+   "highHa": 2730,
+   "dates": 5
+  },
+  "11": {
+   "lowHa": 2881,
+   "medianHa": 2881,
+   "highHa": 2881,
+   "dates": 1
+  },
+  "12": {
+   "lowHa": 3183,
+   "medianHa": 3740,
+   "highHa": 3766,
+   "dates": 5
+  },
+  "1": {
+   "lowHa": 3859,
+   "medianHa": 4032,
+   "highHa": 4205,
+   "dates": 2
+  },
+  "2": {
+   "lowHa": 3956,
+   "medianHa": 4261,
+   "highHa": 4370,
+   "dates": 3
+  },
+  "3": {
+   "lowHa": 4327,
+   "medianHa": 4386,
+   "highHa": 4444,
+   "dates": 2
+  },
+  "4": {
+   "lowHa": 4358,
+   "medianHa": 4420,
+   "highHa": 4530,
+   "dates": 3
+  },
+  "5": {
+   "lowHa": 4104,
+   "medianHa": 4150,
+   "highHa": 4196,
+   "dates": 2
+  },
+  "6": {
+   "lowHa": 3515,
+   "medianHa": 3628,
+   "highHa": 3649,
+   "dates": 3
+  },
+  "7": {
+   "lowHa": 3384,
+   "medianHa": 3396,
+   "highHa": 3408,
+   "dates": 2
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "name": "Great Salt Lake",
+ "refugeHa": 91557,
+ "everWetHa": 64271,
+ "mostlyWetHa": 42751,
+ "elevation": {
+  "minM": 1278.9,
+  "maxM": 1607.8
+ },
+ "months": 22,
+ "firstMonth": "2024-09",
+ "lastMonth": "2026-11",
+ "historySource": "NASA OPERA DSWx-S1 monthly maps",
+ "everWetSpan": "2024–2026",
+ "latest": {
+  "date": "2026-11-23",
+  "openWaterHa": 73025,
+  "vegWaterHa": 82,
+  "pctOpenVsNormal": 50
+ }
+}

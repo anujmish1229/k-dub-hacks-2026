@@ -1,0 +1,41 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2025-12",
+   "date": "2025-12-09",
+   "openWaterHa": 0,
+   "coverage": 0.849,
+   "png": "/data/sites/everglades-shark-river-slough/history/2025-12.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-15",
+   "openWaterHa": 28,
+   "coverage": 0.934,
+   "png": "/data/sites/everglades-shark-river-slough/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-08",
+   "openWaterHa": 4,
+   "coverage": 0.814,
+   "png": "/data/sites/everglades-shark-river-slough/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-14",
+   "openWaterHa": 4,
+   "coverage": 0.88,
+   "png": "/data/sites/everglades-shark-river-slough/history/2026-05.png"
+  }
+ ],
+ "normal": {
+  "12": {
+   "lowHa": 0,
+   "medianHa": 0,
+   "highHa": 0,
+   "dates": 1
+  }
+ }
+}

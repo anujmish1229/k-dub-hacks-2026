@@ -20,14 +20,13 @@ from rasterio.transform import from_origin
 from rasterio.warp import transform_bounds
 
 from . import opera
-from .config import BBOX, CACHE, WEB_DATA
+from .config import BBOX, CACHE, CUSTOM, URL_BASE, WEB_DATA, WEB_PASSES
 from .earthdata import login, open_granule
 from .grid import INSIDE, ha, to_grid
 from .process import NODATA, OPEN, VEG, agreement, classify
 
 GRIDS = "/science/LSAR/GCOV/grids/frequencyA"
 MIN_CHECK_SHARE = 0.3  # an OPERA map must overlap at least 30% of the refuge to count as a check
-WEB_PASSES = WEB_DATA.parent.parent / "src" / "data" / "passes.json"
 
 
 def read_nisar(p: dict):
@@ -92,7 +91,7 @@ def process(p: dict, normal: dict) -> dict:
         "normal": month,  # OPERA open-water range for this month, 2023-2025
         "pctOpenVsNormal": round((open_ha / month["medianHa"] - 1) * 100) if month and month["medianHa"] else None,
         "check": check,
-        "overlay": f"/data/{png}",
+        "overlay": f"{URL_BASE}/{png}",
     }
 
 
@@ -102,24 +101,34 @@ def run(argv: list[str]):
     ap.add_argument("--track", type=int)
     ap.add_argument("--skip-normal", action="store_true")
     ap.add_argument("--missing", action="store_true", help="only passes the web app has no measurement for yet")
+    ap.add_argument("--same-track", type=int, default=0, help="the latest N passes on the latest pass's track (step IV needs a same-track pair)")
     a = ap.parse_args(argv)
 
     found = json.loads((CACHE / "discover.json").read_text())["nisar"]
     todo = [p for p in found if a.track is None or p["track"] == a.track]
     if a.missing:
-        done = {p["id"] for p in json.loads(WEB_PASSES.read_text()) if p.get("measured")}
+        done = {p["id"] for p in (json.loads(WEB_PASSES.read_text()) if WEB_PASSES.exists() else []) if p.get("measured")}
         todo = [p for p in todo if p["id"] not in done]
     if a.last:
         todo = todo[-a.last :]
+    if a.same_track and todo:
+        todo = [p for p in todo if p["track"] == todo[-1]["track"]][-a.same_track :]
 
     login()  # fail fast with a clear message instead of skipping every pass
     normal_path = CACHE / "normal.json"
-    if not a.skip_normal and not normal_path.exists():
+    if not a.skip_normal and CUSTOM:
+        # a drawn area: build the normal only for the months it needs (about a minute, not ten)
+        need = {int(p["date"][5:7]) for p in todo}
+        have = {int(k) for k in json.loads(normal_path.read_text())} if normal_path.exists() else set()
+        if need - have:
+            print(f"building the monthly normal for month(s) {sorted(need - have)} from OPERA", flush=True)
+            opera.normal_ranges(months=need - have)
+    elif not a.skip_normal and not normal_path.exists():
         print("building the monthly normal from OPERA 2023-2025 (one-time, a few minutes)")
         opera.normal_ranges()
     normal = json.loads(normal_path.read_text()) if normal_path.exists() else {}
 
-    web = json.loads(WEB_PASSES.read_text())
+    web = json.loads(WEB_PASSES.read_text()) if WEB_PASSES.exists() else []
     by_id = {p["id"]: p for p in web}
     for p in todo:
         print(f"{p['date']} track {p['track']}{p['direction'][0].upper()} ...", flush=True)

@@ -9,14 +9,19 @@ from rasterio.transform import Affine
 from .config import REFUGE_GEOJSON
 
 
-def refuge_geometry():
+def refuge_geometries():
+    if not REFUGE_GEOJSON.exists():
+        return []
     fc = json.loads(REFUGE_GEOJSON.read_text())
-    return fc["features"][0]["geometry"]
+    return [f["geometry"] for f in fc["features"]]
 
 
 def refuge_mask(shape: tuple[int, int], transform: Affine) -> np.ndarray:
-    """True inside the refuge outline."""
-    return geometry_mask([refuge_geometry()], out_shape=shape, transform=transform, invert=True)
+    """True inside the site outline (protected area); the whole box when the site has none yet."""
+    geoms = refuge_geometries()
+    if not geoms:
+        return np.ones(shape, dtype=bool)
+    return geometry_mask(geoms, out_shape=shape, transform=transform, invert=True)
 
 
 def pixel_area_ha_lonlat(transform: Affine, rows: int) -> np.ndarray:

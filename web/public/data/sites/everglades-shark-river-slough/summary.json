@@ -1,0 +1,21 @@
+{
+ "name": "Everglades",
+ "refugeHa": 36125,
+ "everWetHa": 36,
+ "mostlyWetHa": 0,
+ "elevation": {
+  "minM": 0.4,
+  "maxM": 2.1
+ },
+ "months": 4,
+ "firstMonth": "2025-12",
+ "lastMonth": "2026-05",
+ "historySource": "NASA OPERA DSWx-S1 monthly maps",
+ "everWetSpan": "2025–2026",
+ "latest": {
+  "date": "2026-11-20",
+  "openWaterHa": 17698,
+  "vegWaterHa": 58,
+  "pctOpenVsNormal": null
+ }
+}

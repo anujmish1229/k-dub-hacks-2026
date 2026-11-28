@@ -2,6 +2,8 @@
 // plus the change and how-often maps computed from them in the browser.
 import type { Ring } from "./area";
 import { inside } from "./area";
+import { bounds, dataUrl, gridCellHa } from "./site";
+export { gridCellHa };
 
 export type HistoryFrame = { month: string; date: string; openWaterHa: number; coverage: number; png: string };
 export type MonthNormal = { lowHa: number; medianHa: number; highHa: number; dates: number };
@@ -11,16 +13,13 @@ let historyP: Promise<History | null> | null = null;
 /** history.json is written by `run.py history`; null until it exists. */
 export function loadHistory(): Promise<History | null> {
   if (!historyP)
-    historyP = fetch("/data/history.json")
+    historyP = fetch(dataUrl("history.json"))
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
   return historyP;
 }
 
-// the pipeline grid (pipeline/townlens/config.py BBOX at 0.0002°)
-const B = { w: -84.85, s: 10.79, e: -84.69, n: 10.97 };
-/** hectares in one 0.0002° cell at the refuge's latitude */
-export const GRID_CELL_HA = 0.0002 * 111.32 * Math.cos((10.88 * Math.PI) / 180) * 0.0002 * 110.6 * 100;
+// every map here sits on the current site's pipeline grid (its bbox at the site's resolution)
 
 type Px = { data: Uint8ClampedArray; w: number; h: number };
 const pxCache = new Map<string, Promise<Px>>();
@@ -58,9 +57,54 @@ function toUrl(w: number, h: number, paint: (img: ImageData) => void) {
   return c.toDataURL();
 }
 
-/** Change between two maps: new water in solid blue, water lost in ochre 45° hatching, unchanged water faint. */
+let refugeP: Promise<{ mask: Uint8Array; w: number; h: number }> | null = null;
+/** The refuge outline rasterised on the pipeline grid, so hectares here match the pipeline's (counted inside the refuge). */
+export function refugeMask(w: number, h: number) {
+  const B = bounds();
+  if (!refugeP)
+    refugeP = fetch(dataUrl("osm-refuge.geojson"))
+      .then((r) => (r.ok ? r.json() : { type: "FeatureCollection", features: [] }))
+      .catch(() => ({ type: "FeatureCollection", features: [] }))
+      .then((fc: GeoJSON.FeatureCollection) => {
+        // a site without an outline counts the whole box
+        if (!fc.features.length) return { mask: new Uint8Array(w * h).fill(1), w, h };
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const g = c.getContext("2d", { willReadFrequently: true })!;
+        g.fillStyle = "#fff";
+        g.beginPath();
+        for (const f of fc.features) {
+          const geom = f.geometry;
+          const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
+          for (const poly of polys)
+            for (const ring of poly) {
+              ring.forEach(([lon, lat], k) => {
+                const x = ((lon - B.w) / (B.e - B.w)) * w;
+                const y = ((B.n - lat) / (B.n - B.s)) * h;
+                if (k) g.lineTo(x, y);
+                else g.moveTo(x, y);
+              });
+              g.closePath();
+            }
+        }
+        g.fill("evenodd");
+        const d = g.getImageData(0, 0, w, h).data;
+        const mask = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) mask[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+        return { mask, w, h };
+      });
+  return refugeP;
+}
+
+/**
+ * Change between two maps: new water in solid blue, water lost in ochre 45° hatching, unchanged water faint.
+ * Drawn everywhere; hectares counted inside the refuge only, like every other number in the app.
+ */
 export async function changeUrl(beforeUrl: string, afterUrl: string): Promise<{ url: string; gainedPx: number; lostPx: number }> {
   const [a, b] = await Promise.all([pixels(beforeUrl), pixels(afterUrl)]);
+  const refuge = await refugeMask(b.w, b.h);
+  const inRefuge = refuge.w === b.w && refuge.h === b.h ? (i: number) => refuge.mask[i] === 1 : () => true;
   let gained = 0, lost = 0;
   const url = toUrl(b.w, b.h, (img) => {
     for (let i = 0; i < b.w * b.h; i++) {
@@ -69,10 +113,10 @@ export async function changeUrl(beforeUrl: string, afterUrl: string): Promise<{ 
       const o = i * 4;
       const x = i % b.w, y = (i - x) / b.w;
       if (wb && !wa) {
-        gained++;
+        if (inRefuge(i)) gained++;
         img.data.set([47, 138, 214, 240], o);
       } else if (wa && !wb) {
-        lost++;
+        if (inRefuge(i)) lost++;
         img.data.set([210, 154, 78, (x + y) % 4 < 2 ? 235 : 70], o);
       } else img.data.set([47, 138, 214, 55], o);
     }
@@ -101,6 +145,7 @@ export async function howOftenUrl(urls: string[]): Promise<string> {
 
 /** Water cells of one map inside a drawn area, as hectares. */
 export async function waterInRing(url: string, ring: Ring, cellHa: number): Promise<number> {
+  const B = bounds();
   const px = await pixels(url);
   const cell = (B.e - B.w) / px.w;
   const lons = ring.map((p) => p[0]), lats = ring.map((p) => p[1]);

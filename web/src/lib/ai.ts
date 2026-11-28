@@ -1,5 +1,5 @@
 import type { Numbers } from "../../server/ai";
-import { figures, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
+import { figures, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
 import type { Lang } from "../i18n";
 
 export function numbersFor(pass: Pass, lang: Lang): Numbers {
@@ -17,7 +17,7 @@ export function numbersFor(pass: Pass, lang: Lang): Numbers {
     normalHighHa: f.normalHighHa,
     pctVsNormal: pctVsNormal(pass),
     changeSincePreviousHa: prev ? totalHa(pass) - totalHa(prev) : undefined,
-    possibleDrainage: sampleFlags.features
+    possibleDrainage: siteFlags().features
       .filter((f) => f.properties.firstSeen <= pass.date)
       .map((f) => ({ id: f.properties.id, hectares: f.properties.hectares, since: f.properties.firstSeen })),
     validationF1: f.f1,

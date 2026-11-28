@@ -2,20 +2,21 @@
 // Both are deliberately simple and say so in the UI: they show where water tends to go and what a canal would
 // put at risk, not a hydrological model.
 import type { Grids } from "./area";
+import { KM_PER_DEG_LAT } from "./site";
 
 export type LonLat = [number, number];
 
-const KM_PER_DEG_LON = 111.32 * Math.cos((10.88 * Math.PI) / 180);
-const KM_PER_DEG_LAT = 110.6;
-const cellKm = (g: Grids) => Math.sqrt(g.cellDeg * KM_PER_DEG_LON * g.cellDeg * KM_PER_DEG_LAT);
-export const cellHa = (g: Grids) => g.cellDeg * KM_PER_DEG_LON * g.cellDeg * KM_PER_DEG_LAT * 100;
+/** km per degree of longitude at the grid's own middle latitude (grids can be anywhere in the Americas) */
+const kmLon = (g: Grids) => 111.32 * Math.cos(((g.north - (g.h * g.cellDeg) / 2) * Math.PI) / 180);
+export const cellKm = (g: Grids) => Math.sqrt(g.cellDeg * kmLon(g) * g.cellDeg * KM_PER_DEG_LAT);
+export const cellHa = (g: Grids) => g.cellDeg * kmLon(g) * g.cellDeg * KM_PER_DEG_LAT * 100;
 
-const toCell = (g: Grids, [lon, lat]: LonLat) => {
+export const toCell = (g: Grids, [lon, lat]: LonLat) => {
   const c = Math.floor((lon - g.west) / g.cellDeg);
   const r = Math.floor((g.north - lat) / g.cellDeg);
   return c >= 0 && r >= 0 && c < g.w && r < g.h ? r * g.w + c : -1;
 };
-const toLonLat = (g: Grids, i: number): LonLat => [g.west + ((i % g.w) + 0.5) * g.cellDeg, g.north - (Math.floor(i / g.w) + 0.5) * g.cellDeg];
+export const toLonLat = (g: Grids, i: number): LonLat => [g.west + ((i % g.w) + 0.5) * g.cellDeg, g.north - (Math.floor(i / g.w) + 0.5) * g.cellDeg];
 
 /** Water that is there most years (JRC occurrence ≥ 50%): the lagoon, the Río Frío and the permanent channels. */
 const MOSTLY_WET = 50;
@@ -37,7 +38,7 @@ export type FlowResult = {
 };
 
 /** Min-heap of (cost, index) on typed arrays. */
-class Heap {
+export class Heap {
   k = new Float64Array(1 << 16);
   v = new Int32Array(1 << 16);
   n = 0;
@@ -81,7 +82,7 @@ class Heap {
   }
 }
 
-const N8 = [
+export const N8 = [
   [-1, -1, Math.SQRT2],
   [0, -1, 1],
   [1, -1, Math.SQRT2],
@@ -283,7 +284,7 @@ export function canalImpact(g: Grids, line: LonLat[], depthM: number, reachM: nu
   let lengthKm = 0;
   for (let k = 1; k < line.length; k++) {
     const [a, b] = [line[k - 1], line[k]];
-    lengthKm += Math.hypot((b[0] - a[0]) * KM_PER_DEG_LON, (b[1] - a[1]) * KM_PER_DEG_LAT);
+    lengthKm += Math.hypot((b[0] - a[0]) * kmLon(g), (b[1] - a[1]) * KM_PER_DEG_LAT);
   }
   const ha = cellHa(g);
   return {

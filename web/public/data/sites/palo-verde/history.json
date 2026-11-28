@@ -1,0 +1,255 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2024-08",
+   "date": "2024-08-24",
+   "openWaterHa": 17,
+   "coverage": 0.998,
+   "png": "/data/sites/palo-verde/history/2024-08.png"
+  },
+  {
+   "month": "2024-09",
+   "date": "2024-09-17",
+   "openWaterHa": 13,
+   "coverage": 0.998,
+   "png": "/data/sites/palo-verde/history/2024-09.png"
+  },
+  {
+   "month": "2024-10",
+   "date": "2024-10-23",
+   "openWaterHa": 13,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2024-10.png"
+  },
+  {
+   "month": "2024-11",
+   "date": "2024-11-16",
+   "openWaterHa": 408,
+   "coverage": 0.992,
+   "png": "/data/sites/palo-verde/history/2024-11.png"
+  },
+  {
+   "month": "2024-12",
+   "date": "2024-12-22",
+   "openWaterHa": 19,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2024-12.png"
+  },
+  {
+   "month": "2025-01",
+   "date": "2025-01-15",
+   "openWaterHa": 14,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2025-01.png"
+  },
+  {
+   "month": "2025-02",
+   "date": "2025-02-20",
+   "openWaterHa": 5,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2025-02.png"
+  },
+  {
+   "month": "2025-03",
+   "date": "2025-03-16",
+   "openWaterHa": 4,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2025-03.png"
+  },
+  {
+   "month": "2025-04",
+   "date": "2025-04-21",
+   "openWaterHa": 151,
+   "coverage": 0.996,
+   "png": "/data/sites/palo-verde/history/2025-04.png"
+  },
+  {
+   "month": "2025-05",
+   "date": "2025-05-15",
+   "openWaterHa": 13,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-20",
+   "openWaterHa": 14,
+   "coverage": 0.996,
+   "png": "/data/sites/palo-verde/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-14",
+   "openWaterHa": 10,
+   "coverage": 0.998,
+   "png": "/data/sites/palo-verde/history/2025-07.png"
+  },
+  {
+   "month": "2025-08",
+   "date": "2025-08-19",
+   "openWaterHa": 14,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2025-08.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-24",
+   "openWaterHa": 15,
+   "coverage": 0.998,
+   "png": "/data/sites/palo-verde/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-18",
+   "openWaterHa": 6,
+   "coverage": 0.995,
+   "png": "/data/sites/palo-verde/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-23",
+   "openWaterHa": 14,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2025-11.png"
+  },
+  {
+   "month": "2025-12",
+   "date": "2025-12-17",
+   "openWaterHa": 6,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2025-12.png"
+  },
+  {
+   "month": "2026-01",
+   "date": "2026-01-22",
+   "openWaterHa": 3,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2026-01.png"
+  },
+  {
+   "month": "2026-02",
+   "date": "2026-02-15",
+   "openWaterHa": 13,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2026-02.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-23",
+   "openWaterHa": 15,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-16",
+   "openWaterHa": 3,
+   "coverage": 0.999,
+   "png": "/data/sites/palo-verde/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-22",
+   "openWaterHa": 453,
+   "coverage": 0.991,
+   "png": "/data/sites/palo-verde/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-15",
+   "openWaterHa": 24,
+   "coverage": 0.981,
+   "png": "/data/sites/palo-verde/history/2026-06.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-26",
+   "openWaterHa": 10,
+   "coverage": 0.998,
+   "png": "/data/sites/palo-verde/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-20",
+   "openWaterHa": 10,
+   "coverage": 0.996,
+   "png": "/data/sites/palo-verde/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-13",
+   "openWaterHa": 6,
+   "coverage": 0.994,
+   "png": "/data/sites/palo-verde/history/2026-11.png"
+  }
+ ],
+ "normal": {
+  "8": {
+   "lowHa": 17,
+   "medianHa": 17,
+   "highHa": 17,
+   "dates": 1
+  },
+  "9": {
+   "lowHa": 12,
+   "medianHa": 15,
+   "highHa": 22,
+   "dates": 5
+  },
+  "10": {
+   "lowHa": 7,
+   "medianHa": 8,
+   "highHa": 10,
+   "dates": 3
+  },
+  "11": {
+   "lowHa": 11,
+   "medianHa": 19,
+   "highHa": 253,
+   "dates": 5
+  },
+  "1": {
+   "lowHa": 5,
+   "medianHa": 14,
+   "highHa": 16,
+   "dates": 3
+  },
+  "2": {
+   "lowHa": 3,
+   "medianHa": 4,
+   "highHa": 5,
+   "dates": 2
+  },
+  "3": {
+   "lowHa": 4,
+   "medianHa": 4,
+   "highHa": 13,
+   "dates": 3
+  },
+  "4": {
+   "lowHa": 25,
+   "medianHa": 81,
+   "highHa": 137,
+   "dates": 2
+  },
+  "5": {
+   "lowHa": 15,
+   "medianHa": 20,
+   "highHa": 25,
+   "dates": 3
+  },
+  "6": {
+   "lowHa": 15,
+   "medianHa": 22,
+   "highHa": 28,
+   "dates": 2
+  },
+  "7": {
+   "lowHa": 8,
+   "medianHa": 10,
+   "highHa": 21,
+   "dates": 3
+  }
+ }
+}

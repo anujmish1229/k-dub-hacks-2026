@@ -1,0 +1,261 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2024-08",
+   "date": "2024-08-23",
+   "openWaterHa": 8648,
+   "coverage": 0.987,
+   "png": "/data/sites/pantanal-matogrossense/history/2024-08.png"
+  },
+  {
+   "month": "2024-09",
+   "date": "2024-09-16",
+   "openWaterHa": 7583,
+   "coverage": 0.969,
+   "png": "/data/sites/pantanal-matogrossense/history/2024-09.png"
+  },
+  {
+   "month": "2024-10",
+   "date": "2024-10-22",
+   "openWaterHa": 6115,
+   "coverage": 0.913,
+   "png": "/data/sites/pantanal-matogrossense/history/2024-10.png"
+  },
+  {
+   "month": "2024-11",
+   "date": "2024-11-15",
+   "openWaterHa": 6899,
+   "coverage": 0.817,
+   "png": "/data/sites/pantanal-matogrossense/history/2024-11.png"
+  },
+  {
+   "month": "2024-12",
+   "date": "2024-12-21",
+   "openWaterHa": 6021,
+   "coverage": 0.836,
+   "png": "/data/sites/pantanal-matogrossense/history/2024-12.png"
+  },
+  {
+   "month": "2025-01",
+   "date": "2025-01-26",
+   "openWaterHa": 6015,
+   "coverage": 0.873,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-01.png"
+  },
+  {
+   "month": "2025-02",
+   "date": "2025-02-19",
+   "openWaterHa": 6155,
+   "coverage": 0.898,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-02.png"
+  },
+  {
+   "month": "2025-03",
+   "date": "2025-03-15",
+   "openWaterHa": 6143,
+   "coverage": 0.883,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-03.png"
+  },
+  {
+   "month": "2025-04",
+   "date": "2025-04-20",
+   "openWaterHa": 6191,
+   "coverage": 0.905,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-04.png"
+  },
+  {
+   "month": "2025-05",
+   "date": "2025-05-26",
+   "openWaterHa": 6698,
+   "coverage": 0.812,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-19",
+   "openWaterHa": 7995,
+   "coverage": 0.943,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-25",
+   "openWaterHa": 8419,
+   "coverage": 0.981,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-07.png"
+  },
+  {
+   "month": "2025-08",
+   "date": "2025-08-18",
+   "openWaterHa": 8933,
+   "coverage": 0.979,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-08.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-23",
+   "openWaterHa": 9173,
+   "coverage": 0.982,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-17",
+   "openWaterHa": 9015,
+   "coverage": 0.985,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-22",
+   "openWaterHa": 8768,
+   "coverage": 0.989,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-11.png"
+  },
+  {
+   "month": "2025-12",
+   "date": "2025-12-16",
+   "openWaterHa": 8750,
+   "coverage": 0.993,
+   "png": "/data/sites/pantanal-matogrossense/history/2025-12.png"
+  },
+  {
+   "month": "2026-01",
+   "date": "2026-01-21",
+   "openWaterHa": 8413,
+   "coverage": 0.993,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-01.png"
+  },
+  {
+   "month": "2026-02",
+   "date": "2026-02-14",
+   "openWaterHa": 8598,
+   "coverage": 0.994,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-02.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-22",
+   "openWaterHa": 8548,
+   "coverage": 0.967,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-15",
+   "openWaterHa": 8407,
+   "coverage": 0.939,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-09",
+   "openWaterHa": 9112,
+   "coverage": 0.853,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-14",
+   "openWaterHa": 9456,
+   "coverage": 0.875,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-06.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-25",
+   "openWaterHa": 10003,
+   "coverage": 0.998,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-19",
+   "openWaterHa": 10450,
+   "coverage": 0.995,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-12",
+   "openWaterHa": 10106,
+   "coverage": 0.996,
+   "png": "/data/sites/pantanal-matogrossense/history/2026-11.png"
+  }
+ ],
+ "normal": {
+  "8": {
+   "lowHa": 8709,
+   "medianHa": 8951,
+   "highHa": 9194,
+   "dates": 2
+  },
+  "9": {
+   "lowHa": 7870,
+   "medianHa": 7870,
+   "highHa": 7870,
+   "dates": 1
+  },
+  "10": {
+   "lowHa": 6985,
+   "medianHa": 9024,
+   "highHa": 9153,
+   "dates": 4
+  },
+  "11": {
+   "lowHa": 5717,
+   "medianHa": 5717,
+   "highHa": 5717,
+   "dates": 1
+  },
+  "12": {
+   "lowHa": 6766,
+   "medianHa": 8517,
+   "highHa": 8684,
+   "dates": 4
+  },
+  "1": {
+   "lowHa": 6026,
+   "medianHa": 6066,
+   "highHa": 6190,
+   "dates": 3
+  },
+  "2": {
+   "lowHa": 6155,
+   "medianHa": 6155,
+   "highHa": 6155,
+   "dates": 1
+  },
+  "3": {
+   "lowHa": 6026,
+   "medianHa": 6143,
+   "highHa": 6196,
+   "dates": 3
+  },
+  "4": {
+   "lowHa": 6215,
+   "medianHa": 6310,
+   "highHa": 6404,
+   "dates": 2
+  },
+  "5": {
+   "lowHa": 6537,
+   "medianHa": 6609,
+   "highHa": 6680,
+   "dates": 2
+  },
+  "6": {
+   "lowHa": 7995,
+   "medianHa": 7995,
+   "highHa": 7995,
+   "dates": 1
+  },
+  "7": {
+   "lowHa": 8419,
+   "medianHa": 8419,
+   "highHa": 8419,
+   "dates": 1
+  }
+ }
+}

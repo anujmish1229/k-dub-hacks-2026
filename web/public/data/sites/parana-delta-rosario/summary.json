@@ -1,0 +1,21 @@
+{
+ "name": "Paraná Delta",
+ "refugeHa": 71651,
+ "everWetHa": 6842,
+ "mostlyWetHa": 3650,
+ "elevation": {
+  "minM": 3.3,
+  "maxM": 36.0
+ },
+ "months": 14,
+ "firstMonth": "2025-05",
+ "lastMonth": "2026-09",
+ "historySource": "NASA OPERA DSWx-S1 monthly maps",
+ "everWetSpan": "2025–2026",
+ "latest": {
+  "date": "2026-11-24",
+  "openWaterHa": 49594,
+  "vegWaterHa": 320,
+  "pctOpenVsNormal": 1129
+ }
+}

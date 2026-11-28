@@ -1,14 +1,13 @@
-"""The output grid every layer is resampled onto: lon/lat over BBOX at ~22 m."""
+"""The output grid every layer is resampled onto: lon/lat over the site's BBOX (RES from config)."""
 import numpy as np
 import rasterio
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 
-from .config import BBOX
+from .config import BBOX, RES
 from .geo import pixel_area_ha_lonlat, refuge_mask
 
-RES = 0.0002
 W, S, E, N = BBOX
 COLS = int(round((E - W) / RES))
 ROWS = int(round((N - S) / RES))

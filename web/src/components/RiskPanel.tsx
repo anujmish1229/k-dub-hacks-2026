@@ -1,0 +1,254 @@
+// "At risk": the places that stand out on this pass (lib/risk.ts) and what could be done about each one.
+// Losing its water (ochre), farmland that needs water (green), homes at risk for drinking water (red / amber).
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { X } from "lucide-react";
+import { loadGrids, type Grids } from "../lib/area";
+import { fixFeatures } from "../lib/fix";
+import { findHotspots, hotspotFeatures, hotspotImage, type Hotspot, type Hotspots } from "../lib/risk";
+import { site } from "../lib/site";
+import { fmtDate, type Lang } from "../i18n";
+import type { Pass } from "../data";
+import { FixPlanView, loadRivers } from "./Panels";
+
+const DIR_ES: Record<string, string> = { north: "norte", "north-east": "noreste", east: "este", "south-east": "sureste", south: "sur", "south-west": "suroeste", west: "oeste", "north-west": "noroeste" };
+
+export type RiskLayer = { image: string; lines: GeoJSON.FeatureCollection } | null;
+
+export function RiskPanel({
+  lang,
+  pass,
+  onLayer,
+  onClose,
+}: {
+  lang: Lang;
+  pass: Pass;
+  /** what the map should draw: the zones as an image, the picked solution and the risky homes as features */
+  onLayer: (l: RiskLayer) => void;
+  onClose?: () => void;
+}) {
+  const es = lang === "es";
+  const [data, setData] = useState<{ g: Grids; hs: Hotspots } | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    setData(null);
+    setSel(null);
+    Promise.all([loadGrids(), loadRivers()]).then(async ([g, rivers]) => {
+      const hs = await findHotspots(pass, g, rivers);
+      if (live) setData({ g, hs });
+    });
+    return () => {
+      live = false;
+    };
+  }, [pass.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const all: Hotspot[] = useMemo(() => (data ? [...data.hs.drying, ...data.hs.farms, ...data.hs.homes] : []), [data]);
+  const picked = all.find((h) => h.id === sel) ?? null;
+  useEffect(() => {
+    if (!data) return onLayer(null);
+    onLayer({ image: hotspotImage(data.g, data.hs, sel), lines: hotspotFeatures(data.hs, picked, fixFeatures) });
+  }, [data, sel]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const n0 = (v: number) => Math.round(v).toLocaleString(es ? "es-CR" : "en-US");
+  const n1 = (v: number) => v.toLocaleString(es ? "es-CR" : "en-US", { maximumFractionDigits: 1 });
+  const monthsText = (months: string[]) =>
+    months.map((m) => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 15).toLocaleDateString(es ? "es-CR" : "en-US", { month: "short", year: "numeric" })).join(es ? " y " : " and ");
+
+  const Item = ({ h, swatch, title, sub }: { h: Hotspot; swatch: string; title: string; sub: string }) => {
+    const on = sel === h.id;
+    return (
+      <li className="border-b border-border">
+        <button onClick={() => setSel(on ? null : h.id)} className={`w-full px-5 py-2.5 text-left transition-colors ${on ? "bg-panel-2" : "hover:bg-panel-2"}`}>
+          <div className="flex items-baseline gap-2.5">
+            <span className={`size-3 shrink-0 self-center ${swatch}`} aria-hidden />
+            <span className="flex-1 text-[16px]">{title}</span>
+            <span className="font-mono text-[12px] text-faint">{h.id}</span>
+          </div>
+          <div className="mt-0.5 pl-[22px] text-[14.5px] leading-snug text-muted-foreground">{sub}</div>
+          {!on && <div className="mt-0.5 pl-[22px] text-[14px] italic text-muted-foreground underline underline-offset-4">{es ? "Ver la solución" : "See the solution"}</div>}
+        </button>
+        {on && <div className="pb-1">{detail(h)}</div>}
+      </li>
+    );
+  };
+
+  const Fix = ({ title, best, children }: { title: string; best?: boolean; children: ReactNode }) => (
+    <div className="mt-2.5 px-5">
+      <div className="flex items-baseline gap-2">
+        <span className="text-[16px]">{title}</span>
+        {best && <span className="border border-border-strong px-1.5 py-px text-[12px] italic text-muted-foreground">{es ? "recomendado" : "recommended"}</span>}
+      </div>
+      <p className="mt-0.5 text-[15px] leading-snug text-muted-foreground">{children}</p>
+    </div>
+  );
+
+  const detail = (h: Hotspot): ReactNode => {
+    if (h.kind === "drying") return h.plan ? <FixPlanView lang={lang} plan={h.plan} /> : null;
+    if (h.kind === "farm") {
+      const c = h.canal;
+      const src = c?.sourceName ?? (es ? "agua permanente" : "year-round water");
+      return (
+        <div className="pb-2">
+          <div className="px-5 text-[13px] font-mono uppercase text-faint">{es ? "Cómo darle agua" : "How it could get water"}</div>
+          {c ? (
+            <Fix best title={es ? `Canal por gravedad desde ${src}` : `Gravity canal from the ${src}`}>
+              {es
+                ? `${src}, a ${n1(c.km)} km al ${DIR_ES[c.bearing] ?? c.bearing}, está ${n1(c.headM)} m más alto que estos campos: un canal por la línea azul, de hasta ${n1(c.maxCutM)} m de profundidad, llevaría el agua por gravedad, sin bombas.`
+                : `The ${src}, ${n1(c.km)} km to the ${c.bearing}, sits ${n1(c.headM)} m above these fields: a canal along the blue line, at most ${n1(c.maxCutM)} m deep, would carry water here by gravity, with no pumps.`}
+            </Fix>
+          ) : (
+            <Fix best title={es ? "Un estanque que guarde la lluvia" : "A pond that stores the rain"}>
+              {es
+                ? "Ningún río fuera del área protegida está lo bastante alto a menos de 6 km para traer agua por gravedad. Un estanque en el punto más bajo del bloque (punto azul) guarda el agua de la época lluviosa para la seca."
+                : "No river outside the protected area sits high enough within 6 km to bring water by gravity. A pond at the block's lowest point (blue dot) stores wet-season water for the dry season."}
+            </Fix>
+          )}
+          <Fix title={es ? "Y gastar menos" : "And use less"}>
+            {es ? "El riego por goteo usa cerca de la mitad del agua que el riego por inundación." : "Drip irrigation uses about half the water of flood irrigation."}
+          </Fix>
+          <p className="mt-2.5 px-5 text-[13.5px] italic leading-snug text-faint">
+            {es
+              ? `Nunca se planea tomar agua del humedal protegido${site.country === "Costa Rica" ? " (Ley 7554, art. 45)" : ""}. El agua tomada río arriba es agua que el humedal no recibe: solo con concesión y dejando el caudal ecológico del río.`
+              : `Water is never planned to come from the protected wetland${site.country === "Costa Rica" ? " (Law 7554, art. 45)" : ""}. Water taken upstream is water the wetland doesn't get: only under a concession, leaving the river its environmental flow.`}
+          </p>
+        </div>
+      );
+    }
+    const why = [
+      h.homes.some((x) => x.flood) && (es ? "en zona que se inunda" : "in a flood zone"),
+      h.homes.some((x) => x.lowLying) && (es ? "en terreno bajo" : "on low ground"),
+      h.homes.some((x) => (x.farmSharePct ?? 0) >= 5) && (es ? "junto a cultivos" : "next to farms"),
+    ].filter(Boolean) as string[];
+    return (
+      <div className="pb-2">
+        {why.length > 0 && <p className="px-5 text-[15px] leading-snug">{(es ? "Por qué: " : "Why: ") + why.join(", ")}.</p>}
+        <div className="mt-2 px-5 text-[13px] font-mono uppercase text-faint">{es ? "Qué se puede hacer" : "What could be done"}</div>
+        {h.well ? (
+          <Fix best title={es ? "Un pozo en un lugar más seguro" : "A well somewhere safer"}>
+            {es
+              ? `A ${n0(h.well.km * 1000)} m (punto blanco), el suelo está ${n1(h.well.higherM)} m más alto, nunca se inundó entre 1984 y 2021 y está lejos de cultivos.`
+              : `${n0(h.well.km * 1000)} m away (white dot) the ground is ${n1(h.well.higherM)} m higher, never flooded between 1984 and 2021, and away from crops.`}
+          </Fix>
+        ) : (
+          <Fix best title={es ? "Proteger los pozos que hay" : "Protect the wells there are"}>
+            {es ? "No hay terreno más alto y seco a menos de 700 m." : "There is no higher, dry ground within 700 m."}
+          </Fix>
+        )}
+        <Fix title={es ? "Mientras tanto" : "Meanwhile"}>
+          {es
+            ? "Sellar y elevar las bocas de pozo sobre el nivel de las crecidas, y analizar nitratos y plaguicidas después de cada inundación."
+            : "Seal and raise wellheads above flood level, and test for nitrates and pesticides after every flood."}
+        </Fix>
+      </div>
+    );
+  };
+
+  const hs = data?.hs;
+  const section = (title: string, swatch: string, count: number, children: ReactNode, empty: string) => (
+    <div className="border-t border-border">
+      <div className="flex items-center gap-2.5 px-5 pb-1 pt-3">
+        <span className={`size-3 ${swatch}`} aria-hidden />
+        <h3 className="flex-1 text-[17px] italic">{title}</h3>
+        <span className="font-mono text-[12.5px] text-faint">{count}</span>
+      </div>
+      {count ? <ul className="border-t border-border">{children}</ul> : <p className="px-5 pb-3 text-[14.5px] italic text-muted-foreground">{empty}</p>}
+    </div>
+  );
+  const dryHatch = "bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)]";
+  const farmHatch = "bg-[repeating-linear-gradient(45deg,#9fc26b_0_2px,transparent_2px_4px)]";
+
+  return (
+    <section className={onClose ? "w-[400px] border border-border bg-panel" : ""} aria-label={es ? "En riesgo" : "At risk"}>
+      <div className="flex items-baseline justify-between px-5 pt-4">
+        <h2 className="text-[24px] italic">{es ? "En riesgo" : "At risk"}</h2>
+        {onClose && (
+          <button onClick={onClose} className="p-0.5 text-faint hover:text-foreground" aria-label={es ? "Cerrar" : "Close"}>
+            <X className="size-4" strokeWidth={1.5} />
+          </button>
+        )}
+      </div>
+      <p className="px-5 pb-3 pt-1 text-[15px] leading-snug text-muted-foreground">
+        {es
+          ? `Lugares que se están quedando sin agua y lugares que la necesitan, en la pasada del ${fmtDate(lang, pass.date)}. Toque uno para ver una solución.`
+          : `Places losing their water, and places that need it, on the ${fmtDate(lang, pass.date)} pass. Pick one to see a solution.`}
+      </p>
+      {!hs ? (
+        <p className="border-t border-border px-5 py-3 text-[15px] italic text-muted-foreground">{es ? "Buscando…" : "Looking…"}</p>
+      ) : (
+        <>
+          {section(
+            es ? "Se están quedando sin agua" : "Losing their water",
+            dryHatch,
+            hs.drying.length,
+            hs.drying.map((z) => (
+              <Item
+                key={z.id}
+                h={z}
+                swatch={dryHatch}
+                title={`${n0(z.ha)} ha`}
+                sub={
+                  "months" in hs.normal
+                    ? es
+                      ? `Con agua en ${monthsText(hs.normal.months)}; seca en esta pasada y en la del ${fmtDate(lang, hs.prevDate!)}.`
+                      : `Wet in ${monthsText(hs.normal.months)}; dry on this pass and the ${fmtDate(lang, hs.prevDate!)} one.`
+                    : es
+                      ? `Casi siempre con agua (1984 a 2021); seca en esta pasada y en la del ${fmtDate(lang, hs.prevDate!)}.`
+                      : `Wet most years (1984 to 2021); dry on this pass and the ${fmtDate(lang, hs.prevDate!)} one.`
+                }
+              />
+            )),
+            hs.prevDate
+              ? es
+                ? "Ninguna zona de 10 ha o más se secó en las dos últimas pasadas."
+                : "No area of 10 ha or more has dried out over the last two passes."
+              : es
+                ? "Hace falta una pasada anterior en la misma órbita."
+                : "Needs an earlier pass on the same track.",
+          )}
+          {data && data.g.coverW === data.g.w &&
+            section(
+              es ? "Cultivos que necesitan agua" : "Farmland that needs water",
+              farmHatch,
+              hs.farms.length,
+              hs.farms.map((f) => (
+                <Item
+                  key={f.id}
+                  h={f}
+                  swatch={farmHatch}
+                  title={es ? `${n0(f.ha)} ha de cultivos` : `${n0(f.ha)} ha of crops`}
+                  sub={es ? `A ${n1(f.km)} km del agua permanente más cercana (un río, o agua casi todos los años).` : `${n1(f.km)} km from the nearest year-round water (a river, or water most years).`}
+                />
+              )),
+              es ? "Ningún bloque de cultivos de 10 ha o más está a más de 1 km del agua." : "No crop block of 10 ha or more is more than 1 km from water.",
+            )}
+          {hs.homes.length > 0 &&
+            section(
+              es ? "Casas en riesgo por el agua potable" : "Homes at risk for drinking water",
+              "rounded-full bg-[#ef5a5f]",
+              hs.homes.length,
+              hs.homes.map((g) => {
+                const names = [...new Set(g.homes.map((x) => x.name).filter(Boolean))] as string[];
+                const others = g.homes.length - g.homes.filter((x) => x.name).length;
+                const label = names.length ? names.join(", ") + (others ? (es ? ` y ${others} casa${others > 1 ? "s" : ""}` : ` and ${others} home${others > 1 ? "s" : ""}`) : "") : es ? `${g.homes.length} casa${g.homes.length > 1 ? "s" : ""}` : `${g.homes.length} home${g.homes.length > 1 ? "s" : ""}`;
+                return (
+                  <Item
+                    key={g.id}
+                    h={g}
+                    swatch={g.worst === "high" ? "rounded-full bg-[#ef5a5f]" : "rounded-full bg-[#f5a524]"}
+                    title={label}
+                    sub={g.worst === "high" ? (es ? "Riesgo alto" : "High risk") : es ? "Riesgo medio" : "Medium risk"}
+                  />
+                );
+              }),
+              "",
+            )}
+          <p className="border-t border-border px-5 py-3 text-[13.5px] italic leading-snug text-faint">
+            {es
+              ? "Primera mirada con los datos del sitio (radar NISAR, mapas OPERA, cobertura ESA, altura del suelo, ríos de OSM). Cualquier obra necesita una visita, un estudio técnico y un permiso."
+              : "A first look from the site's own data (NISAR radar, OPERA maps, ESA land cover, ground height, OSM rivers). Any work needs a site visit, a technical study and a permit."}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

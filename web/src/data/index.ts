@@ -1,4 +1,5 @@
 import passesJson from "./passes.json";
+import { isFlagship } from "../lib/site";
 
 export type Pass = {
   id: string;
@@ -22,8 +23,8 @@ export type Pass = {
     check: { operaDate: string; precision: number; recall: number; f1: number; pixels: number } | null;
     overlay: string;
   };
-  /** SAMPLE values, not measurements. Used only until the pipeline has measured this pass. */
-  sample: {
+  /** SAMPLE values, not measurements. Used only until the pipeline has measured this pass (flagship only). */
+  sample?: {
     openWaterHa: number;
     vegWaterHa: number;
     normalHa: number;
@@ -32,7 +33,11 @@ export type Pass = {
   };
 };
 
-export const passes = passesJson as Pass[];
+/** The current site's passes: the flagship's are bundled; other sites' are loaded before the app renders. */
+export let passes = passesJson as Pass[];
+export function setPasses(list: Pass[]) {
+  passes = list;
+}
 
 /** One view of a pass's numbers, measured when available, sample otherwise. */
 export function figures(p: Pass) {
@@ -52,7 +57,7 @@ export function figures(p: Pass) {
       comparesOpenOnly: true,
     };
   }
-  const s = p.sample;
+  const s = p.sample!;
   return {
     isSample: true,
     openWaterHa: s.openWaterHa,
@@ -94,6 +99,9 @@ export type Flag = {
   passesDry: number;
   centroid: [number, number];
 };
+
+/** The current site's possible-drainage flags: hand-placed examples at the flagship only, none elsewhere yet. */
+export const siteFlags = (): GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> => (isFlagship() ? sampleFlags : { type: "FeatureCollection", features: [] });
 
 /** SAMPLE flags only, placed to demonstrate the feature. Not findings. */
 export const sampleFlags: GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> = {

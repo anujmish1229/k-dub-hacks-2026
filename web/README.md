@@ -1,6 +1,6 @@
 # Town Lens web app
 
-Routes: `/` is the landing page, `/mapa` is the map app (also the installed app's start page).
+Routes: `/` is the landing page, `/map` is the map app (also the installed app's start page); old `/mapa` links still open it.
 
 ```bash
 npm install

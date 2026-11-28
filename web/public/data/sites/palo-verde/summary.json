@@ -1,0 +1,21 @@
+{
+ "name": "Palo Verde",
+ "refugeHa": 18264,
+ "everWetHa": 979,
+ "mostlyWetHa": 2,
+ "elevation": {
+  "minM": 2.0,
+  "maxM": 169.0
+ },
+ "months": 26,
+ "firstMonth": "2024-08",
+ "lastMonth": "2026-11",
+ "historySource": "NASA OPERA DSWx-S1 monthly maps",
+ "everWetSpan": "2024–2026",
+ "latest": {
+  "date": "2026-11-24",
+  "openWaterHa": 145,
+  "vegWaterHa": 870,
+  "pctOpenVsNormal": 662
+ }
+}
