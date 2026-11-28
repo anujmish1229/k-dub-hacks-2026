@@ -7,6 +7,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 maplibregl.setWorkerUrl(workerUrl);
 import { X } from "lucide-react";
 import { siteFlags, type Flag } from "../data";
+import { ZONE_COLORS } from "../lib/palette";
 import { bounds, dataUrl, isFlagship, site, siteLabels } from "../lib/site";
 import { t, fmtDate, type Lang, type Key } from "../i18n";
 import { cloudDataUrl, dither } from "./textures";
@@ -133,8 +134,8 @@ function analysisStyle(): StyleSpecification {
     // history: JRC 1984-2021
     { id: "jrc", type: "raster", source: "jrc", paint: { "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "nearest" }, layout: { visibility: "none" } },
     // shared
-    { id: "flags-fill", type: "fill", source: "flags", paint: { "fill-pattern": "hatch-dry" } },
-    { id: "flags-line", type: "line", source: "flags", paint: { "line-color": "#d29a4e", "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
+    { id: "flags-fill", type: "fill", source: "flags", paint: { "fill-pattern": ["coalesce", ["get", "pattern"], "hatch-dry"] } },
+    { id: "flags-line", type: "line", source: "flags", paint: { "line-color": ["coalesce", ["get", "color"], "#d29a4e"], "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
     { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#f2f0ea", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.7 } },
     // lasso areas: A solid, B dashed, both bone
     { id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": "#f2f0ea", "fill-opacity": 0.08 } },
@@ -253,6 +254,21 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
   const [ready, setReady] = useState(false);
   const [hover, setHover] = useState<Hit | null>(null);
   const [pinned, setPinned] = useState<Hit | null>(null);
+  // the pinned spot follows its place on the map (not the screen) as the map pans and zooms; the pin icon dropped
+  // there grows as the cursor comes near it and shrinks as it moves away
+  const pinnedRef = useRef<Hit | null>(null);
+  pinnedRef.current = pinned;
+  const pinScaleRef = useRef<HTMLDivElement>(null);
+  const scalePin = (x: number | null, y: number | null) => {
+    const el = pinScaleRef.current, pin = pinnedRef.current;
+    if (!el) return;
+    let s = 1;
+    if (pin && x !== null && y !== null) {
+      const d = Math.hypot(x - pin.x, y - pin.y);
+      s = 0.8 + 0.9 * Math.exp(-(d * d) / (2 * 95 * 95)); // 1.7 on the pin, about 1.35 at 95 px, 0.8 far away
+    }
+    el.style.transform = `translate(-50%, -100%) scale(${s.toFixed(3)})`;
+  };
   const [labelPos, setLabelPos] = useState<Record<string, { x: number; y: number }>>({});
   // a plan's labels (points in simLines with a `label`): placed in screen space like the place names, kept in step
   type PlanLabel = { at: [number, number]; text: string; step: number | null; tone: string };
@@ -310,6 +326,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       base.addImage("dots-water", dither(48, 0.9, 11, 3, 2, [47, 138, 214], true));
       base.addImage("dots-veg", dither(48, 0.42, 13, 3, 2, [127, 176, 255], true));
       base.addImage("hatch-dry", hatch("rgba(210,154,78,0.95)", 45));
+      // one hatch per zone colour (drainage flags: lib/palette.ts)
+      ZONE_COLORS.forEach((c, k) => base.addImage(`hatch-z${k}`, hatch(c, 45)));
       base.addImage("arrow-blue", arrow("#8ab6ff"));
       base.addImage("arrow-ochre", arrow("#d29a4e"));
     };
@@ -338,6 +356,11 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
           return { ...l, x: p.x, y: p.y };
         }),
       );
+      // the pinned spot stays on its place
+      if (pinnedRef.current) {
+        const p = base.project(pinnedRef.current.lngLat);
+        setPinned((h) => (h ? { ...h, x: p.x, y: p.y } : h));
+      }
     };
     syncRef.current = sync;
     base.on("move", sync);
@@ -400,12 +423,16 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         moveLens(e.point.x, e.point.y);
+        scalePin(e.point.x, e.point.y);
         const hit = classify(e.point, e.lngLat);
         setHover(hit);
         onHoverKindRef.current?.(hit.kind);
       });
     });
-    base.on("mouseout", () => setHover(null));
+    base.on("mouseout", () => {
+      setHover(null);
+      scalePin(null, null);
+    });
     base.on("click", (e) => {
       if (drawingRef.current) return;
       if (onPickRef.current) {
@@ -414,7 +441,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
         return;
       }
       const hit = classify(e.point, e.lngLat);
-      setPinned(hit);
+      // pin where the click landed (not the hover's last frame), so the pin sits exactly under the cursor
+      setPinned({ ...hit, x: e.point.x, y: e.point.y, lngLat: [e.lngLat.lng, e.lngLat.lat] });
       onFocusFlag(hit.flag ? hit.flag.id : null);
       moveLens(e.point.x, e.point.y);
     });
@@ -673,7 +701,25 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     (m.getSource("areas") as maplibregl.GeoJSONSource).setData({ type: "FeatureCollection", features: feats });
   }, [areas, ready]);
 
-  const card = pinned ?? hover;
+  // a pinned spot panned out of view takes its card and pin with it
+  const box = baseRef.current;
+  const pinShown = !!pinned && (!box || (pinned.x > -24 && pinned.y > -24 && pinned.x < box.clientWidth + 24 && pinned.y < box.clientHeight + 24));
+  const card = pinned ? (pinShown ? pinned : null) : hover;
+  const pinColor = !pinned
+    ? "#f2f0ea"
+    : pinned.kind === "risk"
+      ? pinned.risk?.risk === "high"
+        ? "#ef5a5f"
+        : pinned.risk?.risk === "medium"
+          ? "#f5a524"
+          : "#f2f0ea"
+      : pinned.kind === "drained"
+        ? (pinned.flag?.color ?? "#d29a4e")
+        : pinned.kind === "open"
+          ? "#2f8ad6"
+          : pinned.kind === "veg"
+            ? "#7fb0ff"
+            : "#f2f0ea";
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
@@ -703,7 +749,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       })}
 
       {planPos.map((l, k) => {
-        const tone = ({ blue: "#8ab6ff", ochre: "#d29a4e", green: "#9fc26b", red: "#ef5a5f", amber: "#f5a524" } as Record<string, string>)[l.tone] ?? "#f2f0ea";
+        const tone = ({ blue: "#8ab6ff", ochre: "#d29a4e", green: "#9fc26b", red: "#ef5a5f", amber: "#f5a524" } as Record<string, string>)[l.tone] ?? (l.tone?.startsWith("#") ? l.tone : "#f2f0ea");
         return (
           <div key={k} className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${l.x}px, ${l.y}px)` }}>
             <span
@@ -716,11 +762,28 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
                   {l.step}
                 </span>
               )}
+              {/* a zone's name carries its colour as a swatch too, matching its hatch and its list row */}
+              {l.step === null && <span className="size-2.5 shrink-0" style={{ background: `repeating-linear-gradient(45deg, ${tone} 0 2px, transparent 2px 4px)` }} aria-hidden />}
               {l.text}
             </span>
           </div>
         );
       })}
+
+      {pinned && pinShown && (
+        <div className="pointer-events-none absolute left-0 top-0 z-[9]" style={{ transform: `translate(${pinned.x}px, ${pinned.y}px)` }} aria-hidden>
+          {/* the spot itself, a small shadow on the ground */}
+          <span className="absolute -left-[5px] -top-[2.5px] h-[5px] w-[10px] rounded-full bg-black/60 blur-[1px]" />
+          <div ref={pinScaleRef} className="transition-transform duration-150 ease-out" style={{ transform: "translate(-50%, -100%) scale(1)", transformOrigin: "50% 100%" }}>
+            <div key={pinned.lngLat.join(",")} className="pin-drop">
+              <svg width="24" height="32" viewBox="0 0 24 32" className="block drop-shadow-[0_2px_3px_rgb(0_0_0/0.7)]">
+                <path d="M12 31c-1.2-3.6-3.4-6.6-5.6-9.3C4.2 19 2 16.4 2 12.3 2 6.6 6.5 2 12 2s10 4.6 10 10.3c0 4.1-2.2 6.7-4.4 9.4C15.4 24.4 13.2 27.4 12 31z" fill={pinColor} stroke="#f2f0ea" strokeWidth="1.6" />
+                <circle cx="12" cy="12" r="3.6" fill="#000" fillOpacity="0.75" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      )}
 
       {card && (
         <SpotCard
@@ -747,7 +810,7 @@ function SpotCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned
   if (hit.kind === "risk" && hit.risk) return <RiskCard lang={lang} hit={hit} pinned={pinned} onClose={onClose} />;
   const s = spec[hit.kind as Exclude<Hit["kind"], "risk">];
   const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
-  const left = hit.x + 300 > vw ? hit.x - 300 : hit.x + 22;
+  const left = hit.x + 310 > vw ? hit.x - 310 : hit.x + 30;
   return (
     <div
       className="pointer-events-auto absolute z-10 w-[280px] border border-border-strong bg-panel text-foreground"
@@ -810,7 +873,7 @@ function RiskCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned
   if (r.farmSharePct >= 2) reasons.push(t(lang, "riskFarm").replace("{pct}", String(r.farmSharePct)));
   if (!reasons.length) reasons.push(t(lang, "riskNone"));
   const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
-  const left = hit.x + 300 > vw ? hit.x - 300 : hit.x + 22;
+  const left = hit.x + 310 > vw ? hit.x - 310 : hit.x + 30;
   return (
     <div className="pointer-events-auto absolute z-10 w-[280px] border border-border-strong bg-panel text-foreground" style={{ left: Math.max(8, left), top: Math.max(8, hit.y - 28) }} role="status" aria-live="polite">
       <div className="flex items-center justify-between px-4 pt-3">

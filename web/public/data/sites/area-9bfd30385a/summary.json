@@ -1,0 +1,21 @@
+{
+ "name": "Lake Istokpoga",
+ "refugeHa": 3061,
+ "everWetHa": 2461,
+ "mostlyWetHa": 1953,
+ "elevation": {
+  "minM": 10.8,
+  "maxM": 26.5
+ },
+ "months": 6,
+ "firstMonth": "2026-04",
+ "lastMonth": "2026-11",
+ "historySource": "JRC Global Surface Water 1984-2021",
+ "everWetSpan": "1984–2021",
+ "latest": {
+  "date": "2026-11-20",
+  "openWaterHa": 2030,
+  "vegWaterHa": 12,
+  "pctOpenVsNormal": 5
+ }
+}

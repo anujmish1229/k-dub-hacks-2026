@@ -1,0 +1,48 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2026-04",
+   "date": "2026-04-20",
+   "openWaterHa": 1918,
+   "coverage": 0.927,
+   "png": "/data/sites/area-9bfd30385a/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-14",
+   "openWaterHa": 1911,
+   "coverage": 0.923,
+   "png": "/data/sites/area-9bfd30385a/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-19",
+   "openWaterHa": 1918,
+   "coverage": 0.932,
+   "png": "/data/sites/area-9bfd30385a/history/2026-06.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-30",
+   "openWaterHa": 1928,
+   "coverage": 0.895,
+   "png": "/data/sites/area-9bfd30385a/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-24",
+   "openWaterHa": 1915,
+   "coverage": 0.888,
+   "png": "/data/sites/area-9bfd30385a/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-17",
+   "openWaterHa": 1942,
+   "coverage": 0.931,
+   "png": "/data/sites/area-9bfd30385a/history/2026-11.png"
+  }
+ ],
+ "normal": {}
+}

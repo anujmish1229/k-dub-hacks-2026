@@ -48,7 +48,7 @@ export default function Landing() {
             <a href="#problema" className="hover:text-foreground">{c(lang, copy.navProblem)}</a>
             <a href="#como" className="hover:text-foreground">{c(lang, copy.navHow)}</a>
             <a href="#datos" className="hover:text-foreground">{c(lang, copy.navData)}</a>
-            <a href="/map" className="hover:text-foreground">{lang === "es" ? "Las Américas" : "The Americas"}</a>
+            <a href="/americas" className="hover:text-foreground">{lang === "es" ? "Las Américas" : "The Americas"}</a>
           </nav>
           <div className="flex items-center gap-2">
             <Segmented
@@ -60,7 +60,7 @@ export default function Landing() {
               onChange={setLang}
               label={lang === "es" ? "Idioma" : "Language"}
             />
-            <a href="/map" className="hidden border border-border-strong px-3.5 py-1.5 text-[16px] hover:bg-secondary sm:block">
+            <a href={sitePath(SITES.find((x) => x.flagship)!)} className="hidden border border-border-strong px-3.5 py-1.5 text-[16px] hover:bg-secondary sm:block">
               {c(lang, copy.open)}
             </a>
           </div>
@@ -79,11 +79,11 @@ export default function Landing() {
             <h1 className="mt-7 max-w-[22ch] text-[clamp(30px,3.2vw,42px)] italic leading-[1.08]">{c(lang, copy.headline)}</h1>
             <p className="mt-3 max-w-[56ch] text-[18px] leading-[1.45] text-muted-foreground">{c(lang, copy.sub)}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href="/map" className="flex items-center gap-2 bg-foreground px-5 py-3 text-[18px] text-black hover:bg-white">
+              <a href={sitePath(SITES.find((x) => x.flagship)!)} className="flex items-center gap-2 bg-foreground px-5 py-3 text-[18px] text-black hover:bg-white">
                 {c(lang, copy.open)} <ArrowRight className="size-4" strokeWidth={1.6} />
               </a>
-              <a href="#como" className="border border-border-strong px-5 py-3 text-[18px] hover:bg-secondary">
-                {c(lang, copy.how)}
+              <a href="/americas" className="border border-border-strong px-5 py-3 text-[18px] hover:bg-secondary">
+                {c(lang, copy.choose)}
               </a>
             </div>
           </div>
@@ -151,7 +151,7 @@ export default function Landing() {
               </li>
             ))}
           </ol>
-          <a href="/map" className="mt-6 inline-flex items-center gap-2 border border-border-strong px-5 py-2.5 text-[18px] hover:bg-secondary">
+          <a href="/americas" className="mt-6 inline-flex items-center gap-2 border border-border-strong px-5 py-2.5 text-[18px] hover:bg-secondary">
             {lang === "es" ? "Abrir el mapa de las Américas" : "Open the Americas map"} <ArrowRight className="size-4" strokeWidth={1.6} />
           </a>
         </Section>
@@ -183,10 +183,10 @@ export default function Landing() {
           <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-6 px-6 py-24 md:flex-row md:items-end md:justify-between md:px-10">
             <h2 className="text-[clamp(44px,6vw,84px)] italic leading-none">{c(lang, copy.closeTitle)}</h2>
             <div className="flex flex-wrap items-center gap-4">
-              <a href={sitePath(SITES.find((x) => x.flagship)!)} className="flex items-center gap-2 border border-border-strong px-6 py-3.5 text-[19px] hover:bg-secondary">
-                {lang === "es" ? "Ver el ejemplo de Caño Negro" : "See the Caño Negro example"}
+              <a href="/americas" className="flex items-center gap-2 border border-border-strong px-6 py-3.5 text-[19px] hover:bg-secondary">
+                {c(lang, copy.choose)}
               </a>
-              <a href="/map" className="flex items-center gap-2 bg-foreground px-6 py-3.5 text-[19px] text-black hover:bg-white">
+              <a href={sitePath(SITES.find((x) => x.flagship)!)} className="flex items-center gap-2 bg-foreground px-6 py-3.5 text-[19px] text-black hover:bg-white">
                 {c(lang, copy.open)} <ArrowRight className="size-4" strokeWidth={1.6} />
               </a>
             </div>

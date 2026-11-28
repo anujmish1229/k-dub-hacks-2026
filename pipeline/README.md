@@ -24,6 +24,8 @@ What each step does:
 | `discover` | NASA CMR search | `cache/discover.json` (25 NISAR passes, OPERA granules) |
 | `passes` | NISAR L2 GCOV (HH, HV), read over HTTPS for the refuge only | `web/public/data/passes/*.png`, a `measured` block in `web/src/data/passes.json` |
 | normal (inside `passes`) | OPERA DSWx-S1, 2023 to 2025 | `cache/normal.json`: open-water range per month |
+| `turbidity` | Sentinel-2 L2A (Earth Search STAC, public COGs, clear days only), JRC occurrence | `web/public/data/turbidity.json`, `turbidity/*.png`: NDTI water cloudiness per clear date vs the site's own clear-day history (SDG 6.3) |
+| `flags` | pass overlays + OPERA monthly maps (`history`) + JRC, all local | `web/public/data/flags.json`: possible drainage, usually wet but dry on 3+ passes in a row on one track, 10 ha+, clearly drier than ground nearby that is normally as wet (rule in `townlens/flags.py`) |
 
 Method: Lee speckle filter, Otsu threshold for open water (clamped to -24 to -14 dB),
 bright HH with a large HH minus HV for water under vegetation, small blobs removed,

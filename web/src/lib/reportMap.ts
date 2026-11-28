@@ -204,8 +204,8 @@ export async function reportMap(layers: MapLayer[]): Promise<string> {
   g.font = "15px Georgia, 'Times New Roman', serif";
   g.textBaseline = "middle";
   for (const l of labels) {
-    const col = TONE[l.tone] ?? "#f2f0ea";
-    const pad = 6, stepW = l.step !== null ? 22 : 0;
+    const col = TONE[l.tone] ?? (l.tone.startsWith("#") ? l.tone : "#f2f0ea");
+    const pad = 6, stepW = 22;
     const tw = g.measureText(l.text).width + pad * 2 + stepW;
     let x = l.step !== null ? l.x + 12 : l.x - 12 - tw;
     x = Math.max(4, Math.min(W - tw - 4, x));
@@ -226,6 +226,22 @@ export async function reportMap(layers: MapLayer[]): Promise<string> {
       g.fillText(String(l.step), x + pad + 8, y + 0.5);
       g.textAlign = "left";
       g.font = "15px Georgia, 'Times New Roman', serif";
+    }
+    if (l.step === null) {
+      // a name carries its colour as a hatched swatch, like the live map
+      g.save();
+      g.beginPath();
+      g.rect(x + pad + 2, y - 6, 12, 12);
+      g.clip();
+      g.strokeStyle = col;
+      g.lineWidth = 2;
+      for (let d = -12; d < 24; d += 4) {
+        g.beginPath();
+        g.moveTo(x + pad + 2 + d, y + 6);
+        g.lineTo(x + pad + 2 + d + 12, y - 6);
+        g.stroke();
+      }
+      g.restore();
     }
     g.fillStyle = "#f2f0ea";
     g.fillText(l.text, x + pad + stepW, y + 0.5);

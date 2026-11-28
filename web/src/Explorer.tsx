@@ -459,8 +459,8 @@ export default function Explorer() {
           <Mark lang={lang} sub={es ? "Humedales de las Américas" : "Wetlands of the Americas"} />
         </div>
         <div className="px-4 pt-3">
-          <div className="font-mono text-[12.5px] uppercase text-faint">{es ? "Paso 0" : "Step 0"}</div>
-          <h1 className="text-[30px] italic leading-tight">{es ? "Elija un lugar" : "Choose a place"}</h1>
+          <a href="/map/cano-negro" className="font-mono text-[12.5px] uppercase text-faint hover:text-foreground">{es ? "← Caño Negro" : "← Caño Negro"}</a>
+          <h1 className="text-[30px] italic leading-tight">{es ? "Elija otro lugar" : "Choose another place"}</h1>
           <p className="mt-1.5 text-[15.5px] leading-snug text-muted-foreground">
             {es
               ? "Un humedal vigilado, para revisar su última pasada de radar paso a paso, o cualquier lugar de las Américas, para dibujar su propia área."

@@ -12,19 +12,27 @@
 // It is a projection from patterns, not a weather forecast: nobody can forecast rainfall a year ahead, which is
 // why the band widens with every month and the conditions are choices, not predictions.
 import type { Grids } from "./area";
-import { loadHistory, pixels, type History } from "./frames";
+import { CARRY, loadHistory, pixels, type History } from "./frames";
 import { cellHa, type LonLat } from "./sim";
 import { boxOf, centreOf, components } from "./risk";
+import { hexRgb, zoneColor } from "./palette";
 
 export type Weather = "usual" | "dry" | "wet";
 export type Trend = "fades" | "continues";
 export type Use = "same" | "more" | "less";
 export type Conditions = { weather: Weather; trend: Trend; use: Use };
 
-/** how far each condition moves the water from normal, once it has fully set in */
-const WEATHER_SHIFT: Record<Weather, number> = { usual: 0, dry: -0.35, wet: 0.3 };
-const USE_SHIFT: Record<Use, number> = { same: 0, more: -0.15, less: 0.1 };
-const FADE = 0.7; // today's difference from normal keeps 70% a month when it fades (as the outlook does)
+/** How far each condition moves the water from normal once it has fully set in. These are ILLUSTRATIVE scenarios,
+ *  round numbers inside the range this site has actually seen (see `record` on the projection: at Caño Negro,
+ *  months in 2024-2026 ran from −84% to +53% of normal). Nobody publishes how much water is taken upstream, so the
+ *  use shifts are illustrative too. The panel says so next to the controls. */
+export const WEATHER_SHIFT: Record<Weather, number> = { usual: 0, dry: -0.35, wet: 0.3 };
+export const USE_SHIFT: Record<Use, number> = { same: 0, more: -0.15, less: 0.1 };
+const FADE = 0.7; // how fast the dry/wet-year and use shifts set in
+/** How much of today's difference from normal is left k months ahead when it fades: the outlook's 70 / 45 / 25%
+ *  (lib/frames.ts, and the iPhone app's "¿Qué viene?"), then easing off. Months 1-3 of the default projection are
+ *  the outlook's numbers. */
+const carry = (k: number) => (k <= CARRY.length ? CARRY[k - 1] : CARRY[CARRY.length - 1] * Math.pow(0.6, k - CARRY.length));
 
 export type FutureMonth = {
   month: string; // YYYY-MM
@@ -56,9 +64,17 @@ export type TroubleZone = {
   months: number;
   /** the frame (1 = the first month ahead) when most of it is dry: where "what could happen" stops */
   peakK: number;
+  /** its colour: list swatch, map hatch and label (lib/palette.ts) */
+  color: string;
 };
+/** The site's own record, for scale: monthly open water against normal, 2024 onwards (months with a normal of
+ *  100 ha or more, so the dry-season trickle doesn't swamp it). */
+export type Record_ = { n: number; p10: number; p90: number; min: { month: string; v: number }; max: { month: string; v: number } };
 export type Projection = {
   now: { month: string; ha: number; normalHa: number; shift: number };
+  /** true when the numbers use the same monthly normal as the outlook (whole site, history.json) */
+  sameAsOutlook: boolean;
+  record: Record_ | null;
   months: FutureMonth[];
   trouble: TroubleZone[];
   /** how many past monthly maps the normals stand on */
@@ -68,6 +84,7 @@ export type Projection = {
 };
 
 type Base = {
+  hist: History;
   frames: { month: string; wet: Uint8Array }[];
   /** per calendar month (1-12): how often each cell was wet, 0-255 */
   freq: Map<number, Uint8Array>;
@@ -109,7 +126,7 @@ async function loadBase(g: Grids, key: string): Promise<Base | null> {
         }
       freq.set(m, fq);
     }
-    return { frames, freq, order: new Map() };
+    return { hist, frames, freq, order: new Map() };
   })();
   baseP = { key, p };
   return p;
@@ -145,7 +162,27 @@ const addMonths = (ym: string, k: number) => {
   return `${y + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, "0")}`;
 };
 
-export async function project(g: Grids, siteKey: string, region: Uint8Array | null, horizon: number, cond: Conditions): Promise<Projection | null> {
+/** The record for scale (see Record_). */
+function recordOf(h: History): Record_ | null {
+  const a = h.frames
+    .map((f) => ({ month: f.month, n: h.normal[String(Number(f.month.slice(5, 7)))], ha: f.openWaterHa }))
+    .filter((x) => x.n && x.n.medianHa >= 100)
+    .map((x) => ({ month: x.month, v: x.ha / x.n.medianHa - 1 }));
+  if (a.length < 6) return null;
+  const s = [...a].sort((p, q) => p.v - q.v);
+  const pct = (p: number) => {
+    const k = (s.length - 1) * p, f = Math.floor(k), c = Math.min(f + 1, s.length - 1);
+    return s[f].v + (s[c].v - s[f].v) * (k - f);
+  };
+  return { n: s.length, p10: pct(0.1), p90: pct(0.9), min: s[0], max: s[s.length - 1] };
+}
+
+/**
+ * `wholeSite`: the area is the site's own outline. Then the area's numbers use the same monthly normal and the same
+ * "today" as the outlook (history.json: OPERA open water inside the outline), so with usual conditions and a fading
+ * difference the first three months ARE the outlook's. A drawn area has no such normal and uses its own maps.
+ */
+export async function project(g: Grids, siteKey: string, region: Uint8Array | null, horizon: number, cond: Conditions, wholeSite = false): Promise<Projection | null> {
   const base = await loadBase(g, siteKey);
   if (!base || !base.frames.length) return null;
   const N = g.w * g.h;
@@ -191,7 +228,15 @@ export async function project(g: Grids, siteKey: string, region: Uint8Array | nu
       if (inR(i)) lastArea++;
     }
   const n0 = normalFor(lm);
-  const a0 = n0.all.median ? (lastAll * ha1) / n0.all.median - 1 : 0;
+  // the outlook's normal and today, when this is the whole site and history.json has them
+  const hn = (m: number) => base.hist.normal?.[String(m)];
+  const lastH = base.hist.frames[base.hist.frames.length - 1];
+  const sameAsOutlook = wholeSite && !!hn(lm)?.medianHa && lastH?.month === last.month;
+  const a0 = sameAsOutlook ? lastH.openWaterHa / hn(lm)!.medianHa - 1 : n0.all.median ? (lastAll * ha1) / n0.all.median - 1 : 0;
+  const areaNormal = (m: number, nm: ReturnType<typeof normalFor>) => {
+    const h = sameAsOutlook ? hn(m) : undefined;
+    return h ? { median: h.medianHa, low: h.lowHa, high: h.highHa } : nm.area;
+  };
 
   const months: FutureMonth[] = [];
   const fills: { filled: Uint8Array; m: number }[] = [];
@@ -201,16 +246,30 @@ export async function project(g: Grids, siteKey: string, region: Uint8Array | nu
     const ym = addMonths(last.month, k);
     const m = Number(ym.slice(5, 7));
     const nm = normalFor(m);
+    const an = areaNormal(m, nm);
     const settle = 1 - Math.pow(FADE, k);
     const shift = Math.max(
       -0.95,
-      Math.min(1.5, (cond.trend === "continues" ? a0 : a0 * Math.pow(FADE, k)) + WEATHER_SHIFT[cond.weather] * settle + USE_SHIFT[cond.use] * Math.min(1, k / 6)),
+      Math.min(1.5, (cond.trend === "continues" ? a0 : a0 * carry(k)) + WEATHER_SHIFT[cond.weather] * settle + USE_SHIFT[cond.use] * Math.min(1, k / 6)),
     );
-    // fill the box to its projected water, most likely cells first
+    // fill the area to its projected water and the rest of the box to its own, most likely cells first
     const order = orderFor(base, g, m);
-    const want = Math.min(order.length, Math.round((nm.all.median * (1 + shift)) / ha1));
+    const wantIn = Math.round((an.median * (1 + shift)) / ha1);
+    const wantOut = Math.max(0, Math.round(((nm.all.median - nm.area.median) * (1 + shift)) / ha1));
     const filled = new Uint8Array(N);
-    for (let j = 0; j < want; j++) filled[order[j]] = 1;
+    let gotIn = 0, gotOut = 0;
+    for (let j = 0; j < order.length && (gotIn < wantIn || gotOut < wantOut); j++) {
+      const i = order[j];
+      if (inR(i)) {
+        if (gotIn < wantIn) {
+          filled[i] = 1;
+          gotIn++;
+        }
+      } else if (gotOut < wantOut) {
+        filled[i] = 1;
+        gotOut++;
+      }
+    }
     const fq = base.freq.get(m)!;
     fills.push({ filled, m });
     let areaHa = 0, dryHa = 0;
@@ -224,50 +283,23 @@ export async function project(g: Grids, siteKey: string, region: Uint8Array | nu
         if (firstDry[i] < 0) firstDry[i] = k - 1;
       }
     }
-    // the band: the month's own normal range, widening with every month ahead
-    const widen = 0.05 + 0.03 * k;
+    // the number: the area's normal moved by the shift (what the map was filled to); the band: the month's normal
+    // range moved the same way (the outlook's band), widening 3% a month after the outlook's three months
+    const ha = sameAsOutlook ? Math.max(0, Math.round(an.median * (1 + shift))) : areaHa;
+    const widen = Math.max(0, k - 3) * 0.03 + (sameAsOutlook ? 0 : 0.05);
     months.push({
       month: ym,
       k,
-      ha: areaHa,
-      lowHa: Math.max(0, Math.min(areaHa, nm.area.low * (1 + shift)) * (1 - widen)),
-      highHa: Math.max(areaHa, nm.area.high * (1 + shift)) * (1 + widen),
-      normalHa: nm.area.median,
-      normalLowHa: nm.area.low,
-      normalHighHa: nm.area.high,
+      ha,
+      lowHa: Math.max(0, Math.min(ha, Math.round(an.low * (1 + shift))) * (1 - widen)),
+      highHa: Math.max(ha, Math.round(an.high * (1 + shift))) * (1 + widen),
+      normalHa: an.median,
+      normalLowHa: an.low,
+      normalHighHa: an.high,
       shift,
       dryHa,
     });
   }
-
-  const cache = new Map<number, FutureImage>();
-  const draw = (filled: Uint8Array, fq: Uint8Array | null): FutureImage => {
-    const c = document.createElement("canvas");
-    c.width = g.w;
-    c.height = g.h;
-    const ctx = c.getContext("2d")!;
-    const img = ctx.createImageData(g.w, g.h);
-    const w2 = ctx.createImageData(g.w, g.h);
-    for (let i = 0; i < N; i++) {
-      const x = i % g.w, y = (i - x) / g.w;
-      if (filled[i]) {
-        const unusual = !!fq && fq[i] < 51 && g.occ[i] < 20; // wet in under a fifth of past maps of this month
-        img.data.set(unusual ? [127, 176, 255, (x + y) % 3 === 0 ? 230 : 90] : [47, 138, 214, 235], i * 4);
-        w2.data.set([47, 138, 214, 235], i * 4);
-      } else if (fq && fq[i] >= 128) img.data.set([210, 154, 78, (x + y) % 4 < 2 ? 235 : 60], i * 4);
-    }
-    ctx.putImageData(img, 0, 0);
-    const url = c.toDataURL();
-    ctx.putImageData(w2, 0, 0);
-    return { url, water: c.toDataURL() };
-  };
-  const image = (k: number): FutureImage => {
-    const hit = cache.get(k);
-    if (hit) return hit;
-    const out = k <= 0 ? draw(last.wet, null) : draw(fills[k - 1].filled, base.freq.get(fills[k - 1].m)!);
-    cache.set(k, out);
-    return out;
-  };
 
   // trouble ahead: places normally wet in some month of the horizon but projected dry then (inside the area)
   const mask = new Uint8Array(N);
@@ -290,11 +322,53 @@ export async function project(g: Grids, siteKey: string, region: Uint8Array | nu
         for (const i of cells) if (!filled[i] && fq[i] >= 128) n++;
         if (n > peak) [peak, peakK] = [n, j + 1];
       });
-      return { id: `T${k + 1}`, cells, ha: cells.length * ha1, at: centreOf(g, cells), box: boxOf(g, cells), firstK: first === Infinity ? 0 : first, months: most, peakK };
+      return { id: `T${k + 1}`, cells, ha: cells.length * ha1, at: centreOf(g, cells), box: boxOf(g, cells), firstK: first === Infinity ? 0 : first, months: most, peakK, color: zoneColor(k) };
     });
 
+  // which listed zone each cell belongs to (0: none), for colouring the maps
+  const zoneOf = new Uint8Array(N);
+  trouble.forEach((z, k) => {
+    for (const i of z.cells) zoneOf[i] = k + 1;
+  });
+  const zoneRgb = trouble.map((z) => hexRgb(z.color));
+  const cache = new Map<number, FutureImage>();
+  const draw = (filled: Uint8Array, fq: Uint8Array | null): FutureImage => {
+    const c = document.createElement("canvas");
+    c.width = g.w;
+    c.height = g.h;
+    const ctx = c.getContext("2d")!;
+    const img = ctx.createImageData(g.w, g.h);
+    const w2 = ctx.createImageData(g.w, g.h);
+    for (let i = 0; i < N; i++) {
+      const x = i % g.w, y = (i - x) / g.w;
+      if (filled[i]) {
+        const unusual = !!fq && fq[i] < 51 && g.occ[i] < 20; // wet in under a fifth of past maps of this month
+        img.data.set(unusual ? [127, 176, 255, (x + y) % 3 === 0 ? 230 : 90] : [47, 138, 214, 235], i * 4);
+        w2.data.set([47, 138, 214, 235], i * 4);
+      } else if (fq && fq[i] >= 128) {
+        // normally wet, projected dry: in its trouble zone's colour; dry ground outside the listed zones recedes
+        const z = zoneOf[i];
+        if (z) img.data.set([...zoneRgb[z - 1], (x + y) % 4 < 2 ? 240 : 70], i * 4);
+        else img.data.set([210, 154, 78, (x + y) % 4 < 2 ? 130 : 25], i * 4);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const url = c.toDataURL();
+    ctx.putImageData(w2, 0, 0);
+    return { url, water: c.toDataURL() };
+  };
+  const image = (k: number): FutureImage => {
+    const hit = cache.get(k);
+    if (hit) return hit;
+    const out = k <= 0 ? draw(last.wet, null) : draw(fills[k - 1].filled, base.freq.get(fills[k - 1].m)!);
+    cache.set(k, out);
+    return out;
+  };
+
   return {
-    now: { month: last.month, ha: lastArea * ha1, normalHa: normalFor(lm).area.median, shift: a0 },
+    now: sameAsOutlook ? { month: last.month, ha: lastH.openWaterHa, normalHa: hn(lm)!.medianHa, shift: a0 } : { month: last.month, ha: lastArea * ha1, normalHa: normalFor(lm).area.median, shift: a0 },
+    sameAsOutlook,
+    record: recordOf(base.hist),
     months,
     trouble,
     basis: base.frames.length,

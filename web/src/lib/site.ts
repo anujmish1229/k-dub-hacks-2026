@@ -1,6 +1,6 @@
 // The watched wetland this page shows. Chosen once from the URL before the app renders (main.tsx):
 // "/map/<slug>" is a site in pipeline/sites.json or an area a visitor had measured ("area-<hash>", lib/measure.ts);
-// "/map" alone is step 0, choosing one (Explorer.tsx).
+// "/map" alone opens the flagship (Caño Negro); "/americas" is choosing another one (Explorer.tsx).
 // Every map, grid and file path reads from here instead of hard-coding Caño Negro.
 import sitesJson from "../data/sites.json";
 import jrc from "../../public/data/jrc.json";

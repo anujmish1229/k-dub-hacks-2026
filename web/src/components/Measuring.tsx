@@ -47,6 +47,21 @@ const mmss = (ms: number) => {
 
 export function ServerMissing({ lang }: { lang: Lang }) {
   const es = lang === "es";
+  // on the hosted site there is no measuring server: it needs a NASA Earthdata login, so it runs on the team's laptop
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+  if (!local)
+    return (
+      <div className="text-[15.5px] leading-snug">
+        <p>
+          {es
+            ? "Medir un área nueva necesita una cuenta de NASA Earthdata, así que corre en la computadora del equipo durante la demo en vivo (3 a 5 minutos). Mientras tanto, abra una que ya se midió:"
+            : "Measuring a new area needs a NASA Earthdata login, so it runs on the team's laptop during the live demo (3 to 5 minutes). Meanwhile, open one measured earlier:"}
+        </p>
+        <a href="/map/area-9bfd30385a" className="mt-1.5 inline-block italic underline underline-offset-4 hover:text-white">
+          Lake Istokpoga, Florida
+        </a>
+      </div>
+    );
   return (
     <div className="text-[15.5px] leading-snug">
       <p>{es ? "El servidor de medición no está corriendo. Inícielo en una terminal:" : "The measuring server isn't running. Start it in a terminal:"}</p>
@@ -152,7 +167,7 @@ export function MeasuringPage({ lang, slug }: { lang: Lang; slug: string }) {
               : "Town Lens is reading the latest NISAR passes over this area and checking them against NASA's OPERA water maps. When it's done, the step-by-step check starts here."}
         </p>
         <div className="mt-8 border border-border bg-panel px-5 py-4">{noServer ? <ServerMissing lang={lang} /> : <MeasureProgressView lang={lang} job={job} />}</div>
-        <a href="/map" className="mt-8 inline-block text-[16px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
+        <a href="/americas" className="mt-8 inline-block text-[16px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
           {failed ? (es ? "Elegir otro lugar" : "Choose another place") : es ? "Volver a elegir un lugar mientras tanto" : "Back to choosing a place meanwhile"}
         </a>
       </main>

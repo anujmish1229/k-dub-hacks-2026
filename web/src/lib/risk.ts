@@ -12,6 +12,7 @@
 //
 // Like the other simulations: simple on purpose, labelled as a first look, and every number traceable.
 import { figures, previousSameTrack, type Pass } from "../data";
+import { hexRgb, zoneColor } from "./palette";
 import { loadHistory, pixels } from "./frames";
 import type { Grids } from "./area";
 import { cellHa, cellKm, toLonLat, type LonLat } from "./sim";
@@ -24,7 +25,7 @@ const WELL_RADIUS_KM = 0.7;
 const WELL_HIGHER_M = 1.5;
 const CROP_RGB = [196, 160, 98];
 
-export type DryZone = { kind: "drying"; id: string; cells: number[]; ha: number; at: LonLat; box: [number, number, number, number]; plan: FixPlan | null };
+export type DryZone = { kind: "drying"; id: string; cells: number[]; ha: number; at: LonLat; box: [number, number, number, number]; plan: FixPlan | null; /** its colour (lib/palette.ts) */ color: string };
 export type FarmBlock = {
   kind: "farm";
   id: string;
@@ -223,7 +224,7 @@ export async function findHotspots(pass: Pass, g: Grids, rivers: RiverLine[]): P
         const inArea = new Uint8Array(N);
         for (const i of cells) inArea[i] = 1;
         // the outflow counts only where water leaves the normally wet area, not where it pulls back into the lagoon
-        return { kind: "drying", id: `D${k + 1}`, cells, ha: cells.length * ha1, at: centreOf(g, cells), box: boxOf(g, cells), plan: planFixCells(g, inArea, cells, rivers, undefined, normal) };
+        return { kind: "drying", id: `D${k + 1}`, cells, ha: cells.length * ha1, at: centreOf(g, cells), box: boxOf(g, cells), plan: planFixCells(g, inArea, cells, rivers, undefined, normal), color: zoneColor(k) };
       });
     }
   }
@@ -348,12 +349,13 @@ export function hotspotImage(g: Grids, hs: Hotspots, selected: string | null): s
   const paint = (cells: number[], rgb: number[], on: boolean) => {
     for (const i of cells) {
       const x = i % g.w, y = (i - x) / g.w;
-      // a fine hatch so the photo still shows through; solid when picked
-      const a = on ? 215 : (x + y) % 3 === 0 ? 200 : 70;
+      // a fine hatch so the photo still shows through; solid when picked, fainter when another one is
+      const a = on ? 215 : (x + y) % 3 === 0 ? (selected ? 110 : 220) : selected ? 30 : 70;
       img.data.set([rgb[0], rgb[1], rgb[2], a], i * 4);
     }
   };
-  for (const z of hs.drying) paint(z.cells, [210, 154, 78], z.id === selected);
+  // each place losing its water in its own colour; one picked dims the others
+  for (const z of hs.drying) paint(z.cells, hexRgb(z.color), z.id === selected);
   for (const f of hs.farms) paint(f.cells, [159, 194, 107], f.id === selected);
   ctx.putImageData(img, 0, 0);
   return c.toDataURL();
@@ -372,7 +374,7 @@ export function hotspotFeatures(hs: Hotspots, selected: Hotspot | null, fixFeatu
   });
   const line = (kind: string, coords: LonLat[]): GeoJSON.Feature => ({ type: "Feature", properties: { kind }, geometry: { type: "LineString", coordinates: coords } });
   if (selected?.kind === "drying") {
-    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${n0(selected.ha)} ha sin su agua` : `${selected.id} · ${n0(selected.ha)} ha losing water`, tone: "ochre" }));
+    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${n0(selected.ha)} ha sin su agua` : `${selected.id} · ${n0(selected.ha)} ha losing water`, tone: selected.color }));
     if (selected.plan) f.push(...fixFeatures(selected.plan).features);
   }
   if (selected?.kind === "farm") {
@@ -393,6 +395,12 @@ export function hotspotFeatures(hs: Hotspots, selected: Hotspot | null, fixFeatu
     }
   }
   for (const g of hs.homes) for (const h of g.homes) f.push(pt(h.risk === "high" ? "home-high" : "home-medium", h.at));
+  // nothing picked: every zone named on the map in its colour, so the list and the map read together
+  if (!selected) {
+    for (const z of hs.drying) f.push(pt("label", z.at, { text: `${z.id} · ${n0(z.ha)} ha`, tone: z.color }));
+    for (const z of hs.farms) f.push(pt("label", z.at, { text: z.id, tone: "green" }));
+    for (const z of hs.homes) f.push(pt("label", z.at, { text: z.id, tone: z.worst === "high" ? "red" : "amber" }));
+  }
   // frame the pick: its corners as points the map fits to (never drawn)
   if (selected && selected.kind !== "homes") {
     const [w, s, e, n] = selected.box;

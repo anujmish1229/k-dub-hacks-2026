@@ -3,6 +3,7 @@
 // places expected to dry out ("trouble ahead") each leading to the animation of what could happen there.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pause, Play, X } from "lucide-react";
+import { hatchStyle } from "../lib/palette";
 import { loadGrids, type Ring } from "../lib/area";
 import { ringCells } from "../lib/fix";
 import { project, type Conditions, type Projection } from "../lib/future";
@@ -74,7 +75,7 @@ export function FuturePanel({
     loadGrids().then(async (g) => {
       const ring = region === "site" ? null : areas[region];
       const mask = ring ? ringCells(g, ring).inArea : fillRing(g, g.refuge);
-      const p = await project(g, site.slug, mask, horizon, cond);
+      const p = await project(g, site.slug, mask, horizon, cond, region === "site");
       if (!live) return;
       setProj(p);
       setBusy(false);
@@ -124,7 +125,7 @@ export function FuturePanel({
       properties: {
         kind: "label",
         label: `${z.id} · ${L(`dry by ${monthLabel(lang, proj.months[z.firstK]?.month ?? proj.now.month)}`, `seca para ${monthLabel(lang, proj.months[z.firstK]?.month ?? proj.now.month)}`)}`,
-        tone: "ochre",
+        tone: z.color,
         step: null,
       },
       geometry: { type: "Point", coordinates: z.at },
@@ -250,11 +251,24 @@ export function FuturePanel({
             }}
             items={[
               { id: "usual" as const, label: L("Usual", "Normal") },
-              { id: "dry" as const, label: L("Dry year", "Año seco") },
-              { id: "wet" as const, label: L("Wet year", "Año lluvioso") },
+              { id: "dry" as const, label: L("Dry year −35%", "Año seco −35 %") },
+              { id: "wet" as const, label: L("Wet year +30%", "Año lluvioso +30 %") },
             ]}
           />,
         )}
+        <p className="mt-1 text-[13px] italic leading-snug text-faint">
+          {(() => {
+            const r = proj?.record;
+            const pc = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v * 100))}%`;
+            const scale = r
+              ? L(
+                  ` For scale, months here since 2024 ran from ${pc(r.min.v)} (${monthLabel(lang, r.min.month)}) to ${pc(r.max.v)} (${monthLabel(lang, r.max.month)}) of normal; the middle 80% from ${pc(r.p10)} to ${pc(r.p90)}.`,
+                  ` Como referencia, los meses aquí desde 2024 fueron de ${pc(r.min.v)} (${monthLabel(lang, r.min.month)}) a ${pc(r.max.v)} (${monthLabel(lang, r.max.month)}) de lo normal; el 80 % del medio, de ${pc(r.p10)} a ${pc(r.p90)}.`,
+                )
+              : "";
+            return L("Illustrative scenarios, not measured: round numbers inside the range this place has seen.", "Escenarios ilustrativos, no medidos: números redondos dentro de lo que este lugar ha vivido.") + scale;
+          })()}
+        </p>
         {row(
           L("Today's difference from normal", "La diferencia de hoy con lo normal"),
           <Seg
@@ -270,6 +284,12 @@ export function FuturePanel({
             ]}
           />,
         )}
+        <p className="mt-1 text-[13px] italic leading-snug text-faint">
+          {L(
+            "Fades: 70%, 45% and 25% of today's difference is left over the next three months, as in the outlook (What's next?). With usual weather and use, those three months are the outlook's numbers.",
+            "Se pasa: queda el 70 %, el 45 % y el 25 % de la diferencia de hoy en los próximos tres meses, como en la perspectiva (¿Qué viene?). Con clima y uso normales, esos tres meses son los números de la perspectiva.",
+          )}
+        </p>
         {row(
           L("Water taken upstream (farms, towns)", "Agua tomada río arriba (fincas, pueblos)"),
           <Seg
@@ -280,12 +300,15 @@ export function FuturePanel({
               touch();
             }}
             items={[
-              { id: "less" as const, label: L("Less", "Menos") },
+              { id: "less" as const, label: L("Less +10%", "Menos +10 %") },
               { id: "same" as const, label: L("Same", "Igual") },
-              { id: "more" as const, label: L("More", "Más") },
+              { id: "more" as const, label: L("More −15%", "Más −15 %") },
             ]}
           />,
         )}
+        <p className="mt-1 text-[13px] italic leading-snug text-faint">
+          {L("Illustrative: nobody publishes how much water is taken upstream here.", "Ilustrativo: nadie publica cuánta agua se toma río arriba aquí.")}
+        </p>
       </div>
 
       <div className="mt-2 border-t border-border px-5 pb-3 pt-3">
@@ -355,8 +378,12 @@ export function FuturePanel({
                 {L("projected water", "agua proyectada")}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)]" />
-                {L("normally wet, projected dry", "suele tener agua, proyectada seca")}
+                <span className="flex gap-px">
+                  {(proj.trouble.length ? proj.trouble : [{ color: "#d29a4e" }]).map((z, i) => (
+                    <span key={i} className="size-2.5" style={hatchStyle(z.color)} />
+                  ))}
+                </span>
+                {L("normally wet, projected dry: each trouble zone in its colour", "suele tener agua, proyectada seca: cada zona en su color")}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 bg-[repeating-linear-gradient(45deg,#7fb0ff_0_2px,transparent_2px_4px)]" />
@@ -386,11 +413,11 @@ export function FuturePanel({
                       className={`w-full px-5 py-2.5 text-left transition-colors ${on ? "bg-panel-2" : "hover:bg-panel-2"}`}
                     >
                       <div className="flex items-baseline gap-2.5">
-                        <span className="size-3 shrink-0 self-center bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)]" />
+                        <span className="size-3 shrink-0 self-center" style={hatchStyle(z.color)} aria-hidden />
                         <span className="flex-1 text-[16px]">
                           {n0(z.ha)} ha {L(`dry by ${monthLabel(lang, proj.months[z.firstK].month, "long")}`, `secas para ${monthLabel(lang, proj.months[z.firstK].month, "long")}`)}
                         </span>
-                        <span className="font-mono text-[12px] text-faint">{z.id}</span>
+                        <span className="font-mono text-[12px]" style={{ color: z.color }}>{z.id}</span>
                       </div>
                       <div className="mt-0.5 pl-[22px] text-[14.5px] leading-snug text-muted-foreground">
                         {L(`Normally wet then, projected dry for ${z.months} month${z.months > 1 ? "s" : ""}. `, `Suele tener agua entonces; proyectada seca ${z.months} mes${z.months > 1 ? "es" : ""}. `)}
@@ -406,8 +433,8 @@ export function FuturePanel({
           )}
           <p className="border-t border-border px-5 py-3 text-[13.5px] italic leading-snug text-faint">
             {L(
-              `Built from ${proj.basis} monthly NASA OPERA maps (each month's usual water and where it sits), today's difference from normal, and your conditions. Dry and wet years shift the water 35% and 30% from normal, upstream use 10-15%. The band widens every month: this is a projection, not a forecast. To prevent trouble: protect the outflows and inflows of the zones above before the dry months (see At risk).`,
-              `Hecho con ${proj.basis} mapas mensuales de NASA OPERA (el agua usual de cada mes y dónde está), la diferencia de hoy con lo normal y sus condiciones. Los años secos y lluviosos mueven el agua un 35 % y un 30 %, el uso río arriba un 10-15 %. La banda se ensancha cada mes: es una proyección, no un pronóstico. Para prevenir: proteger las entradas y salidas de agua de estas zonas antes de los meses secos (vea En riesgo).`,
+              `Built from ${proj.basis} monthly NASA OPERA maps (each month's usual water and where it sits), today's difference from normal, and your conditions. ${proj.sameAsOutlook ? "For the whole site it uses the outlook's monthly normal and today, so with usual conditions its first three months are the outlook's. " : ""}The weather and upstream-use shifts are illustrative scenarios, not measurements. The band widens every month after the third: this is a projection, not a forecast. To prevent trouble: protect the outflows and inflows of the zones above before the dry months (see At risk).`,
+              `Hecho con ${proj.basis} mapas mensuales de NASA OPERA (el agua usual de cada mes y dónde está), la diferencia de hoy con lo normal y sus condiciones. ${proj.sameAsOutlook ? "Para todo el sitio usa la misma normal mensual y el mismo hoy que la perspectiva, así que con condiciones normales sus tres primeros meses son los de la perspectiva. " : ""}Los cambios por clima y por uso río arriba son escenarios ilustrativos, no mediciones. La banda se ensancha cada mes después del tercero: es una proyección, no un pronóstico. Para prevenir: proteger las entradas y salidas de agua de estas zonas antes de los meses secos (vea En riesgo).`,
             )}
           </p>
         </div>

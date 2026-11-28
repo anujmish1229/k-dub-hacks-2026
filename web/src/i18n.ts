@@ -23,6 +23,7 @@ const dict = {
   flags: { es: "Posible drenaje", en: "Possible drainage" },
   verify: { es: "Requiere verificación en campo", en: "Needs checking on the ground" },
   sampleFlag: { es: "Ejemplo, no es un hallazgo real", en: "Example, not a real finding" },
+  flagCheck: { es: "Señales para revisar en el campo, no pruebas. No señalan a nadie.", en: "Signals to check on the ground, not proof. They name no one." },
   report: { es: "Generar informe", en: "Create report" },
   sources: { es: "Fuentes", en: "Sources" },
   limits: { es: "Límites", en: "Limits" },

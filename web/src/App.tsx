@@ -64,7 +64,7 @@ export function SiteSwitcher({ lang }: { lang: Lang }) {
         onChange={(e) => {
           const v = e.target.value;
           const next = SITES.find((x) => x.slug === v);
-          window.location.href = next ? sitePath(next) : "/map";
+          window.location.href = next ? sitePath(next) : "/americas";
         }}
         className="w-full border border-border-strong bg-panel px-2 py-1 text-[15px] text-foreground hover:border-foreground"
       >
@@ -512,6 +512,8 @@ export default function App() {
   };
   // a drained area, picked in the card or the panel; on desktop it opens the panel with how it could be fixed
   const [fixLines, setFixLines] = useState<GeoJSON.FeatureCollection | null>(null);
+  // the water-quality signal's map for a clear day, picked in the Possible drainage panel
+  const [turbImage, setTurbImage] = useState<string | null>(null);
   // At risk: the hotspot zones (an image) and the picked solution (lines), from components/RiskPanel
   const [riskLayer, setRiskLayer] = useState<RiskLayer>(null);
   const openFuture = (zone: string | null) => {
@@ -776,6 +778,70 @@ export default function App() {
   }
 
   /* ---------------- desktop ---------------- */
+  // the demo path for judges, four stops: the pass, against normal, the future, the report (everything else stays
+  // in the toolbar). Each stop sets the view outright, so it works from wherever the visitor is.
+  const es = lang === "es";
+  const demo: { label: string; on: boolean; go: () => void }[] = [
+    {
+      label: es ? "La pasada" : "The pass",
+      on: !report && !tool && view === "result",
+      go: () => {
+        setReport(false);
+        setTool(null);
+        setDrawing(null);
+        setPass(passes[passes.length - 1]);
+        setView("result");
+      },
+    },
+    {
+      label: es ? "Contra lo normal" : "Against normal",
+      on: !report && tool === "time",
+      go: () => {
+        setReport(false);
+        setTimeSource("months");
+        setTimeShow("water");
+        setMonthIdx(-1);
+        setPlaying(false);
+        setTool("time");
+        if (view !== "result") setView("result");
+      },
+    },
+    {
+      label: es ? "El futuro" : "The future",
+      on: !report && tool === "future",
+      go: () => {
+        setReport(false);
+        setFutureFocus(null);
+        setTool("future");
+        if (view !== "result" && view !== "terrain") setView("result");
+      },
+    },
+    { label: es ? "El informe" : "The report", on: report, go: () => setReport(true) },
+  ];
+  const demoAt = demo.findIndex((d) => d.on);
+  const demoStrip = (
+    <nav className="pointer-events-auto hidden items-stretch whitespace-nowrap border border-border bg-panel xl:flex" aria-label={es ? "Recorrido de la demo" : "Demo path"}>
+      <span className="hidden items-center px-3 font-mono text-[11.5px] uppercase text-faint 2xl:flex">{es ? "Recorrido" : "Demo path"}</span>
+      {demo.map((d, k) => (
+        <button
+          key={d.label}
+          onClick={d.go}
+          aria-current={d.on ? "step" : undefined}
+          className={`flex items-center gap-1.5 px-2 text-[14px] transition-colors 2xl:px-2.5 2xl:text-[15px] ${d.on ? "italic text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          <span className={`grid size-[18px] place-items-center rounded-full font-mono text-[11px] not-italic ${d.on ? "bg-foreground text-black" : "border border-border-strong"}`}>{k + 1}</span>
+          {d.label}
+        </button>
+      ))}
+      <button
+        onClick={() => demo[(demoAt + 1) % demo.length].go()}
+        className="m-1 bg-foreground px-3 py-1.5 text-[14px] text-black hover:bg-white 2xl:text-[15px]"
+      >
+        {demoAt === demo.length - 1 ? (es ? "Volver al inicio" : "Start over") : es ? "Siguiente →" : "Next →"}
+      </button>
+    </nav>
+  );
+
   return (
     <div className="relative h-dvh w-full overflow-clip bg-black">
       {/* isolate: keeps MapLibre's z-indexed controls under the 3D model and the plates */}
@@ -787,7 +853,7 @@ export default function App() {
           onPick={tool === "sim" && simMode === "flow" ? pickFlow : null}
           simLines={simShown ? simLines : tool === "drain" ? (fixLines ?? undefined) : tool === "risk" ? (riskLayer?.lines ?? undefined) : tool === "future" ? (futureLayer?.lines ?? undefined) : undefined}
           simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : tool === "risk" ? (riskLayer?.image ?? null) : null}
-          frameImage={tool === "future" ? (futureLayer?.image ?? null) : timeOn ? frameImage : null}
+          frameImage={tool === "future" ? (futureLayer?.image ?? null) : tool === "drain" && turbImage ? turbImage : timeOn ? frameImage : null}
           focusFlag={focusFlag}
           onFocusFlag={setFocusFlag}
           overlay={figures(pass).overlay}
@@ -813,6 +879,7 @@ export default function App() {
           <Mark lang={lang} />
           <SiteSwitcher lang={lang} />
         </div>
+        {demoStrip}
         <div className="pointer-events-auto flex gap-2">
           <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
           <Segmented items={langItems} value={lang} onChange={setLang} label={lang === "es" ? "Idioma" : "Language"} />
@@ -832,7 +899,7 @@ export default function App() {
         {tool === "time" && timePanel(() => openTool("time"))}
         {tool === "risk" && <RiskPanel lang={lang} pass={pass} onLayer={setRiskLayer} onClose={() => openTool("risk")} onFuture={openFuture} />}
         {tool === "future" && <FuturePanel lang={lang} areas={areas} stepMs={stepMs} playOn={view === "terrain" ? "3d" : "map"} setPlayOn={(v) => setView(v === "3d" ? "terrain" : "result")} focusZone={futureFocus} onLayer={setFutureLayer} onClose={() => openTool("future")} />}
-        {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} onPlan={setFixLines} />}
+        {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} onPlan={setFixLines} onTurbidity={setTurbImage} />}
         {!tool && view === "terrain" && modelPanel()}
         {!tool && view !== "terrain" && (
           <div className="w-[300px]">
@@ -849,10 +916,10 @@ export default function App() {
         </button>
         {(
           [
+            ["future", "toolFuture"],
+            ["risk", "toolRisk"],
             ["area", "toolArea"],
             ["sim", "toolSim"],
-            ["risk", "toolRisk"],
-            ["future", "toolFuture"],
             ["drain", "toolDrain"],
             ["drink", "toolDrink"],
             ["how", "toolHow"],

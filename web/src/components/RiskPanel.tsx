@@ -1,11 +1,12 @@
 // "At risk": the places that stand out on this pass (lib/risk.ts) and what could be done about each one.
 // Losing its water (ochre), farmland that needs water (green), homes at risk for drinking water (red / amber).
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { loadGrids, type Grids } from "../lib/area";
 import { fixFeatures } from "../lib/fix";
 import { fillRing, findHotspots, hotspotFeatures, hotspotImage, type Hotspot, type Hotspots } from "../lib/risk";
 import { project, type TroubleZone } from "../lib/future";
+import { hatchStyle, ZONE_COLORS } from "../lib/palette";
 import { DEFAULT_CONDITIONS, DEFAULT_HORIZON } from "./FuturePanel";
 import { site } from "../lib/site";
 import { fmtDate, type Lang } from "../i18n";
@@ -44,7 +45,7 @@ export function RiskPanel({
       const hs = await findHotspots(pass, g, rivers);
       if (live) setData({ g, hs });
       if (onFuture) {
-        const pr = await project(g, site.slug, fillRing(g, g.refuge), DEFAULT_HORIZON, DEFAULT_CONDITIONS);
+        const pr = await project(g, site.slug, fillRing(g, g.refuge), DEFAULT_HORIZON, DEFAULT_CONDITIONS, true);
         if (live && pr) setAhead({ zones: pr.trouble, months: pr.months.map((m) => m.month) });
       }
     });
@@ -64,7 +65,7 @@ export function RiskPanel({
         ...ahead.zones.map((z): GeoJSON.Feature => {
           const m = ahead.months[z.firstK] ?? ahead.months[0];
           const lbl = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 15).toLocaleDateString(es ? "es-CR" : "en-US", { month: "short", year: "numeric" });
-          return { type: "Feature", properties: { kind: "label", tone: "ochre", step: null, label: es ? `${z.id} · podría secarse en ${lbl}` : `${z.id} · could dry by ${lbl}` }, geometry: { type: "Point", coordinates: z.at } };
+          return { type: "Feature", properties: { kind: "label", tone: z.color, step: null, label: es ? `${z.id} · podría secarse en ${lbl}` : `${z.id} · could dry by ${lbl}` }, geometry: { type: "Point", coordinates: z.at } };
         }),
       );
     onLayer({ image: hotspotImage(data.g, data.hs, sel), lines });
@@ -75,15 +76,15 @@ export function RiskPanel({
   const monthsText = (months: string[]) =>
     months.map((m) => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 15).toLocaleDateString(es ? "es-CR" : "en-US", { month: "short", year: "numeric" })).join(es ? " y " : " and ");
 
-  const Item = ({ h, swatch, title, sub }: { h: Hotspot; swatch: string; title: string; sub: string }) => {
+  const Item = ({ h, swatch, swatchStyle, color, title, sub }: { h: Hotspot; swatch: string; swatchStyle?: CSSProperties; color?: string; title: string; sub: string }) => {
     const on = sel === h.id;
     return (
       <li className="border-b border-border">
         <button onClick={() => setSel(on ? null : h.id)} className={`w-full px-5 py-2.5 text-left transition-colors ${on ? "bg-panel-2" : "hover:bg-panel-2"}`}>
           <div className="flex items-baseline gap-2.5">
-            <span className={`size-3 shrink-0 self-center ${swatch}`} aria-hidden />
+            <span className={`size-3 shrink-0 self-center ${swatch}`} style={swatchStyle} aria-hidden />
             <span className="flex-1 text-[16px]">{title}</span>
-            <span className="font-mono text-[12px] text-faint">{h.id}</span>
+            <span className={`font-mono text-[12px] ${color ? "" : "text-faint"}`} style={color ? { color } : undefined}>{h.id}</span>
           </div>
           <div className="mt-0.5 pl-[22px] text-[14.5px] leading-snug text-muted-foreground">{sub}</div>
           {!on && <div className="mt-0.5 pl-[22px] text-[14px] italic text-muted-foreground underline underline-offset-4">{es ? "Ver la solución" : "See the solution"}</div>}
@@ -165,17 +166,16 @@ export function RiskPanel({
   };
 
   const hs = data?.hs;
-  const section = (title: string, swatch: string, count: number, children: ReactNode, empty: string) => (
+  const section = (title: string, swatch: string | ReactNode, count: number, children: ReactNode, empty: string) => (
     <div className="border-t border-border">
       <div className="flex items-center gap-2.5 px-5 pb-1 pt-3">
-        <span className={`size-3 ${swatch}`} aria-hidden />
+        {typeof swatch === "string" ? <span className={`size-3 ${swatch}`} aria-hidden /> : swatch}
         <h3 className="flex-1 text-[17px] italic">{title}</h3>
         <span className="font-mono text-[12.5px] text-faint">{count}</span>
       </div>
       {count ? <ul className="border-t border-border">{children}</ul> : <p className="px-5 pb-3 text-[14.5px] italic text-muted-foreground">{empty}</p>}
     </div>
   );
-  const dryHatch = "bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)]";
   const farmHatch = "bg-[repeating-linear-gradient(45deg,#9fc26b_0_2px,transparent_2px_4px)]";
 
   return (
@@ -207,13 +207,20 @@ export function RiskPanel({
         <>
           {section(
             es ? "Se están quedando sin agua" : "Losing their water",
-            dryHatch,
+            // one colour per place, as on the map
+            <span className="flex gap-px" aria-hidden>
+              {ZONE_COLORS.slice(0, Math.max(1, hs.drying.length)).map((c) => (
+                <span key={c} className="h-3 w-1.5" style={{ background: c }} />
+              ))}
+            </span>,
             hs.drying.length,
             hs.drying.map((z) => (
               <Item
                 key={z.id}
                 h={z}
-                swatch={dryHatch}
+                swatch=""
+                swatchStyle={hatchStyle(z.color)}
+                color={z.color}
                 title={`${n0(z.ha)} ha`}
                 sub={
                   "months" in hs.normal
@@ -244,6 +251,7 @@ export function RiskPanel({
                   key={f.id}
                   h={f}
                   swatch={farmHatch}
+                  color="#9fc26b"
                   title={es ? `${n0(f.ha)} ha de cultivos` : `${n0(f.ha)} ha of crops`}
                   sub={es ? `A ${n1(f.km)} km del agua permanente más cercana (un río, o agua casi todos los años).` : `${n1(f.km)} km from the nearest year-round water (a river, or water most years).`}
                 />
@@ -274,12 +282,12 @@ export function RiskPanel({
           {onFuture && (
             <div id="risk-coming-up" className="scroll-mt-2 border-t border-border">
               <div className="flex items-center gap-2.5 px-5 pb-1 pt-3">
-                <span className="size-3 bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)] opacity-70" aria-hidden />
+                <span className="size-3 border border-dashed border-[#d29a4e]" aria-hidden />
                 <h3 className="flex-1 text-[17px] italic">{es ? "Lo que viene (proyección)" : "Coming up (projection)"}</h3>
                 <span className="font-mono text-[12.5px] text-faint">{ahead ? ahead.zones.length : "…"}</span>
               </div>
               <p className="px-5 pb-2 text-[14px] leading-snug text-muted-foreground">
-                {es ? "Zonas que suelen tener agua y podrían secarse en los próximos 12 meses en un año normal. Actuar antes evita el problema." : "Places normally wet that could dry out in the next 12 months in a usual year. Acting before the dry months prevents it."}
+                {es ? "Zonas que suelen tener agua y podrían secarse en los próximos 12 meses en un año normal. Actuar antes evita el problema. Punteado: aún no se ve; cada una guarda su color en El futuro." : "Places normally wet that could dry out in the next 12 months in a usual year. Acting before the dry months prevents it. Dashed: not seen yet; each keeps its colour in The future."}
               </p>
               {ahead && ahead.zones.length > 0 ? (
                 <ul className="border-t border-border">
@@ -287,6 +295,8 @@ export function RiskPanel({
                     <li key={z.id} className="border-b border-border">
                       <button onClick={() => onFuture(z.id)} className="w-full px-5 py-2.5 text-left hover:bg-panel-2">
                         <div className="flex items-baseline gap-2.5">
+                          {/* dashed: projected, not seen yet; the colour is the zone's in The future */}
+                          <span className="size-3 shrink-0 self-center border-[1.5px] border-dashed" style={{ borderColor: z.color }} aria-hidden />
                           <span className="flex-1 text-[16px]">
                             {n0(z.ha)} ha{" "}
                             {(() => {
@@ -295,9 +305,9 @@ export function RiskPanel({
                               return es ? `secas para ${lbl}` : `dry by ${lbl}`;
                             })()}
                           </span>
-                          <span className="font-mono text-[12px] text-faint">{z.id}</span>
+                          <span className="font-mono text-[12px]" style={{ color: z.color }}>{z.id}</span>
                         </div>
-                        <div className="mt-0.5 text-[14px] italic text-muted-foreground underline underline-offset-4">{es ? "Ver lo que podría pasar" : "Play what could happen"}</div>
+                        <div className="mt-0.5 pl-[22px] text-[14px] italic text-muted-foreground underline underline-offset-4">{es ? "Ver lo que podría pasar" : "Play what could happen"}</div>
                       </button>
                     </li>
                   ))}

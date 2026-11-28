@@ -1,0 +1,20 @@
+{
+ "width": 396,
+ "height": 293,
+ "bounds": [
+  -81.32486,
+  27.30132,
+  -81.24559,
+  27.35999
+ ],
+ "cellDeg": 0.0002,
+ "elevationScale": 0.1,
+ "minM": 10.8,
+ "maxM": 26.5,
+ "lagoonSurfaceM": 11.2,
+ "maxEstimatedDepthM": 3.0,
+ "sources": [
+  "AWS Terrain Tiles (SRTM and others)",
+  "JRC Global Surface Water 1984-2021"
+ ]
+}

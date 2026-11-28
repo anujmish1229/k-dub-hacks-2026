@@ -1,0 +1,68 @@
+[
+ {
+  "id": "NISAR_L2_PR_GCOV_035_047_A_015_4005_DHDH_A_20261108T104439_20261108T104513_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 47,
+  "direction": "ascending",
+  "frame": 15,
+  "date": "2026-11-08",
+  "time": "10:44",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 2069,
+   "vegWaterHa": 9,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 1924,
+    "medianHa": 1930,
+    "highHa": 1942,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 7,
+   "check": {
+    "operaDate": "2026-11-05",
+    "precision": 0.953,
+    "recall": 0.995,
+    "f1": 0.973,
+    "pixels": 62042
+   },
+   "overlay": "/data/sites/area-9bfd30385a/passes/2026-11-08-47.png"
+  },
+  "n": 1
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_036_047_A_015_4005_DHDH_A_20261120T104439_20261120T104514_P05036_N_F_J_001",
+  "cycle": 36,
+  "track": 47,
+  "direction": "ascending",
+  "frame": 15,
+  "date": "2026-11-20",
+  "time": "10:44",
+  "crid": "P05036",
+  "collection": "validated",
+  "measured": {
+   "openWaterHa": 2030,
+   "vegWaterHa": 12,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 1924,
+    "medianHa": 1930,
+    "highHa": 1942,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 5,
+   "check": {
+    "operaDate": "2026-11-17",
+    "precision": 0.97,
+    "recall": 0.99,
+    "f1": 0.98,
+    "pixels": 64948
+   },
+   "overlay": "/data/sites/area-9bfd30385a/passes/2026-11-20-47.png"
+  },
+  "n": 2
+ }
+]

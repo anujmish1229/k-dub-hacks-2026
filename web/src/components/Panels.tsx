@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { aiAsk, aiSummary, numbersFor } from "../lib/ai";
 import { Bell, Droplets, Flame, Shovel, Sun, TriangleAlert, X } from "lucide-react";
 import { steps } from "../data/steps";
-import { figures, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
+import { figures, flagsAreExamples, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
+import { monthWord } from "../lib/plain";
+import { hatchStyle } from "../lib/palette";
+import { clearDayFor, loadTurbidity, TURB_COLOR, type Turbidity, type TurbidityDate, type TurbidityLevel } from "../lib/turbidity";
 import { areaStats, loadGrids, type AreaStats, type Ring } from "../lib/area";
 import { dataUrl, isFlagship, site } from "../lib/site";
 import { fixFeatures, planFix, type FixPlan, type RiverLine } from "../lib/fix";
@@ -265,6 +268,80 @@ export function FixPlanView({ lang, plan }: { lang: Lang; plan: FixPlan | "loadi
   );
 }
 
+/** The water-quality signal (SDG 6.3), shown next to the drainage flags: how cloudy the water looked on the clear
+ *  day closest to this pass, against the site's own clear-day record. A signal, not proof. */
+export function TurbiditySignal({ lang, pass, onImage }: { lang: Lang; pass: Pass; onImage?: (png: string | null) => void }) {
+  const es = lang === "es";
+  const [tb, setTb] = useState<Turbidity | null | undefined>(undefined);
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => {
+    loadTurbidity().then(setTb);
+  }, []);
+  useEffect(() => () => onImage?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!tb) return null;
+  const day = clearDayFor(tb, pass.date);
+  if (!day) return null;
+  const word = (l: TurbidityLevel) =>
+    l === "much-higher" ? (es ? "mucho más turbia de lo usual" : "much cloudier than usual") : l === "higher" ? (es ? "más turbia de lo usual" : "cloudier than usual") : es ? "como de costumbre" : "about as clear as usual";
+  const tone = (l: TurbidityLevel) => (l === "usual" ? "text-muted-foreground" : "");
+  const recent = tb.dates.filter((d) => d.date <= pass.date).slice(-14);
+  const show = (d: TurbidityDate | null) => {
+    setShown(d?.date ?? null);
+    onImage?.(d?.png ?? null);
+  };
+  const b = tb.baseline;
+  return (
+    <div className="border-t border-border px-5 py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="text-[17px] italic">{es ? "Señal de calidad del agua" : "Water-quality signal"}</h3>
+        <span className="font-mono text-[11.5px] uppercase text-faint">{es ? "ODS 6.3" : "SDG 6.3"}</span>
+      </div>
+      <p className="mt-1 text-[16px] leading-snug">
+        {es ? `Día despejado, ${fmtDate(lang, day.date)}: el agua se ve ` : `Clear day, ${fmtDate(lang, day.date)}: the water looks `}
+        <span className={`italic ${tone(day.level)}`} style={day.level === "usual" ? undefined : { color: TURB_COLOR[day.level] }}>
+          {word(day.level)}
+        </span>
+        .
+      </p>
+      <p className="mt-0.5 font-mono text-[12px] text-faint tnum">
+        NDTI {day.ndti.toFixed(3)} · {es ? "mediana" : "median"} {b.p50.toFixed(3)} · p90 {b.p90.toFixed(3)} · {b.n} {es ? "días despejados" : "clear days"}
+      </p>
+      {recent.length > 1 && (
+        <div className="mt-2 flex items-end gap-[3px]" role="list" aria-label={es ? "Días despejados recientes" : "Recent clear days"}>
+          {recent.map((d) => (
+            <button
+              key={d.date}
+              role="listitem"
+              onClick={() => show(shown === d.date ? null : d)}
+              title={`${fmtDate(lang, d.date)}: ${word(d.level)}`}
+              className={`h-4 w-3 border ${shown === d.date ? "border-foreground" : "border-transparent"}`}
+              style={{ background: TURB_COLOR[d.level] }}
+            />
+          ))}
+        </div>
+      )}
+      <div className="mt-1.5 flex flex-wrap gap-x-3 text-[12.5px] text-muted-foreground">
+        {(["usual", "higher", "much-higher"] as const).map((l) => (
+          <span key={l} className="flex items-center gap-1">
+            <span className="size-2.5" style={{ background: TURB_COLOR[l] }} aria-hidden />
+            {l === "usual" ? (es ? "usual" : "usual") : l === "higher" ? (es ? "más turbia" : "cloudier") : es ? "mucho más turbia" : "much cloudier"}
+          </span>
+        ))}
+      </div>
+      {onImage && (
+        <button onClick={() => show(shown ? null : day)} className="mt-2 text-[14.5px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
+          {shown ? (es ? "Quitar del mapa" : "Hide from the map") : es ? "Ver en el mapa" : "Show on the map"}
+        </button>
+      )}
+      <p className="mt-2 text-[13.5px] italic leading-snug text-faint">
+        {es
+          ? "Una señal, no una prueba: lo turbia que se ve el agua en imágenes ópticas de Sentinel-2, solo en días sin nubes, comparada con los días despejados de este lugar. No es un análisis químico. La lluvia, las algas o el fondo poco profundo también la suben. No señala a nadie."
+          : "A signal, not proof: how cloudy the water looks in Sentinel-2 optical images, on cloud-free days only, against this place's own clear days. Not a chemical test. Rain-borne sediment, algae or a shallow bottom raise it too. It names no one."}
+      </p>
+    </div>
+  );
+}
+
 export function DrainPanel({
   lang,
   pass,
@@ -272,6 +349,7 @@ export function DrainPanel({
   onFocus,
   onClose,
   onPlan,
+  onTurbidity,
 }: {
   lang: Lang;
   pass: Pass;
@@ -280,6 +358,8 @@ export function DrainPanel({
   onClose?: () => void;
   /** the focused area's fix, as map lines (or null) */
   onPlan?: (fc: GeoJSON.FeatureCollection | null) => void;
+  /** the water-quality signal's map for a clear day (or null) */
+  onTurbidity?: (png: string | null) => void;
 }) {
   const flags = siteFlags().features.filter((f) => f.properties.firstSeen <= pass.date);
   const [plan, setPlan] = useState<FixPlan | "loading" | null>(null);
@@ -321,15 +401,15 @@ export function DrainPanel({
               <button onClick={() => onFocus(p.id)} className={`w-full px-5 py-3 text-left transition-colors ${on ? "bg-panel-2" : "hover:bg-panel-2"}`}>
                 <div className="flex items-baseline justify-between">
                   <span className="flex items-center gap-2.5">
-                    <span className="hatch-dry size-3" />
-                    <span className="font-mono text-[13px] text-dry tnum">{p.id}</span>
+                    <span className="size-3" style={hatchStyle(p.color ?? "#d29a4e")} />
+                    <span className="font-mono text-[13px] tnum" style={{ color: p.color }}>{p.id}</span>
                   </span>
                   <span className="font-mono text-[13px] tnum">{p.hectares} ha</span>
                 </div>
                 <div className="mt-1 text-[16px] leading-snug">
                   {lang === "es"
-                    ? `Seca en ${p.passesDry} pasadas seguidas desde el ${fmtDate(lang, p.firstSeen)}; normalmente con agua en noviembre.`
-                    : `Dry for ${p.passesDry} passes in a row since ${fmtDate(lang, p.firstSeen)}; normally wet in November.`}
+                    ? `Seca en ${p.passesDry} pasadas seguidas desde el ${fmtDate(lang, p.firstSeen)}; normalmente con agua en ${monthWord(lang, pass.date)}.`
+                    : `Dry for ${p.passesDry} passes in a row since ${fmtDate(lang, p.firstSeen)}; normally wet in ${monthWord(lang, pass.date)}.`}
                 </div>
                 <div className="mt-1 text-[14.5px] italic text-dry">{t(lang, "verify")}</div>
                 {!on && <div className="mt-1 text-[14.5px] italic text-muted-foreground underline underline-offset-4">{lang === "es" ? "Ver cómo se podría arreglar" : "See how it could be fixed"}</div>}
@@ -339,7 +419,15 @@ export function DrainPanel({
           );
         })}
       </ul>
-      <p className="px-5 py-3 text-[14px] italic text-faint">{t(lang, "sampleFlag")}.</p>
+      {flags.length === 0 && <p className="border-b border-border px-5 py-3 text-[15.5px] italic text-muted-foreground">{lang === "es" ? "Ninguna zona marcada en esta pasada." : "No areas marked on this pass."}</p>}
+      <p className="px-5 py-3 text-[14px] italic text-faint">
+        {flagsAreExamples()
+          ? `${t(lang, "sampleFlag")}.`
+          : lang === "es"
+            ? "Zonas que suelen tener agua en esta época pero salieron secas en varias pasadas seguidas, más secas que su alrededor. Hay que revisarlas en el campo: también puede ser sequía, un error del radar o un cauce que cambió. No señalan a nadie."
+            : "Areas usually wet at this time of year but dry on several passes in a row, drier than their surroundings. Each needs checking on the ground: drought, a radar miss or a channel that moved are also possible. They name no one."}
+      </p>
+      <TurbiditySignal lang={lang} pass={pass} onImage={onTurbidity} />
     </section>
   );
 }
@@ -511,7 +599,7 @@ export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }:
           <>
         <h2 className="mt-6 text-[22px] italic">
           {t(lang, "flags")}
-          <span className="ml-3 border border-[#111] px-1.5 py-px align-[3px] text-[13px] not-italic">{t(lang, "sampleFlag")}</span>
+          {flagsAreExamples() && <span className="ml-3 border border-[#111] px-1.5 py-px align-[3px] text-[13px] not-italic">{t(lang, "sampleFlag")}</span>}
         </h2>
         <table className="mt-2 w-full border-collapse text-[15px]">
           <thead>

@@ -1,7 +1,8 @@
 // The procedure, after Pathfinder: first the record (the radar pass), then a short breakdown of the layers behind
 // the result, one at a time (I to IV, Back and Next, nothing to answer), then the full map.
 import { useEffect, useState, type ReactNode } from "react";
-import { loadHistory } from "../lib/frames";
+import { loadHistory, type History } from "../lib/frames";
+import { indicator661, plain } from "../lib/plain";
 import { Check } from "lucide-react";
 import { dataUrl, isCustom, isFlagship, site, siteSummary } from "../lib/site";
 import { figures, passCode, passes, pctVsNormal, previousSameTrack, totalHa, type Pass } from "../data";
@@ -15,6 +16,7 @@ export const BLANK_FRAME = (() => {
   return c.toDataURL();
 })();
 
+const fmtMonthYear = (lang: Lang, ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 15).toLocaleDateString(lang === "es" ? "es-CR" : "en-US", { month: "long", year: "numeric" });
 const signed = (lang: Lang, n: number) => (n > 0 ? `+${fmtNum(lang, n)}` : n < 0 ? `−${fmtNum(lang, Math.abs(n))}` : "0");
 
 // ---------------------------------------------------------------- stage 1: the pass
@@ -26,9 +28,17 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
   const idx = passes.findIndex((p) => p.id === pass.id);
   // sites without the flagship's JRC and land-cover rasters show their first and latest monthly OPERA maps
   const [months, setMonths] = useState<{ first?: string; last?: string }>({});
+  const [hist, setHist] = useState<History | null>(null);
   useEffect(() => {
-    if (!isFlagship()) loadHistory().then((h) => h && setMonths({ first: h.frames[0]?.png, last: h.frames[h.frames.length - 1]?.png }));
+    loadHistory().then((h) => {
+      setHist(h);
+      if (h && !isFlagship()) setMonths({ first: h.frames[0]?.png, last: h.frames[h.frames.length - 1]?.png });
+    });
   }, []);
+  // the plain summary first (the iPhone app's sentence), then the indicator, then the layers
+  const said = plain(lang, pass);
+  const saidEs = plain("es", pass);
+  const ind = indicator661(pass, hist);
   const lastMonthUrl = months.last ?? null;
   const firstMonthUrl = months.first ?? null;
   const rows: [string, ReactNode][] = [
@@ -54,12 +64,49 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
             <span>
               {site.name}, {site.country}
             </span>
-            <a href="/map" className="italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
-              {es ? "Cambiar lugar" : "Change place"}
+            <a href="/americas" className="italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
+              {es ? "Elegir otro lugar" : "Choose another place"}
             </a>
           </p>
-          <h1 className="text-[64px] italic leading-[0.95] tracking-[-0.01em]">{es ? "La pasada" : "The pass"}</h1>
-          <p className="mt-4 max-w-[380px] text-[19px] leading-snug text-muted-foreground">
+          <h1 className="max-w-[24ch] text-[34px] italic leading-[1.12]">{said.sentence}</h1>
+          {said.trend && <p className={`mt-2 text-[21px] italic leading-snug ${said.trendDir === "down" ? "text-dry" : said.trendDir === "up" ? "text-water-ink" : "text-muted-foreground"}`}>{said.trend}</p>}
+          {!es && isFlagship() && (
+            <p className="mt-2 text-[15px] italic leading-snug text-faint">
+              In Spanish, as residents read it in the app: “{saidEs.sentence}
+              {saidEs.trend ? ` ${saidEs.trend}` : ""}”
+            </p>
+          )}
+          {ind && (
+            <div className="mt-5 border-y border-border py-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-mono text-[12.5px] uppercase text-faint">{es ? "ODS 6.6.1" : "SDG 6.6.1"}</span>
+                <span className={`font-mono text-[20px] tnum ${ind.pct < 0 ? "text-dry" : "text-water-ink"}`}>
+                  {ind.pct > 0 ? "+" : ind.pct < 0 ? "−" : ""}
+                  {Math.abs(ind.pct)}%
+                </span>
+              </div>
+              <p className="mt-0.5 text-[15.5px] leading-snug text-muted-foreground">
+                {es
+                  ? `Extensión del agua contra la línea base de ${ind.baseMonth.slice(0, 4)}: ${fmtNum(lang, ind.nowHa)} ha de agua abierta en esta pasada, ${fmtNum(lang, ind.baseHa)} ha en ${fmtMonthYear(lang, ind.baseMonth)}.`
+                  : `Water extent against the ${ind.baseMonth.slice(0, 4)} baseline: ${fmtNum(lang, ind.nowHa)} ha of open water on this pass, ${fmtNum(lang, ind.baseHa)} ha in ${fmtMonthYear(lang, ind.baseMonth)}.`}
+              </p>
+              <p className="mt-0.5 text-[13px] italic leading-snug text-faint">
+                {es
+                  ? "Indicador 6.6.1 de la ONU: cambio en la extensión de los ecosistemas de agua. Línea base: el mismo mes del primer año de mapas mensuales de NASA OPERA."
+                  : "UN indicator 6.6.1: change in the extent of water-related ecosystems over time. Baseline: the same month in the first year of NASA OPERA monthly maps."}
+              </p>
+            </div>
+          )}
+          <div className="mt-6 flex items-center gap-5">
+            <button onClick={onBuild} className="bg-foreground px-5 py-2.5 text-[18px] text-black hover:bg-white">
+              {es ? "Ver las capas" : "See the layers"}
+            </button>
+            <button onClick={onSkip} className="text-[16px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
+              {es ? "Ir directo al mapa" : "Skip to the map"}
+            </button>
+          </div>
+          <h2 className="mt-10 text-[40px] italic leading-[0.95] tracking-[-0.01em]">{es ? "La pasada" : "The pass"}</h2>
+          <p className="mt-3 max-w-[380px] text-[18px] leading-snug text-muted-foreground">
             {es ? `Una pasada del radar sobre ${site.name}. Cada paso que sigue se construye a partir de este registro.` : `One radar pass over ${site.name}. Every step that follows is built from this record.`}
           </p>
           <dl className="mt-8 grid grid-cols-[104px_1fr] gap-x-4 gap-y-1.5 text-[16px]">
@@ -71,14 +118,6 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
             ))}
           </dl>
           <p className="mt-4 break-all font-mono text-[11px] leading-relaxed text-faint">{pass.id}</p>
-          <div className="mt-8 flex items-center gap-5">
-            <button onClick={onBuild} className="bg-foreground px-5 py-2.5 text-[18px] text-black hover:bg-white">
-              {es ? "Ver las capas" : "See the layers"}
-            </button>
-            <button onClick={onSkip} className="text-[16px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
-              {es ? "Ir directo al mapa" : "Skip to the map"}
-            </button>
-          </div>
         </section>
 
         <section>

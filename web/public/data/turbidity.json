@@ -1,0 +1,229 @@
+{
+ "index": "NDTI",
+ "source": "Sentinel-2 L2A (ESA Copernicus, Collection 1, via Element84 Earth Search on AWS), sentinel-2-c1-l2a",
+ "note": "A cloudiness signal on clear days, not a chemical test.",
+ "method": "NDTI = (red - green) / (red + green) (Lacaux et al. 2007) on open-water cells (Sentinel-2 scene classification), inside the refuge, on dates when at least 60% of the usually-wet lagoon (JRC 1984-2021 occurrence >= 50%) is free of cloud and shadow. Higher means cloudier water.",
+ "rule": "much-higher: median above the site's clear-day p90; higher: above p75; otherwise usual.",
+ "ramp": {
+  "min": -0.15,
+  "max": 0.1,
+  "stops": [
+   [
+    0.0,
+    "#165470"
+   ],
+   [
+    0.45,
+    "#288080"
+   ],
+   [
+    0.75,
+    "#be9446"
+   ],
+   [
+    1.0,
+    "#805228"
+   ]
+  ]
+ },
+ "baseline": {
+  "n": 20,
+  "p25": -0.0843,
+  "p50": -0.0241,
+  "p75": 0.0056,
+  "p90": 0.0309,
+  "from": "2025-03-10",
+  "to": "2026-10-26"
+ },
+ "dates": [
+  {
+   "date": "2025-03-10",
+   "ndti": 0.0337,
+   "ndtiP90": 0.067,
+   "waterPixels": 1685,
+   "clearShare": 0.728,
+   "level": "much-higher",
+   "png": "/data/turbidity/2025-03-10.png"
+  },
+  {
+   "date": "2025-03-18",
+   "ndti": 0.0034,
+   "ndtiP90": 0.0594,
+   "waterPixels": 931,
+   "clearShare": 0.904,
+   "level": "usual",
+   "png": "/data/turbidity/2025-03-18.png"
+  },
+  {
+   "date": "2025-03-20",
+   "ndti": 0.0306,
+   "ndtiP90": 0.0695,
+   "waterPixels": 647,
+   "clearShare": 0.702,
+   "level": "higher",
+   "png": "/data/turbidity/2025-03-20.png"
+  },
+  {
+   "date": "2025-07-16",
+   "ndti": -0.0252,
+   "ndtiP90": -0.0045,
+   "waterPixels": 3963,
+   "clearShare": 0.777,
+   "level": "usual",
+   "png": "/data/turbidity/2025-07-16.png"
+  },
+  {
+   "date": "2025-08-15",
+   "ndti": -0.0416,
+   "ndtiP90": -0.0102,
+   "waterPixels": 4041,
+   "clearShare": 0.787,
+   "level": "usual",
+   "png": "/data/turbidity/2025-08-15.png"
+  },
+  {
+   "date": "2025-09-29",
+   "ndti": -0.0773,
+   "ndtiP90": 0.0009,
+   "waterPixels": 5081,
+   "clearShare": 0.834,
+   "level": "usual",
+   "png": "/data/turbidity/2025-09-29.png"
+  },
+  {
+   "date": "2025-10-13",
+   "ndti": -0.1054,
+   "ndtiP90": -0.0241,
+   "waterPixels": 2319,
+   "clearShare": 0.74,
+   "level": "usual",
+   "png": "/data/turbidity/2025-10-13.png"
+  },
+  {
+   "date": "2025-10-29",
+   "ndti": -0.1159,
+   "ndtiP90": -0.079,
+   "waterPixels": 3783,
+   "clearShare": 0.645,
+   "level": "usual",
+   "png": "/data/turbidity/2025-10-29.png"
+  },
+  {
+   "date": "2026-01-04",
+   "ndti": -0.0229,
+   "ndtiP90": 0.041,
+   "waterPixels": 2259,
+   "clearShare": 0.698,
+   "level": "usual",
+   "png": "/data/turbidity/2026-01-04.png"
+  },
+  {
+   "date": "2026-01-22",
+   "ndti": -0.1456,
+   "ndtiP90": -0.0849,
+   "waterPixels": 2325,
+   "clearShare": 0.619,
+   "level": "usual",
+   "png": "/data/turbidity/2026-01-22.png"
+  },
+  {
+   "date": "2026-03-08",
+   "ndti": 0.0428,
+   "ndtiP90": 0.0742,
+   "waterPixels": 1886,
+   "clearShare": 0.708,
+   "level": "much-higher",
+   "png": "/data/turbidity/2026-03-08.png"
+  },
+  {
+   "date": "2026-03-18",
+   "ndti": 0.006,
+   "ndtiP90": 0.0668,
+   "waterPixels": 673,
+   "clearShare": 0.784,
+   "level": "higher",
+   "png": "/data/turbidity/2026-03-18.png"
+  },
+  {
+   "date": "2026-03-25",
+   "ndti": 0.0055,
+   "ndtiP90": 0.0671,
+   "waterPixels": 570,
+   "clearShare": 0.638,
+   "level": "usual",
+   "png": "/data/turbidity/2026-03-25.png"
+  },
+  {
+   "date": "2026-04-19",
+   "ndti": 0.0026,
+   "ndtiP90": 0.0653,
+   "waterPixels": 206,
+   "clearShare": 0.738,
+   "level": "usual",
+   "png": "/data/turbidity/2026-04-19.png"
+  },
+  {
+   "date": "2026-05-02",
+   "ndti": -0.1217,
+   "ndtiP90": 0.0286,
+   "waterPixels": 261,
+   "clearShare": 0.756,
+   "level": "usual",
+   "png": "/data/turbidity/2026-05-02.png"
+  },
+  {
+   "date": "2026-05-04",
+   "ndti": -0.1283,
+   "ndtiP90": 0.0486,
+   "waterPixels": 439,
+   "clearShare": 0.769,
+   "level": "usual",
+   "png": "/data/turbidity/2026-05-04.png"
+  },
+  {
+   "date": "2026-06-11",
+   "ndti": 0.011,
+   "ndtiP90": 0.0641,
+   "waterPixels": 3399,
+   "clearShare": 0.751,
+   "level": "higher",
+   "png": "/data/turbidity/2026-06-11.png"
+  },
+  {
+   "date": "2026-07-01",
+   "ndti": -0.0145,
+   "ndtiP90": 0.0026,
+   "waterPixels": 2906,
+   "clearShare": 0.774,
+   "level": "usual",
+   "png": "/data/turbidity/2026-07-01.png"
+  },
+  {
+   "date": "2026-07-13",
+   "ndti": -0.063,
+   "ndtiP90": -0.0145,
+   "waterPixels": 2426,
+   "clearShare": 0.786,
+   "level": "usual",
+   "png": "/data/turbidity/2026-07-13.png"
+  },
+  {
+   "date": "2026-10-26",
+   "ndti": -0.0607,
+   "ndtiP90": -0.0392,
+   "waterPixels": 2214,
+   "clearShare": 0.74,
+   "level": "usual",
+   "png": "/data/turbidity/2026-10-26.png"
+  }
+ ],
+ "latest": {
+  "date": "2026-10-26",
+  "ndti": -0.0607,
+  "ndtiP90": -0.0392,
+  "waterPixels": 2214,
+  "clearShare": 0.74,
+  "level": "usual",
+  "png": "/data/turbidity/2026-10-26.png"
+ }
+}

@@ -7,8 +7,10 @@
   uv run python run.py discover   # list NISAR + OPERA granules over Caño Negro (public)
   uv run python run.py passes     # process NISAR passes (needs Earthdata login)
   uv run python run.py history    # time machine: one OPERA water map per month (needs Earthdata login)
+  uv run python run.py turbidity  # water cloudiness (NDTI) on clear Sentinel-2 days, SDG 6.3 (public, no login)
   uv run python run.py site-base  # new sites: OSM outline, water, rivers + ground height (public)
   uv run python run.py site-model # new sites, after history: how often wet + summary
+  uv run python run.py flags      # possible drainage: usually wet but dry on 3+ passes in a row (after passes + history)
   uv run python serve.py          # "Measure with NISAR": the web app's server for areas drawn anywhere
 Pick the site with TOWNLENS_SITE=<slug> (pipeline/sites.json); default cano-negro.
 """
@@ -46,10 +48,18 @@ def main(cmd: str):
 
         last = int(sys.argv[sys.argv.index("--last-months") + 1]) if "--last-months" in sys.argv else 0
         print(json.dumps(history.run(last), indent=1))
+    elif cmd == "turbidity":
+        from townlens import turbidity
+
+        print(json.dumps(turbidity.run(), indent=1))
     elif cmd == "site-base":
         from townlens import site_base
 
         print(json.dumps(site_base.run_base(), indent=1))
+    elif cmd == "flags":
+        from townlens import flags
+
+        print(json.dumps(flags.run(sys.argv[2:]), indent=1, ensure_ascii=False))
     elif cmd == "site-model":
         from townlens import site_base
 

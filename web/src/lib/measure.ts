@@ -48,12 +48,18 @@ export async function startMeasure(ring: [number, number][], names: { name: stri
 
 export const measureStatus = (slug: string) => call<MeasureStatus & { error?: string }>(`/api/measure/${encodeURIComponent(slug)}`);
 
+/** Areas measured ahead of time and shipped with the site (public/data/areas.json), so the demo never waits for
+ *  a measurement and they open even where the measuring server isn't running (the hosted site). */
+export type BundledArea = MeasuredArea & { site: Site; bundled: true };
+let bundledP: Promise<BundledArea[]> | null = null;
+export const bundledAreas = (): Promise<BundledArea[]> =>
+  (bundledP ??= fetch("/data/areas.json")
+    .then((r) => (r.ok ? (r.json() as Promise<BundledArea[]>) : []))
+    .catch(() => []));
+
 export async function listAreas(): Promise<MeasuredArea[]> {
-  try {
-    return (await call<MeasuredArea[]>("/api/areas")).body;
-  } catch {
-    return [];
-  }
+  const [live, shipped] = await Promise.all([call<MeasuredArea[]>("/api/areas").then((r) => r.body, () => [] as MeasuredArea[]), bundledAreas()]);
+  return [...live, ...shipped.filter((b) => !live.some((a) => a.slug === b.slug))];
 }
 
 /** A readable name for a drawn area from OpenStreetMap (Nominatim reverse geocoding); "Your area" if it fails. */

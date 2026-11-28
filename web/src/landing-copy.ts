@@ -6,7 +6,8 @@ export const copy = {
   navProblem: { es: "El problema", en: "The problem" },
   navHow: { es: "Cómo funciona", en: "How it works" },
   navData: { es: "Datos", en: "Data" },
-  open: { es: "Elegir un lugar", en: "Choose a place" },
+  open: { es: "Abrir Caño Negro", en: "Open Caño Negro" },
+  choose: { es: "Elegir otro lugar", en: "Choose another place" },
   how: { es: "Cómo funciona", en: "How it works" },
 
   fig1Unit: { es: "ha", en: "ha" },

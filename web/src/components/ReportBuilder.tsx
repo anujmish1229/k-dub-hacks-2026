@@ -2,7 +2,9 @@
 // itself from the ticks (right). Maps are drawn as images (lib/reportMap.ts) so they print; charts are SVG.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { figures, passCode, passes, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
+import { indicator661, plain } from "../lib/plain";
+import { clearDayFor, loadTurbidity, type Turbidity } from "../lib/turbidity";
+import { figures, flagsAreExamples, passCode, passes, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
 import { steps } from "../data/steps";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
 import { areaStats, loadGrids, type AreaStats, type Grids, type Ring } from "../lib/area";
@@ -35,6 +37,7 @@ type Loaded = {
   drains: { id: string; ha: number; since: string; ring: number[][]; plan: FixPlan | null }[];
   areaStats: { id: "A" | "B"; s: AreaStats }[];
   change: { url: string; gainedHa: number; lostHa: number } | null;
+  turb: Turbidity | null;
 };
 
 type Item = { id: string; group: string; label: string; available: boolean; why?: string; on: boolean };
@@ -53,13 +56,15 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
     setDataState(d);
   };
   const prev = previousSameTrack(pass);
+  const said = plain(lang, pass);
+  const ind = indicator661(pass, data?.hist ?? null);
 
   // everything the report can draw on, loaded once when the builder opens
   useEffect(() => {
     if (memo.data) return;
     let live = true;
     (async () => {
-      const [g, rivers, hist] = await Promise.all([loadGrids(), loadRivers(), loadHistory()]);
+      const [g, rivers, hist, turb] = await Promise.all([loadGrids(), loadRivers(), loadHistory(), loadTurbidity()]);
       const hs = await findHotspots(pass, g, rivers);
       const drains = siteFlags()
         .features.filter((f) => f.properties.firstSeen <= pass.date)
@@ -76,6 +81,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
           drains,
           areaStats: aStats,
           change: ch ? { url: ch.url, gainedHa: Math.round(ch.gainedPx * gridCellHa()), lostHa: Math.round(ch.lostPx * gridCellHa()) } : null,
+          turb,
         });
     })();
     return () => {
@@ -89,6 +95,8 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
     const G = { sum: L("Summary", "Resumen"), maps: L("Maps", "Mapas"), time: L("Over time", "En el tiempo"), fix: L("Problems and solutions", "Problemas y soluciones"), work: L("Your work", "Su trabajo"), people: L("For people", "Para la gente"), bg: L("Background", "Contexto") };
     return [
       { id: "headline", group: G.sum, label: L("Water against normal (the big number)", "Agua respecto a lo normal (el número grande)"), available: true, on: true },
+      { id: "plain", group: G.sum, label: L("In plain words (the app's sentence)", "En palabras sencillas (la frase de la app)"), available: true, on: true },
+      { id: "sdg661", group: G.sum, label: L("SDG 6.6.1: water extent against the 2024 baseline", "ODS 6.6.1: extensión del agua contra la línea base de 2024"), available: !!d?.hist && !!indicator661(pass, d.hist), why: L("no baseline map for this month", "sin mapa base para este mes"), on: true },
       { id: "numbers", group: G.sum, label: L("Water numbers for this pass", "Cifras de agua de esta pasada"), available: true, on: true },
       { id: "mapNow", group: G.maps, label: L("Map: water on this pass", "Mapa: el agua en esta pasada"), available: !!figures(pass).overlay, why: L("no radar map for this pass", "sin mapa de radar"), on: true },
       { id: "mapChange", group: G.maps, label: L("Map: what changed since the previous pass", "Mapa: qué cambió desde la pasada anterior"), available: !!d?.change, why: L("no earlier pass on this track", "sin pasada anterior en esta órbita"), on: false },
@@ -97,7 +105,8 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
       { id: "outlook", group: G.time, label: L("The next three months (outlook)", "Los próximos tres meses (perspectiva)"), available: !!d?.hist && !!buildOutlook(d.hist), why: L("no monthly maps yet", "aún sin mapas mensuales"), on: false },
       { id: "passes", group: G.time, label: L("Table: every radar pass", "Tabla: todas las pasadas"), available: passes.length > 0, on: false },
       { id: "risk", group: G.fix, label: L("At risk: places losing water or needing it, with solutions", "En riesgo: lugares sin agua o que la necesitan, con soluciones"), available: hsCount > 0, why: L("nothing stands out on this pass", "nada destaca en esta pasada"), on: hsCount > 0 },
-      { id: "drainage", group: G.fix, label: L("Possible drainage and how to fix it (examples)", "Posible drenaje y cómo arreglarlo (ejemplos)"), available: !!d?.drains.length, why: L("none marked here", "ninguno marcado aquí"), on: false },
+      { id: "drainage", group: G.fix, label: flagsAreExamples() ? L("Possible drainage and how to fix it (examples)", "Posible drenaje y cómo arreglarlo (ejemplos)") : L("Possible drainage and how to fix it", "Posible drenaje y cómo arreglarlo"), available: !!d?.drains.length, why: L("none marked on this pass", "ninguno marcado en esta pasada"), on: false },
+      { id: "turbidity", group: G.fix, label: L("Water-quality signal on clear days (SDG 6.3)", "Señal de calidad del agua en días despejados (ODS 6.3)"), available: !!d?.turb && !!clearDayFor(d.turb, pass.date), why: L("no clear day measured", "sin días despejados medidos"), on: false },
       { id: "drinking", group: G.fix, label: L("Drinking-water risk at homes", "Riesgo para el agua potable en las casas"), available: !!d?.g.risk.length, why: L("no survey here", "sin encuesta aquí"), on: false },
       { id: "areas", group: G.work, label: L("The areas you drew", "Las áreas que dibujó"), available: !!areas?.A, why: L("draw one with Select area", "dibuje una con Seleccionar área"), on: !!areas?.A },
       { id: "sim", group: G.work, label: L("Your what-if results (water route, canal)", "Sus simulaciones (ruta del agua, canal)"), available: !!(flow || canal), why: L("run one with Simulate", "haga una con Simular"), on: !!(flow || canal) },
@@ -272,6 +281,32 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
         </section>
       )}
 
+      {on("plain") && (
+        <section className="mt-4">
+          <p className="text-[21px] italic leading-snug">{said.sentence}</p>
+          {said.trend && <p className="text-[17px] italic">{said.trend}</p>}
+          {!es && isFlagship() && <p className="mt-1 text-[14px] italic text-[#444]">“{plain("es", pass).sentence}{plain("es", pass).trend ? ` ${plain("es", pass).trend}` : ""}”</p>}
+        </section>
+      )}
+
+      {on("sdg661") && ind && (
+        <section className="mt-4 border-y border-[#111] py-3">
+          <div className="flex items-baseline justify-between">
+            <span className="font-mono text-[13px] uppercase">{L("SDG indicator 6.6.1", "Indicador ODS 6.6.1")}</span>
+            <span className="text-[28px] lnum">
+              {ind.pct > 0 ? "+" : ind.pct < 0 ? "−" : ""}
+              {Math.abs(ind.pct)}%
+            </span>
+          </div>
+          <p className="text-[15px]">
+            {L(
+              `Water extent against the ${ind.baseMonth.slice(0, 4)} baseline: ${n0(ind.nowHa)} ha of open water on this pass, ${n0(ind.baseHa)} ha in the same month of ${ind.baseMonth.slice(0, 4)} (NASA OPERA, the first year of monthly maps).`,
+              `Extensión del agua contra la línea base de ${ind.baseMonth.slice(0, 4)}: ${n0(ind.nowHa)} ha de agua abierta en esta pasada, ${n0(ind.baseHa)} ha en el mismo mes de ${ind.baseMonth.slice(0, 4)} (NASA OPERA, el primer año de mapas mensuales).`,
+            )}
+          </p>
+        </section>
+      )}
+
       {on("numbers") && (
         <>
           <H2>{L("This pass in numbers", "Esta pasada en cifras")}</H2>
@@ -416,7 +451,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
       {on("drainage") && data && (
         <>
           <H2>
-            {t(lang, "flags")} <span className="ml-2 border border-[#111] px-1.5 py-px align-[3px] text-[13px] not-italic">{t(lang, "sampleFlag")}</span>
+            {t(lang, "flags")} <span className="ml-2 border border-[#111] px-1.5 py-px align-[3px] text-[13px] not-italic">{t(lang, flagsAreExamples() ? "sampleFlag" : "flagCheck")}</span>
           </H2>
           <MapFig id="drainage" caption={L("The marked areas, and how each could be fixed: blue dashed is a channel or a reconnection, ochre is where water drains out.", "Las áreas marcadas y cómo arreglar cada una: azul punteado es un canal o una reconexión, ocre es por donde sale el agua.")} />
           <ul className="mt-3 space-y-2 text-[15px]">
@@ -428,6 +463,24 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
           </ul>
         </>
       )}
+
+      {on("turbidity") && data?.turb && (() => {
+        const day = clearDayFor(data.turb, pass.date)!;
+        const word = day.level === "much-higher" ? L("much cloudier than usual", "mucho más turbia de lo usual") : day.level === "higher" ? L("cloudier than usual", "más turbia de lo usual") : L("about as clear as usual", "como de costumbre");
+        return (
+          <>
+            <H2>
+              {L("Water-quality signal (SDG 6.3)", "Señal de calidad del agua (ODS 6.3)")} <span className="ml-2 border border-[#111] px-1.5 py-px align-[3px] text-[13px] not-italic">{L("a signal, not proof", "una señal, no una prueba")}</span>
+            </H2>
+            <p className="mt-2 text-[15px]">
+              {L(`On the clear day closest to this pass (${fmtDate(lang, day.date)}), the water looked ${word}: NDTI ${day.ndti.toFixed(3)}, against a median of ${data.turb.baseline.p50.toFixed(3)} over ${data.turb.baseline.n} clear days.`, `En el día despejado más cercano a esta pasada (${fmtDate(lang, day.date)}), el agua se veía ${word}: NDTI ${day.ndti.toFixed(3)}, contra una mediana de ${data.turb.baseline.p50.toFixed(3)} en ${data.turb.baseline.n} días despejados.`)}
+            </p>
+            <p className="mt-1 text-[14px] italic">
+              {L("Sentinel-2 optical images, cloud-free days only. Not a chemical test: rain-borne sediment, algae or a shallow bottom raise it too. It names no one.", "Imágenes ópticas de Sentinel-2, solo días sin nubes. No es un análisis químico: la lluvia, las algas o el fondo poco profundo también la suben. No señala a nadie.")}
+            </p>
+          </>
+        );
+      })()}
 
       {on("drinking") && data && (
         <>

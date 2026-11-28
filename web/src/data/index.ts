@@ -1,5 +1,6 @@
 import passesJson from "./passes.json";
 import { isFlagship } from "../lib/site";
+import { ZONE_COLORS, zoneColor } from "../lib/palette";
 
 export type Pass = {
   id: string;
@@ -98,10 +99,32 @@ export type Flag = {
   firstSeen: string;
   passesDry: number;
   centroid: [number, number];
+  /** its colour and map hatch (lib/palette.ts), set by siteFlags() */
+  color?: string;
+  pattern?: string;
 };
 
-/** The current site's possible-drainage flags: hand-placed examples at the flagship only, none elsewhere yet. */
-export const siteFlags = (): GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> => (isFlagship() ? sampleFlags : { type: "FeatureCollection", features: [] });
+/** flags.json, written by the pipeline's drainage detector (`run.py flags`): areas usually wet at this time of year
+ *  but dry on several radar passes in a row. The same file the iPhone app syncs. Every one needs checking on the ground. */
+export type DetectedFlag = Flag & { ring: [number, number][] };
+let detected: GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> | null = null;
+export function setDetectedFlags(list: DetectedFlag[]) {
+  detected = {
+    type: "FeatureCollection",
+    features: list.map(({ ring, ...p }) => ({ type: "Feature", properties: { id: p.id, hectares: p.hectares, firstSeen: p.firstSeen, passesDry: p.passesDry, centroid: p.centroid }, geometry: { type: "Polygon", coordinates: [ring] } })),
+  };
+}
+/** true while the flagship still shows the hand-placed examples (no detector output yet): label them "Example" */
+export const flagsAreExamples = () => !detected && isFlagship();
+/** The current site's possible-drainage flags: the detector's when it has run here, else the flagship's labelled
+ *  examples, else none. */
+export const siteFlags = (): GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> => {
+  const fc = detected ?? (isFlagship() ? sampleFlags : { type: "FeatureCollection" as const, features: [] });
+  // each flag in its own colour, like the other numbered zones
+  return { ...fc, features: fc.features.map((f, k) => ({ ...f, properties: { ...f.properties, color: zoneColor(k), pattern: k < ZONE_COLORS.length ? `hatch-z${k}` : "hatch-dry" } })) };
+};
+/** whether the detector has run for this site (so "0 flags" is a finding, not a gap) */
+export const flagsChecked = () => !!detected || isFlagship();
 
 /** SAMPLE flags only, placed to demonstrate the feature. Not findings. */
 export const sampleFlags: GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> = {

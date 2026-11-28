@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import { existsSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -37,6 +38,13 @@ export default defineConfig(({ mode }) => {
   const measure = "http://127.0.0.1:8787";
   return {
     plugins: [react(), tailwindcss(), aiApi()],
-    server: { proxy: { "/api/measure": measure, "/api/areas": measure, "^/data/sites/area-": measure } },
+    server: {
+      proxy: {
+        "/api/measure": measure,
+        "/api/areas": measure,
+        // areas shipped with the site (public/data/sites/area-…) are served from public/, the rest by serve.py
+        "^/data/sites/area-": { target: measure, bypass: (req) => (existsSync(`public${(req.url ?? "").split("?")[0]}`) ? req.url : undefined) },
+      },
+    },
   };
 });

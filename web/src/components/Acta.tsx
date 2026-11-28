@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { figures, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
-import { isFlagship, siteSummary } from "../lib/site";
+import { useEffect, useState } from "react";
+import { loadHistory, type History } from "../lib/frames";
+import { indicator661, plain } from "../lib/plain";
+import { clearDayFor, loadTurbidity, TURB_COLOR, type Turbidity } from "../lib/turbidity";
+import { figures, flagsAreExamples, flagsChecked, passCode, pctVsNormal, previousSameTrack, siteFlags, totalHa, type Pass } from "../data";
+import { siteSummary } from "../lib/site";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
 
 /** Dotted meter, Pathfinder-style: -30 % … +30 %, normal band ticked, the reading as a solid block. */
@@ -41,10 +44,21 @@ function Row({ k, v, tone }: { k: string; v: React.ReactNode; tone?: string }) {
   );
 }
 
+const monthShort = (lang: Lang, ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 15).toLocaleDateString(lang === "es" ? "es-CR" : "en-US", { month: "short", year: "numeric" });
+
 type Props = { lang: Lang; pass: Pass; onFlag: (id: string) => void; compact?: boolean };
 
 export function Acta({ lang, pass, onFlag, compact }: Props) {
   const [details, setDetails] = useState(false);
+  const [hist, setHist] = useState<History | null>(null);
+  const [turb, setTurb] = useState<Turbidity | null>(null);
+  useEffect(() => {
+    loadHistory().then(setHist);
+    loadTurbidity().then(setTurb);
+  }, []);
+  const clear = turb ? clearDayFor(turb, pass.date) : null;
+  const said = plain(lang, pass);
+  const ind = indicator661(pass, hist);
   const pct = pctVsNormal(pass);
   const f = figures(pass);
   const low = Math.round((f.normalLowHa / f.normalHa - 1) * 100);
@@ -79,7 +93,10 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
         <div className="mt-2.5">
           <Meter pct={pct} low={low} high={high} />
         </div>
-        <p className="mt-2 text-[18px] leading-snug">{verdict}</p>
+        {/* the iPhone app's sentence; the verdict stays for screen readers and the meter's reading */}
+        <p className="mt-2 text-[18px] leading-snug">{said.sentence}</p>
+        {said.trend && <p className={`text-[15.5px] italic leading-snug ${said.trendDir === "down" ? "text-dry" : said.trendDir === "up" ? "text-water-ink" : "text-muted-foreground"}`}>{said.trend}</p>}
+        <span className="sr-only">{verdict}</span>
       </div>
 
       <div className="mt-3 border-t border-border px-5 py-2">
@@ -88,6 +105,13 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
         <Row k={t(lang, "normalRange")} v={`${fmtNum(lang, f.normalLowHa)}–${fmtNum(lang, f.normalHighHa)} ha`} />
         <Row k={`${lang === "es" ? "Con agua alguna vez" : "Ever wet"}, ${siteSummary().everWetSpan}`} v={`${fmtNum(lang, siteSummary().everWetHa)} ha`} />
         <Row k={t(lang, "validation")} v={f.f1 !== null ? `F1 ${f.f1.toFixed(2)}` : <span className="font-serif text-[14px] italic text-muted-foreground">{t(lang, f.isSample ? "pending" : "noCheck")}</span>} />
+        {ind && (
+          <Row
+            k={lang === "es" ? `ODS 6.6.1, contra ${monthShort(lang, ind.baseMonth)}` : `SDG 6.6.1 vs ${monthShort(lang, ind.baseMonth)}`}
+            v={`${ind.pct > 0 ? "+" : ind.pct < 0 ? "−" : ""}${Math.abs(ind.pct)}%`}
+            tone={ind.pct < 0 ? "text-dry" : "text-water-ink"}
+          />
+        )}
         {prev && delta !== null && (
           <Row
             k={`${t(lang, "sincePrev")} (${fmtDate(lang, prev.date, false)})`}
@@ -106,7 +130,7 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
                   onClick={() => onFlag(fl.properties.id)}
                   className="group flex w-full items-baseline gap-3 py-[1px] text-left text-[16px]"
                 >
-                  <span className="font-mono text-[12px] text-dry tnum">{fl.properties.id}</span>
+                  <span className="font-mono text-[12px] tnum" style={{ color: fl.properties.color }}>{fl.properties.id}</span>
                   <span className="flex-1 underline-offset-4 group-hover:underline">{t(lang, "flags")}</span>
                   <span className="font-mono text-[12.5px] text-muted-foreground tnum">{fl.properties.hectares} ha</span>
                 </button>
@@ -115,11 +139,22 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
           ) : (
             <li className="py-[3px] text-[16px] italic text-muted-foreground">
               {/* outside the flagship no drainage check has run, so "0" would claim more than we know */}
-              {isFlagship() ? `${t(lang, "flags")}: 0` : lang === "es" ? "Posible drenaje: aún sin revisar aquí" : "Possible drainage: not checked here yet"}
+              {flagsChecked() ? `${t(lang, "flags")}: 0` : lang === "es" ? "Posible drenaje: aún sin revisar aquí" : "Possible drainage: not checked here yet"}
             </li>
           )}
           {/* the flags are hand-placed examples until a drainage detector runs on the measured passes */}
-          {flags.length > 0 && <li className="pt-1 text-[13.5px] italic text-faint">{t(lang, "sampleFlag")}</li>}
+          {flags.length > 0 && <li className="pt-1 text-[13.5px] italic text-faint">{t(lang, flagsAreExamples() ? "sampleFlag" : "flagCheck")}</li>}
+          {clear && (
+            <li className="flex items-baseline gap-3 pt-1.5 text-[16px]">
+              <span className="font-mono text-[12px] text-faint">6.3</span>
+              <span className="flex-1">{lang === "es" ? "Turbidez, día despejado" : "Turbidity, clear day"} <span className="text-muted-foreground">({fmtDate(lang, clear.date, false)})</span></span>
+              <span className="flex items-center gap-1.5 text-[14.5px] italic text-muted-foreground" style={clear.level === "usual" ? undefined : { color: TURB_COLOR[clear.level] }}>
+                <span className="size-2.5 not-italic" style={{ background: TURB_COLOR[clear.level] }} aria-hidden />
+                {clear.level === "much-higher" ? (lang === "es" ? "mucho más alta" : "much higher") : clear.level === "higher" ? (lang === "es" ? "más alta" : "higher") : lang === "es" ? "usual" : "usual"}
+              </span>
+            </li>
+          )}
+          {clear && <li className="text-[13px] italic text-faint">{lang === "es" ? "Una señal en días sin nubes, no una prueba ni un análisis químico." : "A signal on cloud-free days, not proof or a chemical test."}</li>}
         </ul>
       </div>
 
