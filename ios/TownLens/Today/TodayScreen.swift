@@ -34,9 +34,9 @@ struct TodayScreen: View {
                 .buttonStyle(PressStyle())
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    PanelCard(padding: 14) {
-                        VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 14) {
+                    PanelCard(padding: 12) {
+                        VStack(alignment: .leading, spacing: 8) {
                             LagoonPicture(today: model.store.waterMap(for: pass),
                                           normal: model.store.normalMap(forMonth: Int(month.dropFirst(5).prefix(2)) ?? 11),
                                           key: pass.id)
@@ -45,7 +45,7 @@ struct TodayScreen: View {
                                 .font(Typo.sentence)
                                 .foregroundStyle(Pal.ink)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 4)
+                                .padding(.top, 2)
                                 .contentTransition(.opacity)
                                 .animation(.settle, value: pass.id)
                             if let t = plain.trendText, let tr = plain.trend {
@@ -101,7 +101,7 @@ struct TodayScreen: View {
                     Text(L.footnote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3)
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 18)
+                .padding(.vertical, 12)
             }
             .background(Pal.sand)
         }
@@ -248,10 +248,11 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     func toggle(_ text: String, lang: Lang) {
         if speaking { stop(); return }
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        if !Quiet.on { try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio) }
         let u = AVSpeechUtterance(string: text)
         u.voice = AVSpeechSynthesisVoice(language: lang.voice)
         u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
+        if Quiet.on { u.volume = 0 }
         speaking = true
         synth.speak(u)
     }

@@ -8,7 +8,7 @@ final class FlowTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-langOverride", "en", "-skipIntro"]
+        app.launchArguments = ["-langOverride", "en", "-skipIntro", "-silent"]
         addUIInterruptionMonitor(withDescription: "system alerts") { alert in
             for b in ["Allow While Using App", "Allow", "OK"] where alert.buttons[b].exists {
                 alert.buttons[b].tap(); return true
@@ -36,7 +36,7 @@ final class FlowTests: XCTestCase {
     }
 
     func testIntroThreePanels() {
-        app.launchArguments = ["-langOverride", "en", "-showIntro"]
+        app.launchArguments = ["-langOverride", "en", "-showIntro", "-silent"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Caño Negro's water"].waitForExistence(timeout: 5))
         shot("intro-1")
@@ -55,7 +55,7 @@ final class FlowTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["The lagoon has almost half the water it usually has in November."].exists)
-        XCTAssertTrue(app.staticTexts["Going down: it had more water on November 12."].exists)
+        XCTAssertTrue(app.staticTexts["Going down since November 12."].exists)
         shot("today")
         app.buttons["Listen"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 3))
@@ -243,14 +243,18 @@ final class FlowTests: XCTestCase {
         if allow.waitForExistence(timeout: 4) { allow.tap() }
         XCTAssertTrue(app.staticTexts["Alert scheduled. Lock the phone."].waitForExistence(timeout: 5))
         XCUIDevice.shared.press(.home)
-        let banner = springboard.otherElements.containing(NSPredicate(format: "label CONTAINS 'New radar pass'")).firstMatch
+        // a banner on the Home Screen, or an entry in Notification Center: any element whose label carries the alert
+        let banner = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'New radar pass'")).firstMatch
         if !banner.waitForExistence(timeout: 12) {
             // the banner may have come and gone before we reached the Home Screen: it then waits in Notification Center
             let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.005))
             top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.6)))
         }
-        XCTAssertTrue(banner.waitForExistence(timeout: 8), "notification banner or Notification Center entry")
+        let ok = banner.waitForExistence(timeout: 8)
+        let sbShot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); sbShot.name = "springboard"; sbShot.lifetime = .keepAlways; add(sbShot)
+        XCTAssertTrue(ok, "notification banner or Notification Center entry")
         banner.tap()
+        if !app.wait(for: .runningForeground, timeout: 3), banner.exists { banner.tap() } // the first tap may only expand a stack
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
         XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5), "the alert opens Today on the newest pass")
     }

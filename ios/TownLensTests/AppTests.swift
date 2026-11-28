@@ -12,10 +12,10 @@ final class AppTests: XCTestCase {
     func testSiriIntentSpeaksTheStatus() async throws {
         AppModel.shared.langSetting = "en"
         let text = spokenSummary(store, store.latest, .en)
-        XCTAssertEqual(text, "The lagoon has almost half the water it usually has in November. Going down: it had more water on November 12.")
+        XCTAssertEqual(text, "The lagoon has almost half the water it usually has in November. Going down since November 12.")
         _ = try await CanoNegroStatusIntent().perform()
         let es = spokenSummary(store, store.latest, .es)
-        XCTAssertEqual(es, "La laguna tiene casi la mitad del agua que suele tener en noviembre. Va bajando: el 12 de noviembre tenía más agua.")
+        XCTAssertEqual(es, "La laguna tiene casi la mitad del agua que suele tener en noviembre. Va bajando desde el 12 de noviembre.")
     }
 
     func testPlainAnswers() {

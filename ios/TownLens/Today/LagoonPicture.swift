@@ -167,6 +167,7 @@ struct PictureLegend: View {
         }
         .font(.subheadline)
         .foregroundStyle(Pal.ink2)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1) // the sentence below is what must stay readable
     }
 
     @ViewBuilder var items: some View {

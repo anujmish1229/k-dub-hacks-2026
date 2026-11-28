@@ -9,7 +9,7 @@ final class WidgetTests: XCTestCase {
     }
 
     func testAddWidgetToHomeScreen() throws {
-        XCUIApplication().launch() // makes sure the widget extension is installed and registered
+        let a = XCUIApplication(); a.launchArguments = ["-silent", "-skipIntro"]; a.launch() // makes sure the widget extension is installed and registered
         XCUIDevice.shared.press(.home)
         sleep(1)
         sb.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 1.5)

@@ -63,7 +63,7 @@ struct IntroScreen: View {
                     .frame(maxWidth: .infinity)
                     .padding(14)
                     .background(Pal.paper, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Pal.ruleStrong, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Pal.cedar.opacity(0.55), lineWidth: 1.2))
                 Text(title.in(lang)).font(Typo.display).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(body.in(lang)).font(.title3).foregroundStyle(Pal.ink2).fixedSize(horizontal: false, vertical: true)
@@ -106,7 +106,7 @@ struct SatelliteArt: View {
             ctx.fill(Path(roundedRect: CGRect(x: cx - u, y: cy - u * 0.8, width: u * 2, height: u * 1.6), cornerRadius: 2), with: .color(Pal.green))
             for side in [-1.0, 1.0] {
                 let x0 = side < 0 ? cx - u * 1.3 - u * 3.2 : cx + u * 1.3
-                ctx.fill(Path(CGRect(x: x0, y: cy - u * 0.55, width: u * 3.2, height: u * 1.1)), with: .color(Pal.waterInk))
+                ctx.fill(Path(CGRect(x: x0, y: cy - u * 0.55, width: u * 3.2, height: u * 1.1)), with: .color(Pal.greenDeep))
                 var grid = Path()
                 for k in 1..<4 { grid.move(to: CGPoint(x: x0 + u * 0.8 * CGFloat(k), y: cy - u * 0.55)); grid.addLine(to: CGPoint(x: x0 + u * 0.8 * CGFloat(k), y: cy + u * 0.55)) }
                 ctx.stroke(grid, with: .color(.white.opacity(0.7)), lineWidth: 1)
@@ -123,9 +123,9 @@ struct SatelliteArt: View {
 struct HelpArt: View {
     var body: some View {
         HStack(spacing: 14) {
-            tile("bell.badge.fill", Pal.green)
-            tile("camera.fill", Pal.water)
-            tile("doc.text.fill", Pal.cedar)
+            Roundel(symbol: "bell.badge.fill", size: 76)
+            Roundel(symbol: "camera.fill", size: 76)
+            Roundel(symbol: "doc.text.fill", size: 76)
         }
         .padding(.vertical, 30)
         .frame(maxWidth: .infinity)

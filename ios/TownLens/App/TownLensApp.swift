@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     // show the banner even when the app is open (the demo fires it while the app may be in front)
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        Quiet.on ? [.banner, .list] : [.banner, .sound, .list]
     }
 
     // tapping the alert opens Status on the newest pass

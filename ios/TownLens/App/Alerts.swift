@@ -2,6 +2,12 @@ import Foundation
 import TownLensKit
 import UserNotifications
 
+/// Test runs pass -silent: read-aloud plays at zero volume and alerts arrive without a sound, so tests can run
+/// next to someone watching a movie. Everything else behaves the same.
+enum Quiet {
+    static let on = ProcessInfo.processInfo.arguments.contains("-silent")
+}
+
 /// Local notifications: a free Apple ID has no push, so the app checks its data against the last pass it has seen.
 enum Alerts {
     static let lastSeenKey = "lastSeenPass"
@@ -25,7 +31,7 @@ enum Alerts {
         } else {
             c.body = "\(lang.signed(s.figures.pctVsNormal))% \(L.vsNormalOpen.in(lang))"
         }
-        c.sound = .default
+        c.sound = Quiet.on ? nil : .default
         c.userInfo = ["pass": p.id]
         return c
     }
@@ -48,6 +54,8 @@ enum Alerts {
     /// Demo tools: the alert residents will get when the latest pass arrives, in a few seconds so the phone can be locked.
     static func simulateLatest(_ store: DataStore, lang: Lang, delay: TimeInterval = 5) async -> Bool {
         if !(await authorized()) { guard await requestPermission() else { return false } }
+        // one demo alert at a time: older ones would stack up in Notification Center
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         let req = UNNotificationRequest(identifier: "demo-\(UUID().uuidString)", content: content(store, store.latest, lang: lang),
                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false))
         do { try await UNUserNotificationCenter.current().add(req); return true } catch { return false }
