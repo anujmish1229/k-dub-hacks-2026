@@ -26,6 +26,18 @@ struct SettingsScreen: View {
                     .listRowBackground(Pal.paper)
                 }
                 Section {
+                    Picker(L.viewTitle.in(lang), selection: $model.viewMode) {
+                        Text(L.viewSimple.in(lang)).tag("simple")
+                        Text(L.viewDetailed.in(lang)).tag("detailed")
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text(L.viewTitle.in(lang))
+                } footer: {
+                    Text(L.viewNote.in(lang))
+                }
+                .listRowBackground(Pal.paper)
+                Section {
                     if alertsOn {
                         Label(L.alertsEnabled.in(lang), systemImage: "bell.badge.fill").foregroundStyle(Pal.green)
                     } else {

@@ -309,14 +309,25 @@ struct Swatch: View {
 }
 
 /// The panel's small print: technical numbers behind one tap, on every screen.
+private struct DetailedKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /** the detailed view: every "Ver detalles" starts open */
+    var detailed: Bool {
+        get { self[DetailedKey.self] }
+        set { self[DetailedKey.self] = newValue }
+    }
+}
+
 struct DetailsDisclosure<Content: View>: View {
     @Environment(\.lang) var lang
-    @State private var open = false
+    @Environment(\.detailed) var detailed
+    @State private var choice: Bool?
+    private var open: Bool { choice ?? detailed }
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
-                withAnimation(.settle) { open.toggle() }
+                withAnimation(.settle) { choice = !open }
             } label: {
                 HStack(spacing: 6) {
                     Text((open ? L.hideDetails : L.seeDetails).in(lang)).font(.subheadline.weight(.semibold))

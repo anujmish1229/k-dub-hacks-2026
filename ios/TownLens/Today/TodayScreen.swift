@@ -60,6 +60,9 @@ struct TodayScreen: View {
                         }
                     }
 
+                    // the detailed view puts the technical record right under the picture, open
+                    if model.detailed { DetailsSection(pass: pass, open: $details) }
+
                     VStack(spacing: 0) {
                         AnswerRow(symbol: "ferry.fill", question: L.qBoats.in(lang),
                                   answer: pass.id == model.store.latest.id ? (plain.boats ?? "…") : L.boatHint.in(lang),
@@ -103,7 +106,7 @@ struct TodayScreen: View {
                         .buttonStyle(OutlineButtonStyle())
                     }
 
-                    DetailsSection(pass: pass, open: $details)
+                    if !model.detailed { DetailsSection(pass: pass, open: $details) }
 
                     Text(L.footnote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3)
                 }
@@ -113,6 +116,8 @@ struct TodayScreen: View {
             .background(Pal.sand)
         }
         .background(Pal.sand)
+        .onAppear { details = model.detailed }
+        .onChange(of: model.viewMode) { details = model.detailed }
         .sheet(isPresented: $showWells) { WellsSheet().presentationDetents([.medium, .large]) }
         .onDisappear { speaker.stop() }
     }

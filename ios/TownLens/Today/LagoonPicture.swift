@@ -10,6 +10,8 @@ struct LagoonPicture: View {
     let today: WaterMap?
     let normal: WaterMap?
     let key: String
+    /** the village label; off for small previews */
+    var label = true
 
     // the window on the pipeline grid: the lagoon, the village and the channels around them
     static let c0 = 175, c1 = 545, r0 = 255, r1 = 625
@@ -29,7 +31,7 @@ struct LagoonPicture: View {
         .aspectRatio(aspect, contentMode: .fit)
         .background(Pal.land)
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay(alignment: .topLeading) { placeLabel.dynamicTypeSize(...DynamicTypeSize.xLarge) }
+        .overlay(alignment: .topLeading) { if label { placeLabel.dynamicTypeSize(...DynamicTypeSize.xLarge) } }
         .task(id: key) {
             let t = today, n = normal
             let c = await Task.detached(priority: .userInitiated) { Cells(today: t, normal: n) }.value

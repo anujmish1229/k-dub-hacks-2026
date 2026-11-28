@@ -40,6 +40,13 @@ final class AppModel {
     /** a map tool asked for from the Today answers */
     var mapRequest: MapTool?
     var showIntro: Bool
+    /** the first-load menu: everyday view or detailed view (like the website's entry screen) */
+    var showChooser: Bool
+    /** "simple" (everyone) or "detailed" (SINAC, guides, technical readers); changeable in Settings */
+    var viewMode: String {
+        didSet { UserDefaults.standard.set(viewMode, forKey: "viewMode") }
+    }
+    var detailed: Bool { viewMode == "detailed" }
     /** the boat route on the newest pass, for the Today answer (computed once in the background) */
     var latestBoat: BoatRoute?
 
@@ -67,7 +74,12 @@ final class AppModel {
         passIndex = store.passes.count - 1
         langSetting = UserDefaults.standard.string(forKey: "lang") ?? ""
         let a0 = LaunchArgs.all
-        showIntro = a0.contains("-showIntro") || (!UserDefaults.standard.bool(forKey: "introSeen") && !a0.contains("-skipIntro"))
+        let savedMode = UserDefaults.standard.string(forKey: "viewMode")
+        viewMode = LaunchArgs.value("-viewMode") ?? savedMode ?? "simple"
+        // first launch: the menu, then the intro. Tests and screenshots skip both with -skipIntro.
+        let chooser = a0.contains("-showChooser") || (savedMode == nil && !a0.contains("-skipIntro") && !a0.contains("-showIntro"))
+        showChooser = chooser
+        showIntro = !chooser && (a0.contains("-showIntro") || (!UserDefaults.standard.bool(forKey: "introSeen") && !a0.contains("-skipIntro")))
         let store = self.store
         Task.detached(priority: .utility) {
             guard let m = store.waterMap(for: store.latest) else { return }
@@ -82,6 +94,18 @@ final class AppModel {
     func plain(_ p: Pass? = nil) -> Plain {
         let p = p ?? pass
         return Plain(store: store, pass: p, boat: p.id == store.latest.id ? latestBoat : nil, lang: lang)
+    }
+
+    func choose(detailed: Bool) {
+        viewMode = detailed ? "detailed" : "simple"
+        showChooser = false
+        if !UserDefaults.standard.bool(forKey: "introSeen") && !LaunchArgs.all.contains("-skipIntro") {
+            // the intro follows once the menu has gone
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(450))
+                self.showIntro = true
+            }
+        }
     }
 
     func finishIntro() {

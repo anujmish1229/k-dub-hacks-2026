@@ -29,6 +29,8 @@ struct RootView: View {
         .sheet(isPresented: $model.showSettings) { SettingsScreen() }
         .sheet(isPresented: $model.showReport) { ReportScreen() }
         .fullScreenCover(isPresented: $model.showIntro) { IntroScreen() }
+        .fullScreenCover(isPresented: $model.showChooser) { ChooserScreen() }
+        .environment(\.detailed, model.detailed)
         .overlay {
             if LaunchArgs.all.contains("-widgetPreview") { WidgetPreview() }
         }

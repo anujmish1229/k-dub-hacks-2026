@@ -51,6 +51,23 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5))
     }
 
+    func testFirstLoadMenuAndSwitch() {
+        app.launchArguments = ["-langOverride", "en", "-showChooser", "-silent"]
+        app.launch()
+        XCTAssertTrue(app.buttons["chooseSimple"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["chooseDetailed"].exists)
+        shot("chooser")
+        app.buttons["chooseDetailed"].tap()
+        // the intro may follow on a fresh install
+        if app.buttons["Skip"].waitForExistence(timeout: 3) { app.buttons["Skip"].tap() }
+        XCTAssertTrue(app.staticTexts["Record 25"].waitForExistence(timeout: 5), "the detailed view opens the record under the picture")
+        // and it can be changed back in Settings
+        app.buttons["Settings"].tap()
+        app.buttons["Everyday"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertFalse(app.staticTexts["Record 25"].waitForExistence(timeout: 2), "the everyday view keeps the record closed")
+    }
+
     func testTodayTab() {
         app.launch()
         XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5))

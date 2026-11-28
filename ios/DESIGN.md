@@ -62,4 +62,4 @@ Plain words, Spanish first. Say what the data says and no more: radar never meas
 ## Pages and screens
 
 - Web: `/` entry (two halves: residents, technical; the choice is remembered), `/hoy` residents, `/tech` technical, `/map/…` the map app, all on these tokens. One footer for the landing pages: link columns, the wordmark large, the limits line next to the language.
-- iPhone: Hoy, Mapa, Reportar, En 3D, the intro, Settings (system form), the widget (paper, ink, the same sentence).
+- iPhone: a first-load menu like the website's entry screen, stacked (everyday view on top, detailed view below; changeable in Settings > Vista), then Hoy, Mapa, Reportar, En 3D, the intro, Settings (system form), the widget (paper, ink, the same sentence). The detailed view opens every "Ver detalles" and puts the technical record right under the picture.
