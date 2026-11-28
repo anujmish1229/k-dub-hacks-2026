@@ -70,14 +70,14 @@ function Profile({ lang, data, km, level, lagoon }: { lang: Lang; data: ProfileP
           const pts = s.split(" ");
           const first = pts[0].split(",")[0];
           const last = pts[pts.length - 1].split(",")[0];
-          return <polygon key={i} points={`${first},${y(level)} ${s} ${last},${y(level)}`} fill="#2f8ad6" fillOpacity={0.55} />;
+          return <polygon key={i} points={`${first},${y(level)} ${s} ${last},${y(level)}`} fill="#2B6CB0" fillOpacity={0.55} />;
         })}
-        <path d={land} fill="#3a3128" stroke="#f2f0ea" strokeWidth={1} />
-        <line x1={0} x2={W} y1={y(lagoon)} y2={y(lagoon)} stroke="#8a8781" strokeDasharray="3 3" strokeWidth={1} />
-        <text x={2} y={H + 13} fill="#8a8781" fontSize={10} fontFamily="IBM Plex Mono">0 km</text>
-        <text x={W - 2} y={H + 13} fill="#8a8781" fontSize={10} fontFamily="IBM Plex Mono" textAnchor="end">{km.toFixed(1)} km</text>
-        <text x={W - 2} y={10} fill="#8a8781" fontSize={10} fontFamily="IBM Plex Mono" textAnchor="end">{hi} m</text>
-        <text x={W - 2} y={H - 3} fill="#8a8781" fontSize={10} fontFamily="IBM Plex Mono" textAnchor="end">{lo} m</text>
+        <path d={land} fill="#E6DCC8" stroke="#8A7A5E" strokeWidth={1} />
+        <line x1={0} x2={W} y1={y(lagoon)} y2={y(lagoon)} stroke="#66706A" strokeDasharray="3 3" strokeWidth={1} />
+        <text x={2} y={H + 13} fill="#66706A" fontSize={10} fontFamily="IBM Plex Mono">0 km</text>
+        <text x={W - 2} y={H + 13} fill="#66706A" fontSize={10} fontFamily="IBM Plex Mono" textAnchor="end">{km.toFixed(1)} km</text>
+        <text x={W - 2} y={10} fill="#66706A" fontSize={10} fontFamily="IBM Plex Mono" textAnchor="end">{hi} m</text>
+        <text x={W - 2} y={H - 3} fill="#66706A" fontSize={10} fontFamily="IBM Plex Mono" textAnchor="end">{lo} m</text>
       </svg>
       <figcaption className="text-[13.5px] italic text-faint">
         {lang === "es" ? "Línea punteada: nivel de la laguna hoy. Relieve sin exagerar." : "Dashed line: today's lagoon level. Relief not exaggerated."}
@@ -109,7 +109,7 @@ export function ModelPanel(p: Props) {
               key={s.id}
               onClick={() => p.setSectionId(s.id)}
               aria-pressed={p.sectionId === s.id}
-              className={`border px-2 py-1 text-left text-[14px] leading-tight ${p.sectionId === s.id ? "border-foreground bg-foreground text-black" : "border-border-strong hover:bg-secondary"}`}
+              className={`border px-2 py-1 text-left text-[14px] leading-tight ${p.sectionId === s.id ? "border-foreground bg-action text-white" : "border-border-strong hover:bg-secondary"}`}
             >
               {es ? s.es : s.en}
             </button>
@@ -123,7 +123,7 @@ export function ModelPanel(p: Props) {
               ["cover", es ? "Cobertura" : "Land cover"],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} role="radio" aria-checked={p.skin === k} onClick={() => p.setSkin(k)} className={`flex-1 py-1 text-[14px] ${p.skin === k ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}>
+            <button key={k} role="radio" aria-checked={p.skin === k} onClick={() => p.setSkin(k)} className={`flex-1 py-1 text-[14px] ${p.skin === k ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}>
               {l}
             </button>
           ))}
@@ -151,7 +151,7 @@ export function ModelPanel(p: Props) {
                 <button
                   key={a}
                   onClick={() => p.setSlice({ ...p.slice, angle: a })}
-                  className={`flex-1 border px-2 py-1 text-[14px] ${p.slice.angle === a ? "border-foreground bg-foreground text-black" : "border-border-strong hover:bg-secondary"}`}
+                  className={`flex-1 border px-2 py-1 text-[14px] ${p.slice.angle === a ? "border-foreground bg-action text-white" : "border-border-strong hover:bg-secondary"}`}
                 >
                   {l}
                 </button>

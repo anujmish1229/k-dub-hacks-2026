@@ -590,7 +590,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
     return () => document.body.classList.remove("report-open");
   }, []);
   return createPortal(
-    <div className="report-portal fixed inset-0 z-50 flex bg-black/85 backdrop-blur-[2px] print:static print:block print:bg-white" role="dialog" aria-modal aria-label={t(lang, "reportTitle")}>
+    <div className="report-portal fixed inset-0 z-50 flex bg-background/85 backdrop-blur-[2px] print:static print:block print:bg-white" role="dialog" aria-modal aria-label={t(lang, "reportTitle")}>
       <aside className="no-print flex w-[360px] shrink-0 flex-col border-r border-border bg-panel max-md:hidden">
         <div className="border-b border-border px-5 py-4">
           <h2 className="text-[24px] italic">{L("Create report", "Crear informe")}</h2>
@@ -624,7 +624,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
           ))}
         </div>
         <div className="flex flex-wrap gap-2 border-t border-border p-4">
-          <button onClick={() => window.print()} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+          <button onClick={() => window.print()} className="bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
             {L("Print or save PDF", "Imprimir o guardar PDF")}
           </button>
           {shareUrl && (
@@ -649,7 +649,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
               </label>
             ))}
             <div className="mt-3 flex gap-2">
-              <button onClick={() => window.print()} className="bg-foreground px-3 py-1.5 text-[15px] text-black">
+              <button onClick={() => window.print()} className="bg-action px-3 py-1.5 text-[15px] text-white">
                 {L("Print or PDF", "Imprimir o PDF")}
               </button>
               <button onClick={onClose} className="border border-border-strong px-3 py-1.5 text-[15px]">

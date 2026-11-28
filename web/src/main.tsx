@@ -2,7 +2,10 @@ import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
-import Landing from "./Landing";
+import Entry from "./landing/Entry";
+import Resident from "./landing/Resident";
+import Technical from "./landing/Technical";
+import { SIDE_PATH, savedSide } from "./landing/shared";
 import Explorer from "./Explorer";
 import { passes, setDetectedFlags, setPasses, type DetectedFlag, type Pass } from "./data";
 import { dataUrl, setSite, setSummary, site, SITES, type Site } from "./lib/site";
@@ -11,7 +14,10 @@ import { MeasuringPage } from "./components/Measuring";
 import { initialLang } from "./i18n";
 import { agreement, agrees, MIN_AGREEMENT } from "./lib/agreement";
 
-// "/"            the landing page
+// "/"            the entry screen: residents (left) or technical (right); a remembered choice goes straight there
+//                ("/?choose" always shows the entry screen)
+// "/hoy"         the residents' page: today's water in plain words
+// "/tech"        the technical page: how it's measured and checked
 // "/map"         Caño Negro, the flagship (it becomes "/map/cano-negro"): the demo opens on the real record
 // "/americas"    choose another place: the watched wetlands on one map, or anywhere in the Americas (the scale-up)
 // "/map/<slug>"  a watched wetland's record (pipeline/sites.json): the pass, then I to VII, then the map
@@ -23,6 +29,13 @@ if ((path === "/map" || path === "/mapa") && !window.location.hash.slice(1)) {
   window.history.replaceState(null, "", path + window.location.search);
 }
 const chooser = path === "/americas";
+if (path === "" && !new URLSearchParams(window.location.search).has("choose")) {
+  const side = savedSide();
+  if (side) {
+    path = SIDE_PATH[side];
+    window.history.replaceState(null, "", path);
+  }
+}
 
 // why a watched wetland opens without a number: still processing, no monthly normal, or a failed check
 type Why = { kind: "processing" } | { kind: "noNormal" } | { kind: "disagree"; f1: number };
@@ -38,7 +51,7 @@ function NotReady({ name, why }: { name: string; why: Why }) {
             ? `Its radar passes are measured, but they fail the check: NISAR and NASA's OPERA maps agree on only ${Math.round(why.f1 * 100)}% of the water here (we need ${Math.round(MIN_AGREEMENT * 100)}% or more). Until someone checks it on the ground, we don't show a number. You can still draw an area there and read its water history.`
             : "The radar passes for this wetland haven't been processed yet. You can still draw an area there and read its water history."}
       </p>
-      <a href="/americas" className="mt-8 inline-block bg-foreground px-5 py-2.5 text-[17px] text-black hover:bg-white">
+      <a href="/americas" className="mt-8 inline-block bg-action px-5 py-2.5 text-[17px] text-white hover:bg-action-deep">
         Choose another place
       </a>
     </main>
@@ -47,7 +60,9 @@ function NotReady({ name, why }: { name: string; why: Why }) {
 
 async function boot() {
   let page: ReactNode = <App />;
-  if (path === "") page = <Landing />;
+  if (path === "") page = <Entry />;
+  else if (path === "/hoy") page = <Resident />;
+  else if (path === "/tech") page = <Technical />;
   else if (chooser) page = <Explorer />;
   else if (path.startsWith("/map/")) {
     const slug = decodeURIComponent(path.slice(5));

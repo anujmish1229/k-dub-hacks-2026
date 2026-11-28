@@ -27,7 +27,7 @@ function Seg<T extends string>({ items, value, onChange, label }: { items: { id:
           role="radio"
           aria-checked={value === it.id}
           onClick={() => onChange(it.id)}
-          className={`px-1.5 py-1.5 text-[14.5px] leading-tight transition-colors ${value === it.id ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}
+          className={`px-1.5 py-1.5 text-[14.5px] leading-tight transition-colors ${value === it.id ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}
         >
           {it.label}
         </button>
@@ -177,9 +177,9 @@ export function FuturePanel({
             >
               <rect x={x} y={0} width={bw} height={H} fill="transparent" />
               {i > 0 && <rect x={x + 0.5} y={y(b.nhi)} width={bw - 1} height={Math.max(1, y(b.nlo) - y(b.nhi))} fill="rgb(242 240 234 / 0.12)" />}
-              <rect x={x + bw * 0.22} y={y(b.ha)} width={bw * 0.56} height={H - 14 - y(b.ha)} fill={i === 0 ? "#f2f0ea" : below ? "#d29a4e" : "#2f8ad6"} opacity={i === k ? 1 : 0.75} />
+              <rect x={x + bw * 0.22} y={y(b.ha)} width={bw * 0.56} height={H - 14 - y(b.ha)} fill={i === 0 ? "#15201B" : below ? "#B4532A" : "#2B6CB0"} opacity={i === k ? 1 : 0.75} />
               {i > 0 && <line x1={x + bw / 2} x2={x + bw / 2} y1={y(b.hi)} y2={y(b.lo)} stroke="rgb(242 240 234 / 0.55)" strokeWidth={1} />}
-              {i === k && <rect x={x + 0.5} y={0.5} width={bw - 1} height={H - 14} fill="none" stroke="#f2f0ea" strokeWidth={1} />}
+              {i === k && <rect x={x + 0.5} y={0.5} width={bw - 1} height={H - 14} fill="none" stroke="#15201B" strokeWidth={1} />}
               {(i === 0 || i === bars.length - 1 || (bars.length > 8 && i % 6 === 0)) && (
                 <text x={x + bw / 2} y={H - 2} fontSize="9" textAnchor="middle" fill="rgb(242 240 234 / 0.6)" fontFamily="ui-monospace, monospace">
                   {i === 0 ? L("now", "hoy") : b.month.slice(2).replace("-", "/")}
@@ -339,7 +339,7 @@ export function FuturePanel({
                   setPlaying(!playing);
                   touch();
                 }}
-                className="flex items-center gap-1.5 bg-foreground px-4 py-1.5 text-[16px] text-black hover:bg-white"
+                className="flex items-center gap-1.5 bg-action px-4 py-1.5 text-[16px] text-white hover:bg-action-deep"
               >
                 {playing ? <Pause className="size-4" strokeWidth={1.8} /> : <Play className="size-4" strokeWidth={1.8} />}
                 {playing ? L("Pause", "Pausa") : L("Play the future", "Ver el futuro")}
@@ -379,14 +379,14 @@ export function FuturePanel({
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="flex gap-px">
-                  {(proj.trouble.length ? proj.trouble : [{ color: "#d29a4e" }]).map((z, i) => (
+                  {(proj.trouble.length ? proj.trouble : [{ color: "#B4532A" }]).map((z, i) => (
                     <span key={i} className="size-2.5" style={hatchStyle(z.color)} />
                   ))}
                 </span>
                 {L("normally wet, projected dry: each trouble zone in its colour", "suele tener agua, proyectada seca: cada zona en su color")}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 bg-[repeating-linear-gradient(45deg,#7fb0ff_0_2px,transparent_2px_4px)]" />
+                <span className="size-2.5 bg-[repeating-linear-gradient(45deg,#6FA3D9_0_2px,transparent_2px_4px)]" />
                 {L("unusual water", "agua poco común")}
               </span>
             </div>

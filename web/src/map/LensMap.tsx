@@ -123,11 +123,11 @@ function analysisStyle(): StyleSpecification {
     { id: "ground", type: "background", paint: { "background-color": "#000" } },
     // radar look: 1-bit dither
     // result look
-    { id: "photo-dim", type: "raster", source: "esri", paint: { "raster-saturation": -1, "raster-contrast": 0.1, "raster-brightness-max": 0.55 } },
+    { id: "photo-dim", type: "raster", source: "esri", paint: { "raster-saturation": -0.55, "raster-contrast": 0, "raster-brightness-min": 0.08, "raster-brightness-max": 0.86 } },
     { id: "veg-fill", type: "fill", source: "wetland", paint: { "fill-pattern": "dots-veg" } },
-    { id: "veg-line", type: "line", source: "wetland", paint: { "line-color": "#7fb0ff", "line-width": 0.8, "line-opacity": 0.8 } },
+    { id: "veg-line", type: "line", source: "wetland", paint: { "line-color": "#6FA3D9", "line-width": 0.8, "line-opacity": 0.8 } },
     { id: "water-fill", type: "fill", source: "water", paint: { "fill-pattern": "dots-water" } },
-    { id: "rivers-line", type: "line", source: "rivers", paint: { "line-color": "#2f8ad6", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 3.5] } },
+    { id: "rivers-line", type: "line", source: "rivers", paint: { "line-color": "#2B6CB0", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 3.5] } },
     // terrain: land cover draped on the relief, shaded
     { id: "landcover", type: "raster", source: "landcover", paint: { "raster-opacity": 0.92, "raster-fade-duration": 0 }, layout: { visibility: "none" } },
     { id: "hillshade", type: "hillshade", source: "hillsrc", paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#000000", "hillshade-highlight-color": "#f2f0ea", "hillshade-accent-color": "#000000" }, layout: { visibility: "none" } },
@@ -135,7 +135,7 @@ function analysisStyle(): StyleSpecification {
     { id: "jrc", type: "raster", source: "jrc", paint: { "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "nearest" }, layout: { visibility: "none" } },
     // shared
     { id: "flags-fill", type: "fill", source: "flags", paint: { "fill-pattern": ["coalesce", ["get", "pattern"], "hatch-dry"] } },
-    { id: "flags-line", type: "line", source: "flags", paint: { "line-color": ["coalesce", ["get", "color"], "#d29a4e"], "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
+    { id: "flags-line", type: "line", source: "flags", paint: { "line-color": ["coalesce", ["get", "color"], "#B4532A"], "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
     { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#f2f0ea", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.7 } },
     // lasso areas: A solid, B dashed, both bone
     { id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": "#f2f0ea", "fill-opacity": 0.08 } },
@@ -143,13 +143,13 @@ function analysisStyle(): StyleSpecification {
     { id: "areas-line-b", type: "line", source: "areas", filter: ["==", ["get", "id"], "B"], paint: { "line-color": "#f2f0ea", "line-width": 2, "line-dasharray": [2, 1.5] } },
     { id: "sketch-line", type: "line", source: "sketch", paint: { "line-color": "#f2f0ea", "line-width": 2 } },
     // simulation: the canal in drainage ochre, the route water takes in water blue over a black casing
-    { id: "sim-canal", type: "line", source: "sim", filter: ["==", ["get", "kind"], "canal"], paint: { "line-color": "#d29a4e", "line-width": 3.5 } },
+    { id: "sim-canal", type: "line", source: "sim", filter: ["==", ["get", "kind"], "canal"], paint: { "line-color": "#B4532A", "line-width": 3.5 } },
     { id: "sim-path-casing", type: "line", source: "sim", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#000", "line-width": 6, "line-opacity": 0.7 } },
-    { id: "sim-path", type: "line", source: "sim", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#8ab6ff", "line-width": 2.5 } },
+    { id: "sim-path", type: "line", source: "sim", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#1F5A99", "line-width": 2.5 } },
     // drainage fixes (lib/fix.ts): the route that would bring water back, and the route water leaves by
-    { id: "sim-outlet", type: "line", source: "sim", filter: ["==", ["get", "kind"], "outlet"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#d29a4e", "line-width": 2, "line-dasharray": [1.5, 1.5], "line-opacity": 0.9 } },
+    { id: "sim-outlet", type: "line", source: "sim", filter: ["==", ["get", "kind"], "outlet"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#B4532A", "line-width": 2, "line-dasharray": [1.5, 1.5], "line-opacity": 0.9 } },
     { id: "sim-fix-casing", type: "line", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#000", "line-width": 7, "line-opacity": 0.7 } },
-    { id: "sim-fix", type: "line", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "line-join": "round" }, paint: { "line-color": "#8ab6ff", "line-width": 3.5, "line-dasharray": [2, 1.2] } },
+    { id: "sim-fix", type: "line", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "line-join": "round" }, paint: { "line-color": "#1F5A99", "line-width": 3.5, "line-dasharray": [2, 1.2] } },
     // which way the water goes along a planned channel (blue) and out of a drained area (ochre)
     { id: "sim-fix-arrows", type: "symbol", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "symbol-placement": "line", "symbol-spacing": 70, "icon-image": "arrow-blue", "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-rotation-alignment": "map" } },
     { id: "sim-outlet-arrows", type: "symbol", source: "sim", filter: ["==", ["get", "kind"], "outlet"], layout: { "symbol-placement": "line", "symbol-spacing": 60, "icon-image": "arrow-ochre", "icon-size": 0.8, "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-rotation-alignment": "map" } },
@@ -162,7 +162,7 @@ function analysisStyle(): StyleSpecification {
       filter: ["all", ["==", ["geometry-type"], "Point"], ["!", ["in", ["get", "kind"], ["literal", ["focus", "label"]]]]],
       paint: {
         "circle-radius": ["match", ["get", "kind"], "block", 7, "pond", 8, "well", 7, "source", 6, "home-high", 5.5, "home-medium", 4.5, 5],
-        "circle-color": ["match", ["get", "kind"], "end", "#2f8ad6", "source", "#2f8ad6", "pond", "#2f8ad6", "block", "#d29a4e", "home-high", "#ef5a5f", "home-medium", "#f5a524", "#f2f0ea"],
+        "circle-color": ["match", ["get", "kind"], "end", "#2B6CB0", "source", "#2B6CB0", "pond", "#2B6CB0", "block", "#B4532A", "home-high", "#C0392B", "home-medium", "#B7791F", "#f2f0ea"],
         "circle-stroke-color": "#000",
         "circle-stroke-width": 1.5,
       },
@@ -175,7 +175,7 @@ function analysisStyle(): StyleSpecification {
       layout: { visibility: "none", "circle-sort-key": ["match", ["get", "risk"], "high", 3, "medium", 2, 1] },
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, ["match", ["get", "risk"], "low", 2.5, 4.5], 15, ["match", ["get", "risk"], "low", 5, 8]],
-        "circle-color": ["match", ["get", "risk"], "high", "#ef5a5f", "medium", "#f5a524", "#f2f0ea"],
+        "circle-color": ["match", ["get", "risk"], "high", "#C0392B", "medium", "#B7791F", "#f2f0ea"],
         "circle-opacity": ["match", ["get", "risk"], "low", 0.7, 1],
         "circle-stroke-color": "#000000",
         "circle-stroke-width": 1,
@@ -328,8 +328,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       base.addImage("hatch-dry", hatch("rgba(210,154,78,0.95)", 45));
       // one hatch per zone colour (drainage flags: lib/palette.ts)
       ZONE_COLORS.forEach((c, k) => base.addImage(`hatch-z${k}`, hatch(c, 45)));
-      base.addImage("arrow-blue", arrow("#8ab6ff"));
-      base.addImage("arrow-ochre", arrow("#d29a4e"));
+      base.addImage("arrow-blue", arrow("#1F5A99"));
+      base.addImage("arrow-ochre", arrow("#B4532A"));
     };
     base.on("styleimagemissing", addImages);
     base.on("load", () => {
@@ -709,20 +709,20 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     ? "#f2f0ea"
     : pinned.kind === "risk"
       ? pinned.risk?.risk === "high"
-        ? "#ef5a5f"
+        ? "#C0392B"
         : pinned.risk?.risk === "medium"
-          ? "#f5a524"
+          ? "#B7791F"
           : "#f2f0ea"
       : pinned.kind === "drained"
-        ? (pinned.flag?.color ?? "#d29a4e")
+        ? (pinned.flag?.color ?? "#B4532A")
         : pinned.kind === "open"
-          ? "#2f8ad6"
+          ? "#2B6CB0"
           : pinned.kind === "veg"
-            ? "#7fb0ff"
+            ? "#6FA3D9"
             : "#f2f0ea";
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-black">
+    <div className="relative h-full w-full overflow-hidden bg-background">
       <div ref={baseRef} style={{ position: "absolute", inset: 0 }} aria-label={lang === "es" ? `Mapa del humedal ${site.name}` : `Map of the ${site.name} wetland`} />
       <div ref={topRef} className="pointer-events-none transition-opacity duration-300" style={{ position: "absolute", inset: 0 }} aria-hidden />
       <div
@@ -749,12 +749,12 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       })}
 
       {planPos.map((l, k) => {
-        const tone = ({ blue: "#8ab6ff", ochre: "#d29a4e", green: "#9fc26b", red: "#ef5a5f", amber: "#f5a524" } as Record<string, string>)[l.tone] ?? (l.tone?.startsWith("#") ? l.tone : "#f2f0ea");
+        const tone = ({ blue: "#1F5A99", ochre: "#B4532A", green: "#4E8A3A", red: "#C0392B", amber: "#B7791F" } as Record<string, string>)[l.tone] ?? (l.tone?.startsWith("#") ? l.tone : "#f2f0ea");
         return (
           <div key={k} className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${l.x}px, ${l.y}px)` }}>
             <span
               // numbered steps sit right of their point, names and lengths to the left, so a step and its area don't collide
-              className={`flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap border bg-black/85 px-1.5 py-0.5 text-[13.5px] leading-tight text-[#f2f0ea] shadow-[0_1px_4px_rgb(0_0_0/0.6)] ${l.step !== null ? "ml-3" : "-ml-3 -translate-x-full"}`}
+              className={`flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap border bg-background/85 px-1.5 py-0.5 text-[13.5px] leading-tight text-[#f2f0ea] shadow-[0_1px_4px_rgb(0_0_0/0.6)] ${l.step !== null ? "ml-3" : "-ml-3 -translate-x-full"}`}
               style={{ borderColor: tone }}
             >
               {l.step !== null && (
@@ -773,7 +773,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       {pinned && pinShown && (
         <div className="pointer-events-none absolute left-0 top-0 z-[9]" style={{ transform: `translate(${pinned.x}px, ${pinned.y}px)` }} aria-hidden>
           {/* the spot itself, a small shadow on the ground */}
-          <span className="absolute -left-[5px] -top-[2.5px] h-[5px] w-[10px] rounded-full bg-black/60 blur-[1px]" />
+          <span className="absolute -left-[5px] -top-[2.5px] h-[5px] w-[10px] rounded-full bg-background/60 blur-[1px]" />
           <div ref={pinScaleRef} className="transition-transform duration-150 ease-out" style={{ transform: "translate(-50%, -100%) scale(1)", transformOrigin: "50% 100%" }}>
             <div key={pinned.lngLat.join(",")} className="pin-drop">
               <svg width="24" height="32" viewBox="0 0 24 32" className="block drop-shadow-[0_2px_3px_rgb(0_0_0/0.7)]">

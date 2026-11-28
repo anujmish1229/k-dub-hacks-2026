@@ -51,7 +51,7 @@ export function HowPanel({
               onClick={() => onStep(i)}
               aria-current={i === step ? "step" : undefined}
               className={`w-full py-1.5 text-[15px] italic transition-colors ${
-                i === step ? "bg-foreground text-black" : seen.has(i) ? "text-foreground hover:bg-panel-2" : "text-faint hover:bg-panel-2"
+                i === step ? "bg-action text-white" : seen.has(i) ? "text-foreground hover:bg-panel-2" : "text-faint hover:bg-panel-2"
               }`}
             >
               {x.numeral}
@@ -82,7 +82,7 @@ export function HowPanel({
           <button
             onClick={() => onStep(Math.min(6, step + 1))}
             disabled={step === 6}
-            className="bg-foreground px-3.5 py-1.5 text-[15px] text-black hover:bg-white disabled:opacity-40"
+            className="bg-action px-3.5 py-1.5 text-[15px] text-white hover:bg-action-deep disabled:opacity-40"
           >
             {t(lang, "next")}
           </button>
@@ -157,7 +157,7 @@ export function ResidentsPanel({ lang, pass, onClose }: { lang: Lang; pass: Pass
             className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-faint"
             maxLength={300}
           />
-          <button type="submit" disabled={!q.trim() || reply.state === "loading"} className="bg-foreground px-3.5 text-[16px] text-black disabled:opacity-40">
+          <button type="submit" disabled={!q.trim() || reply.state === "loading"} className="bg-action px-3.5 text-[16px] text-white disabled:opacity-40">
             {t(lang, "askSend")}
           </button>
         </div>
@@ -401,7 +401,7 @@ export function DrainPanel({
               <button onClick={() => onFocus(p.id)} className={`w-full px-5 py-3 text-left transition-colors ${on ? "bg-panel-2" : "hover:bg-panel-2"}`}>
                 <div className="flex items-baseline justify-between">
                   <span className="flex items-center gap-2.5">
-                    <span className="size-3" style={hatchStyle(p.color ?? "#d29a4e")} />
+                    <span className="size-3" style={hatchStyle(p.color ?? "#B4532A")} />
                     <span className="font-mono text-[13px] tnum" style={{ color: p.color }}>{p.id}</span>
                   </span>
                   <span className="font-mono text-[13px] tnum">{p.hectares} ha</span>
@@ -454,7 +454,7 @@ export function ReportForm({ lang }: { lang: Lang }) {
             aria-checked={kind === id}
             onClick={() => setKind(id)}
             className={`flex items-center gap-3 border-b border-r border-border px-4 py-4 text-left text-[18px] transition-colors ${
-              kind === id ? "bg-foreground text-black" : "hover:bg-panel-2"
+              kind === id ? "bg-action text-white" : "hover:bg-panel-2"
             }`}
           >
             <Icon className="size-5 shrink-0" strokeWidth={1.4} />
@@ -464,7 +464,7 @@ export function ReportForm({ lang }: { lang: Lang }) {
       </div>
       <p className="px-5 pt-3 text-[16px] leading-snug text-muted-foreground">{t(lang, "repHint")}</p>
       <div className="px-5 pb-5 pt-3">
-        <button disabled className="w-full bg-foreground py-3 text-[18px] text-black disabled:opacity-40">
+        <button disabled className="w-full bg-action py-3 text-[18px] text-white disabled:opacity-40">
           {t(lang, "repSend")}
         </button>
         <p className="mt-2 text-[14px] italic text-faint">{t(lang, "repSoon")}</p>
@@ -481,7 +481,7 @@ export function AlertsPanel({ lang }: { lang: Lang }) {
       <h2 className="px-5 pt-4 text-[26px] italic">{t(lang, "alertsTitle")}</h2>
       <p className="px-5 pt-2 text-[18px] leading-snug">{t(lang, "alertsBody")}</p>
       <div className="px-5 pb-5 pt-4">
-        <button disabled className="flex w-full items-center justify-center gap-2 bg-foreground py-3 text-[18px] text-black disabled:opacity-40">
+        <button disabled className="flex w-full items-center justify-center gap-2 bg-action py-3 text-[18px] text-white disabled:opacity-40">
           <Bell className="size-4" strokeWidth={1.6} /> {t(lang, "alertsOn")}
         </button>
         <p className="mt-2 text-[14px] italic text-faint">{t(lang, "repSoon")}</p>
@@ -528,17 +528,17 @@ export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }:
   const flags = siteFlags().features.filter((f) => f.properties.firstSeen <= pass.date);
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-[2px] print:static print:bg-white" role="dialog" aria-modal aria-label={t(lang, "reportTitle")}>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-background/80 backdrop-blur-[2px] print:static print:bg-white" role="dialog" aria-modal aria-label={t(lang, "reportTitle")}>
       <div className="no-print sticky top-0 flex justify-end gap-2 p-4">
-        <button onClick={() => window.print()} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+        <button onClick={() => window.print()} className="bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
           {lang === "es" ? "Imprimir o guardar PDF" : "Print or save PDF"}
         </button>
         {shareUrl && (
-          <button onClick={share} className="border border-border-strong bg-black px-4 py-2 text-[16px] hover:bg-secondary" aria-live="polite">
+          <button onClick={share} className="border border-border-strong bg-background px-4 py-2 text-[16px] hover:bg-secondary" aria-live="polite">
             {copied ? (es ? "Enlace copiado" : "Link copied") : es ? "Copiar enlace" : "Copy link"}
           </button>
         )}
-        <button onClick={onClose} className="border border-border-strong bg-black px-4 py-2 text-[16px] hover:bg-secondary">
+        <button onClick={onClose} className="border border-border-strong bg-background px-4 py-2 text-[16px] hover:bg-secondary">
           {t(lang, "close")}
         </button>
       </div>
