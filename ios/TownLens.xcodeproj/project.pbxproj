@@ -32,10 +32,12 @@
 		6EECBC37A7F34B341A276216 /* IBMPlexMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AAD398540E919DD95347C584 /* IBMPlexMono-Regular.ttf */; };
 		8CAC03EBA396B497E60FABA1 /* TownLensKit in Frameworks */ = {isa = PBXBuildFile; productRef = 41DE7216F187E8803C3E598D /* TownLensKit */; };
 		8DFCC0CD1F532EAB00D63F65 /* Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD191B6D44C7ABF807F4E67F /* Location.swift */; };
+		92654856CB161BA4BBC50161 /* ARController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8EF6AB4AD69C1AFA8F144AD /* ARController.swift */; };
 		9928139390CCAC80ABD67988 /* TownLensWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D88FB5445C1AE032F6D77C /* TownLensWidget.swift */; };
 		9F2C89D75ABFC642F2BB0271 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54CA71AA3C85366931CB1C00 /* SettingsScreen.swift */; };
 		A822610AA7C2E249F33555CB /* WaterImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16256ED3A8730F3EB5FA2A00 /* WaterImages.swift */; };
 		AA14ECF67009D1CFADD30B39 /* TimeMachinePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A43508E0ABC498901794450E /* TimeMachinePanel.swift */; };
+		BC8D74EAAE575E1064484395 /* TerrainModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF12DED6E060B15961CB27A /* TerrainModel.swift */; };
 		BFFCDD185D4D0BC1E5FADFF7 /* OFL-EBGaramond.txt in Resources */ = {isa = PBXBuildFile; fileRef = 686BFE92A2D8F73DCDBC35A2 /* OFL-EBGaramond.txt */; };
 		C5422E16D74C3B083D9C0567 /* GeoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10EAC658BC4C219A3D93BF7D /* GeoData.swift */; };
 		C8522652C7B79BB788AA6E8E /* IBMPlexMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AAD398540E919DD95347C584 /* IBMPlexMono-Regular.ttf */; };
@@ -82,6 +84,7 @@
 		16256ED3A8730F3EB5FA2A00 /* WaterImages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterImages.swift; sourceTree = "<group>"; };
 		1F6543CC9696DB0711A972B0 /* Alerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alerts.swift; sourceTree = "<group>"; };
 		22079F381A368680FE912964 /* CheckDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckDetail.swift; sourceTree = "<group>"; };
+		2AF12DED6E060B15961CB27A /* TerrainModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainModel.swift; sourceTree = "<group>"; };
 		2D7A3D6FD29ECB09107F816A /* TownLens.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TownLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		36E2F7C8C16DC36C97EB8DAB /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		4216E4C58A358B9FC6452456 /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = TownLensWidget/Data; sourceTree = SOURCE_ROOT; };
@@ -100,6 +103,7 @@
 		AD191B6D44C7ABF807F4E67F /* Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Location.swift; sourceTree = "<group>"; };
 		AD9A6C4452894E664F432E7E /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = TownLens/Resources/Data; sourceTree = SOURCE_ROOT; };
 		B26DA54B51C962B50339EDDC /* WetlandMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WetlandMap.swift; sourceTree = "<group>"; };
+		B8EF6AB4AD69C1AFA8F144AD /* ARController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARController.swift; sourceTree = "<group>"; };
 		BCD8B869F77F8FC0A8900673 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		BDB037BB2E2AD64A4A085B89 /* IBMPlexMono-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexMono-Medium.ttf"; sourceTree = "<group>"; };
 		BFF1B58CF9CFA1403534174C /* FieldCheckRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldCheckRecord.swift; sourceTree = "<group>"; };
@@ -193,7 +197,9 @@
 		8AC7F9E022594245577BB096 /* AR */ = {
 			isa = PBXGroup;
 			children = (
+				B8EF6AB4AD69C1AFA8F144AD /* ARController.swift */,
 				D760BC1FAF47AE25DC11EB2B /* ARScreen.swift */,
+				2AF12DED6E060B15961CB27A /* TerrainModel.swift */,
 			);
 			path = AR;
 			sourceTree = "<group>";
@@ -455,6 +461,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				92654856CB161BA4BBC50161 /* ARController.swift in Sources */,
 				46531B823D0FBE34B9E68F52 /* ARScreen.swift in Sources */,
 				360B61C92AB09590EDDA1656 /* Alerts.swift in Sources */,
 				64C571A4D5B818AD3EA0566F /* AppModel.swift in Sources */,
@@ -471,6 +478,7 @@
 				33D80502F3798D7E96B8095B /* RoutePanels.swift in Sources */,
 				9F2C89D75ABFC642F2BB0271 /* SettingsScreen.swift in Sources */,
 				F805520F8542D27781B9EE54 /* StatusScreen.swift in Sources */,
+				BC8D74EAAE575E1064484395 /* TerrainModel.swift in Sources */,
 				EFBF1351BE1E51271B5A9A1A /* Theme.swift in Sources */,
 				F74C35B4E97BA15B4857C2A0 /* TimeMachine.swift in Sources */,
 				AA14ECF67009D1CFADD30B39 /* TimeMachinePanel.swift in Sources */,
