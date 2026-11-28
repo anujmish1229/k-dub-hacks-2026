@@ -79,7 +79,7 @@ final class ARController: NSObject, ARSessionDelegate {
             v.addSubview(coach)
             v.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap(_:))))
         } else {
-            v.environment.background = .color(.black)
+            v.environment.background = .color(UIColor(red: 0xF1/255, green: 0xEC/255, blue: 0xE0/255, alpha: 1))
             let a = AnchorEntity(world: .zero)
             v.scene.addAnchor(a)
             anchor = a

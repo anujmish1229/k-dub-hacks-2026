@@ -15,9 +15,9 @@ struct ReportScreen: View {
         let pages = ReportPages.pages(store: model.store, pass: model.pass, checks: checks, lang: lang)
         VStack(spacing: 0) {
             HStack {
-                Text(L.reportTitle.in(lang)).font(Typo.headline)
+                Text(L.sendReport.in(lang)).font(Typo.headline)
                 Spacer()
-                Button(L.close.in(lang)) { dismiss() }.buttonStyle(QuietButtonStyle(italic: false))
+                Button(L.close.in(lang)) { dismiss() }.buttonStyle(QuietButtonStyle())
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
@@ -29,7 +29,7 @@ struct ReportScreen: View {
                             .scaleEffect(0.58, anchor: .topLeading)
                             .frame(width: ReportPages.size.width * 0.58, height: ReportPages.size.height * 0.58, alignment: .topLeading)
                             .clipped()
-                            .overlay(Rectangle().stroke(Ink.hairlineStrong, lineWidth: 1))
+                            .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
                     }
                 }
                 .padding(.vertical, 16)
@@ -40,16 +40,16 @@ struct ReportScreen: View {
                 if let pdf {
                     ShareLink(item: pdf) { Text(L.share.in(lang)) }.buttonStyle(PrimaryButtonStyle())
                 } else {
-                    ProgressView().tint(Ink.bone).frame(height: 46)
+                    ProgressView().tint(Pal.green).frame(height: 50)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
-        .background(Ink.ground)
+        .background(Pal.sand)
         .modifier(TownLensBase())
         .environment(\.lang, lang)
-        .presentationBackground(Ink.ground)
+        .presentationBackground(Pal.sand)
         .task { pdf = ReportPages.renderPDF(pages, name: "TownLens-\(model.pass.date)") }
     }
 }

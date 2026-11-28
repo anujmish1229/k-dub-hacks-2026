@@ -45,18 +45,25 @@ struct WetlandMap: UIViewRepresentable {
 
         let box = MKMapRect.from(LonLat(PipelineGrid.west, PipelineGrid.south), LonLat(PipelineGrid.east, PipelineGrid.north))
         m.cameraBoundary = MKMapView.CameraBoundary(mapRect: box.insetBy(dx: -box.width * 0.15, dy: -box.height * 0.15))
-        m.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 900, maxCenterCoordinateDistance: 60_000)
+        m.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 900, maxCenterCoordinateDistance: 40_000)
         let refuge = MKMapRect.from(Geo.refugeSW, Geo.refugeNE)
         m.setVisibleMapRect(refuge, edgePadding: UIEdgeInsets(top: 20, left: 12, bottom: 20 + bottomInset, right: 12), animated: false)
 
         // the bundled Sentinel-2 photo of the refuge, so the map works with no signal
-        let photo = ImageOverlay(rect: box)
+        let photo = ImageOverlay(rect: MKMapRect.from(Basemap.sw, Basemap.ne))
         photo.pendingImage = Basemap.image
         photo.isBasemap = true
         m.addOverlay(photo, level: .aboveLabels)
 
         // dim the photo so the evidence reads on top
-        let dim = MKPolygon(coordinates: [LonLat(-85.5, 10.2), LonLat(-84.0, 10.2), LonLat(-84.0, 11.6), LonLat(-85.5, 11.6)].map(\.coordinate), count: 4)
+        // outside the bundled photo, MapKit's own imagery is muted so the edge between the two doesn't read as a strip
+        let wideRing = [Basemap.sw, LonLat(Basemap.ne.lon, Basemap.sw.lat), Basemap.ne, LonLat(Basemap.sw.lon, Basemap.ne.lat)].map(\.coordinate)
+        let hole = MKPolygon(coordinates: wideRing, count: 4)
+        let outer = MKPolygon(coordinates: [LonLat(-85.5, 10.2), LonLat(-84.0, 10.2), LonLat(-84.0, 11.6), LonLat(-85.5, 11.6)].map(\.coordinate),
+                              count: 4, interiorPolygons: [hole])
+        outer.title = "dimOutside"
+        m.addOverlay(outer, level: .aboveLabels)
+        let dim = MKPolygon(coordinates: wideRing, count: 4)
         dim.title = "dim"
         m.addOverlay(dim, level: .aboveLabels)
 
@@ -172,9 +179,14 @@ struct WetlandMap: UIViewRepresentable {
                 r.lineCap = .butt
                 return r
             }
+            if let p = overlay as? MKPolygon, p.title == "dimOutside" {
+                let r = MKPolygonRenderer(polygon: p)
+                r.fillColor = UIColor(red: 0x1C / 255, green: 0x24 / 255, blue: 0x20 / 255, alpha: 0.55)
+                return r
+            }
             if let p = overlay as? MKPolygon, p.title == "dim" {
                 let r = MKPolygonRenderer(polygon: p)
-                r.fillColor = UIColor.black.withAlphaComponent(0.38)
+                r.fillColor = UIColor.black.withAlphaComponent(0.18)
                 return r
             }
             if let p = overlay as? MKPolygon {
@@ -209,7 +221,8 @@ struct WetlandMap: UIViewRepresentable {
             case .place(let name), .label(let name):
                 let italic = if case .label = a.pin.kind { true } else { false }
                 v.image = labelImage(name, italic: italic, dot: !italic)
-                v.centerOffset = italic ? .zero : CGPoint(x: (v.image?.size.width ?? 0) / 2 - 5, y: 0)
+                // the place name reads to the west of its dot, clear of the refuge boundary to the east
+                v.centerOffset = italic ? .zero : CGPoint(x: -((v.image?.size.width ?? 0) / 2 - 5), y: 0)
                 // labels must not swallow a press-and-hold on the lagoon
                 v.isEnabled = false
                 v.isUserInteractionEnabled = false
@@ -314,7 +327,7 @@ private func ringMarker(size: CGFloat) -> UIImage {
 }
 
 private func labelImage(_ text: String, italic: Bool, dot: Bool) -> UIImage {
-    let font = UIFont(name: italic ? "EBGaramond-Italic" : "EBGaramond-Regular", size: italic ? 14 : 15) ?? .systemFont(ofSize: 14)
+    let font = UIFont(name: italic ? "AtkinsonHyperlegible-Regular" : "AtkinsonHyperlegible-Bold", size: italic ? 13 : 14) ?? .systemFont(ofSize: 14)
     let shadow = NSShadow()
     shadow.shadowColor = UIColor.black.withAlphaComponent(0.9)
     shadow.shadowBlurRadius = 3
@@ -324,10 +337,11 @@ private func labelImage(_ text: String, italic: Bool, dot: Bool) -> UIImage {
     let pad: CGFloat = dot ? 12 : 0
     return UIGraphicsImageRenderer(size: CGSize(width: s.width + pad + 4, height: s.height + 4)).image { c in
         if dot {
-            UIColor.black.withAlphaComponent(0.6).setFill(); c.fill(CGRect(x: 0, y: s.height / 2 - 2.5, width: 9, height: 9))
-            UIColor.white.setFill(); c.fill(CGRect(x: 1, y: s.height / 2 - 1.5, width: 7, height: 7))
+            let x = s.width + 4 + pad - 9
+            UIColor.black.withAlphaComponent(0.6).setFill(); c.fill(CGRect(x: x, y: s.height / 2 - 2.5, width: 9, height: 9))
+            UIColor.white.setFill(); c.fill(CGRect(x: x + 1, y: s.height / 2 - 1.5, width: 7, height: 7))
         }
-        (text as NSString).draw(at: CGPoint(x: pad, y: 2), withAttributes: attrs)
+        (text as NSString).draw(at: CGPoint(x: 0, y: 2), withAttributes: attrs)
     }
 }
 
@@ -335,7 +349,9 @@ private func labelImage(_ text: String, italic: Bool, dot: Bool) -> UIImage {
 /// cut to the pipeline grid by scripts/make-basemap.swift.
 enum Basemap {
     static let attribution = "Sentinel-2 cloudless 2023 by EOX (Copernicus Sentinel data), CC BY-NC-SA 4.0"
-    static let url = Bundle.main.url(forResource: "Data", withExtension: nil)!.appendingPathComponent("basemap.jpg")
+    /** the map's photo is wider than the pipeline grid, so the imagery stays one continuous field at any zoom the map allows */
+    static let sw = LonLat(-84.93, 10.73), ne = LonLat(-84.61, 11.03)
+    static let url = Bundle.main.url(forResource: "Data", withExtension: nil)!.appendingPathComponent("basemap-wide.jpg")
     static let image: CGImage? = {
         guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(src, 0, nil)

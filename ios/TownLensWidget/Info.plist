@@ -27,9 +27,8 @@
 	</dict>
 	<key>UIAppFonts</key>
 	<array>
-		<string>EBGaramond.ttf</string>
-		<string>EBGaramond-Italic.ttf</string>
-		<string>IBMPlexMono-Regular.ttf</string>
+		<string>AtkinsonHyperlegible-Regular.ttf</string>
+		<string>AtkinsonHyperlegible-Bold.ttf</string>
 	</array>
 </dict>
 </plist>

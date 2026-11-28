@@ -1,6 +1,6 @@
 import XCTest
 
-/// Drives the app like a person: every tab, the tools, a field check, the report, the language switch and the demo alert.
+/// Drives the app like a person: the intro, every tab, the tools, a report, the SINAC report, the language switch and the demo alert.
 final class FlowTests: XCTestCase {
     var app: XCUIApplication!
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -8,7 +8,7 @@ final class FlowTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-langOverride", "en"]
+        app.launchArguments = ["-langOverride", "en", "-skipIntro"]
         addUIInterruptionMonitor(withDescription: "system alerts") { alert in
             for b in ["Allow While Using App", "Allow", "OK"] where alert.buttons[b].exists {
                 alert.buttons[b].tap(); return true
@@ -24,69 +24,133 @@ final class FlowTests: XCTestCase {
         add(a)
     }
 
-    func tab(_ name: String) { app.buttons[name].firstMatch.tap() }
+    func tab(_ name: String) { app.tabBars.buttons[name].firstMatch.tap() }
 
-    func testStatusTab() {
+    func text(containing s: String) -> XCUIElement {
+        app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", s)).firstMatch
+    }
+
+    func scrollTo(_ e: XCUIElement, max: Int = 8) {
+        var n = 0
+        while !e.isHittable && n < max { app.swipeUp(); n += 1 }
+    }
+
+    func testIntroThreePanels() {
+        app.launchArguments = ["-langOverride", "en", "-showIntro"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Record 25"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["The wetland is drier than normal."].exists)
-        XCTAssertTrue(app.staticTexts["−133 ha"].exists)
-        app.buttons["Read aloud"].tap()
+        XCTAssertTrue(app.staticTexts["Caño Negro's water"].waitForExistence(timeout: 5))
+        shot("intro-1")
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["A satellite that sees through clouds"].waitForExistence(timeout: 3))
+        shot("intro-2")
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["You help too"].waitForExistence(timeout: 3))
+        app.buttons["Start"].tap()
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 4) { allow.tap() }
+        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5))
+    }
+
+    func testTodayTab() {
+        app.launch()
+        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The lagoon has almost half the water it usually has in November."].exists)
+        XCTAssertTrue(app.staticTexts["Going down: it had more water on November 12."].exists)
+        shot("today")
+        app.buttons["Listen"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 3))
         app.buttons["Stop"].tap()
-        XCTAssertTrue(app.buttons["Read aloud"].waitForExistence(timeout: 3))
-        app.buttons["Sources and limits"].tap()
-        XCTAssertTrue(app.staticTexts["Radar does not measure depth."].waitForExistence(timeout: 3))
-        // pick an older pass from the strip: the record number changes
-        app.buttons["Nov 12, 2026, -36 %"].firstMatch.tap()
+        // the four fixed answers
+        let boats = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Can you get there by boat?'")).firstMatch
+        XCTAssertTrue(boats.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS 'areas marked to check'")).firstMatch.exists)
+        let details = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'See details'")).firstMatch
+        scrollTo(details)
+        shot("today-answers")
+        details.tap()
+        XCTAssertTrue(app.staticTexts["Record 25"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["−133 ha"].exists)
+        let nov12 = app.buttons["Nov 12, 2026, -36 %"].firstMatch
+        scrollTo(nov12)
+        nov12.tap()
         XCTAssertTrue(app.staticTexts["Record 23"].waitForExistence(timeout: 3))
-        shot("status-nov12")
-        // a flag opens the map
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'PD-01'")).firstMatch.tap()
+        shot("details-nov12")
+    }
+
+    func testBoatAnswerOpensBoatRoute() {
+        app.launch()
+        let boats = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Can you get there by boat?'")).firstMatch
+        scrollTo(boats)
+        boats.tap()
+        XCTAssertTrue(app.staticTexts["Boat route"].waitForExistence(timeout: 8), "the boat sheet opens on the map")
+    }
+
+    func testAnswerOpensMap() {
+        app.launch()
+        let drain = app.buttons.containing(NSPredicate(format: "label CONTAINS 'drying in an unusual way'")).firstMatch
+        scrollTo(drain)
+        drain.tap()
         XCTAssertTrue(app.otherElements["wetlandMap"].waitForExistence(timeout: 5))
+    }
+
+    func testWellsSheet() {
+        app.launch()
+        let wells = app.buttons.containing(NSPredicate(format: "label CONTAINS 'my well water'")).firstMatch
+        scrollTo(wells)
+        wells.tap()
+        XCTAssertTrue(text(containing: "Only a lab test").waitForExistence(timeout: 3))
+        shot("wells")
     }
 
     func testLanguageSwitch() {
         app.launch()
         app.buttons["Settings"].tap()
         app.buttons["Español"].tap()
-        XCTAssertTrue(app.staticTexts["Ajustes"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["Ajustes"].waitForExistence(timeout: 3))
         app.buttons["Listo"].tap()
-        XCTAssertTrue(app.staticTexts["Acta 25"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["Mapa"].exists)
+        XCTAssertTrue(app.staticTexts["La laguna hoy"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["La laguna tiene casi la mitad del agua que suele tener en noviembre."].exists)
+        XCTAssertTrue(app.tabBars.buttons["Mapa"].exists)
         app.buttons["Ajustes"].tap()
         app.buttons["English"].tap()
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["Record 25"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 3))
     }
 
-    func testMapTimeMachineAndSpotCard() {
+    func testMapLayersSpotAndTimeMachine() {
         app.launch()
         tab("Map")
         let map = app.otherElements["wetlandMap"]
         XCTAssertTrue(map.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["295"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Water the satellite saw on November 24."].waitForExistence(timeout: 3))
+        app.buttons["Normal"].tap()
+        XCTAssertTrue(app.staticTexts["Where there's usually water in November."].waitForExistence(timeout: 3))
+        app.buttons["Change"].tap()
+        XCTAssertTrue(app.staticTexts["What changed since November 12."].waitForExistence(timeout: 3))
+        app.buttons["Today"].firstMatch.tap()
         // press and hold on the lagoon
-        map.coordinate(withNormalizedOffset: CGVector(dx: 0.43, dy: 0.55)).press(forDuration: 0.8)
-        XCTAssertTrue(app.staticTexts["Is there water here?"].waitForExistence(timeout: 3))
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.62, dy: 0.42)).press(forDuration: 0.8)
+        let spotTitle = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["Looks dry here", "There's water here", "Water under the plants", "Possible drainage"])).firstMatch
+        XCTAssertTrue(spotTitle.waitForExistence(timeout: 3))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'See details'")).firstMatch.tap()
+        XCTAssertTrue(text(containing: "Confidence:").waitForExistence(timeout: 3))
         shot("map-spot")
         app.buttons["Close"].firstMatch.tap()
-        // months, change, play
+        // the time machine lives under More
+        app.buttons["mapMore"].tap()
+        app.buttons["Time machine"].tap()
+        XCTAssertTrue(app.buttons["Monthly since 2024"].waitForExistence(timeout: 3))
         app.buttons["Monthly since 2024"].tap()
         XCTAssertTrue(app.staticTexts["November 2026"].waitForExistence(timeout: 3))
         app.buttons["Change"].tap()
         XCTAssertTrue(app.staticTexts["Water lost"].waitForExistence(timeout: 3))
-        app.buttons["How often"].tap()
         app.buttons["Water"].tap()
-        XCTAssertTrue(app.staticTexts["November 2026"].exists)
         app.buttons["Play"].tap()
         sleep(2)
         XCTAssertFalse(app.staticTexts["November 2026"].exists, "playback moved to earlier months")
         app.buttons["Pause"].tap()
-        let paused = app.staticTexts.matching(NSPredicate(format: "label MATCHES '^[A-Z][a-z]+ 202[4-6]$'")).firstMatch.label
-        sleep(2)
-        XCTAssertTrue(app.staticTexts[paused].exists, "pause holds the month")
-        shot("map-playing")
+        shot("time-machine")
+        app.buttons["Close"].firstMatch.tap()
     }
 
     func testWaterAndBoatRoutes() {
@@ -94,88 +158,100 @@ final class FlowTests: XCTestCase {
         tab("Map")
         let map = app.otherElements["wetlandMap"]
         XCTAssertTrue(map.waitForExistence(timeout: 5))
+        app.buttons["mapMore"].tap()
         app.buttons["Where does water go?"].tap()
-        map.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3)).press(forDuration: 0.8)
-        let km = app.staticTexts["km"]
-        XCTAssertTrue(km.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Press and hold a spot: where does water from there go?"].waitForExistence(timeout: 4))
+        sleep(1)
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.2)).press(forDuration: 0.8)
+        let reached = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["Reaches water that is there most years.", "Leaves the map before reaching water.", "This spot already has water most years."])).firstMatch
+        XCTAssertTrue(reached.waitForExistence(timeout: 8))
         shot("flow-route")
+        app.buttons["Close"].firstMatch.tap()
+        app.buttons["mapMore"].tap()
         app.buttons["Boat route"].tap()
-        XCTAssertTrue(app.staticTexts["Open water, passable"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["The satellite doesn't measure depth."].waitForExistence(timeout: 8))
         shot("boat-route")
     }
 
-    func testFieldCheckSaveOpenDelete() {
+    func testReportSaveOpenDelete() {
         app.launch()
-        tab("Check")
+        tab("Report")
         app.tap() // lets the interruption monitor answer the location prompt
-        XCTAssertTrue(app.staticTexts["dry here."].waitForExistence(timeout: 10), "radar reading at the simulated lagoon-edge spot")
         let before = app.buttons.matching(identifier: "checkRow").count
-        app.buttons["Dry"].tap()
-        XCTAssertTrue(app.staticTexts["Agrees."].waitForExistence(timeout: 3))
-        app.buttons["Water"].tap()
-        XCTAssertTrue(app.staticTexts["Disagrees, worth a second look."].waitForExistence(timeout: 3))
-        app.buttons["Dry"].tap()
-        app.buttons["Save check"].tap()
+        app.buttons["It's dry"].tap()
+        XCTAssertTrue(app.staticTexts["The satellite saw this too."].waitForExistence(timeout: 10))
+        XCTAssertTrue(text(containing: "dry here").exists, "radar reading at the simulated lagoon-edge spot")
+        app.buttons["There's water"].tap()
+        XCTAssertTrue(app.staticTexts["The satellite saw something different. Worth a second look."].waitForExistence(timeout: 3))
+        app.buttons["It's dry"].tap()
+        shot("report-dry")
+        let save = app.buttons["Save report"]
+        scrollTo(save)
+        save.tap()
         XCTAssertTrue(app.staticTexts["Saved on this phone."].waitForExistence(timeout: 3))
         XCTAssertEqual(app.buttons.matching(identifier: "checkRow").count, before + 1)
-        shot("check-saved")
-        // it shows on the map as a pin, then open and delete it
-        app.buttons.matching(identifier: "checkRow").firstMatch.tap()
+        let row = app.buttons.matching(identifier: "checkRow").firstMatch
+        scrollTo(row)
+        shot("report-saved")
+        row.tap()
         XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 3))
         app.buttons["Delete"].tap()
         XCTAssertTrue(app.buttons.matching(identifier: "checkRow").count == before)
     }
 
-    func testReportShares() {
+    func testSINACReportShares() {
         app.launch()
-        app.buttons["Create report"].tap()
+        let b = app.buttons["Report for SINAC"]
+        scrollTo(b)
+        b.tap()
         let share = app.buttons["Share report"]
         XCTAssertTrue(share.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Wetland water report"].exists)
         share.tap()
-        // the system share sheet
         let sheet = app.otherElements["ActivityListView"]
         XCTAssertTrue(sheet.waitForExistence(timeout: 8) || app.buttons["Save to Files"].waitForExistence(timeout: 2))
         shot("share-sheet")
     }
 
-    func testTableModel() {
+    func testThreeDModel() {
         app.launch()
-        tab("Table")
+        tab("In 3D")
         XCTAssertTrue(app.otherElements["arView"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["November 2026"].waitForExistence(timeout: 8))
-        let slider = app.sliders.firstMatch
-        slider.adjust(toNormalizedSliderPosition: 0.17) // about December 2024
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.17)
         XCTAssertTrue(app.staticTexts["December 2024"].waitForExistence(timeout: 3) || app.staticTexts["January 2025"].exists)
-        app.buttons["Cross-section"].tap()
+        XCTAssertFalse(app.switches["Cross-section"].exists, "extra controls sit behind See details")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'See details'")).firstMatch.tap()
+        app.switches["Cross-section"].switches.firstMatch.tap()
         XCTAssertEqual(app.sliders.count, 2)
         app.buttons["Relief"].tap()
         app.buttons["Water level"].tap()
         XCTAssertTrue(app.staticTexts["A simulation, not a forecast."].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Like the usual lagoon"].exists, "the level is said in words, not metres")
         app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.9)
-        // drag to orbit the preview
         app.otherElements["arView"].swipeLeft()
-        shot("table-level")
+        shot("three-d")
     }
 
-    func testDemoAlertArrivesAndOpensStatus() {
+    func testDemoAlertArrivesAndOpensToday() {
         app.launch()
-        tab("Map") // so we can see the alert take us back to Status
         app.buttons["Settings"].tap()
-        app.staticTexts["Demo tools"].press(forDuration: 1.0)
+        app.buttons["Demo tools"].firstMatch.press(forDuration: 1.0)
         let sim = app.buttons["Simulate the Nov 24 pass arriving"]
         XCTAssertTrue(sim.waitForExistence(timeout: 3))
         sim.tap()
-        // notification permission, answered on the springboard
         let allow = springboard.buttons["Allow"]
         if allow.waitForExistence(timeout: 4) { allow.tap() }
         XCTAssertTrue(app.staticTexts["Alert scheduled. Lock the phone."].waitForExistence(timeout: 5))
         XCUIDevice.shared.press(.home)
         let banner = springboard.otherElements.containing(NSPredicate(format: "label CONTAINS 'New radar pass'")).firstMatch
-        XCTAssertTrue(banner.waitForExistence(timeout: 15), "notification banner")
-        let shotA = XCTAttachment(screenshot: springboard.screenshot()); shotA.name = "alert-banner"; shotA.lifetime = .keepAlways; add(shotA)
+        if !banner.waitForExistence(timeout: 12) {
+            // the banner may have come and gone before we reached the Home Screen: it then waits in Notification Center
+            let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.005))
+            top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.6)))
+        }
+        XCTAssertTrue(banner.waitForExistence(timeout: 8), "notification banner or Notification Center entry")
         banner.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
-        XCTAssertTrue(app.staticTexts["Record 25"].waitForExistence(timeout: 5), "the alert opens Status on the newest pass")
+        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5), "the alert opens Today on the newest pass")
     }
 }

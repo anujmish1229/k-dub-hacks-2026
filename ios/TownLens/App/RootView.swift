@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import TownLensKit
 
@@ -8,22 +9,26 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var model = model
-        VStack(spacing: 0) {
-            ZStack {
-                Ink.ground.ignoresSafeArea()
-                switch model.tab {
-                case .status: StatusScreen()
-                case .map: MapScreen()
-                case .check: CheckScreen()
-                case .ar: ARScreen()
+        TabView(selection: $model.tab) {
+            ForEach(Tab.allCases, id: \.self) { t in
+                Group {
+                    switch t {
+                    case .status: TodayScreen()
+                    case .map: MapScreen()
+                    case .check: CheckScreen()
+                    case .ar: ARScreen()
+                    }
                 }
+                .tabItem { Label(t.title.in(lang), systemImage: t.symbol) }
+                .tag(t)
+                .toolbarBackground(Pal.paper, for: .tabBar)
+                .toolbarBackground(.visible, for: .tabBar)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            TabBar(tab: $model.tab)
         }
-        .background(Ink.ground)
+        .tint(Pal.green)
         .sheet(isPresented: $model.showSettings) { SettingsScreen() }
         .sheet(isPresented: $model.showReport) { ReportScreen() }
+        .fullScreenCover(isPresented: $model.showIntro) { IntroScreen() }
         .overlay {
             if ProcessInfo.processInfo.arguments.contains("-widgetPreview") { WidgetPreview() }
         }
@@ -46,46 +51,10 @@ extension RootView {
             UIColor(red: 0.55, green: 0.47, blue: 0.33, alpha: 1).setFill(); c.fill(CGRect(x: 0, y: 0, width: 600, height: 600))
             UIColor(red: 0.42, green: 0.52, blue: 0.30, alpha: 1).setFill(); c.fill(CGRect(x: 0, y: 0, width: 600, height: 230))
         }
-        context.insert(FieldCheckRecord(lat: p.lat, lon: p.lon, observation: .dry, note: "Cracked mud where the boats used to tie up.",
+        context.insert(FieldCheckRecord(lat: p.lat, lon: p.lon, observation: .dry, note: "Barro seco donde se amarraban los botes.",
                                         radarReading: r.key, agreement: agreement(.dry, r), passDate: pass.date, passCode: pass.code,
                                         simulatedLocation: true, photo: img.jpegData(compressionQuality: 0.8)))
         try? context.save()
-    }
-}
-
-/// Four columns on panel above a hairline: outline icons over labels, active bone and italic.
-struct TabBar: View {
-    @Binding var tab: Tab
-    @Environment(\.lang) var lang
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Hairline()
-            HStack(spacing: 0) {
-                ForEach(Tab.allCases, id: \.self) { t in
-                    let on = t == tab
-                    Button {
-                        tab = t
-                    } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: t.symbol)
-                                .font(.system(size: 19, weight: on ? .regular : .light))
-                                .frame(height: 22)
-                            Text(t.title.in(lang))
-                                .font(Typo.serif(14, italic: on))
-                        }
-                        .foregroundStyle(on ? Ink.bone : Ink.faint)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 9)
-                        .padding(.bottom, 4)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }
-        }
-        .background(Ink.panel.ignoresSafeArea(edges: .bottom))
     }
 }
 
@@ -95,12 +64,12 @@ struct WidgetPreview: View {
     var body: some View {
         let e = StatusEntry(date: .now, status: model.store.status())
         VStack(spacing: 24) {
-            StatusWidgetView(entry: e, forcedFamily: .systemSmall).padding(16).frame(width: 170, height: 170).background(Ink.ground).clipShape(.rect(cornerRadius: 22))
-            StatusWidgetView(entry: e, forcedFamily: .systemMedium).padding(16).frame(width: 364, height: 170).background(Ink.ground).clipShape(.rect(cornerRadius: 22))
+            StatusWidgetView(entry: e, forcedFamily: .systemSmall).padding(16).frame(width: 170, height: 170).background(Pal.paper).clipShape(.rect(cornerRadius: 22))
+            StatusWidgetView(entry: e, forcedFamily: .systemMedium).padding(16).frame(width: 364, height: 170).background(Pal.paper).clipShape(.rect(cornerRadius: 22))
             StatusWidgetView(entry: e, forcedFamily: .accessoryRectangular).frame(width: 172, height: 76).foregroundStyle(.white)
                 .padding(8).background(Color.gray.opacity(0.35)).clipShape(.rect(cornerRadius: 12))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(white: 0.25))
+        .background(Color(white: 0.55))
     }
 }

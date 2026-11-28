@@ -1,36 +1,35 @@
 import SwiftUI
 import TownLensKit
 
-/// Where does water from here go? (web SimPanel): the route to water that's there most years, with its profile.
+/// Where does water from here go? The route to water that's there most years, with the ground along it.
 struct FlowPanel: View {
     @Environment(\.lang) var lang
     let result: FlowResult?
     let busy: Bool
+    var onClose: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let r = result {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(String(format: "%.1f", r.km).replacingOccurrences(of: ".", with: lang == .es ? "," : "."))
-                        .font(Typo.serif(44)).kerning(-1)
-                    Text("km").font(Typo.serif(20, italic: true))
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text("\(L.drop.in(lang)) \(fmt(r.dropM)) m").font(Typo.mono(12.5))
-                        Text("\(L.climb.in(lang)) \(fmt(r.climbM)) m").font(Typo.mono(12.5)).foregroundStyle(Ink.muted)
-                    }
-                }
-                .foregroundStyle(Ink.waterInk)
-                Text(reachedText(r)).font(Typo.serif(16))
-                Profile(points: r.profile, events: r.events).frame(height: 70).padding(.top, 4)
-                Text(L.flowNote.in(lang)).font(Typo.serif(13.5, italic: true)).foregroundStyle(Ink.faint)
-            } else {
-                Text(busy ? "…" : L.flowIntro.in(lang)).font(Typo.serif(16)).foregroundStyle(Ink.muted)
-                Text(L.flowNote.in(lang)).font(Typo.serif(13.5, italic: true)).foregroundStyle(Ink.faint)
+        ScrollView {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(L.whereWaterGoes.in(lang)).font(Typo.headline)
+                Spacer()
+                Button(L.close.in(lang), action: onClose).buttonStyle(QuietButtonStyle())
             }
+            if let r = result {
+                Text(reachedText(r)).font(Typo.panel(21)).fixedSize(horizontal: false, vertical: true)
+                Profile(points: r.profile, events: r.events).frame(height: 70)
+                DetailsDisclosure {
+                    Text(lang == .es ? "Recorre \(fmt(r.km)) km y baja \(fmt(r.dropM)) m." : "It runs \(fmt(r.km)) km and drops \(fmt(r.dropM)) m.")
+                    Text(L.flowNote.in(lang))
+                }
+            } else {
+                Text(busy ? "…" : L.flowHint.in(lang)).font(.body).foregroundStyle(Pal.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            Text(lang == .es ? "Una guía sencilla, no un modelo del agua." : "A simple guide, not a water model.").font(.footnote).foregroundStyle(Pal.ink3)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
+        .padding(20)
+        }
     }
 
     func fmt(_ m: Double) -> String { String(format: "%.1f", m).replacingOccurrences(of: ".", with: lang == .es ? "," : ".") }
@@ -44,7 +43,7 @@ struct FlowPanel: View {
     }
 }
 
-/// The ground along the route, with where it reaches the floodplain.
+/// The ground along the route; where water is most years, the line turns blue.
 struct Profile: View {
     let points: [ProfilePoint]
     let events: [FlowEvent]
@@ -60,58 +59,71 @@ struct Profile: View {
             ground.move(to: CGPoint(x: 0, y: s.height))
             for p in points { ground.addLine(to: pt(p.km, p.m)) }
             ground.addLine(to: CGPoint(x: s.width, y: s.height))
-            ctx.fill(ground, with: .color(Ink.panelRaised))
+            ctx.fill(ground, with: .color(Pal.land))
             var line = Path()
             for (i, p) in points.enumerated() { i == 0 ? line.move(to: pt(p.km, p.m)) : line.addLine(to: pt(p.km, p.m)) }
-            ctx.stroke(line, with: .color(Ink.muted), lineWidth: 1)
-            // where water is most years, the line turns blue
+            ctx.stroke(line, with: .color(Pal.ink3), lineWidth: 1.2)
             var wet = Path()
             for p in points where p.occ >= mostlyWet {
-                let q = pt(p.km, p.m); wet.addRect(CGRect(x: q.x - 1, y: q.y - 1, width: 2, height: 2))
+                let q = pt(p.km, p.m); wet.addRect(CGRect(x: q.x - 1.5, y: q.y - 1.5, width: 3, height: 3))
             }
-            ctx.fill(wet, with: .color(Ink.water))
+            ctx.fill(wet, with: .color(Pal.water))
             for e in events where e.kind == .rise {
                 let q = pt(e.km, e.m)
-                ctx.fill(Path(CGRect(x: q.x - 2.5, y: q.y - 2.5, width: 5, height: 5)), with: .color(Ink.dry))
+                ctx.fill(Path(CGRect(x: q.x - 3, y: q.y - 3, width: 6, height: 6)), with: .color(Pal.dry))
             }
         }
-        .overlay(Rectangle().stroke(Ink.hairline, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Pal.rule, lineWidth: 1))
         .accessibilityHidden(true)
     }
 }
 
-/// Boat route on the selected pass: passable / uncertain / dry, never "deep" or "safe".
+/// Boat route on the photo shown: passable / uncertain / dry, never "deep" or "safe".
 struct BoatPanel: View {
     @Environment(\.lang) var lang
     let route: BoatRoute?
     let from: LonLat
     let busy: Bool
     let pass: Pass
+    var onClose: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(L.boatTo(lang, ["date": lang.date(pass.date)])).font(Typo.serif(16, italic: true)).foregroundStyle(Ink.muted)
-            if let r = route {
-                row(.passable, L.boatPassable, r.passableKm)
-                row(.uncertain, L.boatUncertain, r.uncertainKm)
-                row(.dry, L.boatDry, r.dryKm)
-                Hairline().padding(.vertical, 4)
-                Text(r.dryKm > 0.05 ? L.boatBlocked.in(lang) : L.boatOpen.in(lang)).font(Typo.serif(16))
-            } else {
-                Text(busy ? "…" : L.boatHint.in(lang)).font(Typo.serif(16)).foregroundStyle(Ink.muted)
+        ScrollView {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(L.boatRoute.in(lang)).font(Typo.headline)
+                Spacer()
+                Button(L.close.in(lang), action: onClose).buttonStyle(QuietButtonStyle())
             }
-            Text(L.boatNote.in(lang)).font(Typo.serif(13.5, italic: true)).foregroundStyle(Ink.faint).padding(.top, 2)
+            Text(L.boatTo(lang, ["date": lang.longDate(pass.date, weekday: false)])).font(.subheadline).foregroundStyle(Pal.ink2)
+            if let r = route {
+                Text(r.dryKm > 0.3 ? L.aBoatsDry.in(lang) : r.uncertainKm > r.passableKm ? L.aBoatsNarrow.in(lang) : L.aBoatsOpen.in(lang))
+                    .font(Typo.panel(20)).fixedSize(horizontal: false, vertical: true)
+                // the limit always shows, next to the answer
+                Label(L.noDepth.in(lang), systemImage: "info.circle").font(.subheadline.weight(.semibold)).foregroundStyle(Pal.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                DetailsDisclosure {
+                    row(.passable, L.boatPassable, r.passableKm)
+                    row(.uncertain, L.boatUncertain, r.uncertainKm)
+                    row(.dry, L.boatDry, r.dryKm)
+                }
+            } else {
+                Text(busy ? "…" : L.boatHint.in(lang)).font(.body).foregroundStyle(Pal.ink2)
+                Label(L.noDepth.in(lang), systemImage: "info.circle").font(.subheadline.weight(.semibold)).foregroundStyle(Pal.ink2)
+            }
+            Text(L.boatHint.in(lang)).font(.footnote).foregroundStyle(Pal.ink3).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
+        .padding(20)
+        }
     }
 
     func row(_ k: BoatSegment.Kind, _ label: Tr, _ km: Double) -> some View {
         HStack(alignment: .firstTextBaseline) {
             RouteSwatch(kind: k)
-            Text(label.in(lang)).font(Typo.serif(16, italic: true)).foregroundStyle(Ink.muted)
+            Text(label.in(lang)).font(.subheadline).foregroundStyle(Pal.ink2).fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Text(String(format: "%.1f km", km).replacingOccurrences(of: ".", with: lang == .es ? "," : ".")).font(Typo.record)
+            Text(String(format: "%.1f km", km).replacingOccurrences(of: ".", with: lang == .es ? "," : ".")).font(.subheadline.monospacedDigit().weight(.semibold))
         }
     }
 }

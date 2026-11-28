@@ -12,11 +12,20 @@ final class AppTests: XCTestCase {
     func testSiriIntentSpeaksTheStatus() async throws {
         AppModel.shared.langSetting = "en"
         let text = spokenSummary(store, store.latest, .en)
-        XCTAssertTrue(text.contains("53 percent below"), text)
-        XCTAssertTrue(text.contains("lost 133 hectares"), text)
+        XCTAssertEqual(text, "The lagoon has almost half the water it usually has in November. Going down: it had more water on November 12.")
         _ = try await CanoNegroStatusIntent().perform()
         let es = spokenSummary(store, store.latest, .es)
-        XCTAssertTrue(es.contains("53 por ciento por debajo"), es)
+        XCTAssertEqual(es, "La laguna tiene casi la mitad del agua que suele tener en noviembre. Va bajando: el 12 de noviembre tenía más agua.")
+    }
+
+    func testPlainAnswers() {
+        let p = Plain(store: store, pass: store.latest, boat: nil, lang: .es)
+        XCTAssertEqual(p.drainCount, 2)
+        XCTAssertEqual(p.wellsHigh, 6)
+        XCTAssertEqual(p.next, "En diciembre la laguna suele crecer. Este año probablemente quede por debajo de lo normal.")
+        let n = store.normalMap(forMonth: 11)
+        XCTAssertNotNil(n)
+        XCTAssertGreaterThan(n!.wetCount, 1000)
     }
 
     func testAlertText() {

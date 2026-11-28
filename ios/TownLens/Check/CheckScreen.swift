@@ -5,11 +5,31 @@ import TownLensKit
 extension FieldObservation {
     var title: Tr {
         switch self {
-        case .water: L.obsWater
-        case .dry: L.obsDry
+        case .water: L.obsWaterLong
+        case .dry: L.obsDryLong
         case .canal: L.obsCanal
         case .fire: L.obsFire
         case .pollution: L.obsPollution
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .water: "drop.fill"
+        case .dry: "sun.max.fill"
+        case .canal: "arrow.triangle.branch"
+        case .fire: "flame.fill"
+        case .pollution: "waterbottle.fill"
+        }
+    }
+
+    var tone: Color {
+        switch self {
+        case .water: Pal.water
+        case .dry: Pal.dry
+        case .canal: Pal.cedar
+        case .fire: Pal.alert
+        case .pollution: Pal.ink2
         }
     }
 }
@@ -47,6 +67,7 @@ extension SpotReading {
 }
 
 extension Agreement {
+    /// The report language: plain words, used in the PDF.
     var text: Tr {
         switch self {
         case .agrees: L.agrees
@@ -55,16 +76,33 @@ extension Agreement {
         }
     }
 
+    /// The app's language: what the resident reads after reporting.
+    var plain: Tr {
+        switch self {
+        case .agrees: L.satAgrees
+        case .disagrees: L.satDisagrees
+        case .notComparable: L.satCantSee
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .agrees: "checkmark.circle.fill"
+        case .disagrees: "exclamationmark.circle.fill"
+        case .notComparable: "info.circle.fill"
+        }
+    }
+
     var tone: Color {
         switch self {
-        case .agrees: Ink.bone
-        case .disagrees: Ink.amber
-        case .notComparable: Ink.muted
+        case .agrees: Pal.green
+        case .disagrees: Pal.dry
+        case .notComparable: Pal.ink2
         }
     }
 }
 
-/// Field check: photo, what you see, and whether the radar agrees at that exact spot.
+/// Reportar lo que ve: pick what you see, add a photo, and the app says what the satellite saw at that spot.
 struct CheckScreen: View {
     @Environment(AppModel.self) var model
     @Environment(\.lang) var lang
@@ -81,71 +119,52 @@ struct CheckScreen: View {
     var body: some View {
         let pass = model.store.latest
         VStack(spacing: 0) {
-            Header()
+            HeaderBand(title: L.reportTitle2.in(lang))
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(L.checkTitle.in(lang)).font(Typo.headline)
-                        Text(L.checkIntro.in(lang)).font(Typo.serif(16)).foregroundStyle(Ink.muted)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 14)
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(L.reportIntro.in(lang)).font(.body).foregroundStyle(Pal.ink2).fixedSize(horizontal: false, vertical: true)
 
-                    photoArea.padding(.horizontal, 20)
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(L.whatSee.in(lang)).font(Typo.serif(16, italic: true)).foregroundStyle(Ink.muted)
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-                            ForEach(FieldObservation.allCases, id: \.self) { o in
-                                let on = observation == o
-                                Button {
-                                    withAnimation(.settle) { observation = o }
-                                } label: {
-                                    Text(o.title.in(lang))
-                                        .font(Typo.serif(16))
-                                        .foregroundStyle(on ? Ink.ground : Ink.bone)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 9)
-                                        .background(on ? Ink.bone : Ink.ground)
-                                        .overlay(Rectangle().stroke(on ? Ink.bone : Ink.hairlineStrong, lineWidth: 1))
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(on ? .isSelected : [])
+                    SectionTitle(text: "1. \(L.step1.in(lang))")
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                        ForEach(FieldObservation.allCases, id: \.self) { o in
+                            ChoiceTile(obs: o, selected: observation == o) {
+                                withAnimation(.settle) { observation = o }
                             }
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 14)
 
-                    comparison(pass).padding(.horizontal, 20).padding(.top, 14)
+                    SectionTitle(text: "2. \(L.step2.in(lang))")
+                    photoArea
 
-                    TextField("", text: $note, prompt: Text(L.note.in(lang)).foregroundStyle(Ink.faint), axis: .vertical)
-                        .font(Typo.serif(16))
-                        .lineLimit(1...3)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .overlay(Rectangle().stroke(Ink.hairlineStrong, lineWidth: 1))
-                        .padding(.horizontal, 20)
-                        .padding(.top, 14)
-
-                    Button(L.save.in(lang)) { save(pass) }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(observation == nil)
-                        .opacity(observation == nil ? 0.4 : 1)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 14)
-                    if savedFlash {
-                        Text(L.saved.in(lang)).font(Typo.serif(15, italic: true)).foregroundStyle(Ink.muted)
-                            .padding(.horizontal, 20).padding(.top, 6)
+                    if observation != nil {
+                        comparison(pass).transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
 
-                    Hairline().padding(.top, 18)
+                    TextField("", text: $note, prompt: Text(L.note.in(lang)).foregroundStyle(Pal.ink3), axis: .vertical)
+                        .font(.body)
+                        .lineLimit(1...4)
+                        .padding(14)
+                        .background(Pal.paper, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Pal.ruleStrong, lineWidth: 1))
+
+                    Button(L.sendCheck.in(lang)) { save(pass) }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(observation == nil)
+                        .opacity(observation == nil ? 0.45 : 1)
+                    if savedFlash {
+                        Label(L.saved.in(lang), systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(Pal.green)
+                    }
+
                     savedList
                 }
-                .padding(.bottom, 20)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 18)
+                .animation(.settle, value: observation)
             }
             .scrollDismissesKeyboard(.interactively)
+            .background(Pal.sand)
         }
+        .background(Pal.sand)
         .fullScreenCover(isPresented: $showCamera) { CameraPicker(image: $photo).ignoresSafeArea() }
         .sheet(item: $open) { c in CheckDetail(check: c).presentationDetents([.medium, .large]) }
         .onAppear {
@@ -162,26 +181,29 @@ struct CheckScreen: View {
                 if let photo {
                     Image(uiImage: photo).resizable().scaledToFill()
                 } else {
-                    VStack(spacing: 8) {
-                        Image(systemName: "camera").font(.system(size: 26, weight: .light))
-                        Text(L.takePhoto.in(lang)).font(Typo.serif(17))
+                    VStack(spacing: 6) {
+                        Image(systemName: "camera.fill").font(.system(size: 28, weight: .semibold)).foregroundStyle(Pal.green)
+                        Text(L.takePhoto.in(lang)).font(.headline).foregroundStyle(Pal.green)
+                        Text(L.photoOptional.in(lang)).font(.footnote).foregroundStyle(Pal.ink3)
                     }
-                    .foregroundStyle(Ink.muted)
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: photo == nil ? 120 : 220)
+            .frame(height: photo == nil ? 130 : 220)
             .clipped()
-            .background(Ink.panel)
-            .overlay(Rectangle().stroke(Ink.hairlineStrong, style: StrokeStyle(lineWidth: 1, dash: photo == nil ? [4, 3] : [])))
+            .background(Pal.paper)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(Pal.ruleStrong, style: StrokeStyle(lineWidth: 1.5, dash: photo == nil ? [6, 4] : [])))
             .overlay(alignment: .bottomTrailing) {
                 if photo != nil {
-                    Text(L.retake.in(lang)).font(Typo.serif(14)).padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Ink.panel).overlay(Rectangle().stroke(Ink.hairlineStrong, lineWidth: 1)).padding(8)
+                    Label(L.retake.in(lang), systemImage: "camera").font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Pal.paper, in: Capsule()).padding(10)
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
     }
 
     func reading(_ pass: Pass) -> SpotReading? {
@@ -190,34 +212,31 @@ struct CheckScreen: View {
     }
 
     @ViewBuilder func comparison(_ pass: Pass) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let l = location.location, let r = reading(pass) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(L.radarAt(lang, ["date": lang.date(pass.date, year: false)])).font(Typo.serif(17, italic: true)).foregroundStyle(Ink.muted)
-                    Text(r.radarSays.in(lang)).font(Typo.serif(17)).foregroundStyle(r.isWet ? Ink.waterInk : { if case .drained = r { return Ink.dry } else { return Ink.bone } }())
-                }
-                if let o = observation {
+        PanelCard {
+            VStack(alignment: .leading, spacing: 8) {
+                if let l = location.location, let r = reading(pass), let o = observation {
                     let a = agreement(o, r)
-                    Text(a.text.in(lang)).font(Typo.serif(20)).foregroundStyle(a.tone)
-                    if a == .agrees { Text(L.evidenceNote.in(lang)).font(Typo.serif(13.5, italic: true)).foregroundStyle(Ink.faint) }
+                    Label {
+                        Text(a.plain.in(lang)).font(Typo.panel(21))
+                    } icon: {
+                        Image(systemName: a.symbol).font(.title2).foregroundStyle(a.tone)
+                    }
+                    (Text(L.satSaw(lang, ["date": lang.longDate(pass.date, weekday: false)]) + " ").foregroundStyle(Pal.ink2) +
+                        Text(r.radarSays.in(lang)).fontWeight(.semibold))
+                        .font(.body)
+                    if a == .agrees { Text(L.evidenceNote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3) }
+                    Hairline().padding(.vertical, 2)
+                    Text("\(L.whereYouAre.in(lang)): " + String(format: "%.5f° N, %.5f° %@", l.coordinate.latitude, abs(l.coordinate.longitude), lang == .es ? "O" : "W"))
+                        .font(.caption.monospacedDigit()).foregroundStyle(Pal.ink3)
+                    if location.isSimulated {
+                        Text(L.simulatedLocation.in(lang)).font(.caption).foregroundStyle(Pal.ink3)
+                    }
+                } else {
+                    Label((location.failed || location.status == .denied ? L.noLocation : L.locating).in(lang), systemImage: "location")
+                        .font(.body).foregroundStyle(Pal.ink2)
                 }
-                HStack(spacing: 8) {
-                    Text(String(format: "%.5f° N, %.5f° %@  ±%.0f m", l.coordinate.latitude, abs(l.coordinate.longitude), lang == .es ? "O" : "W", l.horizontalAccuracy))
-                        .font(Typo.recordSmall).foregroundStyle(Ink.faint)
-                }
-                if location.isSimulated {
-                    Text(L.simulatedLocation.in(lang)).font(Typo.serif(13.5, italic: true)).foregroundStyle(Ink.faint)
-                }
-            } else {
-                Text((location.failed || location.status == .denied ? L.noLocation : L.locating).in(lang))
-                    .font(Typo.serif(16, italic: true)).foregroundStyle(Ink.muted)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Ink.panel)
-        .overlay(Rectangle().stroke(Ink.hairline, lineWidth: 1))
-        .animation(.settle, value: observation)
     }
 
     func save(_ pass: Pass) {
@@ -240,20 +259,55 @@ struct CheckScreen: View {
     }
 
     var savedList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(L.savedChecks.in(lang)).font(Typo.title).padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 8)
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(text: L.yourReports.in(lang)).padding(.top, 8)
             if checks.isEmpty {
-                Text(L.noChecks.in(lang)).font(Typo.serif(16, italic: true)).foregroundStyle(Ink.muted).padding(.horizontal, 20)
-            }
-            ForEach(checks) { c in
-                Button { open = c } label: { CheckRow(check: c) }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("checkRow")
-                    .contextMenu {
-                        Button(role: .destructive) { context.delete(c); try? context.save() } label: { Label(L.delete.in(lang), systemImage: "trash") }
+                Text(L.noChecks.in(lang)).font(.body).foregroundStyle(Pal.ink3)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(checks.enumerated()), id: \.element.id) { i, c in
+                        if i > 0 { Hairline().padding(.leading, 80) }
+                        Button { open = c } label: { CheckRow(check: c) }
+                            .buttonStyle(PressStyle())
+                            .accessibilityIdentifier("checkRow")
+                            .contextMenu {
+                                Button(role: .destructive) { context.delete(c); try? context.save() } label: { Label(L.delete.in(lang), systemImage: "trash") }
+                            }
                     }
+                }
+                .background(Pal.paper, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Pal.cedar.opacity(0.55), lineWidth: 1.2))
             }
         }
+    }
+}
+
+/// A big picture button for what you see.
+struct ChoiceTile: View {
+    @Environment(\.lang) var lang
+    let obs: FieldObservation
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
+                Roundel(symbol: obs.symbol, tone: selected ? Pal.green : Pal.green.opacity(0.85), size: 46)
+                Text(obs.title.in(lang)).font(.headline).foregroundStyle(Pal.ink).multilineTextAlignment(.leading)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+            .background(selected ? Pal.greenWash : Pal.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(selected ? Pal.green : Pal.cedar.opacity(0.45), lineWidth: selected ? 2.5 : 1.2))
+            .overlay(alignment: .topTrailing) {
+                if selected {
+                    Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Pal.green).padding(10)
+                }
+            }
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(obs.title.in(lang))
+        .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
     }
 }
 
@@ -262,31 +316,28 @@ struct CheckRow: View {
     let check: FieldCheckRecord
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
             Group {
                 if let d = check.photo, let img = UIImage(data: d) {
                     Image(uiImage: img).resizable().scaledToFill()
                 } else {
-                    Rectangle().fill(Ink.panelRaised)
+                    Image(systemName: check.obs.symbol).font(.title3).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Pal.green)
                 }
             }
-            .frame(width: 52, height: 52)
-            .clipped()
-            .overlay(Rectangle().stroke(Ink.hairline, lineWidth: 1))
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(check.obs.title.in(lang)).font(Typo.serif(17))
-                    Spacer()
-                    Text(check.date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(lang.locale)))
-                        .font(Typo.recordSmall).foregroundStyle(Ink.faint)
-                }
-                Text(check.agree.text.in(lang)).font(Typo.serif(15, italic: true)).foregroundStyle(check.agree.tone).lineLimit(1)
-                Text(String(format: "%.4f° N, %.4f° W", check.lat, abs(check.lon))).font(Typo.recordSmall).foregroundStyle(Ink.faint)
+            .frame(width: 56, height: 56)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(check.obs.title.in(lang)).font(.headline)
+                Label(check.agree.plain.in(lang), systemImage: check.agree.symbol)
+                    .font(.subheadline).foregroundStyle(check.agree.tone).lineLimit(2)
+                Text(check.date.formatted(.dateTime.day().month(.wide).hour().minute().locale(lang.locale)))
+                    .font(.caption).foregroundStyle(Pal.ink3)
             }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Pal.ruleStrong)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, 20) }
+        .padding(12)
         .contentShape(Rectangle())
     }
 }

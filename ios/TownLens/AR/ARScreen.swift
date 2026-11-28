@@ -9,18 +9,19 @@ struct ARScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Header()
+            HeaderBand(title: L.threeD.in(lang), subtitle: L.threeDIntro.in(lang))
             ZStack(alignment: .top) {
                 if let ar {
-                    ARViewContainer(controller: ar).ignoresSafeArea(edges: [])
+                    ARViewContainer(controller: ar)
                     hint(ar).padding(.top, 10)
-                    if ar.loading { ProgressView().tint(Ink.bone).frame(maxHeight: .infinity) }
+                    if ar.loading { ProgressView().tint(Pal.green).frame(maxHeight: .infinity) }
                 }
             }
             .frame(maxHeight: .infinity)
             .clipped()
             if let ar { ARControls(ar: ar) }
         }
+        .background(Pal.sand)
         .onAppear {
             if ar == nil {
                 let c = ARController(store: model.store)
@@ -37,13 +38,13 @@ struct ARScreen: View {
     func hint(_ ar: ARController) -> some View {
         let t = !ar.isAR ? L.arPreview : ar.placed ? L.arPlaced : L.arHint
         return Text(t.in(lang))
-            .font(Typo.serif(14, italic: true))
-            .foregroundStyle(Ink.muted)
+            .font(.footnote)
+            .foregroundStyle(Pal.ink2)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Ink.panel)
-            .overlay(Rectangle().stroke(Ink.hairline, lineWidth: 1))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Pal.paper, in: Capsule())
+            .overlay(Capsule().stroke(Pal.ruleStrong, lineWidth: 1))
             .padding(.horizontal, 20)
     }
 }
@@ -54,98 +55,90 @@ struct ARViewContainer: UIViewRepresentable {
     func updateUIView(_ v: ARView, context: Context) {}
 }
 
-/// Month (the lagoon fills and empties), water level (a simulation), cross-section, surface.
+/// The month slider is the screen; the simulation, the cut and the surface sit behind "Ver detalles".
 struct ARControls: View {
     @Environment(\.lang) var lang
     @Bindable var ar: ARController
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Hairline()
-            Segmented(items: [(ARController.WaterMode.month, L.month.in(lang)), (.level, L.waterLevel.in(lang))], value: $ar.mode, size: 15)
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-            switch ar.mode {
-            case .month: monthControl
-            case .level: levelControl
-            }
-            HStack(spacing: 10) {
-                CheckBox(on: ar.cutOn, label: L.crossSection.in(lang)) { withAnimation(.settle) { ar.cutOn.toggle() } }
-                Spacer()
-                Segmented(items: [(ARController.Skin.photo, L.skinPhoto.in(lang)), (.cover, L.skinCover.in(lang)), (.relief, L.skinPlain.in(lang))], value: $ar.skin, size: 13)
-                    .frame(width: 206)
-            }
-            .padding(.horizontal, 20)
-            if ar.cutOn {
-                Slider(value: $ar.cut, in: 0.05...1).padding(.horizontal, 20)
-            }
-            HStack {
-                Text(L.arBedNote.in(lang)).font(Typo.serif(13, italic: true)).foregroundStyle(Ink.faint)
-                Spacer()
+            if ar.mode == .month { monthControl } else { levelControl }
+            DetailsDisclosure {
+                Picker("", selection: $ar.mode) {
+                    Text(L.month.in(lang)).tag(ARController.WaterMode.month)
+                    Text(L.waterLevel.in(lang)).tag(ARController.WaterMode.level)
+                }
+                .pickerStyle(.segmented)
+                Toggle(L.crossSection.in(lang), isOn: $ar.cutOn.animation(.settle))
+                    .tint(Pal.green)
+                if ar.cutOn {
+                    Slider(value: $ar.cut, in: 0.05...1).tint(Pal.green)
+                        .accessibilityLabel(L.crossSection.in(lang))
+                }
+                Picker(L.skin.in(lang), selection: $ar.skin) {
+                    Text(L.skinPhoto.in(lang)).tag(ARController.Skin.photo)
+                    Text(L.skinCover.in(lang)).tag(ARController.Skin.cover)
+                    Text(L.skinPlain.in(lang)).tag(ARController.Skin.relief)
+                }
+                .pickerStyle(.segmented)
+                if let f = ar.months.indices.contains(ar.monthIndex) ? ar.months[ar.monthIndex] : nil, ar.mode == .month {
+                    Text("\(lang.num(f.ha)) ha \(L.ofOpenWater.in(lang))")
+                }
+                if ar.mode == .level {
+                    Text("\(ar.levelDelta >= 0 ? "+" : "−")\(String(format: "%.1f", abs(ar.levelDelta))) m, \(lang.num(ar.levelHa)) ha")
+                }
+                Text(L.arBedNote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3).fixedSize(horizontal: false, vertical: true)
                 if ar.isAR && ar.placed {
                     Button(L.replace.in(lang)) { ar.reset() }.buttonStyle(QuietButtonStyle())
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 10)
         }
-        .background(Ink.panel)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Pal.paper)
+        .overlay(alignment: .top) { Rectangle().fill(Pal.cedar.opacity(0.55)).frame(height: 1.2) }
     }
 
     var monthControl: some View {
         let f = ar.months.indices.contains(ar.monthIndex) ? ar.months[ar.monthIndex] : nil
         return VStack(alignment: .leading, spacing: 4) {
             if let f {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(lang.monthName(f.label)).font(Typo.serif(19, italic: true))
-                    Spacer()
-                    Text("\(lang.num(f.ha)) ha").font(Typo.record).foregroundStyle(f.belowNormal ? Ink.dry : Ink.waterInk)
+                Text(lang.monthName(f.label)).font(Typo.title)
+                if let v = f.vsNormal {
+                    Text(v < -0.58 ? (lang == .es ? "Mucho menos agua de lo normal" : "Much less water than normal")
+                         : v < -0.15 ? (lang == .es ? "Menos agua de lo normal" : "Less water than normal")
+                         : v <= 0.15 ? (lang == .es ? "Agua normal para el mes" : "Normal water for the month")
+                         : (lang == .es ? "Más agua de lo normal" : "More water than normal"))
+                        .font(.body).foregroundStyle(f.belowNormal ? Pal.dry : Pal.ink2)
                 }
             }
             Slider(value: Binding(get: { Double(ar.monthIndex) }, set: { ar.monthIndex = Int($0.rounded()) }),
                    in: 0...Double(max(1, ar.months.count - 1)), step: 1)
+                .tint(Pal.green)
+                .accessibilityLabel(L.month.in(lang))
+                .accessibilityValue(f.map { lang.monthName($0.label) } ?? "")
             HStack {
                 Text(ar.months.first.map { lang.monthName($0.label) } ?? "")
                 Spacer()
                 Text(ar.months.last.map { lang.monthName($0.label) } ?? "")
             }
-            .font(Typo.serif(12.5, italic: true)).foregroundStyle(Ink.faint)
+            .font(.caption).foregroundStyle(Pal.ink3)
         }
-        .padding(.horizontal, 20)
     }
 
+    /// The level said in words: radar never measures depth, so the screen never shows metres.
     var levelControl: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(ar.levelDelta >= 0 ? "+" : "−")\(String(format: "%.1f", abs(ar.levelDelta))) m").font(Typo.serif(19, italic: true))
-                Spacer()
-                Text("\(lang.num(ar.levelHa)) ha").font(Typo.record).foregroundStyle(Ink.waterInk)
-            }
-            Slider(value: $ar.levelDelta, in: -2...4, step: 0.25)
-            Text(L.waterLevelNote.in(lang)).font(Typo.serif(12.5, italic: true)).foregroundStyle(Ink.faint)
+        let d = ar.levelDelta
+        let words: String = d < -0.5 ? (lang == .es ? "Más baja que la laguna de siempre" : "Lower than the usual lagoon")
+            : d <= 0.5 ? (lang == .es ? "Como la laguna de siempre" : "Like the usual lagoon")
+            : d <= 2 ? (lang == .es ? "Un poco más llena: el agua se extiende" : "A bit fuller: the water spreads")
+            : (lang == .es ? "Mucho más llena: se inundan las zonas bajas" : "Much fuller: the low areas flood")
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(words).font(Typo.title)
+            Slider(value: $ar.levelDelta, in: -2...4, step: 0.25).tint(Pal.green)
+                .accessibilityLabel(L.waterLevel.in(lang))
+                .accessibilityValue(words)
+            Text(L.waterLevelNote.in(lang)).font(.caption).foregroundStyle(Pal.ink3)
         }
-        .padding(.horizontal, 20)
-    }
-}
-
-/// A square hairline checkbox (no rounded switch).
-struct CheckBox: View {
-    let on: Bool
-    let label: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                ZStack {
-                    Rectangle().stroke(Ink.hairlineStrong, lineWidth: 1)
-                    if on { Rectangle().fill(Ink.bone).padding(2) }
-                }
-                .frame(width: 14, height: 14)
-                Text(label).font(Typo.serif(16)).foregroundStyle(Ink.bone)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

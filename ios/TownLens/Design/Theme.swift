@@ -1,7 +1,8 @@
 import SwiftUI
 
-// DESIGN.md: pure black ground, #0c0c0c plates with 1px hairlines, square corners, no shadows,
-// EB Garamond (italic names, roman statements), IBM Plex Mono for record data, colour only as evidence.
+// The refuge panel: every screen reads like one of SINAC's interpretive panels in Caño Negro.
+// Printed panel paper on a sand ground, a forest-green header band, a thin cedar rule, ink type.
+// Colour on the picture and answers is evidence only: water blue, normal water pale, drier terracotta.
 
 extension Color {
     init(hex: UInt32, opacity: Double = 1) {
@@ -10,6 +11,31 @@ extension Color {
     }
 }
 
+enum Pal {
+    static let sand = Color(hex: 0xF1ECE0)
+    static let paper = Color(hex: 0xFBF8F1)
+    static let paperDim = Color(hex: 0xF7F2E7)
+    static let green = Color(hex: 0x2E5E3E)
+    static let greenDeep = Color(hex: 0x214A2E)
+    static let greenWash = Color(hex: 0xE3ECE1)
+    static let cedar = Color(hex: 0x8A5A36)
+    static let rule = Color(hex: 0xE3DACA)
+    static let ruleStrong = Color(hex: 0xCDBFA6)
+    static let ink = Color(hex: 0x1C2420)
+    static let ink2 = Color(hex: 0x46524B)
+    static let ink3 = Color(hex: 0x5F6963)
+    // evidence
+    static let water = Color(hex: 0x1F6FB8)
+    static let waterPale = Color(hex: 0x9EC1E4)
+    static let riverLine = Color(hex: 0xBBD3EA)
+    static let waterInk = Color(hex: 0x175A96)
+    static let dry = Color(hex: 0xB5541E)
+    static let dryWash = Color(hex: 0xF7E4D6)
+    static let land = Color(hex: 0xE6EBDA)
+    static let alert = Color(hex: 0xB3261E)
+}
+
+/// The old evidence colours, still used by the satellite-map overlays and the PDF report.
 enum Ink {
     static let ground = Color(hex: 0x000000)
     static let panel = Color(hex: 0x0c0c0c)
@@ -20,162 +46,311 @@ enum Ink {
     static let bone = Color(hex: 0xf2f0ea)
     static let muted = Color(hex: 0xa3a09a)
     static let faint = Color(hex: 0x8a8781)
-    // evidence
     static let water = Color(hex: 0x2f8ad6)
     static let waterInk = Color(hex: 0x8ab6ff)
     static let veg = Color(hex: 0x7fb0ff)
     static let dry = Color(hex: 0xd29a4e)
     static let amber = Color(hex: 0xf5a524)
     static let red = Color(hex: 0xef5a5f)
-    // report
     static let paper = Color(hex: 0xfbfaf7)
     static let paperInk = Color(hex: 0x111111)
 }
 
+/// Atkinson Hyperlegible (designed for low-vision readers) for panel titles and the big sentence; SF for the UI.
+/// Every size follows the phone's text size setting.
 enum Typo {
-    static func serif(_ size: CGFloat, italic: Bool = false) -> Font {
-        .custom(italic ? "EBGaramond-Italic" : "EBGaramond-Regular", fixedSize: size)
+    static func panel(_ size: CGFloat, bold: Bool = true, relativeTo style: Font.TextStyle = .title2) -> Font {
+        .custom(bold ? "AtkinsonHyperlegible-Bold" : "AtkinsonHyperlegible-Regular", size: size, relativeTo: style)
     }
-    static func mono(_ size: CGFloat) -> Font { .custom("IBMPlexMono-Regular", fixedSize: size).monospacedDigit() }
 
-    static let display = serif(118)
-    static let headline = serif(24, italic: true)
-    static let title = serif(19, italic: true)
-    static let body = serif(16)
-    static let label = serif(15, italic: true)
-    static let record = mono(13)
-    static let recordSmall = mono(11)
+    // the report PDF and the widget use these fixed sizes
+    static func serif(_ size: CGFloat, italic: Bool = false) -> Font {
+        .custom(italic ? "AtkinsonHyperlegible-Regular" : "AtkinsonHyperlegible-Regular", fixedSize: size)
+    }
+    static func mono(_ size: CGFloat) -> Font { .system(size: size, design: .default).monospacedDigit() }
+
+    static let display = panel(30, relativeTo: .largeTitle)
+    static let sentence = panel(27, relativeTo: .title)
+    static let title = panel(21, relativeTo: .title2)
+    static let headline = panel(24, relativeTo: .title)
+    static let record = Font.footnote.monospacedDigit()
+    static let recordSmall = Font.caption.monospacedDigit()
 }
 
-/// The exponential ease-out from DESIGN.md (cubic-bezier(0.16, 1, 0.3, 1)).
 extension Animation {
+    /// exponential ease-out
     static let settle = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.52)
 }
 
-// MARK: - Components
+// MARK: - Panel parts
 
-struct Hairline: View {
-    var color: Color = Ink.hairline
-    var body: some View { Rectangle().fill(color).frame(height: 1) }
-}
+/// The SINAC green band at the top of every screen: the title with a small control on its row,
+/// the date beneath with the screen's one action beside it. At accessibility sizes the rows stack and the
+/// title stays the largest text.
+struct HeaderBand<Trailing: View, Action: View>: View {
+    @Environment(\.dynamicTypeSize) var typeSize
+    let title: String
+    var subtitle: String?
+    @ViewBuilder var trailing: Trailing
+    @ViewBuilder var action: Action
 
-/// A floating plate: panel fill, 1px hairline, square corners, no shadow.
-struct Plate<Content: View>: View {
-    var border: Color = Ink.hairline
-    @ViewBuilder var content: Content
+    var titleText: some View {
+        Text(title).font(Typo.display).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    var subtitleText: some View {
+        Text(subtitle ?? "").font(.subheadline).foregroundStyle(.white.opacity(0.88))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     var body: some View {
-        content
-            .background(Ink.panel)
-            .overlay(Rectangle().stroke(border, lineWidth: 1))
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 12) {
+                titleText
+                Spacer(minLength: 8)
+                trailing.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
+            if typeSize.isAccessibilitySize {
+                if subtitle != nil { subtitleText }
+                action.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    if subtitle != nil { subtitleText }
+                    Spacer(minLength: 8)
+                    action
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 6)
+        .padding(.bottom, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Pal.green.ignoresSafeArea(edges: .top))
     }
 }
 
-/// The one bone-filled button per surface.
+extension HeaderBand where Action == EmptyView {
+    init(title: String, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing) {
+        self.init(title: title, subtitle: subtitle, trailing: trailing, action: { EmptyView() })
+    }
+}
+
+extension HeaderBand where Trailing == EmptyView, Action == EmptyView {
+    init(title: String, subtitle: String? = nil) {
+        self.init(title: title, subtitle: subtitle, trailing: { EmptyView() }, action: { EmptyView() })
+    }
+}
+
+/// A round white-on-green control for the header band.
+struct BandButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Pal.green)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Pal.paper))
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(label)
+    }
+}
+
+/// A printed panel: paper on a thin cedar frame.
+struct PanelCard<Content: View>: View {
+    var padding: CGFloat = 16
+    @ViewBuilder var content: Content
+    var body: some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Pal.paper, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Pal.cedar.opacity(0.55), lineWidth: 1.2))
+    }
+}
+
+/// Section title on the sand ground.
+struct SectionTitle: View {
+    let text: String
+    var body: some View {
+        Text(text).font(Typo.title).foregroundStyle(Pal.ink).accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.spring(duration: 0.25), value: configuration.isPressed)
+    }
+}
+
+/// The one green button per screen.
 struct PrimaryButtonStyle: ButtonStyle {
     var full = true
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.serif(18))
-            .foregroundStyle(Ink.ground)
-            .padding(.vertical, 12)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: full ? .infinity : nil)
-            .background(configuration.isPressed ? Color.white : Ink.bone)
+            .font(.headline)
+            .foregroundStyle(.white)
+            .padding(.vertical, 15)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: full ? .infinity : nil, minHeight: 50)
+            .background(configuration.isPressed ? Pal.greenDeep : Pal.green, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.spring(duration: 0.25), value: configuration.isPressed)
     }
 }
 
 struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.serif(16))
-            .foregroundStyle(Ink.bone)
-            .padding(.vertical, 8)
-            .padding(.horizontal, 12)
-            .background(configuration.isPressed ? Ink.selected : Color.clear)
-            .overlay(Rectangle().stroke(Ink.hairlineStrong, lineWidth: 1))
+            .font(.headline)
+            .foregroundStyle(Pal.green)
+            .padding(.vertical, 13)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 48)
+            .background(configuration.isPressed ? Pal.greenWash : Pal.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Pal.green.opacity(0.5), lineWidth: 1.5))
             .contentShape(Rectangle())
     }
 }
 
-/// Text-only control: muted ink that brightens.
+/// Text-only control.
 struct QuietButtonStyle: ButtonStyle {
-    var italic = true
+    var italic = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.serif(16, italic: italic))
-            .foregroundStyle(configuration.isPressed ? Ink.bone : Ink.muted)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(configuration.isPressed ? Pal.greenDeep : Pal.green)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
     }
 }
 
-/// "Sample data": neutral, never an evidence colour.
+/// "Datos de ejemplo": neutral, never an evidence colour.
 struct SampleLabel: View {
     @Environment(\.lang) var lang
     var body: some View {
         Text(L.sampleBadge.in(lang))
-            .font(Typo.serif(12.5))
-            .foregroundStyle(Ink.muted)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 1)
-            .overlay(Rectangle().stroke(Ink.hairlineStrong, lineWidth: 1))
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Pal.ink2)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Pal.paperDim, in: Capsule())
+            .overlay(Capsule().stroke(Pal.ruleStrong, lineWidth: 1))
     }
 }
 
-/// Italic muted key on the left, tabular mono value on the right.
+/// Key on the left, value on the right (inside "Ver detalles").
 struct LedgerRow<V: View>: View {
     let key: String
-    var tone: Color = Ink.bone
+    var tone: Color = Pal.ink
     @ViewBuilder var value: V
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(key).font(Typo.serif(16, italic: true)).foregroundStyle(Ink.muted)
+            Text(key).font(.subheadline).foregroundStyle(Pal.ink2)
             Spacer(minLength: 8)
-            value.font(Typo.record).foregroundStyle(tone).multilineTextAlignment(.trailing)
+            value.font(.subheadline.monospacedDigit().weight(.semibold)).foregroundStyle(tone).multilineTextAlignment(.trailing)
         }
-        .padding(.vertical, 1.5)
+        .padding(.vertical, 4)
     }
 }
 
 extension LedgerRow where V == Text {
-    init(_ key: String, _ value: String, tone: Color = Ink.bone) {
+    init(_ key: String, _ value: String, tone: Color = Pal.ink) {
         self.key = key
         self.tone = tone
         self.value = Text(value)
     }
 }
 
-/// Hairline-framed segmented control; the active item inverts to bone.
-struct Segmented<T: Hashable>: View {
-    let items: [(T, String)]
-    @Binding var value: T
-    var size: CGFloat = 16
+struct Hairline: View {
+    var color: Color = Pal.rule
+    var body: some View { Rectangle().fill(color).frame(height: 1) }
+}
+
+/// Swatches drawn as whole cells, the satellite's grain (colour is never the only signal).
+struct Swatch: View {
+    enum Kind { case open, veg, dry, drained, none, normal }
+    let kind: Kind
+    var size: CGFloat = 14
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, it in
-                Button {
-                    withAnimation(.settle) { value = it.0 }
-                } label: {
-                    Text(it.1)
-                        .font(Typo.serif(size))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .foregroundStyle(value == it.0 ? Ink.ground : Ink.muted)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 10)
-                        .frame(maxWidth: .infinity)
-                        .background(value == it.0 ? Ink.bone : Ink.panel)
-                        .contentShape(Rectangle())
+        Canvas { ctx, sz in
+            let g: CGFloat = 1.5, c = (sz.width - g) / 2
+            func cell(_ x: Int, _ y: Int) -> CGRect { CGRect(x: CGFloat(x) * (c + g), y: CGFloat(y) * (c + g), width: c, height: c) }
+            switch kind {
+            case .open, .normal, .none:
+                let color = kind == .open ? Pal.water : kind == .normal ? Pal.waterPale : Color(hex: 0xBFC6AE)
+                for x in 0..<2 { for y in 0..<2 { ctx.fill(Path(cell(x, y)), with: .color(color)) } }
+            case .veg:
+                for x in 0..<2 { for y in 0..<2 where (x + y) % 2 == 0 { ctx.fill(Path(cell(x, y)), with: .color(Pal.water)) } }
+            case .dry, .drained:
+                ctx.fill(Path(CGRect(origin: .zero, size: sz)), with: .color(Pal.dryWash))
+                var p = Path()
+                for o in stride(from: -sz.height, to: sz.width, by: 4) {
+                    p.move(to: CGPoint(x: o, y: sz.height)); p.addLine(to: CGPoint(x: o + sz.height, y: 0))
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(value == it.0 ? .isSelected : [])
+                ctx.stroke(p, with: .color(Pal.dry), lineWidth: 1.5)
             }
         }
-        .overlay(Rectangle().stroke(Ink.hairline, lineWidth: 1))
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
-/// The dotted meter: −30 % … +30 %, one cell per 2 %, the normal band ticked, the reading as a solid block.
+/// The interpretive panel's pictogram: a white symbol on a coloured disc, one weight everywhere.
+struct Roundel: View {
+    let symbol: String
+    var tone: Color = Pal.green
+    var size: CGFloat = 36
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(tone, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// The panel's small print: technical numbers behind one tap, on every screen.
+struct DetailsDisclosure<Content: View>: View {
+    @Environment(\.lang) var lang
+    @State private var open = false
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                withAnimation(.settle) { open.toggle() }
+            } label: {
+                HStack(spacing: 6) {
+                    Text((open ? L.hideDetails : L.seeDetails).in(lang)).font(.subheadline.weight(.semibold))
+                    Image(systemName: "chevron.down").font(.caption.weight(.bold)).rotationEffect(.degrees(open ? 180 : 0))
+                }
+                .foregroundStyle(Pal.green)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if open {
+                VStack(alignment: .leading, spacing: 6) { content }
+                    .font(.subheadline)
+                    .foregroundStyle(Pal.ink2)
+                    .transition(.opacity)
+            }
+        }
+    }
+}
+
+/// The meter for "Ver detalles": −30 % … +30 %, normal band ticked, the reading as a solid block.
 struct Meter: View {
     let pct: Int
     let low: Int
@@ -186,58 +361,26 @@ struct Meter: View {
         HStack(spacing: 3) {
             ForEach(0..<31, id: \.self) { i in
                 if i == at {
-                    Rectangle().fill(pct < low ? Ink.dry : pct > high ? Ink.water : Ink.bone).frame(width: 7, height: 12)
+                    RoundedRectangle(cornerRadius: 1).fill(pct < low ? Pal.dry : pct > high ? Pal.water : Pal.ink).frame(width: 7, height: 14)
                 } else if i == lo || i == hi {
-                    Rectangle().fill(Ink.muted).frame(width: 1, height: 12)
+                    Rectangle().fill(Pal.ink3).frame(width: 1.5, height: 14)
                 } else {
-                    Rectangle().fill(i > lo && i < hi ? Ink.muted : Ink.faint.opacity(0.6)).frame(width: 2, height: 2)
+                    Rectangle().fill(i > lo && i < hi ? Pal.ink3 : Pal.ruleStrong).frame(width: 3, height: 3)
                 }
             }
         }
-        .frame(height: 12)
+        .frame(height: 14)
         .accessibilityHidden(true)
     }
 }
 
 func jsRoundI(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
 
-/// Square-dot swatches in the evidence patterns (the Hatch Rule: never colour alone).
-struct Swatch: View {
-    enum Kind { case open, veg, dry, drained, none }
-    let kind: Kind
-    var size: CGFloat = 12
-    var body: some View {
-        Canvas { ctx, sz in
-            switch kind {
-            case .open: ctx.fill(Path(CGRect(origin: .zero, size: sz)), with: .color(Ink.water))
-            case .none: ctx.fill(Path(CGRect(origin: .zero, size: sz)), with: .color(Ink.faint))
-            case .veg:
-                for x in stride(from: 0, to: sz.width, by: 3) {
-                    for y in stride(from: 0, to: sz.height, by: 3) where Int(x / 3 + y / 3) % 2 == 0 {
-                        ctx.fill(Path(CGRect(x: x, y: y, width: 1.5, height: 1.5)), with: .color(Ink.veg))
-                    }
-                }
-            case .dry, .drained:
-                var p = Path()
-                for o in stride(from: -sz.height, to: sz.width, by: 4) {
-                    p.move(to: CGPoint(x: o, y: sz.height)); p.addLine(to: CGPoint(x: o + sz.height, y: 0))
-                }
-                ctx.stroke(p, with: .color(Ink.dry), lineWidth: 1.5)
-            }
-        }
-        .frame(width: size, height: size)
-        .clipped()
-        .accessibilityHidden(true)
-    }
-}
-
-/// Apply the app's base type and ink.
 struct TownLensBase: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .font(Typo.body)
-            .foregroundStyle(Ink.bone)
-            .tint(Ink.bone)
-            .preferredColorScheme(.dark)
+            .foregroundStyle(Pal.ink)
+            .tint(Pal.green)
+            .preferredColorScheme(.light) // light only, by decision: read outdoors in sun
     }
 }

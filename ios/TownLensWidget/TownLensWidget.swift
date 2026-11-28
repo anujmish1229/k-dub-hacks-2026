@@ -11,7 +11,7 @@ struct StatusWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "status", provider: StatusProvider()) { e in
             StatusWidgetView(entry: e)
-                .containerBackground(for: .widget) { Ink.ground }
+                .containerBackground(for: .widget) { Pal.paper }
                 .widgetURL(URL(string: "townlens://status"))
         }
         .configurationDisplayName("Caño Negro")

@@ -42,13 +42,12 @@ targets:
           UIColorName: LaunchBlack
         UIApplicationSupportsIndirectInputEvents: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIUserInterfaceStyle: Dark
+        UIUserInterfaceStyle: Light
         UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: false
         UIAppFonts:
-          - EBGaramond.ttf
-          - EBGaramond-Italic.ttf
-          - IBMPlexMono-Regular.ttf
-          - IBMPlexMono-Medium.ttf
+          - AtkinsonHyperlegible-Regular.ttf
+          - AtkinsonHyperlegible-Bold.ttf
         UIRequiredDeviceCapabilities: [arm64]
         NSCameraUsageDescription: "Town Lens uses the camera for the table model and to photograph what you see during a field check."
         NSLocationWhenInUseUsageDescription: "Town Lens compares your field check with the radar at the spot where you are standing."
@@ -77,6 +76,7 @@ targets:
         buildPhase: resources
       - path: TownLens/Design/Theme.swift
       - path: TownLens/Design/L10n.swift
+      - path: TownLens/App/Plain.swift
     dependencies:
       - package: TownLensKit
       - sdk: WidgetKit.framework
@@ -88,9 +88,8 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         UIAppFonts:
-          - EBGaramond.ttf
-          - EBGaramond-Italic.ttf
-          - IBMPlexMono-Regular.ttf
+          - AtkinsonHyperlegible-Regular.ttf
+          - AtkinsonHyperlegible-Bold.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7.widget

@@ -1,13 +1,17 @@
+// usage: swift make-basemap.swift <tiles dir> <out.jpg> [west south east north]
 // Stitches Sentinel-2 cloudless 2023 (EOX, CC BY-NC-SA 4.0) tiles over the pipeline bbox into one image on the grid.
 import Foundation; import CoreGraphics; import ImageIO; import UniformTypeIdentifiers
-let W = -84.85, E = -84.69, S = 10.79, N = 10.97, z = 15
+// bounds from the command line (west south east north), the pipeline grid by default
+let a = CommandLine.arguments
+let b = a.count >= 7 ? a[3...6].compactMap(Double.init) : [-84.85, 10.79, -84.69, 10.97]
+let W = b[0], S = b[1], E = b[2], N = b[3], z = 15
 let tilesDir = CommandLine.arguments[1], out = CommandLine.arguments[2]
 func tx(_ lon: Double) -> Double { (lon + 180) / 360 * pow(2, Double(z)) }
 func ty(_ lat: Double) -> Double { let r = lat * .pi / 180; return (1 - log(tan(r) + 1 / cos(r)) / .pi) / 2 * pow(2, Double(z)) }
 let x0 = Int(tx(W)), x1 = Int(tx(E)), y0 = Int(ty(N)), y1 = Int(ty(S))
 print("tiles", (x1 - x0 + 1) * (y1 - y0 + 1))
 // output on the pipeline grid at 2.5 px per cell: 2000 x 2250
-let ow = 2000, oh = 2250
+let ow = Int(((E - W) / 0.0002 * 2.5).rounded()), oh = Int(((N - S) / 0.0002 * 2.5).rounded())
 let ctx = CGContext(data: nil, width: ow, height: oh, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
 ctx.interpolationQuality = .high
 let sem = DispatchSemaphore(value: 0)
