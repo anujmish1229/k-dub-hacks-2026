@@ -33,7 +33,7 @@ export const copy = {
   },
   sub: {
     es: "Radar satelital que ve el humedal bajo las nubes, comparado con lo normal y explicado en español sencillo para quienes viven de él.",
-    en: "Satellite radar that sees the wetland under the clouds, compared with normal and explained in plain Spanish for the people who live on it.",
+    en: "Satellite radar that sees the wetland under the clouds, compared with the normal and explained in plain Spanish for the people who live on it.",
   },
   lensCaption: {
     es: "Mueva el lente. Arriba, lo que ve un satélite común. Debajo, el agua.",
