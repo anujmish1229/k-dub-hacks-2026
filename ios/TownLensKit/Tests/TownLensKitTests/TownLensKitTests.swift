@@ -21,18 +21,19 @@ let store = try! DataStore(root: dataRoot) // a missing snapshot should stop the
     #expect(f.openWaterHa == 295)
 }
 
-@Test func previousSameTrack() {
+@Test func previousSameTrack() throws {
     let p = store.latest
-    let prev = store.previousSameTrack(p)!
+    let prev = try #require(store.previousSameTrack(p))
     #expect(prev.track == p.track)
     #expect(prev.date == "2026-11-12")
     let s = store.status()
-    #expect(s.deltaHa != nil)
-    print("delta since \(prev.date):", s.deltaHa!)
+    let delta = try #require(s.deltaHa)
+    print("delta since \(prev.date):", delta)
 }
 
 @Test func outlookMatchesWebsite() throws {
-    let o = try #require(outlook(store.history!))
+    let history = try #require(store.history)
+    let o = try #require(outlook(history))
     #expect(o.months.map(\.month) == ["2026-12", "2027-01", "2027-02"])
     #expect(o.months.map(\.expectedHa) == [464, 596, 476])
 }

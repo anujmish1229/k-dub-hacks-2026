@@ -163,8 +163,7 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Water lost"].waitForExistence(timeout: 3))
         app.buttons["Water"].tap()
         app.buttons["Play"].tap()
-        sleep(2)
-        XCTAssertFalse(app.staticTexts["November 2026"].exists, "playback moved to earlier months")
+        XCTAssertTrue(app.staticTexts["November 2026"].waitForNonExistence(timeout: 5), "playback moved to earlier months")
         app.buttons["Pause"].tap()
         shot("time-machine")
         app.buttons["Close"].firstMatch.tap()
@@ -191,6 +190,9 @@ final class FlowTests: XCTestCase {
     }
 
     func testReportSaveOpenDelete() {
+        // the app's demo location (the same lagoon-edge spot as Demo/CanoNegro.gpx), so the test doesn't depend on
+        // whatever position the Simulator happens to have; the real-GPS gating is covered in AppTests
+        app.launchArguments += ["-demoLocation", "YES"]
         app.launch()
         tab("Report")
         app.tap() // lets the interruption monitor answer the location prompt

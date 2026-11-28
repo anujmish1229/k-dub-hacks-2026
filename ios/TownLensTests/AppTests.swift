@@ -20,14 +20,13 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(es, "La laguna tiene casi la mitad del agua que suele tener en noviembre. Va bajando desde el 12 de noviembre.")
     }
 
-    func testPlainAnswers() {
+    func testPlainAnswers() throws {
         let p = Plain(store: store, pass: store.latest, boat: nil, lang: .es)
         XCTAssertEqual(p.drainCount, 2)
         XCTAssertEqual(p.wellsHigh, 6)
         XCTAssertEqual(p.next, "En diciembre la laguna suele crecer. Este año probablemente quede por debajo de lo normal.")
         let n = store.normalMap(forMonth: 11)
-        XCTAssertNotNil(n)
-        XCTAssertGreaterThan(n!.wetCount, 1000)
+        XCTAssertGreaterThan(try XCTUnwrap(n).wetCount, 1000)
     }
 
     func testAlertText() {

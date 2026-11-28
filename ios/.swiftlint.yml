@@ -30,6 +30,7 @@ disabled_rules:
   - trailing_comma
   - vertical_parameter_alignment_on_call
   - non_optional_string_data_conversion
+  # (discouraged_optional_boolean is left off: Bool? is a real three-state value here, agrees / disagrees / unknown)
 
 opt_in_rules:
   - force_unwrapping
@@ -38,7 +39,6 @@ opt_in_rules:
   - contains_over_first_not_nil
   - unused_optional_binding
   - weak_delegate
-  - discouraged_optional_boolean
 
 force_cast: error
 force_try: error

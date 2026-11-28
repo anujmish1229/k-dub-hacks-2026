@@ -61,7 +61,9 @@ struct Profile: View {
             ground.addLine(to: CGPoint(x: s.width, y: s.height))
             ctx.fill(ground, with: .color(Pal.land))
             var line = Path()
-            for (i, p) in points.enumerated() { i == 0 ? line.move(to: pt(p.km, p.m)) : line.addLine(to: pt(p.km, p.m)) }
+            for (i, p) in points.enumerated() {
+                if i == 0 { line.move(to: pt(p.km, p.m)) } else { line.addLine(to: pt(p.km, p.m)) }
+            }
             ctx.stroke(line, with: .color(Pal.ink3), lineWidth: 1.2)
             var wet = Path()
             for p in points where p.occ >= mostlyWet {
