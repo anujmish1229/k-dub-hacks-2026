@@ -760,16 +760,16 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       })}
 
       {planPos.map((l, k) => {
-        const tone = ({ blue: "#1F5A99", ochre: "#B4532A", green: "#4E8A3A", red: "#C0392B", amber: "#B7791F" } as Record<string, string>)[l.tone] ?? (l.tone?.startsWith("#") ? l.tone : "#f2f0ea");
+        const tone = ({ blue: "#1F5A99", ochre: "#B4532A", green: "#4E8A3A", red: "#C0392B", amber: "#B7791F" } as Record<string, string>)[l.tone] ?? (l.tone?.startsWith("#") ? l.tone : "#15201B");
         return (
           <div key={k} className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${l.x}px, ${l.y}px)` }}>
             <span
               // numbered steps sit right of their point, names and lengths to the left, so a step and its area don't collide
-              className={`flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap border bg-background/85 px-1.5 py-0.5 text-[13.5px] leading-tight text-[#f2f0ea] shadow-[0_1px_4px_rgb(0_0_0/0.6)] ${l.step !== null ? "ml-3" : "-ml-3 -translate-x-full"}`}
+              className={`flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap border bg-background/90 px-1.5 py-0.5 text-[13.5px] leading-tight text-foreground shadow-[0_1px_4px_rgb(0_0_0/0.45)] ${l.step !== null ? "ml-3" : "-ml-3 -translate-x-full"}`}
               style={{ borderColor: tone }}
             >
               {l.step !== null && (
-                <span className="grid size-[17px] shrink-0 place-items-center rounded-full font-mono text-[11px] text-black" style={{ background: tone }}>
+                <span className="grid size-[17px] shrink-0 place-items-center rounded-full font-mono text-[11px] text-white" style={{ background: tone }}>
                   {l.step}
                 </span>
               )}

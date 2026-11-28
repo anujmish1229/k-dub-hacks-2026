@@ -200,12 +200,12 @@ export function FuturePanel({
               }}
             >
               <rect x={x} y={0} width={bw} height={H} fill="transparent" />
-              {i > 0 && <rect x={x + 0.5} y={y(b.nhi)} width={bw - 1} height={Math.max(1, y(b.nlo) - y(b.nhi))} fill="rgb(242 240 234 / 0.12)" />}
+              {i > 0 && <rect x={x + 0.5} y={y(b.nhi)} width={bw - 1} height={Math.max(1, y(b.nlo) - y(b.nhi))} fill="rgb(21 32 27 / 0.08)" />}
               <rect x={x + bw * 0.22} y={y(b.ha)} width={bw * 0.56} height={H - 14 - y(b.ha)} fill={i === 0 ? "#15201B" : below ? "#B4532A" : "#2B6CB0"} opacity={i === k ? 1 : 0.75} />
-              {i > 0 && <line x1={x + bw / 2} x2={x + bw / 2} y1={y(b.hi)} y2={y(b.lo)} stroke="rgb(242 240 234 / 0.55)" strokeWidth={1} />}
+              {i > 0 && <line x1={x + bw / 2} x2={x + bw / 2} y1={y(b.hi)} y2={y(b.lo)} stroke="rgb(21 32 27 / 0.5)" strokeWidth={1} />}
               {i === k && <rect x={x + 0.5} y={0.5} width={bw - 1} height={H - 14} fill="none" stroke="#15201B" strokeWidth={1} />}
               {(i === 0 || i === bars.length - 1 || (bars.length > 8 && i % 6 === 0)) && (
-                <text x={x + bw / 2} y={H - 2} fontSize="9" textAnchor="middle" fill="rgb(242 240 234 / 0.6)" fontFamily="ui-monospace, monospace">
+                <text x={x + bw / 2} y={H - 2} fontSize="9" textAnchor="middle" fill="rgb(21 32 27 / 0.6)" fontFamily="ui-monospace, monospace">
                   {i === 0 ? L("now", "hoy") : b.month.slice(2).replace("-", "/")}
                 </text>
               )}

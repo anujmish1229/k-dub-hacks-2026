@@ -82,11 +82,11 @@ export function HistoryPanel({ lang, onImage, onClose }: { lang: Lang; onImage: 
           return (
             <g key={d.year} className="cursor-pointer" onClick={() => setYear(d.year)}>
               <rect x={x} y={0} width={bw} height={H} fill="transparent" />
-              <rect x={x + bw * 0.15} y={y(d.permanentHa + d.seasonalHa)} width={bw * 0.7} height={H - 12 - y(d.seasonalHa)} fill="#7fb0ff" opacity={faint ? 0.25 : on ? 1 : 0.7} />
-              <rect x={x + bw * 0.15} y={y(d.permanentHa)} width={bw * 0.7} height={H - 12 - y(d.permanentHa)} fill="#2f8ad6" opacity={faint ? 0.3 : on ? 1 : 0.8} />
-              {on && <rect x={x + 0.3} y={0.5} width={bw - 0.6} height={H - 12} fill="none" stroke="#f2f0ea" strokeWidth={1} />}
+              <rect x={x + bw * 0.15} y={y(d.permanentHa + d.seasonalHa)} width={bw * 0.7} height={H - 12 - y(d.seasonalHa)} fill="#6FA3D9" opacity={faint ? 0.25 : on ? 1 : 0.7} />
+              <rect x={x + bw * 0.15} y={y(d.permanentHa)} width={bw * 0.7} height={H - 12 - y(d.permanentHa)} fill="#2B6CB0" opacity={faint ? 0.3 : on ? 1 : 0.8} />
+              {on && <rect x={x + 0.3} y={0.5} width={bw - 0.6} height={H - 12} fill="none" stroke="#15201B" strokeWidth={1} />}
               {(i === 0 || i === ys.length - 1 || d.year % 10 === 0) && (
-                <text x={i === 0 ? x : i === ys.length - 1 ? x + bw : x + bw / 2} y={H - 1} fontSize="9" textAnchor={i === 0 ? "start" : i === ys.length - 1 ? "end" : "middle"} fill="rgb(242 240 234 / 0.6)" fontFamily="ui-monospace, monospace">
+                <text x={i === 0 ? x : i === ys.length - 1 ? x + bw : x + bw / 2} y={H - 1} fontSize="9" textAnchor={i === 0 ? "start" : i === ys.length - 1 ? "end" : "middle"} fill="rgb(21 32 27 / 0.6)" fontFamily="ui-monospace, monospace">
                   {d.year}
                 </text>
               )}
@@ -163,7 +163,7 @@ export function HistoryPanel({ lang, onImage, onClose }: { lang: Lang; onImage: 
                     <span className="text-[15px] text-muted-foreground">{L(`of water in ${yr.year}`, `de agua en ${yr.year}`)}</span>
                   </div>
                   <p className="mt-1 text-[14.5px] leading-snug text-muted-foreground">
-                    <span className="mr-1 inline-block size-2.5 bg-[#2f8ad6]" /> {L(`${n0(yr.permanentHa)} ha all year`, `${n0(yr.permanentHa)} ha todo el año`)} <span className="ml-2 mr-1 inline-block size-2.5 bg-[#7fb0ff]" /> {L(`${n0(yr.seasonalHa)} ha part of the year`, `${n0(yr.seasonalHa)} ha parte del año`)}
+                    <span className="mr-1 inline-block size-2.5 bg-water" /> {L(`${n0(yr.permanentHa)} ha all year`, `${n0(yr.permanentHa)} ha todo el año`)} <span className="ml-2 mr-1 inline-block size-2.5 bg-water-soft" /> {L(`${n0(yr.seasonalHa)} ha part of the year`, `${n0(yr.seasonalHa)} ha parte del año`)}
                     {avgYear ? L(` · an average year: ${n0(avgYear)} ha`, ` · un año promedio: ${n0(avgYear)} ha`) : ""}
                   </p>
                   <p className="mt-0.5 font-mono text-[11.5px] text-faint">
@@ -215,11 +215,11 @@ export function HistoryPanel({ lang, onImage, onClose }: { lang: Lang; onImage: 
                       aria-checked={on}
                       disabled={!ok}
                       onClick={() => ok && setMonth(ym)}
-                      className={`flex flex-col items-center border py-1 text-[13.5px] leading-tight ${on ? "border-foreground bg-foreground text-black" : ok ? "border-border-strong hover:bg-panel-2" : "border-border text-faint/50"}`}
+                      className={`flex flex-col items-center border py-1 text-[13.5px] leading-tight ${on ? "border-action bg-action text-white" : ok ? "border-border-strong hover:bg-panel-2" : "border-border text-faint/50"}`}
                       title={ok ? `${monthLong(lang, ym)}: ${n0(m!.ha)} ha` : L("No usable map", "Sin mapa útil")}
                     >
                       {name}
-                      <span className={`font-mono text-[10px] ${on ? "text-black/70" : "text-faint"}`}>{ok ? n0(m!.ha) : "–"}</span>
+                      <span className={`font-mono text-[10px] ${on ? "text-white/80" : "text-faint"}`}>{ok ? n0(m!.ha) : "–"}</span>
                     </button>
                   );
                 })}

@@ -162,10 +162,10 @@ export function LayerPicker({
               tabIndex={open ? 0 : -1}
               className="flex w-[68px] shrink-0 flex-col items-center gap-1 px-0.5 py-0.5 hover:bg-panel-2"
             >
-              <span className={`block ${on ? "outline outline-2 outline-offset-1 outline-[#8ab6ff]" : "outline outline-1 outline-border-strong"}`}>
+              <span className={`block ${on ? "outline outline-2 outline-offset-1 outline-water" : "outline outline-1 outline-border-strong"}`}>
                 <Pic pics={t.pics} size={T} />
               </span>
-              <span className={`text-center text-[12.5px] leading-tight ${on ? "text-[#8ab6ff]" : "text-muted-foreground"}`}>{t.label}</span>
+              <span className={`text-center text-[12.5px] leading-tight ${on ? "text-water-ink" : "text-muted-foreground"}`}>{t.label}</span>
             </button>
           );
         })}
@@ -178,10 +178,10 @@ export function LayerPicker({
           tabIndex={open ? 0 : -1}
           className="flex w-[68px] shrink-0 flex-col items-center gap-1 px-0.5 py-0.5 hover:bg-panel-2"
         >
-          <span className={`block ${satellite ? "outline outline-2 outline-offset-1 outline-[#8ab6ff]" : "outline outline-1 outline-border-strong"}`}>
+          <span className={`block ${satellite ? "outline outline-2 outline-offset-1 outline-water" : "outline outline-1 outline-border-strong"}`}>
             <Pic pics={[{ src: photo }]} size={T} />
           </span>
-          <span className={`text-center text-[12.5px] leading-tight ${satellite ? "text-[#8ab6ff]" : "text-muted-foreground"}`}>{es ? "Satélite" : "Satellite"}</span>
+          <span className={`text-center text-[12.5px] leading-tight ${satellite ? "text-water-ink" : "text-muted-foreground"}`}>{es ? "Satélite" : "Satellite"}</span>
         </button>
       </div>
     </div>

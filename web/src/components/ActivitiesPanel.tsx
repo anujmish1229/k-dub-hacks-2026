@@ -14,10 +14,10 @@ export type ActivitiesLayer = { image: string | null; lines: GeoJSON.FeatureColl
 
 const ICON: Record<ActivityId, typeof Fish> = { boat: Sailboat, fish: Fish, birds: Bird, cattle: Beef, roads: Car, crawfish: Shrimp };
 const STATUS: Record<Status, { color: string; es: string; en: string }> = {
-  good: { color: "#8ab6ff", es: "Bien", en: "Fine" },
-  harder: { color: "#f5a524", es: "Más difícil", en: "Harder than usual" },
-  blocked: { color: "#ef5a5f", es: "Bloqueado", en: "Blocked" },
-  none: { color: "#8a8a85", es: "Nada que mostrar", en: "Nothing to show" },
+  good: { color: "#1E5B45", es: "Bien", en: "Fine" },
+  harder: { color: "#B7791F", es: "Más difícil", en: "Harder than usual" },
+  blocked: { color: "#C0392B", es: "Bloqueado", en: "Blocked" },
+  none: { color: "#66706A", es: "Nada que mostrar", en: "Nothing to show" },
 };
 const NAME: Record<ActivityId, { es: string; en: string }> = {
   boat: { es: "Viajes en bote", en: "Boat trips" },
@@ -71,17 +71,17 @@ export function ActivitiesPanel({ lang, pass, onLayer, onClose }: { lang: Lang; 
   const legend = (a: Activity) =>
     a.id === "boat" ? (
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-muted-foreground">
-        <span className="flex items-center gap-1.5"><span className="h-[3px] w-5 bg-[#8ab6ff]" />{es ? "agua abierta" : "open water"}</span>
-        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#8ab6ff]" />{es ? "incierto (canal angosto o plantas)" : "uncertain (narrow channel or plants)"}</span>
-        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#d29a4e]" />{es ? "seco" : "dry"}</span>
-        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-[#f2f0ea]" />{es ? "a pie desde el camino" : "on foot from the road"}</span>
+        <span className="flex items-center gap-1.5"><span className="h-[3px] w-5 bg-[#1F5A99]" />{es ? "agua abierta" : "open water"}</span>
+        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#1F5A99]" />{es ? "incierto (canal angosto o plantas)" : "uncertain (narrow channel or plants)"}</span>
+        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#B4532A]" />{es ? "seco" : "dry"}</span>
+        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-foreground" />{es ? "a pie desde el camino" : "on foot from the road"}</span>
       </div>
     ) : a.id === "cattle" ? (
       <div className="mt-2 flex flex-wrap gap-x-3 text-[12.5px] text-muted-foreground">
-        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#8ab6ff]" />{es ? "al agua más cercana hoy" : "to the nearest water today"}</span>
+        <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#1F5A99]" />{es ? "al agua más cercana hoy" : "to the nearest water today"}</span>
       </div>
     ) : a.id === "roads" && a.features.length ? (
-      <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-muted-foreground"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#d29a4e]" />{es ? "camino bajo agua" : "road under water"}</div>
+      <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-muted-foreground"><span className="h-0 w-5 border-t-[3px] border-dashed border-[#B4532A]" />{es ? "camino bajo agua" : "road under water"}</div>
     ) : null;
 
   return (

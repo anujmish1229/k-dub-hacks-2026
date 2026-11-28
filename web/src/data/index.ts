@@ -121,8 +121,8 @@ export const detectorFoundNone = () => !!detected && detected.features.length ==
  *  labelled examples, PD-01 and PD-02, with their fix plans, as the panel showed them before the detector, else none. */
 export const siteFlags = (): GeoJSON.FeatureCollection<GeoJSON.Polygon, Flag> => {
   const fc = detected?.features.length ? detected : isFlagship() ? sampleFlags : { type: "FeatureCollection" as const, features: [] };
-  // drainage stays in its own ochre hatch
-  return { ...fc, features: fc.features.map((f) => ({ ...f, properties: { ...f.properties, color: "#d29a4e", pattern: "hatch-dry" } })) };
+  // drainage stays in its own terracotta hatch
+  return { ...fc, features: fc.features.map((f) => ({ ...f, properties: { ...f.properties, color: "#B4532A", pattern: "hatch-dry" } })) };
 };
 /** whether the detector has run for this site (so "0 flags" is a finding, not a gap) */
 export const flagsChecked = () => !!detected || isFlagship();

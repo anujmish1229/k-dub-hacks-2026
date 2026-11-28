@@ -419,7 +419,7 @@ export async function findActivities(pass: Pass, g: Grids, rivers: RiverLine[], 
         ha: b.cells.length * ha1,
         at,
         box: boxOf(g, b.cells),
-        color: "#9fc26b",
+        color: "#4E8A3A",
         note: { es: `Pasto a ${n1(b.now)} km del agua más cercana hoy (normalmente ${n1(b.before)} km).`, en: `Pasture ${n1(b.now)} km from the nearest water today (usually ${n1(b.before)} km).` },
       };
     });
