@@ -17,7 +17,7 @@ from scipy import ndimage
 from .config import CACHE, WEB_DATA
 from .grid import TRANSFORM, read_cog_window
 
-STEP = 2  # 0.0004 deg, about 44 m per cell
+STEP = 1  # 0.0002 deg, about 22 m per cell: the web app crops sections at full detail
 MAX_DEPTH_M = 3.0
 
 
@@ -29,7 +29,7 @@ def run() -> dict:
 
     dem = np.where(np.isfinite(dem) & (dem > -100), dem, np.nan)
     dem = np.where(np.isnan(dem), np.nanmedian(dem), dem)
-    dem = ndimage.gaussian_filter(dem, 3.0)  # ~65 m smoothing: removes leftover canopy and 30 m stair-steps
+    dem = ndimage.gaussian_filter(dem, 2.0)  # ~45 m smoothing: removes leftover canopy and 30 m stair-steps
 
     small = dem[::STEP, ::STEP]
     occ_s = occ[::STEP, ::STEP]

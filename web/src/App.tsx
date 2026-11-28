@@ -3,7 +3,7 @@ import { Activity, Bell, Map as MapIcon, MessageSquarePlus } from "lucide-react"
 import { LensMap, type MapMode } from "./map/LensMap";
 import { Acta } from "./components/Acta";
 import { PassStrip } from "./components/PassStrip";
-import { Terrain3D, type ModelStats, type ProfilePoint, type Slice } from "./model/Terrain3D";
+import { Terrain3D, type Bounds, type ModelStats, type ProfilePoint, type Skin, type Slice } from "./model/Terrain3D";
 import { ModelPanel } from "./model/ModelPanel";
 import { DrinkPanel } from "./components/DrinkPanel";
 import { AreaPanel } from "./components/AreaPanel";
@@ -91,13 +91,31 @@ export default function App() {
   );
   // 3D model
   const [exaggeration, setExaggeration] = useState(18);
-  const [waterOpacity, setWaterOpacity] = useState(0.45);
+  const [waterOpacity, setWaterOpacity] = useState(0.38);
   const [waterDelta, setWaterDelta] = useState(0);
   const [slice, setSlice] = useState<Slice>({ on: true, pos: 0.42, angle: 90 });
   const [profile, setProfile] = useState<{ pts: ProfilePoint[]; km: number }>({ pts: [], km: 0 });
   const [modelStats, setModelStats] = useState<ModelStats | null>(null);
+  const [sectionId, setSectionId] = useState("lagoon");
+  const [skin, setSkin] = useState<Skin>("photo");
+  const [modelLoading, setModelLoading] = useState(true);
+  const SECTIONS: Record<string, { es: string; en: string; b: Bounds }> = {
+    lagoon: { es: "Laguna", en: "Lagoon", b: { w: -84.806, e: -84.758, s: 10.858, n: 10.903 } },
+    town: { es: "Pueblo y Río Frío", en: "Town and Río Frío", b: { w: -84.805, e: -84.755, s: 10.885, n: 10.93 } },
+    south: { es: "Sur del refugio", en: "South of the refuge", b: { w: -84.825, e: -84.765, s: 10.81, n: 10.86 } },
+    refuge: { es: "Todo el refugio", en: "Whole refuge", b: { w: -84.85, e: -84.69, s: 10.79, n: 10.97 } },
+  };
+  if (areas.A) {
+    const lo = areas.A.map((p) => p[0]), la = areas.A.map((p) => p[1]);
+    const pad = 0.004;
+    SECTIONS.area = { es: "Área A dibujada", en: "Drawn area A", b: { w: Math.min(...lo) - pad, e: Math.max(...lo) + pad, s: Math.min(...la) - pad, n: Math.max(...la) + pad } };
+  }
+  const section = (SECTIONS[sectionId] ?? SECTIONS.lagoon).b;
   const model3d = (
     <Terrain3D
+      section={section}
+      skin={skin}
+      onLoading={setModelLoading}
       exaggeration={exaggeration}
       waterOpacity={waterOpacity}
       waterDelta={waterDelta}
@@ -109,6 +127,12 @@ export default function App() {
   const modelPanel = (compact?: boolean) => (
     <ModelPanel
       lang={lang}
+      sections={Object.entries(SECTIONS).map(([id, s]) => ({ id, es: s.es, en: s.en }))}
+      sectionId={SECTIONS[sectionId] ? sectionId : "lagoon"}
+      setSectionId={setSectionId}
+      skin={skin}
+      setSkin={setSkin}
+      loading={modelLoading}
       exaggeration={exaggeration}
       setExaggeration={setExaggeration}
       waterOpacity={waterOpacity}

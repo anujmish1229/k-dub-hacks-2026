@@ -1,9 +1,17 @@
 import terrain from "../../public/data/terrain.json";
 import { fmtNum, type Lang } from "../i18n";
-import type { ModelStats, ProfilePoint, Slice } from "./Terrain3D";
+import type { ModelStats, ProfilePoint, Skin, Slice } from "./Terrain3D";
+
+export type SectionOption = { id: string; es: string; en: string };
 
 type Props = {
   lang: Lang;
+  sections: SectionOption[];
+  sectionId: string;
+  setSectionId: (id: string) => void;
+  skin: Skin;
+  setSkin: (s: Skin) => void;
+  loading: boolean;
   exaggeration: number;
   setExaggeration: (n: number) => void;
   waterOpacity: number;
@@ -81,8 +89,36 @@ export function ModelPanel(p: Props) {
       <div className="px-4 pt-3">
         <h2 className="text-[19px] italic">{es ? "Modelo 3D del refugio" : "3D model of the refuge"}</h2>
         <p className="mt-0.5 text-[14.5px] leading-snug text-muted-foreground">
-          {es ? "Arrastre para girar, rueda para acercar." : "Drag to orbit, scroll to zoom."}
+          {p.loading ? (es ? "Cargando la sección" : "Loading the section") : es ? "Arrastre para girar, rueda para acercar." : "Drag to orbit, scroll to zoom."}
         </p>
+      </div>
+
+      <div className="mt-2 border-t border-border px-4 py-2">
+        <div className="text-[15.5px] italic text-muted-foreground">{es ? "Sección" : "Section"}</div>
+        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+          {p.sections.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => p.setSectionId(s.id)}
+              aria-pressed={p.sectionId === s.id}
+              className={`border px-2 py-1 text-left text-[14px] leading-tight ${p.sectionId === s.id ? "border-foreground bg-foreground text-black" : "border-border-strong hover:bg-secondary"}`}
+            >
+              {es ? s.es : s.en}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 flex border border-border" role="radiogroup" aria-label={es ? "Superficie" : "Surface"}>
+          {(
+            [
+              ["photo", es ? "Foto satelital" : "Satellite photo"],
+              ["cover", es ? "Cobertura" : "Land cover"],
+            ] as const
+          ).map(([k, l]) => (
+            <button key={k} role="radio" aria-checked={p.skin === k} onClick={() => p.setSkin(k)} className={`flex-1 py-1 text-[14px] ${p.skin === k ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mt-2 border-t border-border px-4 py-2">
