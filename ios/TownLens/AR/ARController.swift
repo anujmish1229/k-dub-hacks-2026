@@ -55,6 +55,7 @@ final class ARController: NSObject, ARSessionDelegate {
         if let arView { return arView }
         let v = ARView(frame: .zero, cameraMode: isAR ? .ar : .nonAR, automaticallyConfigureSession: false)
         arView = v
+        v.accessibilityIdentifier = "arView"
         v.renderOptions.insert(.disableMotionBlur)
         if isAR {
             let cfg = ARWorldTrackingConfiguration()

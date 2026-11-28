@@ -1,0 +1,84 @@
+import CoreGraphics
+import SwiftData
+import TownLensKit
+import XCTest
+@testable import TownLens
+
+/// Runs inside the app, so it exercises the app's own code: Siri, alerts, report PDF, AR meshes, map images, storage.
+@MainActor
+final class AppTests: XCTestCase {
+    var store: TownLensKit.DataStore { AppModel.shared.store }
+
+    func testSiriIntentSpeaksTheStatus() async throws {
+        AppModel.shared.langSetting = "en"
+        let text = spokenSummary(store, store.latest, .en)
+        XCTAssertTrue(text.contains("53 percent below"), text)
+        XCTAssertTrue(text.contains("lost 133 hectares"), text)
+        _ = try await CanoNegroStatusIntent().perform()
+        let es = spokenSummary(store, store.latest, .es)
+        XCTAssertTrue(es.contains("53 por ciento por debajo"), es)
+    }
+
+    func testAlertText() {
+        let c = Alerts.content(store, store.latest, lang: .en)
+        XCTAssertEqual(c.title, "New radar pass, Nov 24")
+        XCTAssertEqual(c.body, "The lagoon lost 133 ha since Nov 12. Now −53% against normal.")
+        let es = Alerts.content(store, store.latest, lang: .es)
+        XCTAssertTrue(es.body.hasPrefix("La laguna perdió 133 ha desde el 12 nov"), es.body)
+    }
+
+    func testReportPDFHasSummaryAndCheckPages() throws {
+        let container = try ModelContainer(for: FieldCheckRecord.self, configurations: .init(isStoredInMemoryOnly: true))
+        let checks = (0..<3).map { i in
+            FieldCheckRecord(lat: 10.88, lon: -84.774, observation: .dry, note: "test \(i)", radarReading: "dry", agreement: .agrees,
+                             passDate: "2026-11-24", passCode: "105A", simulatedLocation: true, photo: nil)
+        }
+        checks.forEach { container.mainContext.insert($0) }
+        let pages = ReportPages.pages(store: store, pass: store.latest, checks: checks, lang: .en)
+        XCTAssertEqual(pages.count, 3) // summary + 2 checks per page
+        let url = try XCTUnwrap(ReportPages.renderPDF(pages, name: "test-report"))
+        let doc = try XCTUnwrap(CGPDFDocument(url as CFURL))
+        XCTAssertEqual(doc.numberOfPages, 3)
+        XCTAssertGreaterThan(try Data(contentsOf: url).count, 20_000)
+    }
+
+    func testARMeshesBuild() throws {
+        let g = try XCTUnwrap(store.grids())
+        let m = TerrainModel(g: g)
+        XCTAssertGreaterThan(m.w, 100)
+        XCTAssertNoThrow(try m.terrainMesh())
+        XCTAssertNoThrow(try m.terrainMesh(cut: m.w / 2))
+        let dec = try XCTUnwrap(store.waterMap("/data/history/2024-12.png"))
+        let apr = try XCTUnwrap(store.waterMap("/data/history/2025-04.png"))
+        XCTAssertNotNil(try m.waterMesh(map: dec))
+        // a wet December puts far more water on the table than a dry April
+        XCTAssertGreaterThan(dec.wetCount, apr.wetCount * 10)
+        XCTAssertGreaterThan(m.levelHa(deltaM: 2), m.levelHa(deltaM: 0))
+        XCTAssertNotNil(TerrainModel.photoTexture(store.root.appendingPathComponent("basemap.jpg")))
+        XCTAssertNotNil(TerrainModel.coverTexture(store.root.appendingPathComponent("landcover.png")))
+    }
+
+    func testMapImagesAndGeoData() throws {
+        let m = try XCTUnwrap(store.waterMap(for: store.latest))
+        XCTAssertEqual(WaterImages.water(m)?.width, 800)
+        let prev = try XCTUnwrap(store.waterMap(for: store.passes[store.passes.count - 2]))
+        let c = change(before: prev, after: m)
+        XCTAssertNotNil(WaterImages.change(c))
+        XCTAssertGreaterThan(GeoData.refuge.count, 10)
+        XCTAssertGreaterThan(GeoData.rivers.count, 5)
+        XCTAssertNotNil(Basemap.image)
+    }
+
+    func testFieldCheckStorageRoundTrip() throws {
+        let container = try ModelContainer(for: FieldCheckRecord.self, configurations: .init(isStoredInMemoryOnly: true))
+        let r = spotReading(map: store.waterMap(for: store.latest), at: LonLat(-84.774, 10.88), passDate: store.latest.date)
+        container.mainContext.insert(FieldCheckRecord(lat: 10.88, lon: -84.774, observation: .water, note: "", radarReading: r.key,
+                                                      agreement: agreement(.water, r), passDate: "2026-11-24", passCode: "105A",
+                                                      simulatedLocation: false, photo: Data([1, 2, 3])))
+        try container.mainContext.save()
+        let all = try container.mainContext.fetch(FetchDescriptor<FieldCheckRecord>())
+        XCTAssertEqual(all.count, 1)
+        XCTAssertEqual(all[0].agree, .disagrees) // the radar says dry there
+        XCTAssertEqual(SpotReading.from(key: all[0].radarReading), .dry)
+    }
+}

@@ -248,6 +248,7 @@ struct CheckScreen: View {
             ForEach(checks) { c in
                 Button { open = c } label: { CheckRow(check: c) }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("checkRow")
                     .contextMenu {
                         Button(role: .destructive) { context.delete(c); try? context.save() } label: { Label(L.delete.in(lang), systemImage: "trash") }
                     }

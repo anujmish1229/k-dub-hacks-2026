@@ -55,10 +55,20 @@ ios/
 
 Sample values are labelled; radar never claims depth (the boat route says passable / uncertain / dry); the outlook says "an outlook, not a weather forecast"; the water-level slider says "a simulation"; possible drainage says it needs checking on the ground; an agreeing field check is "evidence, not proof"; the alert from Demo tools is a simulation; a simulated GPS position is labelled as such.
 
-## Not verified yet (needs the iPhone)
+## Tests
 
-- AR on a real table: plane finding, LiDAR occlusion, scale and placement gestures. The Simulator only exercises the model and controls.
-- The camera (the Simulator falls back to the photo library), real GPS, and the widget on an actual Home / Lock Screen. Widget views were checked through an in-app preview.
+```bash
+cd TownLensKit && swift test                       # 9 logic tests (numbers match the website)
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild test -project TownLens.xcodeproj -scheme TownLens \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build
+```
+
+The scheme runs 6 in-app tests (Siri text, alert text, 3-page report PDF, AR meshes, map images, field-check storage) and 9 UI tests. The UI tests tap through every tab: read aloud, pass strip, flag to map, language switch, spot card, time machine (months, change, how often, play and pause), water and boat routes, field check (agree, disagree, save, open, delete), report share sheet, table model controls, the demo alert (permission, Home Screen banner, tap opens Status), and adding the widget to the Home Screen. All pass in the Simulator, with the location set to the lagoon edge (`xcrun simctl location <device> set 10.88,-84.774`).
+
+## Still needs the iPhone
+
+- AR on a real table: plane finding, LiDAR occlusion, scale and rotate gestures. The Simulator runs the same model under an orbit camera.
+- The real camera (the Simulator uses the photo library) and real GPS.
 - Siri recognising the Spanish phrase. App Shortcut phrases normally need a localized `AppShortcuts.xcstrings`, which isn't added yet.
 
 ## Licences

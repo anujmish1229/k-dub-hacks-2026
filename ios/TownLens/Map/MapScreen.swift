@@ -31,6 +31,8 @@ struct MapScreen: View {
                         .padding(.horizontal, 12)
                         .padding(.top, 10)
                         .transition(.opacity)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("spotCard")
                 } else {
                     hint.padding(.top, 10)
                 }

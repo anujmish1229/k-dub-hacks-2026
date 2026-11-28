@@ -39,7 +39,31 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F0F11A53DFFBCD28170055D1"
+               BuildableName = "TownLensTests.xctest"
+               BlueprintName = "TownLensTests"
+               ReferencedContainer = "container:TownLens.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "00903262828B8DB800956D0F"
+               BuildableName = "TownLensUITests.xctest"
+               BlueprintName = "TownLensUITests"
+               ReferencedContainer = "container:TownLens.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
+      <CommandLineArguments>
+      </CommandLineArguments>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

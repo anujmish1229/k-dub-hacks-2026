@@ -41,6 +41,7 @@ struct WetlandMap: UIViewRepresentable {
         m.delegate = context.coordinator
         m.isPitchEnabled = false
         m.isRotateEnabled = false
+        m.accessibilityIdentifier = "wetlandMap"
 
         let box = MKMapRect.from(LonLat(PipelineGrid.west, PipelineGrid.south), LonLat(PipelineGrid.east, PipelineGrid.north))
         m.cameraBoundary = MKMapView.CameraBoundary(mapRect: box.insetBy(dx: -box.width * 0.15, dy: -box.height * 0.15))
@@ -203,10 +204,15 @@ struct WetlandMap: UIViewRepresentable {
                 v.image = squareMarker(fill: UIColor(Ink.bone), ring: agrees == false ? UIColor(Ink.amber) : .black, size: 11)
             case .spot:
                 v.image = ringMarker(size: 26)
+                v.isEnabled = false
+                v.isUserInteractionEnabled = false
             case .place(let name), .label(let name):
                 let italic = if case .label = a.pin.kind { true } else { false }
                 v.image = labelImage(name, italic: italic, dot: !italic)
                 v.centerOffset = italic ? .zero : CGPoint(x: (v.image?.size.width ?? 0) / 2 - 5, y: 0)
+                // labels must not swallow a press-and-hold on the lagoon
+                v.isEnabled = false
+                v.isUserInteractionEnabled = false
             }
             return v
         }

@@ -95,11 +95,39 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7.widget
         TARGETED_DEVICE_FAMILY: "1"
+  TownLensTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TownLensTests]
+    dependencies:
+      - target: TownLens
+      - package: TownLensKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TownLens.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TownLens"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  TownLensUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TownLensUITests]
+    dependencies:
+      - target: TownLens
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TownLens
 schemes:
   TownLens:
     build:
       targets:
         TownLens: all
+    test:
+      targets:
+        - TownLensTests
+        - TownLensUITests
     run:
       config: Debug
       simulateLocation:
