@@ -173,7 +173,9 @@ public struct BoatRoute: Sendable {
 /// A boat route through water on one pass, from `a` to `b`, on the pipeline grid.
 /// Open water costs 1 per cell, water under vegetation 4, and dry ground 80 (so the route only crosses dry ground
 /// it cannot go around, and says so). Radar can't measure depth, so the result is passable / uncertain / dry, never "deep".
-public func boatRoute(map: WaterMap, from a: LonLat, to b: LonLat) -> BoatRoute? {
+/// `channels` marks known channels (OSM rivers, see channelMask): a channel the radar reads as dry is usually
+/// narrower than a radar cell, so it counts as uncertain (cost 6), not dry.
+public func boatRoute(map: WaterMap, channels: [Bool]? = nil, from a: LonLat, to b: LonLat) -> BoatRoute? {
     guard let (ac, ar) = PipelineGrid.cell(a, w: map.w, h: map.h), let (bc, br) = PipelineGrid.cell(b, w: map.w, h: map.h) else { return nil }
     let w = map.w, h = map.h
     let s = ar * w + ac, t = br * w + bc
@@ -194,7 +196,11 @@ public func boatRoute(map: WaterMap, from a: LonLat, to b: LonLat) -> BoatRoute?
             let nc = c + dc, nr = r + dr
             guard nc >= 0, nr >= 0, nc < w, nr < h else { continue }
             let j = nr * w + nc
-            let step: Double = switch map.cls[j] { case .open: 1; case .veg: 4; case .none: 80 }
+            let step: Double = switch map.cls[j] {
+            case .open: 1
+            case .veg: 4
+            case .none: (channels?[j] ?? false) ? 6 : 80
+            }
             let g = ci + d * step
             if g < cost[j] {
                 cost[j] = g
@@ -210,7 +216,13 @@ public func boatRoute(map: WaterMap, from a: LonLat, to b: LonLat) -> BoatRoute?
     while i >= 0 { cells.append(i); i = Int(from[i]) }
     cells.reverse()
 
-    func kind(_ i: Int) -> BoatSegment.Kind { switch map.cls[i] { case .open: .passable; case .veg: .uncertain; case .none: .dry } }
+    func kind(_ i: Int) -> BoatSegment.Kind {
+        switch map.cls[i] {
+        case .open: .passable
+        case .veg: .uncertain
+        case .none: (channels?[i] ?? false) ? .uncertain : .dry
+        }
+    }
     // smooth single-cell flickers so the colours read as stretches, not noise
     var kinds = cells.map(kind)
     if kinds.count > 4 {
@@ -240,4 +252,27 @@ public func boatRoute(map: WaterMap, from a: LonLat, to b: LonLat) -> BoatRoute?
     if cur.count > 1 { segs.append(BoatSegment(kind: curKind, points: cur)) }
     let p = dists[.passable] ?? 0, u = dists[.uncertain] ?? 0, d = dists[.dry] ?? 0
     return BoatRoute(segments: segs, km: p + u + d, passableKm: p, uncertainKm: u, dryKm: d)
+}
+
+/// River lines drawn onto the pipeline grid (with one cell either side), for the boat route.
+public func channelMask(_ lines: [[LonLat]], w: Int = PipelineGrid.width, h: Int = PipelineGrid.height) -> [Bool] {
+    var m = [Bool](repeating: false, count: w * h)
+    func mark(_ c: Int, _ r: Int) {
+        for dr in -1...1 { for dc in -1...1 {
+            let cc = c + dc, rr = r + dr
+            if cc >= 0, rr >= 0, cc < w, rr < h { m[rr * w + cc] = true }
+        } }
+    }
+    for line in lines where line.count > 1 {
+        for k in 1..<line.count {
+            let a = line[k - 1], b = line[k]
+            let steps = max(1, Int(max(abs(b.lon - a.lon), abs(b.lat - a.lat)) / (PipelineGrid.cellDeg / 2)))
+            for s in 0...steps {
+                let t = Double(s) / Double(steps)
+                let p = LonLat(a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t)
+                if let (c, r) = PipelineGrid.cell(p, w: w, h: h) { mark(c, r) }
+            }
+        }
+    }
+    return m
 }

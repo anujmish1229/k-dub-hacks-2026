@@ -1,3 +1,4 @@
+import ImageIO
 import MapKit
 import SwiftUI
 import TownLensKit
@@ -46,6 +47,12 @@ struct WetlandMap: UIViewRepresentable {
         m.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 900, maxCenterCoordinateDistance: 60_000)
         let refuge = MKMapRect.from(Geo.refugeSW, Geo.refugeNE)
         m.setVisibleMapRect(refuge, edgePadding: UIEdgeInsets(top: 20, left: 12, bottom: 20 + bottomInset, right: 12), animated: false)
+
+        // the bundled Sentinel-2 photo of the refuge, so the map works with no signal
+        let photo = ImageOverlay(rect: box)
+        photo.pendingImage = Basemap.image
+        photo.isBasemap = true
+        m.addOverlay(photo, level: .aboveLabels)
 
         // dim the photo so the evidence reads on top
         let dim = MKPolygon(coordinates: [LonLat(-85.5, 10.2), LonLat(-84.0, 10.2), LonLat(-84.0, 11.6), LonLat(-85.5, 11.6)].map(\.coordinate), count: 4)
@@ -137,6 +144,12 @@ struct WetlandMap: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            if let o = overlay as? ImageOverlay, o.isBasemap {
+                let r = ImageOverlayRenderer(overlay: o)
+                r.image = o.pendingImage
+                r.smooth = true
+                return r
+            }
             if let o = overlay as? ImageOverlay {
                 let r = ImageOverlayRenderer(overlay: o)
                 r.image = o.pendingImage ?? parent.image
@@ -219,17 +232,19 @@ final class PinAnnotation: NSObject, MKAnnotation {
 final class ImageOverlay: NSObject, MKOverlay {
     let boundingMapRect: MKMapRect
     var pendingImage: CGImage?
+    var isBasemap = false
     var coordinate: CLLocationCoordinate2D { MKMapPoint(x: boundingMapRect.midX, y: boundingMapRect.midY).coordinate }
     init(rect: MKMapRect) { boundingMapRect = rect }
 }
 
 final class ImageOverlayRenderer: MKOverlayRenderer {
     var image: CGImage?
+    var smooth = false
 
     override func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in ctx: CGContext) {
         guard let image else { return }
         let r = rect(for: overlay.boundingMapRect)
-        ctx.interpolationQuality = .none
+        ctx.interpolationQuality = smooth ? .high : .none
         ctx.translateBy(x: r.minX, y: r.maxY)
         ctx.scaleBy(x: 1, y: -1)
         ctx.draw(image, in: CGRect(origin: .zero, size: r.size))
@@ -308,4 +323,15 @@ private func labelImage(_ text: String, italic: Bool, dot: Bool) -> UIImage {
         }
         (text as NSString).draw(at: CGPoint(x: pad, y: 2), withAttributes: attrs)
     }
+}
+
+/// Sentinel-2 cloudless 2023 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2023), CC BY-NC-SA 4.0,
+/// cut to the pipeline grid by scripts/make-basemap.swift.
+enum Basemap {
+    static let attribution = "Sentinel-2 cloudless 2023 by EOX (Copernicus Sentinel data), CC BY-NC-SA 4.0"
+    static let url = Bundle.main.url(forResource: "Data", withExtension: nil)!.appendingPathComponent("basemap.jpg")
+    static let image: CGImage? = {
+        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    }()
 }

@@ -68,8 +68,15 @@ let store = try! DataStore(root: dataRoot)
 
 @Test func boatRouteFindsAWay() throws {
     let m = try #require(store.waterMap(for: store.latest))
-    let r = try #require(boatRoute(map: m, from: Geo.village, to: Geo.lagoonCenter))
-    #expect(r.km > 0.5)
+    let rivers = try JSONSerialization.jsonObject(with: Data(contentsOf: dataRoot.appendingPathComponent("osm-rivers.geojson"))) as! [String: Any]
+    let lines = (rivers["features"] as! [[String: Any]]).compactMap { f -> [LonLat]? in
+        let g = f["geometry"] as! [String: Any]
+        guard g["type"] as? String == "LineString" else { return nil }
+        return (g["coordinates"] as! [[Double]]).map { LonLat($0[0], $0[1]) }
+    }
+    let r = try #require(boatRoute(map: m, channels: channelMask(lines), from: Geo.riverEntry, to: Geo.lagoonCenter))
+    #expect(r.dryKm < r.km / 2)
+    #expect(r.km > 4)
     print("boat km", r.km, "passable", r.passableKm, "uncertain", r.uncertainKm, "dry", r.dryKm)
 }
 

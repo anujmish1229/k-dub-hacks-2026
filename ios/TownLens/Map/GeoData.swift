@@ -6,6 +6,7 @@ import TownLensKit
 enum GeoData {
     static let refuge: [LonLat] = ring(file: "osm-refuge.geojson")
     static let rivers: [[LonLat]] = lines(file: "osm-rivers.geojson")
+    static let channels: [Bool] = channelMask(rivers)
     static let places: [(name: String, kind: String, at: LonLat)] = points(file: "osm-places.geojson")
 
     private static func json(_ file: String) -> [String: Any]? {

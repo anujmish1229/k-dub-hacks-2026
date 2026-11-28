@@ -10,7 +10,7 @@ import UIKit
 @MainActor
 @Observable
 final class ARController: NSObject, ARSessionDelegate {
-    enum Skin: Hashable { case cover, relief }
+    enum Skin: Hashable { case photo, cover, relief }
     enum WaterMode: Hashable { case month, level }
 
     let store: DataStore
@@ -35,7 +35,7 @@ final class ARController: NSObject, ARSessionDelegate {
     var levelDelta: Float = 0 { didSet { if levelDelta != oldValue { updateWater() } } }
     var cutOn = false { didSet { if cutOn != oldValue { rebuildGround(); updateWater(force: true) } } }
     var cut: Float = 0.55 { didSet { if cutOn && cut != oldValue { scheduleCut() } } }
-    var skin: Skin = .cover { didSet { if skin != oldValue { applySkin() } } }
+    var skin: Skin = .photo { didSet { if skin != oldValue { applySkin() } } }
     var levelHa = 0
     @ObservationIgnored private var cutTask: Task<Void, Never>?
 
@@ -108,11 +108,12 @@ final class ARController: NSObject, ARSessionDelegate {
             guard let g = store.grids() else { return }
             let m = TerrainModel(g: g)
             let tex = TerrainModel.coverTexture(store.root.appendingPathComponent("landcover.png"))
-            await MainActor.run { self.build(m, tex) }
+            let photo = TerrainModel.photoTexture(store.root.appendingPathComponent("basemap.jpg"))
+            await MainActor.run { self.build(m, tex, photo) }
         }
     }
 
-    private func build(_ m: TerrainModel, _ tex: CGImage?) {
+    private func build(_ m: TerrainModel, _ tex: CGImage?, _ photoImg: CGImage?) {
         model = m
         var cover = PhysicallyBasedMaterial()
         if let tex, let t = try? TextureResource(image: tex, options: .init(semantic: .color)) {
@@ -122,6 +123,11 @@ final class ARController: NSObject, ARSessionDelegate {
         }
         cover.roughness = .init(floatLiteral: 1)
         cover.metallic = .init(floatLiteral: 0)
+        var photo = PhysicallyBasedMaterial()
+        if let photoImg, let t = try? TextureResource(image: photoImg, options: .init(semantic: .color)) {
+            photo.baseColor = .init(texture: .init(t))
+        }
+        photo.roughness = .init(floatLiteral: 1)
         var relief = PhysicallyBasedMaterial()
         relief.baseColor = .init(tint: UIColor(red: 0.80, green: 0.78, blue: 0.72, alpha: 1))
         relief.roughness = .init(floatLiteral: 1)
@@ -130,6 +136,7 @@ final class ARController: NSObject, ARSessionDelegate {
         wall.roughness = .init(floatLiteral: 1)
         groundMats = [cover, wall]
         reliefMats = [relief, wall]
+        photoMats = [photo, wall]
         var w = PhysicallyBasedMaterial()
         w.baseColor = .init(tint: UIColor(red: 47 / 255, green: 138 / 255, blue: 214 / 255, alpha: 1))
         w.roughness = .init(floatLiteral: 0.15)
@@ -142,6 +149,15 @@ final class ARController: NSObject, ARSessionDelegate {
     }
 
     @ObservationIgnored private var reliefMats: [RealityKit.Material] = []
+    @ObservationIgnored private var photoMats: [RealityKit.Material] = []
+
+    private var mats: [RealityKit.Material] {
+        switch skin {
+        case .photo: photoMats
+        case .cover: groundMats
+        case .relief: reliefMats
+        }
+    }
 
     private var cutColumn: Int? {
         guard cutOn, let m = model else { return nil }
@@ -153,7 +169,7 @@ final class ARController: NSObject, ARSessionDelegate {
         if let ground {
             ground.model?.mesh = mesh
         } else {
-            let e = ModelEntity(mesh: mesh, materials: skin == .cover ? groundMats : reliefMats)
+            let e = ModelEntity(mesh: mesh, materials: mats)
             e.generateCollisionShapes(recursive: false)
             root.addChild(e)
             ground = e
@@ -161,7 +177,7 @@ final class ARController: NSObject, ARSessionDelegate {
     }
 
     private func applySkin() {
-        ground?.model?.materials = skin == .cover ? groundMats : reliefMats
+        ground?.model?.materials = mats
     }
 
     private func scheduleCut() {

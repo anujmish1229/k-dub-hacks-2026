@@ -14,7 +14,7 @@ struct MapScreen: View {
     @State private var spot: LonLat?
     @State private var flowStart: LonLat?
     @State private var flow: FlowResult?
-    @State private var boatFrom: LonLat = Geo.village
+    @State private var boatFrom: LonLat = Geo.riverEntry
     @State private var boat: BoatRoute?
     @State private var busy = false
     @State private var openCheck: FieldCheckRecord?
@@ -34,6 +34,10 @@ struct MapScreen: View {
                 } else {
                     hint.padding(.top, 10)
                 }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Text(Basemap.attribution).font(Typo.serif(9, italic: true)).foregroundStyle(Ink.bone.opacity(0.7))
+                    .padding(.horizontal, 6).padding(.bottom, 3)
             }
             .clipped()
             VStack(spacing: 0) {
@@ -133,9 +137,10 @@ struct MapScreen: View {
     func computeBoat() {
         guard let m = model.store.waterMap(for: model.pass) else { return }
         let from = boatFrom
+        let occ = GeoData.channels
         busy = true
         Task.detached(priority: .userInitiated) {
-            let r = boatRoute(map: m, from: from, to: Geo.lagoonCenter)
+            let r = boatRoute(map: m, channels: occ, from: from, to: Geo.lagoonCenter)
             await MainActor.run { boat = r; busy = false }
         }
     }

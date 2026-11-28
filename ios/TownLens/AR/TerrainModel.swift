@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 import RealityKit
 import TownLensKit
 import UIKit
@@ -188,6 +189,12 @@ final class TerrainModel: @unchecked Sendable {
     }
 
     // MARK: textures
+
+    /// The Sentinel-2 photo (basemap.jpg), on the same grid.
+    static func photoTexture(_ url: URL) -> CGImage? {
+        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    }
 
     /// Land cover (ESA WorldCover) composited on a dark ground so the semi-transparent PNG reads as solid.
     static func coverTexture(_ url: URL) -> CGImage? {

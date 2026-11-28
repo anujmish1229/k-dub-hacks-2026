@@ -72,8 +72,8 @@ struct ARControls: View {
             HStack(spacing: 10) {
                 CheckBox(on: ar.cutOn, label: L.crossSection.in(lang)) { withAnimation(.settle) { ar.cutOn.toggle() } }
                 Spacer()
-                Segmented(items: [(ARController.Skin.cover, L.skinCover.in(lang)), (.relief, L.skinPlain.in(lang))], value: $ar.skin, size: 14)
-                    .frame(width: 190)
+                Segmented(items: [(ARController.Skin.photo, L.skinPhoto.in(lang)), (.cover, L.skinCover.in(lang)), (.relief, L.skinPlain.in(lang))], value: $ar.skin, size: 13)
+                    .frame(width: 206)
             }
             .padding(.horizontal, 20)
             if ar.cutOn {

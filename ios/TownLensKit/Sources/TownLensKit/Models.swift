@@ -182,6 +182,8 @@ public enum Geo {
     public static let refugeSW = LonLat(-84.835, 10.80)
     public static let refugeNE = LonLat(-84.704, 10.956)
     public static let village = LonLat(-84.78652, 10.89231)
+    /** the Río Frío at the refuge's north end, on the way from Los Chiles (open water on the Nov 24 pass) */
+    public static let riverEntry = LonLat(-84.7393, 10.9459)
     public static let kmPerDegLon = 111.32 * cos(10.88 * .pi / 180)
     public static let kmPerDegLat = 110.6
 }
