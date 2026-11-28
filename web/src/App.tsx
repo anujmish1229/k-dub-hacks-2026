@@ -9,6 +9,9 @@ import { DrinkPanel } from "./components/DrinkPanel";
 import { RiskPanel, type RiskLayer } from "./components/RiskPanel";
 import { ReportBuilder } from "./components/ReportBuilder";
 import { FuturePanel, type FutureLayer } from "./components/FuturePanel";
+import { LayerPicker } from "./components/LayerPicker";
+import { ActivitiesPanel, type ActivitiesLayer } from "./components/ActivitiesPanel";
+import { HistoryPanel } from "./components/HistoryPanel";
 import { AreaPanel } from "./components/AreaPanel";
 import { SimPanel, type SimMode } from "./components/SimPanel";
 import { monthName, TimePanel, type Frame, type TimeShow, type TimeSource } from "./components/TimePanel";
@@ -23,7 +26,7 @@ import { figures, passes, previousSameTrack } from "./data";
 import { steps } from "./data/steps";
 import { fmtDate, initialLang, saveLang, t, type Lang } from "./i18n";
 
-type Tool = "drain" | "how" | "residents" | "drink" | "area" | "sim" | "time" | "risk" | "future" | null;
+type Tool = "drain" | "how" | "residents" | "drink" | "area" | "sim" | "time" | "risk" | "future" | "trip" | null;
 type Tab = "status" | "map" | "report" | "alerts";
 
 function useNarrow() {
@@ -121,7 +124,9 @@ export default function App() {
   const [seenLayers, setSeenLayers] = useState<Set<number>>(new Set([0]));
   useEffect(() => setSeenLayers((s) => (s.has(buildStep) ? s : new Set(s).add(buildStep))), [buildStep]);
   const [pass, setPass] = useState(() => passes.find((p) => p.id === shared.pass) ?? passes[passes.length - 1]);
-  const [view, setView] = useState<"lens" | MapMode>(() => (shared.view as "lens" | MapMode | undefined) ?? "lens");
+  const [view, setView] = useState<"lens" | "relief" | MapMode>(() => (shared.view as "lens" | "relief" | MapMode | undefined) ?? "result");
+  // the base under every view: the dimmed grey photo (analysis) or the colour satellite photo
+  const [satellite, setSatellite] = useState(shared.base === "sat");
   const [tool, setTool] = useState<Tool>(() => (shared.tool as Tool | undefined) ?? null);
   const [focusFlag, setFocusFlag] = useState<string | null>(() => shared.drain ?? null);
   const [report, setReport] = useState(false);
@@ -326,6 +331,7 @@ export default function App() {
   const link = shareUrl({
     pass: pass.id,
     view,
+    base: satellite ? "sat" : undefined,
     tool: tool ?? undefined,
     A: areas.A,
     B: areas.B,
@@ -382,7 +388,7 @@ export default function App() {
         : null;
   const startDraw = (id: "A" | "B" | null) => {
     setDrawing(id);
-    if (id && view === "terrain") setView("lens");
+    if (id && view === "terrain") setView("result");
     if (id && narrow) setTab("map");
   };
   const areaPanel = (onClose?: () => void) => (
@@ -451,6 +457,7 @@ export default function App() {
       onStats={setModelStats}
       drape={drape3d}
       drapeMorph={futureOn}
+      drapePreload={futureOn && view === "terrain" ? (futureLayer?.preload ?? null) : null}
       drapeFade={(stepMs / 1000) * 0.8}
     />
   );
@@ -496,9 +503,9 @@ export default function App() {
     }
     setTool((cur) => (cur === x ? null : x));
     if (x === "how") goStep(step);
-    if (x === "drink") setView(tool === "drink" ? "lens" : "drink");
+    if (x === "drink") setView(tool === "drink" ? "result" : "drink");
     // the fix routes are drawn on the map: under the Lens view's clouds they would be hidden
-    if ((x === "drain" || x === "risk" || x === "future") && tool !== x && view === "lens") setView("result");
+    if ((x === "drain" || x === "risk" || x === "future" || x === "trip") && tool !== x && view === "lens") setView("result");
     if (x === "area" && tool !== "area" && !areas.A) startDraw("A");
     if (x === "time" && tool !== "time" && view !== "result") setView("result");
     if (x === "time" && tool === "time") setPlaying(false);
@@ -508,14 +515,18 @@ export default function App() {
       return;
     }
     if (x !== "area" || tool === "area") setDrawing(null);
-    else if (tool === "drink") setView("lens");
+    else if (tool === "drink") setView("result");
   };
   // a drained area, picked in the card or the panel; on desktop it opens the panel with how it could be fixed
   const [fixLines, setFixLines] = useState<GeoJSON.FeatureCollection | null>(null);
   // the water-quality signal's map for a clear day, picked in the Possible drainage panel
   const [turbImage, setTurbImage] = useState<string | null>(null);
+  // History: the year or month picked in the History panel (null: "how often", 1984-2021)
+  const [historyImage, setHistoryImage] = useState<string | null>(null);
   // At risk: the hotspot zones (an image) and the picked solution (lines), from components/RiskPanel
   const [riskLayer, setRiskLayer] = useState<RiskLayer>(null);
+  // Plan your day: the picked activity's route, alternatives and spots
+  const [tripLayer, setTripLayer] = useState<ActivitiesLayer>(null);
   const openFuture = (zone: string | null) => {
     setFutureFocus(zone);
     if (!narrow) setTool("future");
@@ -532,17 +543,9 @@ export default function App() {
     }
   };
 
-  const mode: MapMode = view === "lens" ? "result" : view === "terrain" ? "history" : view;
+  // "relief" is the 2D terrain (land cover on shaded relief); "terrain" is the 3D model, over the history map
+  const mode: MapMode = view === "lens" ? "result" : view === "terrain" ? "history" : view === "relief" ? "terrain" : view;
   const lensOn = view === "lens";
-  const viewItems = useMemo(
-    () => [
-      { id: "lens" as const, label: t(lang, "lensOn") },
-      { id: "result" as const, label: t(lang, "layerResult") },
-      { id: "history" as const, label: t(lang, "jrcLayer") },
-      { id: "terrain" as const, label: t(lang, "layer3d") },
-    ],
-    [lang],
-  );
   const langItems = [
     { id: "es" as const, label: "ES" },
     { id: "en" as const, label: "EN" },
@@ -566,7 +569,7 @@ export default function App() {
   const finishBuild = () => {
     if (window.location.hash === "#build") window.history.replaceState(null, "", window.location.pathname);
     setTool(null);
-    setView("lens");
+    setView("result");
     setStage("app");
   };
   const brand = (
@@ -669,6 +672,7 @@ export default function App() {
             <LensMap
               lang={lang}
               mode={mode}
+              satellite={satellite}
               lensOn={lensOn && !drawing && tool !== "sim"}
               focusFlag={focusFlag}
               onFocusFlag={setFocusFlag}
@@ -679,13 +683,13 @@ export default function App() {
               onPick={tool === "sim" && simMode === "flow" ? pickFlow : null}
               simLines={simShown ? simLines : focusFlag ? (fixLines ?? undefined) : futureOn ? (futureLayer?.lines ?? undefined) : (riskLayer?.lines ?? undefined)}
               simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : futureOn ? null : (riskLayer?.image ?? null)}
-              frameImage={futureOn ? (futureLayer?.image ?? null) : timeOn ? frameImage : null}
+              frameImage={futureOn ? (futureLayer?.image ?? null) : timeOn ? frameImage : view === "history" ? historyImage : null}
             />
           </div>
           {view === "terrain" && (tab === "map" || (tab === "status" && (timeOn || futureOn))) && <div className="absolute inset-0">{model3d}</div>}
           {tab === "map" && (
-            <div className="absolute bottom-3 left-3">
-              <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
+            <div className="absolute bottom-3 left-3 z-20">
+              <LayerPicker lang={lang} view={view} setView={setView} satellite={satellite} setSatellite={setSatellite} passOverlay={figures(pass).overlay} compact />
             </div>
           )}
           <p className="pointer-events-none absolute left-3 top-3 border border-border bg-panel px-2 py-0.5 text-[13px] italic text-muted-foreground">{t(lang, "footnote")}</p>
@@ -707,6 +711,11 @@ export default function App() {
                   <PassStrip lang={lang} selected={pass} onSelect={setPass} compact />
                 </div>
                 <div className="border-t border-border">{timePanel()}</div>
+                {view === "history" && (
+                  <div className="border-t border-border">
+                    <HistoryPanel lang={lang} onImage={setHistoryImage} />
+                  </div>
+                )}
                 <div className="border-t border-border">
                   <FuturePanel lang={lang} areas={areas} stepMs={stepMs} playOn={view === "terrain" ? "3d" : "map"} setPlayOn={(v) => setView(v === "3d" ? "terrain" : "result")} focusZone={futureFocus} onLayer={setFutureLayer} />
                 </div>
@@ -851,9 +860,9 @@ export default function App() {
           mode={mode}
           lensOn={lensOn && !drawing && tool !== "area" && tool !== "sim"}
           onPick={tool === "sim" && simMode === "flow" ? pickFlow : null}
-          simLines={simShown ? simLines : tool === "drain" ? (fixLines ?? undefined) : tool === "risk" ? (riskLayer?.lines ?? undefined) : tool === "future" ? (futureLayer?.lines ?? undefined) : undefined}
-          simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : tool === "risk" ? (riskLayer?.image ?? null) : null}
-          frameImage={tool === "future" ? (futureLayer?.image ?? null) : tool === "drain" && turbImage ? turbImage : timeOn ? frameImage : null}
+          simLines={simShown ? simLines : tool === "drain" ? (fixLines ?? undefined) : tool === "risk" ? (riskLayer?.lines ?? undefined) : tool === "future" ? (futureLayer?.lines ?? undefined) : tool === "trip" ? (tripLayer?.lines ?? undefined) : undefined}
+          simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : tool === "risk" ? (riskLayer?.image ?? null) : tool === "trip" ? (tripLayer?.image ?? null) : null}
+          frameImage={tool === "future" ? (futureLayer?.image ?? null) : tool === "drain" && turbImage ? turbImage : timeOn ? frameImage : view === "history" && !tool ? historyImage : null}
           focusFlag={focusFlag}
           onFocusFlag={setFocusFlag}
           overlay={figures(pass).overlay}
@@ -861,6 +870,7 @@ export default function App() {
           areas={areas}
           onDrawn={onDrawn}
           padding={{ left: 380, right: tool ? 400 : 300, top: 80, bottom: 90 }}
+          satellite={satellite}
         />
       </div>
 
@@ -881,12 +891,11 @@ export default function App() {
         </div>
         {demoStrip}
         <div className="pointer-events-auto flex gap-2">
-          <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
           <Segmented items={langItems} value={lang} onChange={setLang} label={lang === "es" ? "Idioma" : "Language"} />
         </div>
       </header>
 
-      <div className="absolute left-6 top-[146px] max-h-[calc(100dvh-246px)] overflow-y-auto">
+      <div className="absolute left-6 top-[146px] max-h-[calc(100dvh-266px)] overflow-y-auto">
         <Acta lang={lang} pass={pass} onFlag={(id) => focus(id)} />
       </div>
 
@@ -898,10 +907,12 @@ export default function App() {
         {tool === "sim" && simPanel(() => openTool("sim"))}
         {tool === "time" && timePanel(() => openTool("time"))}
         {tool === "risk" && <RiskPanel lang={lang} pass={pass} onLayer={setRiskLayer} onClose={() => openTool("risk")} onFuture={openFuture} />}
+        {tool === "trip" && <ActivitiesPanel lang={lang} pass={pass} onLayer={setTripLayer} onClose={() => openTool("trip")} />}
         {tool === "future" && <FuturePanel lang={lang} areas={areas} stepMs={stepMs} playOn={view === "terrain" ? "3d" : "map"} setPlayOn={(v) => setView(v === "3d" ? "terrain" : "result")} focusZone={futureFocus} onLayer={setFutureLayer} onClose={() => openTool("future")} />}
         {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} onPlan={setFixLines} onTurbidity={setTurbImage} />}
         {!tool && view === "terrain" && modelPanel()}
-        {!tool && view !== "terrain" && (
+        {!tool && view === "history" && <HistoryPanel lang={lang} onImage={setHistoryImage} onClose={() => setView("result")} />}
+        {!tool && view !== "terrain" && view !== "history" && (
           <div className="w-[300px]">
             <PassStrip lang={lang} selected={pass} onSelect={setPass} onOpenTime={() => openTool("time")} />
           </div>
@@ -917,6 +928,7 @@ export default function App() {
         {(
           [
             ["future", "toolFuture"],
+            ["trip", "toolTrip"],
             ["risk", "toolRisk"],
             ["area", "toolArea"],
             ["sim", "toolSim"],
@@ -947,11 +959,14 @@ export default function App() {
       </nav>
       </div>
 
-      <p className="pointer-events-none absolute bottom-6 left-6 max-w-[180px] border border-border bg-panel px-2.5 py-1 text-[14px] italic text-muted-foreground 2xl:max-w-none">{t(lang, "footnote")}</p>
+      <div className="absolute bottom-6 left-6 z-20">
+        <LayerPicker lang={lang} view={view} setView={setView} satellite={satellite} setSatellite={setSatellite} passOverlay={figures(pass).overlay} />
+      </div>
+      <p className="pointer-events-none absolute bottom-6 left-[112px] max-w-[160px] border border-border bg-panel px-2.5 py-1 text-[13.5px] italic leading-snug text-muted-foreground">{t(lang, "footnote")}</p>
       {view === "terrain" && !tool && (
         <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 border border-border bg-panel px-3 py-1 text-[15px] italic">{t(lang, "terrainHint")}</p>
       )}
-      {view === "history" && (
+      {view === "history" && !historyImage && (
         <p className="pointer-events-none absolute bottom-[92px] left-1/2 max-w-[520px] -translate-x-1/2 border border-border bg-panel px-3 py-1 text-center text-[15px] italic">{t(lang, "jrcLegend")}</p>
       )}
       {view === "lens" && !tool && (

@@ -1,6 +1,8 @@
 import { X } from "lucide-react";
 import risk from "../../public/data/water-risk.json";
 import { fmtNum, t, type Lang } from "../i18n";
+import { meansRisk } from "../lib/meaning";
+import { ForResidents } from "./ForResidents";
 
 const CONTEXT = [
   {
@@ -59,6 +61,9 @@ export function DrinkPanel({ lang, onClose, onShowMap }: { lang: Lang; onClose?:
       <p className="px-5 pt-2 font-mono text-[11px] text-faint">
         {fmtNum(lang, risk.places)} {es ? "edificios y poblados en OpenStreetMap (incompleto)" : "buildings and settlements in OpenStreetMap (incomplete)"}
       </p>
+      <ForResidents lang={lang} className="mx-5 mt-3">
+        {meansRisk(lang, "homes")}
+      </ForResidents>
 
       <div className="px-5 pt-3">
         <h3 className="text-[17px] italic">{es ? "Cómo se decide" : "How it is decided"}</h3>

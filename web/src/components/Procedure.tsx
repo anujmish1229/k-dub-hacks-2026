@@ -3,6 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { loadHistory, type History } from "../lib/frames";
 import { indicator661, plain } from "../lib/plain";
+import { means661, meansPass } from "../lib/meaning";
+import { ForResidents } from "./ForResidents";
 import { Check } from "lucide-react";
 import { dataUrl, isCustom, isFlagship, site, siteSummary } from "../lib/site";
 import { figures, passCode, passes, pctVsNormal, previousSameTrack, totalHa, type Pass } from "../data";
@@ -76,6 +78,9 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
               {saidEs.trend ? ` ${saidEs.trend}` : ""}”
             </p>
           )}
+          <ForResidents lang={lang} className="mt-4 max-w-[46ch]">
+            {meansPass(lang, pass, hist)}
+          </ForResidents>
           {ind && (
             <div className="mt-5 border-y border-border py-2.5">
               <div className="flex items-baseline justify-between gap-3">
@@ -95,6 +100,9 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
                   ? "Indicador 6.6.1 de la ONU: cambio en la extensión de los ecosistemas de agua. Línea base: el mismo mes del primer año de mapas mensuales de NASA OPERA."
                   : "UN indicator 6.6.1: change in the extent of water-related ecosystems over time. Baseline: the same month in the first year of NASA OPERA monthly maps."}
               </p>
+              <ForResidents lang={lang} className="mt-2">
+                {means661(lang, ind)}
+              </ForResidents>
             </div>
           )}
           <div className="mt-6 flex items-center gap-5">

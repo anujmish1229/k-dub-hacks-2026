@@ -7,6 +7,8 @@ import { fixFeatures } from "../lib/fix";
 import { fillRing, findHotspots, hotspotFeatures, hotspotImage, type Hotspot, type Hotspots } from "../lib/risk";
 import { project, type TroubleZone } from "../lib/future";
 import { hatchStyle, ZONE_COLORS } from "../lib/palette";
+import { meansComingUp, meansRisk } from "../lib/meaning";
+import { ForResidents } from "./ForResidents";
 import { DEFAULT_CONDITIONS, DEFAULT_HORIZON } from "./FuturePanel";
 import { site } from "../lib/site";
 import { fmtDate, type Lang } from "../i18n";
@@ -166,13 +168,18 @@ export function RiskPanel({
   };
 
   const hs = data?.hs;
-  const section = (title: string, swatch: string | ReactNode, count: number, children: ReactNode, empty: string) => (
+  const section = (title: string, swatch: string | ReactNode, count: number, children: ReactNode, empty: string, means?: string) => (
     <div className="border-t border-border">
       <div className="flex items-center gap-2.5 px-5 pb-1 pt-3">
         {typeof swatch === "string" ? <span className={`size-3 ${swatch}`} aria-hidden /> : swatch}
         <h3 className="flex-1 text-[17px] italic">{title}</h3>
         <span className="font-mono text-[12.5px] text-faint">{count}</span>
       </div>
+      {count > 0 && means && (
+        <ForResidents lang={lang} className="mx-5 mb-2">
+          {means}
+        </ForResidents>
+      )}
       {count ? <ul className="border-t border-border">{children}</ul> : <p className="px-5 pb-3 text-[14.5px] italic text-muted-foreground">{empty}</p>}
     </div>
   );
@@ -240,6 +247,7 @@ export function RiskPanel({
               : es
                 ? "Hace falta una pasada anterior en la misma órbita."
                 : "Needs an earlier pass on the same track.",
+            meansRisk(lang, "drying"),
           )}
           {data && data.g.coverW === data.g.w &&
             section(
@@ -257,6 +265,7 @@ export function RiskPanel({
                 />
               )),
               es ? "Ningún bloque de cultivos de 10 ha o más está a más de 1 km del agua." : "No crop block of 10 ha or more is more than 1 km from water.",
+              meansRisk(lang, "farm"),
             )}
           {hs.homes.length > 0 &&
             section(
@@ -278,6 +287,7 @@ export function RiskPanel({
                 );
               }),
               "",
+              meansRisk(lang, "homes"),
             )}
           {onFuture && (
             <div id="risk-coming-up" className="scroll-mt-2 border-t border-border">
@@ -289,6 +299,11 @@ export function RiskPanel({
               <p className="px-5 pb-2 text-[14px] leading-snug text-muted-foreground">
                 {es ? "Zonas que suelen tener agua y podrían secarse en los próximos 12 meses en un año normal. Actuar antes evita el problema. Punteado: aún no se ve; cada una guarda su color en El futuro." : "Places normally wet that could dry out in the next 12 months in a usual year. Acting before the dry months prevents it. Dashed: not seen yet; each keeps its colour in The future."}
               </p>
+              {ahead && ahead.zones.length > 0 && (
+                <ForResidents lang={lang} className="mx-5 mb-2">
+                  {meansComingUp(lang, ahead.months[Math.min(...ahead.zones.map((z) => z.firstK))] ?? null)}
+                </ForResidents>
+              )}
               {ahead && ahead.zones.length > 0 ? (
                 <ul className="border-t border-border">
                   {ahead.zones.map((z) => (

@@ -7,6 +7,7 @@
   uv run python run.py discover   # list NISAR + OPERA granules over Caño Negro (public)
   uv run python run.py passes     # process NISAR passes (needs Earthdata login)
   uv run python run.py history    # time machine: one OPERA water map per month (needs Earthdata login)
+  uv run python run.py jrc-history  # the water in any year or month 1984-2021, JRC (public, no login; --years-only)
   uv run python run.py turbidity  # water cloudiness (NDTI) on clear Sentinel-2 days, SDG 6.3 (public, no login)
   uv run python run.py site-base  # new sites: OSM outline, water, rivers + ground height (public)
   uv run python run.py site-model # new sites, after history: how often wet + summary
@@ -52,6 +53,10 @@ def main(cmd: str):
         from townlens import turbidity
 
         print(json.dumps(turbidity.run(), indent=1))
+    elif cmd == "jrc-history":
+        from townlens import jrc_history
+
+        print(json.dumps(jrc_history.run(sys.argv[2:]), indent=1))
     elif cmd == "site-base":
         from townlens import site_base
 

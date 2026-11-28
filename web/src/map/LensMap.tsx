@@ -66,6 +66,8 @@ type Props = {
   onHoverKind?: (kind: Hit["kind"]) => void;
   /** hide the example drainage areas (the layer breakdown has no step for them) */
   hideFlags?: boolean;
+  /** the base: the colour satellite photo instead of the dimmed grey one (the layer picker's corner tile) */
+  satellite?: boolean;
   /** measured class overlay for the selected pass (pipeline output), if any */
   overlay?: string | null;
   /** px reserved by floating UI, so the lens and camera avoid it */
@@ -246,7 +248,7 @@ function hatch(color: string, angle: 45 | 135) {
 
 const VIS = (on: boolean) => (on ? "visible" : "none");
 
-export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding, drawing = null, areas, onDrawn, onPick = null, simLines, simImage = null, frameImage = null, onHoverKind, hideFlags = false }: Props) {
+export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding, drawing = null, areas, onDrawn, onPick = null, simLines, simImage = null, frameImage = null, onHoverKind, hideFlags = false, satellite = false }: Props) {
   const baseRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -700,6 +702,15 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       .map((k) => ({ type: "Feature" as const, properties: { id: k }, geometry: { type: "Polygon" as const, coordinates: [areas![k]!] } }));
     (m.getSource("areas") as maplibregl.GeoJSONSource).setData({ type: "FeatureCollection", features: feats });
   }, [areas, ready]);
+
+  // the base: grey and dimmed so the water reads (analysis), or the photo in full colour (satellite)
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m || !m.getLayer("photo-dim")) return;
+    m.setPaintProperty("photo-dim", "raster-saturation", satellite ? 0 : -1);
+    m.setPaintProperty("photo-dim", "raster-contrast", satellite ? 0 : 0.1);
+    m.setPaintProperty("photo-dim", "raster-brightness-max", satellite ? 1 : 0.55);
+  }, [satellite, ready]);
 
   // a pinned spot panned out of view takes its card and pin with it
   const box = baseRef.current;

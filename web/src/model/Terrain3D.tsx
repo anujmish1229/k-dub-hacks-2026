@@ -50,6 +50,8 @@ type Props = {
   drapeFade?: number;
   /** generated (data URL) drapes are water maps too and should morph, not cross-fade (the future's frames) */
   drapeMorph?: boolean;
+  /** frames to get ready ahead of playback (the future's months), so each step shows on time */
+  drapePreload?: string[] | null;
 };
 
 const MODEL_V = "full-22m";
@@ -341,11 +343,11 @@ function rippleNormals(): THREE.CanvasTexture {
 
 /* ---------- component ---------- */
 
-export function Terrain3D({ section, skin, exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, clip = null, source = null, drape = null, drapeFade = 0.9, drapeMorph = false }: Props) {
+export function Terrain3D({ section, skin, exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, clip = null, source = null, drape = null, drapeFade = 0.9, drapeMorph = false, drapePreload = null }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const props = useRef({ exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, section, skin, clip, source, drape, drapeFade, drapeMorph });
   props.current = { exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, section, skin, clip, source, drape, drapeFade, drapeMorph };
-  const ctl = useRef<{ build: () => Promise<void>; rebuild: () => void; setOpacity: (o: number) => void; setDrape: (url: string | null) => void } | null>(null);
+  const ctl = useRef<{ build: () => Promise<void>; rebuild: () => void; setOpacity: (o: number) => void; setDrape: (url: string | null) => void; preload: (urls: string[]) => void } | null>(null);
 
   useEffect(() => {
     let disposed = false;
@@ -529,6 +531,9 @@ uniform vec3 waterRGB;`,
     let drapeUrl: string | null = null;
     let shown: DFrame | null = null;
     let fadeFrom = 0;
+    // frames are asked for in order (seq); one that finishes loading after a newer one was asked for still shows if
+    // nothing newer has shown yet, so a playback faster than the loading keeps moving instead of freezing
+    let askedSeq = 0, shownSeq = 0;
     const applyDrape = () => {
       if (!state || !d) return;
       const on = !!drapeUrl && !props.current.source;
@@ -540,8 +545,10 @@ uniform vec3 waterRGB;`,
         return;
       }
       const url = drapeUrl;
+      const seq = ++askedSeq;
       loadFrame(url).then((f) => {
-        if (url !== drapeUrl || !state || !d) return; // a newer frame arrived while this one loaded
+        if (seq < shownSeq || !state || !d || !drapeUrl) return; // a newer frame is already on screen
+        shownSeq = seq;
         // frames cover the site's box; the model may be a smaller section (a lasso), so map the section onto it
         const B = bounds();
         for (const tx of [f.tex, shown?.tex]) {
@@ -855,6 +862,15 @@ uniform vec3 waterRGB;`,
         drapeUrl = url;
         applyDrape();
       },
+      // warm the frame cache (texture + shoreline field) ahead of playback, one frame at a time between paints
+      preload: (urls) => {
+        let i = 0;
+        const next = () => {
+          if (i >= urls.length) return;
+          loadFrame(urls[i++]).then(() => setTimeout(next, 30));
+        };
+        next();
+      },
     };
     build();
 
@@ -904,6 +920,10 @@ uniform vec3 waterRGB;`,
   useEffect(() => {
     ctl.current?.setDrape(drape);
   }, [drape]);
+
+  useEffect(() => {
+    if (drapePreload?.length) ctl.current?.preload(drapePreload);
+  }, [drapePreload]);
 
   return <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" aria-label={clip ? "3D model of the selected area" : `3D model of ${site.name}`} />;
 }
