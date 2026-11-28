@@ -885,13 +885,12 @@ uniform vec3 waterRGB;`,
       renderer.dispose();
       el.removeChild(renderer.domElement);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const clipKey = clip ? `${clip.length}:${clip[0]?.join(",")}:${clip[Math.floor(clip.length / 2)]?.join(",")}` : "";
   useEffect(() => {
     ctl.current?.build();
-  }, [section.w, section.s, section.e, section.n, skin, clipKey, source]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [section.w, section.s, section.e, section.n, skin, clipKey, source]);
 
   useEffect(() => {
     ctl.current?.rebuild();

@@ -6,6 +6,8 @@
 //   SPUR_API_KEY    your Spur API key
 //   SPUR_MODEL      e.g. the GLM 5.3 or DeepSeek V4 Flash model id shown in the provider settings
 
+import { defaultLimiter, type RateLimiter } from "./ratelimit";
+
 export type Numbers = {
   lang: "es" | "en";
   passDate: string;
@@ -48,11 +50,9 @@ function config() {
   return base && key && model ? { base, key, model } : null;
 }
 
-export class NotConfigured extends Error {}
-
 async function chat(messages: Msg[], maxTokens: number): Promise<string> {
   const cfg = config();
-  if (!cfg) throw new NotConfigured("SPUR_API_BASE, SPUR_API_KEY and SPUR_MODEL are not set");
+  if (!cfg) throw new Error("SPUR_API_BASE, SPUR_API_KEY and SPUR_MODEL are not set");
   const res = await fetch(`${cfg.base}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.key}` },
@@ -91,25 +91,94 @@ export function answer(n: Numbers, question: string) {
   return chat(
     [
       { role: "system", content: `${rules}\n${extra}` },
-      { role: "user", content: `JSON: ${JSON.stringify(n)}\n\n${n.lang === "es" ? "Pregunta" : "Question"}: ${question.slice(0, 500)}` },
+      { role: "user", content: `JSON: ${JSON.stringify(n)}\n\n${n.lang === "es" ? "Pregunta" : "Question"}: ${question}` },
     ],
     260,
   );
 }
 
+export const MAX_BODY_BYTES = 8 * 1024;
+const MAX_QUESTION = 500;
+const MAX_FLAGS = 50; // the detector has no cap; the 8 KB body limit bounds the rest
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const SATELLITE = /^NISAR L-band, track \d{1,3}[AD]$/;
+const FLAG_ID = /^[A-Z]{1,4}-\d{1,4}$/;
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isNum = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
+const isDate = (v: unknown): v is string => typeof v === "string" && DATE.test(v);
+const HA = 10_000_000; // ~100x the largest site (about 106,000 ha); rejects nonsense, not real values
+
+/**
+ * Accept only the exact shape the app sends, and rebuild it field by field, so a caller can't put free text
+ * (a prompt) or a huge payload into what the model reads. Returns null when anything is off.
+ */
+export function validateNumbers(v: unknown): Numbers | null {
+  if (!isObj(v)) return null;
+  if (v.lang !== "es" && v.lang !== "en") return null;
+  if (!isDate(v.passDate)) return null;
+  if (v.previousPassDate !== undefined && !isDate(v.previousPassDate)) return null;
+  if (typeof v.satellite !== "string" || !SATELLITE.test(v.satellite)) return null;
+  for (const k of ["totalWaterHa", "openWaterHa", "vegWaterHa", "normalLowHa", "normalHighHa"] as const)
+    if (!isNum(v[k], 0, HA)) return null;
+  if (!isNum(v.pctVsNormal, -10_000, 10_000)) return null;
+  if (v.changeSincePreviousHa !== undefined && !isNum(v.changeSincePreviousHa, -HA, HA)) return null;
+  if (v.validationF1 !== undefined && v.validationF1 !== null && !isNum(v.validationF1, 0, 1)) return null;
+  if (typeof v.sample !== "boolean") return null;
+  if (!Array.isArray(v.possibleDrainage) || v.possibleDrainage.length > MAX_FLAGS) return null;
+  const drainage: Numbers["possibleDrainage"] = [];
+  for (const d of v.possibleDrainage) {
+    if (!isObj(d) || typeof d.id !== "string" || !FLAG_ID.test(d.id) || !isNum(d.hectares, 0, HA) || !isDate(d.since)) return null;
+    drainage.push({ id: d.id, hectares: d.hectares, since: d.since });
+  }
+  return {
+    lang: v.lang,
+    passDate: v.passDate,
+    previousPassDate: v.previousPassDate as string | undefined,
+    satellite: v.satellite,
+    totalWaterHa: v.totalWaterHa as number,
+    openWaterHa: v.openWaterHa as number,
+    vegWaterHa: v.vegWaterHa as number,
+    normalLowHa: v.normalLowHa as number,
+    normalHighHa: v.normalHighHa as number,
+    pctVsNormal: v.pctVsNormal,
+    changeSincePreviousHa: v.changeSincePreviousHa as number | undefined,
+    possibleDrainage: drainage,
+    validationF1: v.validationF1 as number | null | undefined,
+    sample: v.sample,
+  };
+}
+
+/** A resident's question: one line of plain text, control characters removed. */
+export function cleanQuestion(q: unknown): string | null {
+  if (typeof q !== "string") return null;
+  // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+  const t = q.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  if (!t || t.length > MAX_QUESTION) return null;
+  return t;
+}
+
+type Out = { status: number; json: unknown };
+
 /** Framework-free request handler: used by the Vite dev middleware and by the production function. */
-export async function handle(path: string, body: unknown): Promise<{ status: number; json: unknown }> {
+export async function handle(path: string, body: unknown, opts: { clientId?: string; limiter?: RateLimiter } = {}): Promise<Out> {
+  const route = path.endsWith("/summary") ? "summary" : path.endsWith("/ask") ? "ask" : null;
+  if (!route) return { status: 404, json: { error: "not found" } };
+  const b = isObj(body) ? body : {};
+  const numbers = validateNumbers(b.numbers);
+  if (!numbers) return { status: 400, json: { error: "invalid numbers" } };
+  const question = route === "ask" ? cleanQuestion(b.question) : null;
+  if (route === "ask" && !question) return { status: 400, json: { error: "question required (1-500 characters)" } };
+  if (!config()) return { status: 501, json: { error: "ai_not_configured" } };
+  // count only well-formed requests, after the cheap checks
+  if (!(opts.limiter ?? defaultLimiter).allow(opts.clientId ?? "unknown")) return { status: 429, json: { error: "rate_limited" } };
   try {
-    const b = body as { numbers?: Numbers; question?: string };
-    if (!b?.numbers) return { status: 400, json: { error: "numbers required" } };
-    if (path.endsWith("/summary")) return { status: 200, json: { text: await summarize(b.numbers) } };
-    if (path.endsWith("/ask")) {
-      if (!b.question?.trim()) return { status: 400, json: { error: "question required" } };
-      return { status: 200, json: { text: await answer(b.numbers, b.question) } };
-    }
-    return { status: 404, json: { error: "not found" } };
+    const text = route === "summary" ? await summarize(numbers) : await answer(numbers, question!);
+    return { status: 200, json: { text } };
   } catch (e) {
-    if (e instanceof NotConfigured) return { status: 501, json: { error: "ai_not_configured" } };
-    return { status: 502, json: { error: "ai_failed", detail: String((e as Error).message).slice(0, 300) } };
+    // the provider's message stays in the server log; the browser only learns that it failed
+    console.error("[ai] provider call failed:", e instanceof Error ? e.message : e);
+    return { status: 502, json: { error: "ai_failed" } };
   }
 }

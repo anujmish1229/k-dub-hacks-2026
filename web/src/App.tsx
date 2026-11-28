@@ -321,7 +321,7 @@ export default function App() {
     return () => {
       live = false;
     };
-  }, [timeOn, timeShow, timeIndex, frames, source]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [timeOn, timeShow, timeIndex, frames, source]);
   const outlookData = useMemo(() => (history ? buildOutlook(history) : null), [history]);
   const link = shareUrl({
     pass: pass.id,
