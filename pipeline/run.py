@@ -2,6 +2,7 @@
 
   uv run python run.py jrc        # long-term water baseline (public, no login)
   uv run python run.py terrain    # elevation + land cover (public, no login)
+  uv run python run.py water-risk # drinking-water risk factors at homes (after jrc + terrain)
   uv run python run.py discover   # list NISAR + OPERA granules over Caño Negro (public)
   uv run python run.py passes     # process NISAR passes (needs EARTHDATA_TOKEN)
 """
@@ -18,6 +19,10 @@ def main(cmd: str):
         from townlens import terrain
 
         print(json.dumps(terrain.run(), indent=1, ensure_ascii=False))
+    elif cmd == "water-risk":
+        from townlens import water_risk
+
+        print(json.dumps(water_risk.run(), indent=1))
     elif cmd == "discover":
         from townlens import discover
 

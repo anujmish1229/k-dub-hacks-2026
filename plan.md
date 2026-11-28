@@ -166,6 +166,12 @@ Judges don't need to hear "L-band", "GCOV" or "OPERA" until they ask how it work
 - **Always labeled "Señal de turbidez, no análisis químico"** (a cloudiness signal, not a chemical test). It only works on clear days, which is exactly why radar does the main job.
 - Pollution reports and turbidity flags can be added to the **evidence report**.
 
+### 6.10b Drinking-water risk (SDG 6.1)
+- No satellite can test water, so this is a **risk map**, never a safety map.
+- For every OpenStreetMap building or settlement: has water reached it since 1984 (JRC), is it within 5 m of the lagoon surface (Copernicus DEM), and how much cropland is within 1 km (ESA WorldCover). High, medium or low, with the reasons on hover.
+- Current result: 6 high, 3 medium, 252 low of 261 mapped places (OSM is incomplete).
+- Panel with the documented regional context: untreated groundwater in Los Chiles (UNED), pineapple pesticides found in northern-zone water sources (UCR CICA via Semanario Universidad, La Nación), the May 2025 rule change. Advice: ask the ASADA or AyA for a test, boil water meanwhile.
+
 ### 6.11 "¿Cómo lo sabemos?": step-by-step walkthrough
 Seven steps, each with its own small legend: **I** Map → **II** Radar, earlier pass → **III** Radar, later pass → **IV** What changed → **V** Water cutoff → **VI** Compared with normal → **VII** What it means (dry areas, possible drainage, boat access).
 

@@ -4,12 +4,13 @@ import { LensMap, type MapMode } from "./map/LensMap";
 import { Acta } from "./components/Acta";
 import { PassStrip } from "./components/PassStrip";
 import { TerrainPanel } from "./components/TerrainPanel";
+import { DrinkPanel } from "./components/DrinkPanel";
 import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
 import { figures, passes } from "./data";
 import { steps } from "./data/steps";
 import { initialLang, saveLang, t, type Lang } from "./i18n";
 
-type Tool = "drain" | "how" | "residents" | null;
+type Tool = "drain" | "how" | "residents" | "drink" | null;
 type Tab = "status" | "map" | "report" | "alerts";
 
 function useNarrow() {
@@ -83,6 +84,8 @@ export default function App() {
   const openTool = (x: Tool) => {
     setTool((cur) => (cur === x ? null : x));
     if (x === "how") goStep(step);
+    if (x === "drink") setView(tool === "drink" ? "lens" : "drink");
+    else if (tool === "drink") setView("lens");
   };
   const focus = (id: string | null) => {
     setFocusFlag(id);
@@ -134,6 +137,15 @@ export default function App() {
                 </div>
                 <div className="border-t border-border">
                   <ResidentsPanel lang={lang} pass={pass} />
+                </div>
+                <div className="border-t border-border">
+                  <DrinkPanel
+                    lang={lang}
+                    onShowMap={() => {
+                      setView("drink");
+                      setTab("map");
+                    }}
+                  />
                 </div>
                 <div className="border-t border-border">
                   <HowPanel lang={lang} step={step} seen={seen} onStep={goStep} />
@@ -206,6 +218,7 @@ export default function App() {
       <div className="absolute right-6 top-[92px] flex max-h-[calc(100dvh-190px)] flex-col gap-3 overflow-y-auto">
         {tool === "how" && <HowPanel lang={lang} step={step} seen={seen} onStep={goStep} onClose={() => setTool(null)} />}
         {tool === "residents" && <ResidentsPanel lang={lang} pass={pass} onClose={() => setTool(null)} />}
+        {tool === "drink" && <DrinkPanel lang={lang} onClose={() => openTool("drink")} />}
         {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} />}
         {!tool && view === "terrain" && <TerrainPanel lang={lang} />}
         {!tool && view !== "terrain" && (
@@ -222,6 +235,7 @@ export default function App() {
         {(
           [
             ["drain", "toolDrain"],
+            ["drink", "toolDrink"],
             ["how", "toolHow"],
           ] as const
         ).map(([id, key]) => (

@@ -10,7 +10,7 @@ import { LAGOON_CENTER, sampleFlags, type Flag } from "../data";
 import { t, fmtDate, type Lang, type Key } from "../i18n";
 import { cloudDataUrl, dither } from "./textures";
 
-export type MapMode = "result" | "radar" | "history" | "terrain";
+export type MapMode = "result" | "radar" | "history" | "terrain" | "drink";
 const EXAGGERATION = 14; // the land rises only ~25 m across the refuge
 
 // grid the pipeline writes overlays on (pipeline/townlens/config.py BBOX)
@@ -22,8 +22,19 @@ const corners = (b: { w: number; s: number; e: number; n: number }): [[number, n
   [b.w, b.s],
 ];
 
+export type RiskProps = {
+  risk: "high" | "medium" | "low";
+  kind: string;
+  name?: string;
+  flood: boolean;
+  lowLying: boolean;
+  aboveLagoonM: number | null;
+  farmSharePct: number;
+};
+
 type Hit = {
-  kind: "open" | "veg" | "dry" | "drained";
+  kind: "open" | "veg" | "dry" | "drained" | "risk";
+  risk?: RiskProps;
   lngLat: [number, number];
   x: number;
   y: number;
@@ -69,6 +80,7 @@ const analysisStyle: StyleSpecification = {
     flags: { type: "geojson", data: sampleFlags, promoteId: "id" },
     jrc: { type: "image", url: "/data/jrc-occurrence.png", coordinates: corners(PIPELINE_BOUNDS) },
     landcover: { type: "image", url: "/data/landcover.png", coordinates: corners(PIPELINE_BOUNDS) },
+    risk: { type: "geojson", data: "/data/water-risk.geojson" },
     dem: {
       type: "raster-dem",
       tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
@@ -101,6 +113,20 @@ const analysisStyle: StyleSpecification = {
     { id: "flags-fill", type: "fill", source: "flags", paint: { "fill-pattern": "hatch-dry" } },
     { id: "flags-line", type: "line", source: "flags", paint: { "line-color": "#d29a4e", "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
     { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#f2f0ea", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.7 } },
+    // drinking-water risk at homes: red high, amber medium, bone low
+    {
+      id: "risk-points",
+      type: "circle",
+      source: "risk",
+      layout: { visibility: "none", "circle-sort-key": ["match", ["get", "risk"], "high", 3, "medium", 2, 1] },
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, ["match", ["get", "risk"], "low", 2.5, 4.5], 15, ["match", ["get", "risk"], "low", 5, 8]],
+        "circle-color": ["match", ["get", "risk"], "high", "#ef5a5f", "medium", "#f5a524", "#f2f0ea"],
+        "circle-opacity": ["match", ["get", "risk"], "low", 0.7, 1],
+        "circle-stroke-color": "#000000",
+        "circle-stroke-width": 1,
+      },
+    },
   ],
 };
 
@@ -236,10 +262,16 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     ro.observe(baseRef.current!);
 
     const classify = (pt: maplibregl.Point, lngLat: maplibregl.LngLat): Hit => {
-      const layers = ["flags-fill", "water-fill", "veg-fill", "radar-water", "radar-veg"].filter((l) => base.getLayer(l));
+      const layers = ["risk-points", "flags-fill", "water-fill", "veg-fill", "radar-water", "radar-veg"].filter((l) => base.getLayer(l));
+      const box: [maplibregl.PointLike, maplibregl.PointLike] = [
+        [pt.x - 6, pt.y - 6],
+        [pt.x + 6, pt.y + 6],
+      ];
+      const near = base.queryRenderedFeatures(box, { layers: ["risk-points"] });
       const feats = base.queryRenderedFeatures(pt, { layers });
       const ids = feats.map((f) => f.layer.id);
       const at: [number, number] = [lngLat.lng, lngLat.lat];
+      if (near.length) return { kind: "risk", lngLat: at, x: pt.x, y: pt.y, risk: near[0].properties as unknown as RiskProps };
       if (ids.includes("flags-fill")) {
         const f = feats.find((x) => x.layer.id === "flags-fill")!;
         return { kind: "drained", lngLat: at, x: pt.x, y: pt.y, flag: f.properties as unknown as Flag };
@@ -330,7 +362,9 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     if (!m.isStyleLoaded()) return;
     const radar = mode === "radar";
     const terrain = mode === "terrain";
-    const history = mode === "history" || terrain;
+    const drink = mode === "drink";
+    const history = mode === "history" || terrain || drink;
+    m.setLayoutProperty("risk-points", "visibility", VIS(drink));
     const result = mode === "result";
     m.setLayoutProperty("landcover", "visibility", VIS(terrain));
     m.setLayoutProperty("hillshade", "visibility", VIS(terrain));
@@ -448,13 +482,14 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
 }
 
 function SpotCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned: boolean; onClose: () => void }) {
-  const spec: Record<Hit["kind"], { title: Key; conf: Key; reasons: Key[]; tone: string; swatch: string }> = {
+  const spec: Record<Exclude<Hit["kind"], "risk">, { title: Key; conf: Key; reasons: Key[]; tone: string; swatch: string }> = {
     open: { title: "hereOpen", conf: "high", reasons: ["rDark", "rNormalWet"], tone: "text-water-ink", swatch: "bg-water" },
     veg: { title: "hereVeg", conf: "medium", reasons: ["rBright", "rNormalWet", "rCanopy"], tone: "text-water-ink", swatch: "dots-veg" },
     dry: { title: "hereDry", conf: "high", reasons: ["rLand"], tone: "text-foreground", swatch: "bg-faint" },
     drained: { title: "hereDrained", conf: "medium", reasons: ["rDrained", "rCanopy"], tone: "text-dry", swatch: "hatch-dry" },
   };
-  const s = spec[hit.kind];
+  if (hit.kind === "risk" && hit.risk) return <RiskCard lang={lang} hit={hit} pinned={pinned} onClose={onClose} />;
+  const s = spec[hit.kind as Exclude<Hit["kind"], "risk">];
   const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
   const left = hit.x + 300 > vw ? hit.x - 300 : hit.x + 22;
   return (
@@ -504,6 +539,47 @@ function SpotCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned
         <div className="mt-2 font-mono text-[11px] text-faint tnum">
           {hit.lngLat[1].toFixed(4)}° N, {Math.abs(hit.lngLat[0]).toFixed(4)}° {lang === "es" ? "O" : "W"}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function RiskCard({ lang, hit, pinned, onClose }: { lang: Lang; hit: Hit; pinned: boolean; onClose: () => void }) {
+  const r = hit.risk!;
+  const tone = r.risk === "high" ? "text-danger" : r.risk === "medium" ? "text-warn" : "text-foreground";
+  const label = { high: t(lang, "riskHigh"), medium: t(lang, "riskMedium"), low: t(lang, "riskLow") }[r.risk];
+  const reasons: string[] = [];
+  if (r.flood) reasons.push(t(lang, "riskFlood"));
+  if (r.lowLying) reasons.push(t(lang, "riskLowLying"));
+  if (r.farmSharePct >= 2) reasons.push(t(lang, "riskFarm").replace("{pct}", String(r.farmSharePct)));
+  if (!reasons.length) reasons.push(t(lang, "riskNone"));
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
+  const left = hit.x + 300 > vw ? hit.x - 300 : hit.x + 22;
+  return (
+    <div className="pointer-events-auto absolute z-10 w-[280px] border border-border-strong bg-panel text-foreground" style={{ left: Math.max(8, left), top: Math.max(8, hit.y - 28) }} role="status" aria-live="polite">
+      <div className="flex items-center justify-between px-4 pt-3">
+        <span className="text-[15px] italic text-muted-foreground">{r.name ?? (r.kind === "settlement" ? t(lang, "riskSettlement") : t(lang, "riskHome"))}</span>
+        {pinned ? (
+          <button onClick={onClose} className="p-0.5 text-faint hover:text-foreground" aria-label={t(lang, "close")}>
+            <X className="size-4" strokeWidth={1.5} />
+          </button>
+        ) : (
+          <span className="text-[12px] italic text-faint">{t(lang, "clickLock")}</span>
+        )}
+      </div>
+      <div className="px-4 pb-3.5 pt-1.5">
+        <div className={`text-[21px] leading-tight ${tone}`}>{label}</div>
+        <ul className="mt-2 space-y-1 border-t border-border pt-2">
+          {reasons.map((x) => (
+            <li key={x} className="text-[14.5px] leading-snug text-foreground/90">{x}</li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[14px] italic text-muted-foreground">{t(lang, "riskAdvice")}</p>
+        {r.aboveLagoonM !== null && (
+          <div className="mt-2 font-mono text-[11px] text-faint tnum">
+            {r.aboveLagoonM} m {lang === "es" ? "sobre la laguna" : "above the lagoon"}, {r.farmSharePct}% {lang === "es" ? "cultivo a 1 km" : "cropland within 1 km"}
+          </div>
+        )}
       </div>
     </div>
   );

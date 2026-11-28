@@ -15,7 +15,7 @@ import rasterio
 from PIL import Image
 from rasterio.warp import Resampling
 
-from .config import WEB_DATA
+from .config import CACHE, WEB_DATA
 from .grid import AREA, INSIDE, read_cog_window
 
 DEM_URL = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N10_00_W085_00_DEM/Copernicus_DSM_COG_10_N10_00_W085_00_DEM.tif"
@@ -55,6 +55,8 @@ def run() -> dict:
 
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(WEB_DATA / "landcover.png", optimize=True)
+    CACHE.mkdir(exist_ok=True)
+    np.savez_compressed(CACHE / "terrain_grid.npz", dem=dem, wc=wc)
 
     lagoon_floor = None
     if "water" in cover:
