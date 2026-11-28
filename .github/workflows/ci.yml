@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, ios-app]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:lambda
+      - run: npm audit --omit=dev --audit-level=high
+
+  pipeline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pipeline/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run mypy townlens
+      - run: uv run pytest -q
+
+  data-in-sync:
+    # the iOS bundle and widget carry copies of the web data; they must match what the site serves
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ios/scripts/sync-data.sh
+      - run: git diff --exit-code -- ios
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install xcodegen swiftlint
+      - name: SwiftLint
+        run: cd ios && swiftlint lint --strict
+      - name: TownLensKit tests
+        run: cd ios/TownLensKit && swift test
+      - name: App and UI tests (Simulator)
+        run: |
+          cd ios
+          xcodegen generate
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,v in d.items() if 'iOS' in r for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -project TownLens.xcodeproj -scheme TownLens \
+            -destination "id=$SIM" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO

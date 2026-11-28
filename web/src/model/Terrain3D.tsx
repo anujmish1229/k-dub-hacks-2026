@@ -603,7 +603,6 @@ export function Terrain3D({ section, skin, exaggeration, waterOpacity, waterDelt
       renderer.dispose();
       el.removeChild(renderer.domElement);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 """Small geometry helpers."""
+
 import json
 import math
 

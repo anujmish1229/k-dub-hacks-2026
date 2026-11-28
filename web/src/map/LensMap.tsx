@@ -374,7 +374,6 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     if (!ready || !mapRef.current) return;
     const p = mapRef.current.project([-84.782, 10.881]);
     moveLens(p.x, p.y);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, lensR]);
 
   // lens on/off: off shows the full analysis layer
@@ -388,7 +387,6 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       const p = mapRef.current.project([-84.782, 10.881]);
       moveLens(p.x, p.y);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lensOn]);
 
   // camera padding so the lagoon sits in the visible gap between floating panels
@@ -476,7 +474,6 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
         moveLens(p.x, p.y);
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusFlag, ready]);
 
   // lasso drawing: press and drag to draw, release to close the shape

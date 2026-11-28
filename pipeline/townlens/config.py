@@ -1,4 +1,5 @@
 """Shared settings for the Town Lens pipeline (Caño Negro, Costa Rica)."""
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -6,7 +6,11 @@ For each month it takes the clearest OPERA acquisition (most of the refuge seen)
   web/public/data/history/<YYYY-MM>.png    open water on the pipeline grid, same look as a pass overlay
   web/public/data/history.json             month, date, open-water hectares, coverage, and the monthly normal
 """
+
+from __future__ import annotations
+
 import json
+import logging
 from collections import defaultdict
 
 import numpy as np
@@ -14,7 +18,11 @@ from PIL import Image
 
 from . import opera
 from .config import CACHE, WEB_DATA
-from .grid import INSIDE, ha
+from .grid import ha, inside
+from .net import SKIPPABLE_ERRORS, record_failure
+from .output import save_png, write_json
+
+log = logging.getLogger(__name__)
 
 MIN_COVERAGE = 0.8
 
@@ -22,8 +30,7 @@ MIN_COVERAGE = 0.8
 def _png(water: np.ndarray, path):
     rgba = np.zeros((*water.shape, 4), np.uint8)
     rgba[water == opera.WATER] = (47, 138, 214, 235)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(rgba, "RGBA").save(path, optimize=True)
+    save_png(Image.fromarray(rgba, "RGBA"), path)
 
 
 def run() -> dict:
@@ -31,6 +38,7 @@ def run() -> dict:
     for d in sorted({g["date"] for g in opera._discover()}):
         by_month[d[:7]].append(d)
 
+    refuge = inside()
     frames = []
     for month, dates in sorted(by_month.items()):
         # try the dates spread through the month until one sees most of the refuge
@@ -38,20 +46,20 @@ def run() -> dict:
         for d in order[:4]:
             try:
                 m = opera.water_on(d)
-            except Exception as e:  # one bad granule should not stop the month
-                print(f"  {d}: skipped ({e})", flush=True)
+            except SKIPPABLE_ERRORS as e:  # one unreadable granule should not stop the month
+                record_failure(f"OPERA {d} (history)", e)
                 continue
-            seen = float(((m != opera.NODATA) & INSIDE).sum() / INSIDE.sum())
+            seen = float(((m != opera.NODATA) & refuge).sum() / refuge.sum())
             if seen < MIN_COVERAGE:
-                print(f"  {d}: only {seen:.0%} of the refuge seen", flush=True)
+                log.info("  %s: only %.0f%% of the refuge seen", d, seen * 100)
                 continue
             png = f"history/{month}.png"
             _png(m, WEB_DATA / png)
             frames.append({"month": month, "date": d, "openWaterHa": round(ha(m == opera.WATER)), "coverage": round(seen, 3), "png": f"/data/{png}"})
-            print(f"{month}: {d}, open water {frames[-1]['openWaterHa']} ha, {seen:.0%} seen", flush=True)
+            log.info("%s: %s, open water %s ha, %.0f%% seen", month, d, frames[-1]["openWaterHa"], seen * 100)
             break
         else:
-            print(f"{month}: no clear OPERA map", flush=True)
+            log.info("%s: no clear OPERA map", month)
 
     normal_path = CACHE / "normal.json"
     normal = json.loads(normal_path.read_text()) if normal_path.exists() else {}
@@ -60,5 +68,5 @@ def run() -> dict:
         "frames": frames,
         "normal": {str(k): v for k, v in normal.items()},
     }
-    (WEB_DATA / "history.json").write_text(json.dumps(out, indent=1))
+    write_json(WEB_DATA / "history.json", out, indent=1)
     return {"months": len(frames), "first": frames[0]["month"] if frames else None, "last": frames[-1]["month"] if frames else None}
