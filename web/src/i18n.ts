@@ -114,6 +114,7 @@ const dict = {
   },
   terrainHint: { es: "Arrastre para girar el modelo. Rueda o pellizco para acercar.", en: "Drag to orbit the model. Scroll or pinch to zoom." },
   toolRisk: { es: "En riesgo", en: "At risk" },
+  toolFuture: { es: "Futuro", en: "Future" },
   toolDrink: { es: "Agua potable", en: "Drinking water" },
   riskHigh: { es: "Riesgo alto para el agua de beber", en: "High drinking-water risk" },
   riskMedium: { es: "Riesgo medio para el agua de beber", en: "Medium drinking-water risk" },

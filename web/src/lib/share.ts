@@ -64,7 +64,7 @@ export function readShared(): Shared {
   return {
     pass: q.get("p") ?? undefined,
     view: one("v", ["lens", "result", "history", "terrain", "drink"] as const), // old "radar" links open the lens view
-    tool: one("t", ["drain", "how", "residents", "drink", "area", "sim", "time", "risk"] as const),
+    tool: one("t", ["drain", "how", "residents", "drink", "area", "sim", "time", "risk", "future"] as const),
     A: parseLine(q.get("a")),
     B: parseLine(q.get("b")),
     simMode: one("sm", ["flow", "canal"] as const),

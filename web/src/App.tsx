@@ -7,6 +7,8 @@ import { Terrain3D, type Bounds, type ModelStats, type ProfilePoint, type Skin, 
 import { ModelPanel } from "./model/ModelPanel";
 import { DrinkPanel } from "./components/DrinkPanel";
 import { RiskPanel, type RiskLayer } from "./components/RiskPanel";
+import { ReportBuilder } from "./components/ReportBuilder";
+import { FuturePanel, type FutureLayer } from "./components/FuturePanel";
 import { AreaPanel } from "./components/AreaPanel";
 import { SimPanel, type SimMode } from "./components/SimPanel";
 import { monthName, TimePanel, type Frame, type TimeShow, type TimeSource } from "./components/TimePanel";
@@ -15,13 +17,13 @@ import { bounds, isFlagship, site, SITES, sitePath, siteSummary } from "./lib/si
 import { changeUrl, gridCellHa, howOftenUrl, loadHistory, outlook as buildOutlook, type History } from "./lib/frames";
 import { loadGrids, type Ring } from "./lib/area";
 import { canalImpact, flowPath, maskToDataUrl, type CanalResult, type FlowResult, type LonLat } from "./lib/sim";
-import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
+import { AlertsPanel, DrainPanel, HowPanel, ReportForm, ResidentsPanel } from "./components/Panels";
 import { BLANK_FRAME, BuildCard, BuildLegend, BuildRail, PassIntro, StepRow } from "./components/Procedure";
 import { figures, passes, previousSameTrack } from "./data";
 import { steps } from "./data/steps";
 import { fmtDate, initialLang, saveLang, t, type Lang } from "./i18n";
 
-type Tool = "drain" | "how" | "residents" | "drink" | "area" | "sim" | "time" | "risk" | null;
+type Tool = "drain" | "how" | "residents" | "drink" | "area" | "sim" | "time" | "risk" | "future" | null;
 type Tab = "status" | "map" | "report" | "alerts";
 
 function useNarrow() {
@@ -368,7 +370,16 @@ export default function App() {
     />
   );
   // the time machine in 3D: the current frame draped on the model (a radar pass shows its own overlay)
-  const drape3d = timeOn && view === "terrain" ? (frameImage ?? (source === "passes" && timeShow === "water" ? figures(pass).overlay : null)) : null;
+  // the future (components/FuturePanel): this month's projected map, its water for 3D, and the trouble zones' labels
+  const [futureLayer, setFutureLayer] = useState<FutureLayer>(null);
+  const [futureFocus, setFutureFocus] = useState<string | null>(null);
+  const futureOn = tool === "future" || (narrow && !!futureLayer?.active);
+  const drape3d =
+    futureOn && view === "terrain"
+      ? (futureLayer?.water ?? null)
+      : timeOn && view === "terrain"
+        ? (frameImage ?? (source === "passes" && timeShow === "water" ? figures(pass).overlay : null))
+        : null;
   const startDraw = (id: "A" | "B" | null) => {
     setDrawing(id);
     if (id && view === "terrain") setView("lens");
@@ -439,6 +450,7 @@ export default function App() {
       onProfile={(pts, km) => setProfile({ pts, km })}
       onStats={setModelStats}
       drape={drape3d}
+      drapeMorph={futureOn}
       drapeFade={(stepMs / 1000) * 0.8}
     />
   );
@@ -486,7 +498,7 @@ export default function App() {
     if (x === "how") goStep(step);
     if (x === "drink") setView(tool === "drink" ? "lens" : "drink");
     // the fix routes are drawn on the map: under the Lens view's clouds they would be hidden
-    if ((x === "drain" || x === "risk") && tool !== x && view === "lens") setView("result");
+    if ((x === "drain" || x === "risk" || x === "future") && tool !== x && view === "lens") setView("result");
     if (x === "area" && tool !== "area" && !areas.A) startDraw("A");
     if (x === "time" && tool !== "time" && view !== "result") setView("result");
     if (x === "time" && tool === "time") setPlaying(false);
@@ -502,6 +514,13 @@ export default function App() {
   const [fixLines, setFixLines] = useState<GeoJSON.FeatureCollection | null>(null);
   // At risk: the hotspot zones (an image) and the picked solution (lines), from components/RiskPanel
   const [riskLayer, setRiskLayer] = useState<RiskLayer>(null);
+  const openFuture = (zone: string | null) => {
+    setFutureFocus(zone);
+    if (!narrow) setTool("future");
+    // phone: the map above keeps playing; bring the future's month and numbers into view below it
+    else window.setTimeout(() => document.getElementById("future-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    if (view === "lens") setView("result");
+  };
   const focus = (id: string | null) => {
     setFocusFlag(id);
     if (id && narrow) setTab("map");
@@ -656,12 +675,12 @@ export default function App() {
               areas={areas}
               onDrawn={onDrawn}
               onPick={tool === "sim" && simMode === "flow" ? pickFlow : null}
-              simLines={simShown ? simLines : focusFlag ? (fixLines ?? undefined) : (riskLayer?.lines ?? undefined)}
-              simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : (riskLayer?.image ?? null)}
-              frameImage={timeOn ? frameImage : null}
+              simLines={simShown ? simLines : focusFlag ? (fixLines ?? undefined) : futureOn ? (futureLayer?.lines ?? undefined) : (riskLayer?.lines ?? undefined)}
+              simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : futureOn ? null : (riskLayer?.image ?? null)}
+              frameImage={futureOn ? (futureLayer?.image ?? null) : timeOn ? frameImage : null}
             />
           </div>
-          {view === "terrain" && (tab === "map" || (tab === "status" && timeOn)) && <div className="absolute inset-0">{model3d}</div>}
+          {view === "terrain" && (tab === "map" || (tab === "status" && (timeOn || futureOn))) && <div className="absolute inset-0">{model3d}</div>}
           {tab === "map" && (
             <div className="absolute bottom-3 left-3">
               <Segmented items={viewItems} value={view} onChange={setView} label={t(lang, "layerResult")} />
@@ -680,12 +699,15 @@ export default function App() {
                   </div>
                 )}
                 <div className="border-t border-border">
-                  <RiskPanel lang={lang} pass={pass} onLayer={setRiskLayer} />
+                  <RiskPanel lang={lang} pass={pass} onLayer={setRiskLayer} onFuture={openFuture} />
                 </div>
                 <div className="border-t border-border">
                   <PassStrip lang={lang} selected={pass} onSelect={setPass} compact />
                 </div>
                 <div className="border-t border-border">{timePanel()}</div>
+                <div className="border-t border-border">
+                  <FuturePanel lang={lang} areas={areas} stepMs={stepMs} playOn={view === "terrain" ? "3d" : "map"} setPlayOn={(v) => setView(v === "3d" ? "terrain" : "result")} focusZone={futureFocus} onLayer={setFutureLayer} />
+                </div>
                 <div className="border-t border-border">
                   <ResidentsPanel lang={lang} pass={pass} />
                 </div>
@@ -748,7 +770,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-        {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} shareUrl={link} areas={areas} flow={flow} canal={canal} />}
+        {report && <ReportBuilder lang={lang} pass={pass} onClose={() => setReport(false)} shareUrl={link} areas={areas} flow={flow} canal={canal} canalLine={canalLine} profile={profile} />}
       </div>
     );
   }
@@ -763,9 +785,9 @@ export default function App() {
           mode={mode}
           lensOn={lensOn && !drawing && tool !== "area" && tool !== "sim"}
           onPick={tool === "sim" && simMode === "flow" ? pickFlow : null}
-          simLines={simShown ? simLines : tool === "drain" ? (fixLines ?? undefined) : tool === "risk" ? (riskLayer?.lines ?? undefined) : undefined}
+          simLines={simShown ? simLines : tool === "drain" ? (fixLines ?? undefined) : tool === "risk" ? (riskLayer?.lines ?? undefined) : tool === "future" ? (futureLayer?.lines ?? undefined) : undefined}
           simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : tool === "risk" ? (riskLayer?.image ?? null) : null}
-          frameImage={timeOn ? frameImage : null}
+          frameImage={tool === "future" ? (futureLayer?.image ?? null) : timeOn ? frameImage : null}
           focusFlag={focusFlag}
           onFocusFlag={setFocusFlag}
           overlay={figures(pass).overlay}
@@ -808,7 +830,8 @@ export default function App() {
         {tool === "area" && areaPanel(() => openTool("area"))}
         {tool === "sim" && simPanel(() => openTool("sim"))}
         {tool === "time" && timePanel(() => openTool("time"))}
-        {tool === "risk" && <RiskPanel lang={lang} pass={pass} onLayer={setRiskLayer} onClose={() => openTool("risk")} />}
+        {tool === "risk" && <RiskPanel lang={lang} pass={pass} onLayer={setRiskLayer} onClose={() => openTool("risk")} onFuture={openFuture} />}
+        {tool === "future" && <FuturePanel lang={lang} areas={areas} stepMs={stepMs} playOn={view === "terrain" ? "3d" : "map"} setPlayOn={(v) => setView(v === "3d" ? "terrain" : "result")} focusZone={futureFocus} onLayer={setFutureLayer} onClose={() => openTool("future")} />}
         {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} onPlan={setFixLines} />}
         {!tool && view === "terrain" && modelPanel()}
         {!tool && view !== "terrain" && (
@@ -829,6 +852,7 @@ export default function App() {
             ["area", "toolArea"],
             ["sim", "toolSim"],
             ["risk", "toolRisk"],
+            ["future", "toolFuture"],
             ["drain", "toolDrain"],
             ["drink", "toolDrink"],
             ["how", "toolHow"],
@@ -867,7 +891,7 @@ export default function App() {
         <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 border border-border bg-panel px-3 py-1 text-[15px] italic">{t(lang, "lensHint")}</p>
       )}
 
-      {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} shareUrl={link} areas={areas} flow={flow} canal={canal} />}
+      {report && <ReportBuilder lang={lang} pass={pass} onClose={() => setReport(false)} shareUrl={link} areas={areas} flow={flow} canal={canal} canalLine={canalLine} profile={profile} />}
     </div>
   );
 }

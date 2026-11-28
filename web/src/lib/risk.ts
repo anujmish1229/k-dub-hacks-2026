@@ -50,7 +50,7 @@ export type Hotspots = {
 };
 
 /** 8-connected groups of the cells set in `mask`, each with its cells. */
-function components(mask: Uint8Array, w: number, h: number): number[][] {
+export function components(mask: Uint8Array, w: number, h: number): number[][] {
   const seen = new Uint8Array(mask.length);
   const out: number[][] = [];
   const stack: number[] = [];
@@ -80,7 +80,7 @@ function components(mask: Uint8Array, w: number, h: number): number[][] {
 }
 
 /** Distance in cells to the nearest set cell (two-pass chamfer, 1 and √2). */
-function distanceTo(mask: Uint8Array, w: number, h: number): Float32Array {
+export function distanceTo(mask: Uint8Array, w: number, h: number): Float32Array {
   const D = new Float32Array(w * h);
   for (let i = 0; i < D.length; i++) D[i] = mask[i] ? 0 : 1e9;
   const S2 = Math.SQRT2;
@@ -114,7 +114,7 @@ function distanceTo(mask: Uint8Array, w: number, h: number): Float32Array {
 }
 
 /** A polygon ring filled onto the grid, row by row (fast enough for the whole refuge). */
-function fillRing(g: Grids, ring: number[][]): Uint8Array {
+export function fillRing(g: Grids, ring: number[][]): Uint8Array {
   const m = new Uint8Array(g.w * g.h);
   for (let r = 0; r < g.h; r++) {
     const lat = g.north - (r + 0.5) * g.cellDeg;
@@ -150,7 +150,7 @@ function riverMask(g: Grids, rivers: RiverLine[]): Uint8Array {
 }
 
 /** west, south, east, north of a set of cells */
-const boxOf = (g: Grids, cells: number[]): [number, number, number, number] => {
+export const boxOf = (g: Grids, cells: number[]): [number, number, number, number] => {
   let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
   for (const i of cells) {
     const [lon, lat] = toLonLat(g, i);
@@ -162,7 +162,7 @@ const boxOf = (g: Grids, cells: number[]): [number, number, number, number] => {
   return [w, s, e, n];
 };
 
-const centreOf = (g: Grids, cells: number[]): LonLat => {
+export const centreOf = (g: Grids, cells: number[]): LonLat => {
   let x = 0, y = 0;
   for (const i of cells) {
     const [lon, lat] = toLonLat(g, i);
@@ -320,7 +320,8 @@ export async function findHotspots(pass: Pass, g: Grids, rivers: RiverLine[]): P
             const r = r0 + dr, c = c0 + dc;
             if (r < 0 || c < 0 || r >= g.h || c >= g.w) continue;
             const d = Math.hypot(dr, dc);
-            if (d > R || d >= bestD) continue;
+            // at least two cells (~40 m) away: "a safer well 0 m away" is no advice
+            if (d > R || d < 2 || d >= bestD) continue;
             const i = r * g.w + c;
             if (g.occ[i] === 0 && g.elev[i] >= base + WELL_HIGHER_M && nearCrop[i] * km1 >= 0.15) {
               best = i;
@@ -358,21 +359,38 @@ export function hotspotImage(g: Grids, hs: Hotspots, selected: string | null): s
   return c.toDataURL();
 }
 
-/** The picked hotspot's solution as map features, plus every risky home (so they always stand out). */
-export function hotspotFeatures(hs: Hotspots, selected: Hotspot | null, fixFeatures: (p: FixPlan) => GeoJSON.FeatureCollection): GeoJSON.FeatureCollection {
+/** The picked hotspot's solution as map features, with numbered labels; every risky home is always drawn. */
+export function hotspotFeatures(hs: Hotspots, selected: Hotspot | null, fixFeatures: (p: FixPlan) => GeoJSON.FeatureCollection, lang: "es" | "en" = "en"): GeoJSON.FeatureCollection {
+  const es = lang === "es";
+  const n0 = (v: number) => Math.round(v).toLocaleString(es ? "es-CR" : "en-US");
+  const n1 = (v: number) => v.toLocaleString(es ? "es-CR" : "en-US", { maximumFractionDigits: 1 });
   const f: GeoJSON.Feature[] = [];
-  const pt = (kind: string, at: LonLat): GeoJSON.Feature => ({ type: "Feature", properties: { kind }, geometry: { type: "Point", coordinates: at } });
+  const pt = (kind: string, at: LonLat, label?: { text: string; step?: number; tone: string }): GeoJSON.Feature => ({
+    type: "Feature",
+    properties: { kind, ...(label ? { label: label.text, step: label.step ?? null, tone: label.tone } : {}) },
+    geometry: { type: "Point", coordinates: at },
+  });
   const line = (kind: string, coords: LonLat[]): GeoJSON.Feature => ({ type: "Feature", properties: { kind }, geometry: { type: "LineString", coordinates: coords } });
-  if (selected?.kind === "drying" && selected.plan) f.push(...fixFeatures(selected.plan).features);
-  if (selected?.kind === "farm") {
-    if (selected.canal) {
-      f.push(line("fix", selected.canal.path));
-      f.push(pt("source", selected.canal.sourceAt));
-    } else f.push(pt("pond", selected.pond));
+  if (selected?.kind === "drying") {
+    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${n0(selected.ha)} ha sin su agua` : `${selected.id} · ${n0(selected.ha)} ha losing water`, tone: "ochre" }));
+    if (selected.plan) f.push(...fixFeatures(selected.plan).features);
   }
-  if (selected?.kind === "homes" && selected.well) {
-    f.push(line("well", [selected.at, selected.well.at]));
-    f.push(pt("well", selected.well.at));
+  if (selected?.kind === "farm") {
+    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${n0(selected.ha)} ha de cultivos` : `${selected.id} · ${n0(selected.ha)} ha of crops`, tone: "green" }));
+    const c = selected.canal;
+    if (c) {
+      const name = c.sourceName ?? (es ? "agua permanente" : "year-round water");
+      f.push(line("fix", c.path));
+      f.push(pt("source", c.sourceAt, { text: es ? `Toma: ${name} (+${n1(c.headM)} m)` : `Intake: ${name} (+${n1(c.headM)} m)`, step: 1, tone: "blue" }));
+      f.push(pt("label", c.path[Math.floor(c.path.length / 2)], { text: es ? `Canal de ${n1(c.km)} km, hasta ${n1(c.maxCutM)} m de hondo →` : `Canal ${n1(c.km)} km, ≤ ${n1(c.maxCutM)} m deep →`, tone: "blue" }));
+    } else f.push(pt("pond", selected.pond, { text: es ? "Estanque aquí (punto más bajo)" : "Farm pond here (lowest point)", step: 1, tone: "blue" }));
+  }
+  if (selected?.kind === "homes") {
+    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${selected.homes.length} casa${selected.homes.length > 1 ? "s" : ""}` : `${selected.id} · ${selected.homes.length} home${selected.homes.length > 1 ? "s" : ""}`, tone: selected.worst === "high" ? "red" : "amber" }));
+    if (selected.well) {
+      f.push(line("well", [selected.at, selected.well.at]));
+      f.push(pt("well", selected.well.at, { text: es ? `Pozo más seguro: +${n1(selected.well.higherM)} m, nunca inundado` : `Safer well: +${n1(selected.well.higherM)} m, never flooded`, step: 1, tone: "bone" }));
+    }
   }
   for (const g of hs.homes) for (const h of g.homes) f.push(pt(h.risk === "high" ? "home-high" : "home-medium", h.at));
   // frame the pick: its corners as points the map fits to (never drawn)

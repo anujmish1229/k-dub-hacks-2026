@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { loadGrids, type Grids } from "../lib/area";
 import { fixFeatures } from "../lib/fix";
-import { findHotspots, hotspotFeatures, hotspotImage, type Hotspot, type Hotspots } from "../lib/risk";
+import { fillRing, findHotspots, hotspotFeatures, hotspotImage, type Hotspot, type Hotspots } from "../lib/risk";
+import { project, type TroubleZone } from "../lib/future";
+import { DEFAULT_CONDITIONS, DEFAULT_HORIZON } from "./FuturePanel";
 import { site } from "../lib/site";
 import { fmtDate, type Lang } from "../i18n";
 import type { Pass } from "../data";
@@ -19,16 +21,21 @@ export function RiskPanel({
   pass,
   onLayer,
   onClose,
+  onFuture,
 }: {
   lang: Lang;
   pass: Pass;
   /** what the map should draw: the zones as an image, the picked solution and the risky homes as features */
   onLayer: (l: RiskLayer) => void;
   onClose?: () => void;
+  /** open the future on one of the zones expected to dry out (or on the whole projection) */
+  onFuture?: (zone: string | null) => void;
 }) {
   const es = lang === "es";
   const [data, setData] = useState<{ g: Grids; hs: Hotspots } | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  // coming up: the future panel's opening projection (whole site, 12 months, usual conditions), so ids match
+  const [ahead, setAhead] = useState<{ zones: TroubleZone[]; months: string[] } | null>(null);
   useEffect(() => {
     let live = true;
     setData(null);
@@ -36,6 +43,10 @@ export function RiskPanel({
     Promise.all([loadGrids(), loadRivers()]).then(async ([g, rivers]) => {
       const hs = await findHotspots(pass, g, rivers);
       if (live) setData({ g, hs });
+      if (onFuture) {
+        const pr = await project(g, site.slug, fillRing(g, g.refuge), DEFAULT_HORIZON, DEFAULT_CONDITIONS);
+        if (live && pr) setAhead({ zones: pr.trouble, months: pr.months.map((m) => m.month) });
+      }
     });
     return () => {
       live = false;
@@ -46,8 +57,18 @@ export function RiskPanel({
   const picked = all.find((h) => h.id === sel) ?? null;
   useEffect(() => {
     if (!data) return onLayer(null);
-    onLayer({ image: hotspotImage(data.g, data.hs, sel), lines: hotspotFeatures(data.hs, picked, fixFeatures) });
-  }, [data, sel]); // eslint-disable-line react-hooks/exhaustive-deps
+    const lines = hotspotFeatures(data.hs, picked, (pl) => fixFeatures(pl, lang), lang);
+    // what's coming, on the same map: the zones expected to dry out, labelled (hidden while a solution is shown)
+    if (!picked && ahead)
+      lines.features.push(
+        ...ahead.zones.map((z): GeoJSON.Feature => {
+          const m = ahead.months[z.firstK] ?? ahead.months[0];
+          const lbl = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 15).toLocaleDateString(es ? "es-CR" : "en-US", { month: "short", year: "numeric" });
+          return { type: "Feature", properties: { kind: "label", tone: "ochre", step: null, label: es ? `${z.id} · podría secarse en ${lbl}` : `${z.id} · could dry by ${lbl}` }, geometry: { type: "Point", coordinates: z.at } };
+        }),
+      );
+    onLayer({ image: hotspotImage(data.g, data.hs, sel), lines });
+  }, [data, sel, lang, ahead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const n0 = (v: number) => Math.round(v).toLocaleString(es ? "es-CR" : "en-US");
   const n1 = (v: number) => v.toLocaleString(es ? "es-CR" : "en-US", { maximumFractionDigits: 1 });
@@ -171,6 +192,14 @@ export function RiskPanel({
         {es
           ? `Lugares que se están quedando sin agua y lugares que la necesitan, en la pasada del ${fmtDate(lang, pass.date)}. Toque uno para ver una solución.`
           : `Places losing their water, and places that need it, on the ${fmtDate(lang, pass.date)} pass. Pick one to see a solution.`}
+        {onFuture && ahead && ahead.zones.length > 0 && (
+          <>
+            {" "}
+            <button onClick={() => document.getElementById("risk-coming-up")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="italic text-[#d29a4e] underline underline-offset-4">
+              {es ? `${ahead.zones.length} lugares más podrían secarse pronto.` : `${ahead.zones.length} more could dry out soon.`}
+            </button>
+          </>
+        )}
       </p>
       {!hs ? (
         <p className="border-t border-border px-5 py-3 text-[15px] italic text-muted-foreground">{es ? "Buscando…" : "Looking…"}</p>
@@ -242,6 +271,47 @@ export function RiskPanel({
               }),
               "",
             )}
+          {onFuture && (
+            <div id="risk-coming-up" className="scroll-mt-2 border-t border-border">
+              <div className="flex items-center gap-2.5 px-5 pb-1 pt-3">
+                <span className="size-3 bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)] opacity-70" aria-hidden />
+                <h3 className="flex-1 text-[17px] italic">{es ? "Lo que viene (proyección)" : "Coming up (projection)"}</h3>
+                <span className="font-mono text-[12.5px] text-faint">{ahead ? ahead.zones.length : "…"}</span>
+              </div>
+              <p className="px-5 pb-2 text-[14px] leading-snug text-muted-foreground">
+                {es ? "Zonas que suelen tener agua y podrían secarse en los próximos 12 meses en un año normal. Actuar antes evita el problema." : "Places normally wet that could dry out in the next 12 months in a usual year. Acting before the dry months prevents it."}
+              </p>
+              {ahead && ahead.zones.length > 0 ? (
+                <ul className="border-t border-border">
+                  {ahead.zones.map((z) => (
+                    <li key={z.id} className="border-b border-border">
+                      <button onClick={() => onFuture(z.id)} className="w-full px-5 py-2.5 text-left hover:bg-panel-2">
+                        <div className="flex items-baseline gap-2.5">
+                          <span className="flex-1 text-[16px]">
+                            {n0(z.ha)} ha{" "}
+                            {(() => {
+                              const m = ahead.months[z.firstK] ?? ahead.months[0];
+                              const lbl = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 15).toLocaleDateString(es ? "es-CR" : "en-US", { month: "long", year: "numeric" });
+                              return es ? `secas para ${lbl}` : `dry by ${lbl}`;
+                            })()}
+                          </span>
+                          <span className="font-mono text-[12px] text-faint">{z.id}</span>
+                        </div>
+                        <div className="mt-0.5 text-[14px] italic text-muted-foreground underline underline-offset-4">{es ? "Ver lo que podría pasar" : "Play what could happen"}</div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : ahead ? (
+                <p className="px-5 pb-3 text-[14.5px] italic text-muted-foreground">{es ? "Nada que se seque en un año normal." : "Nothing expected to dry out in a usual year."}</p>
+              ) : null}
+              <div className="px-5 py-2.5">
+                <button onClick={() => onFuture(null)} className="text-[14.5px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                  {es ? "Abrir el futuro con otras condiciones" : "Open the future with other conditions"}
+                </button>
+              </div>
+            </div>
+          )}
           <p className="border-t border-border px-5 py-3 text-[13.5px] italic leading-snug text-faint">
             {es
               ? "Primera mirada con los datos del sitio (radar NISAR, mapas OPERA, cobertura ESA, altura del suelo, ríos de OSM). Cualquier obra necesita una visita, un estudio técnico y un permiso."

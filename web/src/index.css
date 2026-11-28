@@ -203,6 +203,18 @@
   .no-print {
     display: none !important;
   }
+  /* the report builder renders into <body>: print the report alone, not the app under it */
+  body.report-open #root {
+    display: none !important;
+  }
+  body.report-open .report-portal {
+    position: static !important;
+    background: #fff !important;
+  }
+  html:has(body.report-open),
+  body.report-open {
+    background: #fff !important;
+  }
 }
 
 /* sliders in the hairline world: thin track, square bone thumb */

@@ -149,13 +149,16 @@ function analysisStyle(): StyleSpecification {
     { id: "sim-outlet", type: "line", source: "sim", filter: ["==", ["get", "kind"], "outlet"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#d29a4e", "line-width": 2, "line-dasharray": [1.5, 1.5], "line-opacity": 0.9 } },
     { id: "sim-fix-casing", type: "line", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#000", "line-width": 7, "line-opacity": 0.7 } },
     { id: "sim-fix", type: "line", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "line-join": "round" }, paint: { "line-color": "#8ab6ff", "line-width": 3.5, "line-dasharray": [2, 1.2] } },
+    // which way the water goes along a planned channel (blue) and out of a drained area (ochre)
+    { id: "sim-fix-arrows", type: "symbol", source: "sim", filter: ["==", ["get", "kind"], "fix"], layout: { "symbol-placement": "line", "symbol-spacing": 70, "icon-image": "arrow-blue", "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-rotation-alignment": "map" } },
+    { id: "sim-outlet-arrows", type: "symbol", source: "sim", filter: ["==", ["get", "kind"], "outlet"], layout: { "symbol-placement": "line", "symbol-spacing": 60, "icon-image": "arrow-ochre", "icon-size": 0.8, "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-rotation-alignment": "map" } },
     // At risk (lib/risk.ts): the path to a safer well site, bone dashed
     { id: "sim-well", type: "line", source: "sim", filter: ["==", ["get", "kind"], "well"], paint: { "line-color": "#f2f0ea", "line-width": 2, "line-dasharray": [1, 1.5] } },
     {
       id: "sim-pts",
       type: "circle",
       source: "sim",
-      filter: ["all", ["==", ["geometry-type"], "Point"], ["!=", ["get", "kind"], "focus"]],
+      filter: ["all", ["==", ["geometry-type"], "Point"], ["!", ["in", ["get", "kind"], ["literal", ["focus", "label"]]]]],
       paint: {
         "circle-radius": ["match", ["get", "kind"], "block", 7, "pond", 8, "well", 7, "source", 6, "home-high", 5.5, "home-medium", 4.5, 5],
         "circle-color": ["match", ["get", "kind"], "end", "#2f8ad6", "source", "#2f8ad6", "pond", "#2f8ad6", "block", "#d29a4e", "home-high", "#ef5a5f", "home-medium", "#f5a524", "#f2f0ea"],
@@ -199,6 +202,26 @@ function photoStyle(): StyleSpecification {
   };
 }
 
+/** A chevron pointing right (east): line-placed symbols turn it along the line, so it shows which way water goes. */
+function arrow(color: string) {
+  const c = document.createElement("canvas");
+  c.width = 22;
+  c.height = 16;
+  const g = c.getContext("2d")!;
+  g.lineCap = g.lineJoin = "round";
+  g.strokeStyle = "rgba(0,0,0,0.85)";
+  g.lineWidth = 6;
+  g.beginPath();
+  g.moveTo(6, 3);
+  g.lineTo(15, 8);
+  g.lineTo(6, 13);
+  g.stroke();
+  g.strokeStyle = color;
+  g.lineWidth = 3;
+  g.stroke();
+  return { width: 22, height: 16, data: new Uint8Array(g.getImageData(0, 0, 22, 16).data.buffer) };
+}
+
 function hatch(color: string, angle: 45 | 135) {
   const s = 8;
   const c = document.createElement("canvas");
@@ -231,6 +254,11 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
   const [hover, setHover] = useState<Hit | null>(null);
   const [pinned, setPinned] = useState<Hit | null>(null);
   const [labelPos, setLabelPos] = useState<Record<string, { x: number; y: number }>>({});
+  // a plan's labels (points in simLines with a `label`): placed in screen space like the place names, kept in step
+  type PlanLabel = { at: [number, number]; text: string; step: number | null; tone: string };
+  const planRef = useRef<PlanLabel[]>([]);
+  const [planPos, setPlanPos] = useState<(PlanLabel & { x: number; y: number })[]>([]);
+  const syncRef = useRef<(() => void) | null>(null);
   const [lensR, setLensR] = useState(120);
   const overlayRef = useRef<React.MutableRefObject<{ data: Uint8ClampedArray; w: number; h: number } | null> | null>(null);
   const lensOnRef = useRef(lensOn);
@@ -282,6 +310,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       base.addImage("dots-water", dither(48, 0.9, 11, 3, 2, [47, 138, 214], true));
       base.addImage("dots-veg", dither(48, 0.42, 13, 3, 2, [127, 176, 255], true));
       base.addImage("hatch-dry", hatch("rgba(210,154,78,0.95)", 45));
+      base.addImage("arrow-blue", arrow("#8ab6ff"));
+      base.addImage("arrow-ochre", arrow("#d29a4e"));
     };
     base.on("styleimagemissing", addImages);
     base.on("load", () => {
@@ -302,7 +332,14 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
         pos[l.key] = { x: p.x, y: p.y };
       }
       setLabelPos(pos);
+      setPlanPos(
+        planRef.current.map((l) => {
+          const p = base.project(l.at);
+          return { ...l, x: p.x, y: p.y };
+        }),
+      );
     };
+    syncRef.current = sync;
     base.on("move", sync);
     base.on("load", () => {
       sync();
@@ -530,6 +567,10 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     const m = mapRef.current;
     if (!ready || !m) return;
     (m.getSource("sim") as maplibregl.GeoJSONSource).setData(simLines ?? { type: "FeatureCollection", features: [] });
+    planRef.current = (simLines?.features ?? [])
+      .filter((f) => f.geometry.type === "Point" && f.properties?.label)
+      .map((f) => ({ at: (f.geometry as GeoJSON.Point).coordinates as [number, number], text: f.properties!.label, step: f.properties!.step ?? null, tone: f.properties!.tone ?? "bone" }));
+    syncRef.current?.();
     // a drainage fix can reach a river kilometres away: frame the whole plan
     // (risky homes are drawn but not framed: they are spread over the whole site)
     const fix = simLines?.features.filter((f) => ["fix", "outlet", "block", "source", "pond", "well", "focus"].includes(f.properties?.kind)) ?? [];
@@ -657,6 +698,26 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
             ) : (
               <span className="block -translate-x-1/2 -translate-y-1/2 text-[14px] italic text-white/90 [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]">{lang === "en" && l.en ? l.en : l.name}</span>
             )}
+          </div>
+        );
+      })}
+
+      {planPos.map((l, k) => {
+        const tone = ({ blue: "#8ab6ff", ochre: "#d29a4e", green: "#9fc26b", red: "#ef5a5f", amber: "#f5a524" } as Record<string, string>)[l.tone] ?? "#f2f0ea";
+        return (
+          <div key={k} className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${l.x}px, ${l.y}px)` }}>
+            <span
+              // numbered steps sit right of their point, names and lengths to the left, so a step and its area don't collide
+              className={`flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap border bg-black/85 px-1.5 py-0.5 text-[13.5px] leading-tight text-[#f2f0ea] shadow-[0_1px_4px_rgb(0_0_0/0.6)] ${l.step !== null ? "ml-3" : "-ml-3 -translate-x-full"}`}
+              style={{ borderColor: tone }}
+            >
+              {l.step !== null && (
+                <span className="grid size-[17px] shrink-0 place-items-center rounded-full font-mono text-[11px] text-black" style={{ background: tone }}>
+                  {l.step}
+                </span>
+              )}
+              {l.text}
+            </span>
           </div>
         );
       })}

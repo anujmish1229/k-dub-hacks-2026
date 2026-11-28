@@ -48,6 +48,8 @@ type Props = {
   drape?: string | null;
   /** seconds a drape takes to morph into the next one (shorter than the playback step) */
   drapeFade?: number;
+  /** generated (data URL) drapes are water maps too and should morph, not cross-fade (the future's frames) */
+  drapeMorph?: boolean;
 };
 
 const MODEL_V = "full-22m";
@@ -339,10 +341,10 @@ function rippleNormals(): THREE.CanvasTexture {
 
 /* ---------- component ---------- */
 
-export function Terrain3D({ section, skin, exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, clip = null, source = null, drape = null, drapeFade = 0.9 }: Props) {
+export function Terrain3D({ section, skin, exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, clip = null, source = null, drape = null, drapeFade = 0.9, drapeMorph = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const props = useRef({ exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, section, skin, clip, source, drape, drapeFade });
-  props.current = { exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, section, skin, clip, source, drape, drapeFade };
+  const props = useRef({ exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, section, skin, clip, source, drape, drapeFade, drapeMorph });
+  props.current = { exaggeration, waterOpacity, waterDelta, slice, onProfile, onStats, onLoading, section, skin, clip, source, drape, drapeFade, drapeMorph };
   const ctl = useRef<{ build: () => Promise<void>; rebuild: () => void; setOpacity: (o: number) => void; setDrape: (url: string | null) => void } | null>(null);
 
   useEffect(() => {
@@ -501,7 +503,7 @@ uniform vec3 waterRGB;`,
         tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         // water maps (files) morph; the change and how-often maps (made in the browser) only cross-fade
         let sdf: THREE.DataTexture | null = null;
-        if (!url.startsWith("data:")) {
+        if (!url.startsWith("data:") || props.current.drapeMorph) {
           const px = await pixels(url);
           sdf = new THREE.DataTexture(edgeField(px.data, px.w, px.h), px.w, px.h, THREE.RedFormat, THREE.UnsignedByteType);
           sdf.magFilter = sdf.minFilter = THREE.LinearFilter;

@@ -1,0 +1,250 @@
+// Static maps for the printed report: the satellite photo of the site's box, darkened, with water layers (images
+// on the site grid), the site outline, and plan lines, points and numbered labels drawn on top. A canvas, so the
+// maps print and travel with the PDF (the live maps can't be captured: WebGL without a preserved buffer).
+import { bounds, dataUrl, site } from "./site";
+
+type Box = { w: number; s: number; e: number; n: number };
+
+const lon2x = (lon: number, z: number) => ((lon + 180) / 360) * 2 ** z;
+const lat2y = (lat: number, z: number) => {
+  const r = (lat * Math.PI) / 180;
+  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z;
+};
+const loadImg = (src: string) =>
+  new Promise<HTMLImageElement | null>((res) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+
+/** Esri World Imagery for the box, stitched at about `px` pixels across. */
+async function photo(b: Box, px: number): Promise<HTMLCanvasElement> {
+  let z = 17;
+  while (z > 8 && (lon2x(b.e, z) - lon2x(b.w, z)) * 256 > px * 1.4) z--;
+  const x0 = Math.floor(lon2x(b.w, z)), x1 = Math.floor(lon2x(b.e, z));
+  const y0 = Math.floor(lat2y(b.n, z)), y1 = Math.floor(lat2y(b.s, z));
+  const mosaic = document.createElement("canvas");
+  mosaic.width = (x1 - x0 + 1) * 256;
+  mosaic.height = (y1 - y0 + 1) * 256;
+  const g = mosaic.getContext("2d")!;
+  const jobs: Promise<void>[] = [];
+  for (let x = x0; x <= x1; x++)
+    for (let y = y0; y <= y1; y++)
+      jobs.push(
+        loadImg(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`).then((img) => {
+          if (img) g.drawImage(img, (x - x0) * 256, (y - y0) * 256);
+        }),
+      );
+  await Promise.all(jobs);
+  const sx = (lon2x(b.w, z) - x0) * 256, ex = (lon2x(b.e, z) - x0) * 256;
+  const sy = (lat2y(b.n, z) - y0) * 256, ey = (lat2y(b.s, z) - y0) * 256;
+  const out = document.createElement("canvas");
+  out.width = Math.round(ex - sx);
+  out.height = Math.round(ey - sy);
+  out.getContext("2d")!.drawImage(mosaic, sx, sy, ex - sx, ey - sy, 0, 0, out.width, out.height);
+  return out;
+}
+
+let photoP: { key: string; p: Promise<HTMLCanvasElement> } | null = null;
+const sitePhoto = () => {
+  const key = site.slug;
+  if (!photoP || photoP.key !== key) photoP = { key, p: photo(bounds(), 1400) };
+  return photoP.p;
+};
+
+let outlineP: { key: string; p: Promise<number[][][]> } | null = null;
+const siteOutline = () => {
+  const key = site.slug;
+  if (!outlineP || outlineP.key !== key)
+    outlineP = {
+      key,
+      p: fetch(dataUrl("osm-refuge.geojson"))
+        .then((r) => (r.ok ? r.json() : { features: [] }))
+        .then((fc: { features: { geometry: GeoJSON.Geometry }[] }) =>
+          fc.features.flatMap((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates[0]] : f.geometry.type === "MultiPolygon" ? f.geometry.coordinates.map((p) => p[0]) : [])),
+        )
+        .catch(() => []),
+    };
+  return outlineP.p;
+};
+
+const TONE: Record<string, string> = { blue: "#8ab6ff", ochre: "#d29a4e", green: "#9fc26b", red: "#ef5a5f", amber: "#f5a524", bone: "#f2f0ea" };
+
+export type MapLayer = {
+  /** a transparent image covering the site's box (a pass overlay, a change map, the hotspot zones…) */
+  image?: string | null;
+  /** lines, points and labelled points, styled like the live map */
+  features?: GeoJSON.FeatureCollection | null;
+  /** polygons to outline and tint (drawn areas, example drainage areas) */
+  polygons?: { ring: number[][]; tone: string; label?: string }[];
+};
+
+/** One report map, as a JPEG data URL about 1,200 pixels wide. */
+export async function reportMap(layers: MapLayer[]): Promise<string> {
+  const b = bounds();
+  const W = 1200;
+  const H = Math.round((W * (b.n - b.s)) / ((b.e - b.w) * Math.cos((((b.n + b.s) / 2) * Math.PI) / 180)));
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  const X = (lon: number) => ((lon - b.w) / (b.e - b.w)) * W;
+  const Y = (lat: number) => ((b.n - lat) / (b.n - b.s)) * H;
+
+  g.fillStyle = "#111";
+  g.fillRect(0, 0, W, H);
+  const ph = await sitePhoto();
+  g.filter = "grayscale(0.85) brightness(0.62)";
+  g.drawImage(ph, 0, 0, W, H);
+  g.filter = "none";
+
+  for (const l of layers) {
+    if (!l.image) continue;
+    const img = await loadImg(l.image);
+    if (!img) continue;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, 0, 0, W, H);
+    g.imageSmoothingEnabled = true;
+  }
+
+  // the site outline
+  g.setLineDash([7, 6]);
+  g.strokeStyle = "rgba(242,240,234,0.75)";
+  g.lineWidth = 1.5;
+  for (const ring of await siteOutline()) {
+    g.beginPath();
+    ring.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat))));
+    g.stroke();
+  }
+  g.setLineDash([]);
+
+  const labels: { x: number; y: number; text: string; step: number | null; tone: string }[] = [];
+  for (const l of layers) {
+    for (const p of l.polygons ?? []) {
+      const col = TONE[p.tone] ?? p.tone;
+      g.beginPath();
+      p.ring.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat))));
+      g.closePath();
+      g.globalAlpha = 0.25;
+      g.fillStyle = col;
+      g.fill();
+      g.globalAlpha = 1;
+      g.strokeStyle = col;
+      g.lineWidth = 2.5;
+      g.stroke();
+      if (p.label) {
+        const cx = p.ring.reduce((a, q) => a + q[0], 0) / p.ring.length, cy = p.ring.reduce((a, q) => a + q[1], 0) / p.ring.length;
+        labels.push({ x: X(cx), y: Y(cy), text: p.label, step: null, tone: p.tone });
+      }
+    }
+    for (const f of l.features?.features ?? []) {
+      const k = f.properties?.kind as string;
+      if (f.geometry.type === "LineString") {
+        const pts = f.geometry.coordinates as number[][];
+        const style: Record<string, [string, number, number[]]> = {
+          fix: ["#8ab6ff", 4, [10, 6]],
+          outlet: ["#d29a4e", 3, [4, 5]],
+          well: ["#f2f0ea", 2.5, [3, 4]],
+          path: ["#8ab6ff", 3, []],
+          canal: ["#d29a4e", 4, []],
+        };
+        const [col, wdt, dash] = style[k] ?? ["#f2f0ea", 2, []];
+        g.lineJoin = g.lineCap = "round";
+        g.setLineDash([]);
+        g.strokeStyle = "rgba(0,0,0,0.75)";
+        g.lineWidth = wdt + 3;
+        g.beginPath();
+        pts.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat))));
+        g.stroke();
+        g.setLineDash(dash);
+        g.strokeStyle = col;
+        g.lineWidth = wdt;
+        g.stroke();
+        g.setLineDash([]);
+        // which way the water goes: a chevron at the middle and near the end
+        if (k === "fix" || k === "outlet" || k === "path") {
+          for (const t of [0.5, 0.85]) {
+            const i = Math.min(pts.length - 2, Math.max(0, Math.floor(t * (pts.length - 1))));
+            const [ax, ay] = [X(pts[i][0]), Y(pts[i][1])], [bx, by] = [X(pts[i + 1][0]), Y(pts[i + 1][1])];
+            const ang = Math.atan2(by - ay, bx - ax);
+            g.save();
+            g.translate(bx, by);
+            g.rotate(ang);
+            g.strokeStyle = col;
+            g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(-7, -6);
+            g.lineTo(2, 0);
+            g.lineTo(-7, 6);
+            g.stroke();
+            g.restore();
+          }
+        }
+      } else if (f.geometry.type === "Point" && k !== "focus") {
+        const [lon, lat] = f.geometry.coordinates as number[];
+        if (k !== "label") {
+          const col = ({ source: "#2f8ad6", pond: "#2f8ad6", end: "#2f8ad6", block: "#d29a4e", well: "#f2f0ea", "home-high": "#ef5a5f", "home-medium": "#f5a524" } as Record<string, string>)[k] ?? "#f2f0ea";
+          const r = k === "block" || k === "pond" ? 8 : k.startsWith("home") ? 5 : 6.5;
+          g.beginPath();
+          g.arc(X(lon), Y(lat), r, 0, Math.PI * 2);
+          g.fillStyle = col;
+          g.fill();
+          g.strokeStyle = "#000";
+          g.lineWidth = 1.5;
+          g.stroke();
+        }
+        if (f.properties?.label) labels.push({ x: X(lon), y: Y(lat), text: f.properties.label, step: f.properties.step ?? null, tone: f.properties.tone ?? "bone" });
+      }
+    }
+  }
+
+  // labels last, so lines never cover them: steps to the right of their point, names to the left
+  g.font = "15px Georgia, 'Times New Roman', serif";
+  g.textBaseline = "middle";
+  for (const l of labels) {
+    const col = TONE[l.tone] ?? "#f2f0ea";
+    const pad = 6, stepW = l.step !== null ? 22 : 0;
+    const tw = g.measureText(l.text).width + pad * 2 + stepW;
+    let x = l.step !== null ? l.x + 12 : l.x - 12 - tw;
+    x = Math.max(4, Math.min(W - tw - 4, x));
+    const y = Math.max(14, Math.min(H - 14, l.y));
+    g.fillStyle = "rgba(0,0,0,0.85)";
+    g.fillRect(x, y - 12, tw, 24);
+    g.strokeStyle = col;
+    g.lineWidth = 1.2;
+    g.strokeRect(x, y - 12, tw, 24);
+    if (l.step !== null) {
+      g.beginPath();
+      g.arc(x + pad + 8, y, 8.5, 0, Math.PI * 2);
+      g.fillStyle = col;
+      g.fill();
+      g.fillStyle = "#000";
+      g.font = "bold 12px ui-monospace, Menlo, monospace";
+      g.textAlign = "center";
+      g.fillText(String(l.step), x + pad + 8, y + 0.5);
+      g.textAlign = "left";
+      g.font = "15px Georgia, 'Times New Roman', serif";
+    }
+    g.fillStyle = "#f2f0ea";
+    g.fillText(l.text, x + pad + stepW, y + 0.5);
+  }
+  return c.toDataURL("image/jpeg", 0.86);
+}
+
+/** "How often it has been wet": the grid's 1984-2021 occurrence (or OPERA months) as a blue image. */
+export function occurrenceImage(w: number, h: number, occ: Uint8Array): string {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) {
+    const o = occ[i];
+    if (!o) continue;
+    img.data.set([47, 138, 214, Math.round(60 + (o / 100) * 195)], i * 4);
+  }
+  g.putImageData(img, 0, 0);
+  return c.toDataURL();
+}

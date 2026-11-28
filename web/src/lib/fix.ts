@@ -242,16 +242,30 @@ export function planFixCells(g: Grids, inArea: Uint8Array, cells: number[], rive
 }
 
 /** The plan as map features: the channel route (kind "fix"), its source ("source"), the outlet route ("outlet")
- *  and the place to plug it ("block"). */
-export function fixFeatures(plan: FixPlan): GeoJSON.FeatureCollection {
+ *  and the place to plug it ("block"), with numbered labels for each step (points with a `label`). */
+export function fixFeatures(plan: FixPlan, lang: "es" | "en" = "en"): GeoJSON.FeatureCollection {
+  const es = lang === "es";
+  const n1 = (v: number) => v.toLocaleString(es ? "es-CR" : "en-US", { maximumFractionDigits: 1 });
   const f: GeoJSON.Feature[] = [];
   const line = (kind: string, coords: LonLat[]): GeoJSON.Feature => ({ type: "Feature", properties: { kind }, geometry: { type: "LineString", coordinates: coords } });
-  const pt = (kind: string, at: LonLat): GeoJSON.Feature => ({ type: "Feature", properties: { kind }, geometry: { type: "Point", coordinates: at } });
+  const pt = (kind: string, at: LonLat, label?: { text: string; step?: number; tone: string }): GeoJSON.Feature => ({
+    type: "Feature",
+    properties: { kind, ...(label ? { label: label.text, step: label.step ?? null, tone: label.tone } : {}) },
+    geometry: { type: "Point", coordinates: at },
+  });
+  const r = plan.redirect;
+  let step = 1;
   if (plan.outlet && plan.outlet.path.length > 1) f.push(line("outlet", plan.outlet.path));
-  if (plan.redirect?.plausible) {
-    f.push(line("fix", plan.redirect.path));
-    f.push(pt("source", plan.redirect.sourceAt));
+  if (r?.plausible) {
+    f.push(line("fix", r.path));
+    const name = r.sourceName ?? (es ? "agua permanente" : "year-round water");
+    if (r.kind === "breach") f.push(pt("source", r.sourceAt, { text: es ? `Abrir el borde aquí (~${n1(r.maxCutM)} m) · ${name}` : `Open the bank here (~${n1(r.maxCutM)} m) · ${name}`, step, tone: "blue" }));
+    else {
+      f.push(pt("source", r.sourceAt, { text: es ? `Toma: ${name} (+${n1(r.headM)} m)` : `Intake: ${name} (+${n1(r.headM)} m)`, step, tone: "blue" }));
+      f.push(pt("label", r.path[Math.floor(r.path.length / 2)], { text: es ? `Canal de ${n1(r.km)} km, hasta ${n1(r.maxCutM)} m de hondo →` : `Channel ${n1(r.km)} km, ≤ ${n1(r.maxCutM)} m deep →`, tone: "blue" }));
+    }
+    step++;
   }
-  if (plan.outlet) f.push(pt("block", plan.outlet.at));
+  if (plan.outlet) f.push(pt("block", plan.outlet.at, { text: es ? "Tapón o presa vertedora aquí" : "Plug or weir here", step, tone: "ochre" }));
   return { type: "FeatureCollection", features: f };
 }

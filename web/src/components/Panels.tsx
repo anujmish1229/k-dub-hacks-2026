@@ -296,7 +296,7 @@ export function DrainPanel({
       if (!live) return;
       const p = planFix(g, f.geometry.coordinates[0] as Ring, rivers);
       setPlan(p);
-      onPlan?.(p ? fixFeatures(p) : null);
+      onPlan?.(p ? fixFeatures(p, lang) : null);
     });
     return () => {
       live = false;
