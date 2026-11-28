@@ -1,10 +1,14 @@
 """Pre-records the app's spoken summaries with neural voices, so "Escuchar" sounds natural and works offline.
 
-Voices (Piper, run locally; no cloud service):
-  Spanish  es_MX-claude-high    (dataset licence: Apache-2.0)
-  English  en_US-ljspeech-high  (dataset: LJ Speech, public domain)
+Voices (Piper, run locally; no cloud service), chosen as the most intelligible free voices: each candidate read the
+app's real sentences and Whisper (small) transcribed them back; these two had 0% word errors:
+  Spanish  es_ES-sharvard-medium     (CC BY 3.0, "sharvard" Spanish Harvard sentences corpus)
+  English  en_US-libritts_r-medium   (CC BY 4.0, LibriTTS-R)
+  (runners-up: es_AR-daniela-high 4.2%, es_ES-davefx-medium 4.2%, es_MX-ald-medium 5.0%, es_MX-claude-high 5.5%;
+   en_US-ljspeech-high 2.9%)
 
-Phonemes come from espeak-ng via espeakng-loader (Piper's own macOS wheel has a broken data path).
+Phonemes come from the system espeak-ng (brew install espeak-ng): the copies inside the pip wheels have their
+build machine's data path compiled in and fail on macOS.
 
 usage: python make-narration.py <voices dir> <lines.json> <out dir>
   lines.json: [{"id": "<pass id>-es", "lang": "es", "text": "..."}, ...]   (written by the app's NarrationExport test)
@@ -19,17 +23,15 @@ import unicodedata
 import wave
 from pathlib import Path
 
-import espeakng_loader
 import numpy as np
 from phonemizer.backend.espeak.wrapper import EspeakWrapper
 
-EspeakWrapper.set_library(espeakng_loader.get_library_path())
-EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
+EspeakWrapper.set_library("/opt/homebrew/lib/libespeak-ng.dylib")
 from phonemizer.backend import EspeakBackend  # noqa: E402
 from phonemizer.separator import Separator  # noqa: E402
 from piper import PiperVoice, SynthesisConfig  # noqa: E402
 
-VOICES = {"es": ("es_MX-claude-high", "es-419"), "en": ("en_US-ljspeech-high", "en-us")}
+VOICES = {"es": ("es_ES-sharvard-medium", "es"), "en": ("en_US-libritts_r-medium", "en-us")}
 # a touch slower and steadier than the defaults: residents listening outdoors, often on a phone speaker
 SPEED = {"es": 1.08, "en": 1.05}
 

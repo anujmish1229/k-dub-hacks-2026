@@ -309,6 +309,7 @@ enum L {
     static let start = t("Empezar", "Start")
     static let skip = t("Saltar", "Skip")
     static let voice = t("Voz", "Voice")
+    static let voiceCredit = t("Voces grabadas con Piper (libre): Sharvard, CC BY 3.0 (español) y LibriTTS-R, CC BY 4.0 (inglés). Elegidas por ser las más claras en una prueba de transcripción.", "Voices recorded with Piper (free): Sharvard, CC BY 3.0 (Spanish) and LibriTTS-R, CC BY 4.0 (English). Chosen as the clearest in a transcription test.")
     static let voiceNow = t("Voz en uso", "Voice in use")
     static let voiceTry = t("Probar la voz", "Try the voice")
     static let voiceSample = t("Hola. La laguna de Caño Negro tiene casi la mitad del agua que suele tener en noviembre.", "Hello. The Caño Negro lagoon has almost half the water it usually has in November.")

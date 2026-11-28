@@ -42,7 +42,7 @@ struct SettingsScreen: View {
                 }
                 .listRowBackground(Pal.paper)
                 Section {
-                    LabeledContent(L.voiceNow.in(lang), value: Voices.name(lang))
+                    LabeledContent(L.voiceNow.in(lang), value: lang == .es ? "Sharvard (Piper)" : "LibriTTS-R (Piper)")
                     Button {
                         speaker.toggle(L.voiceSample.in(lang), lang: lang)
                     } label: {
@@ -51,7 +51,10 @@ struct SettingsScreen: View {
                 } header: {
                     Text(L.voice.in(lang))
                 } footer: {
-                    if Voices.canImprove(lang) { Text(L.voiceHint.in(lang)) }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L.voiceCredit.in(lang))
+                        if Voices.canImprove(lang) { Text(L.voiceHint.in(lang)) }
+                    }
                 }
                 .listRowBackground(Pal.paper)
                 Section(L.about.in(lang)) {

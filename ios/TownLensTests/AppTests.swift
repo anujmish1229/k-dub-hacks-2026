@@ -90,4 +90,26 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(all[0].agree, .disagrees) // the radar says dry there
         XCTAssertEqual(SpotReading.from(key: all[0].radarReading), .dry)
     }
+
+    /// Writes the sentence "Escuchar" says for every pass and language, for scripts/make-narration.py.
+    /// Runs only when NARRATION_OUT is set (it writes to the host disk from the Simulator).
+    func testExportNarrationLines() throws {
+        guard let out = ProcessInfo.processInfo.environment["NARRATION_OUT"] ?? ProcessInfo.processInfo.environment["SIMCTL_CHILD_NARRATION_OUT"] else {
+            throw XCTSkip("set NARRATION_OUT to export")
+        }
+        var lines: [[String: String]] = []
+        for p in store.passes {
+            for lang in [Lang.es, .en] {
+                lines.append(["id": "\(p.id)-\(lang.rawValue)", "lang": lang.rawValue, "text": Plain(store: store, pass: p, boat: nil, lang: lang).spoken])
+            }
+        }
+        try JSONSerialization.data(withJSONObject: lines, options: [.prettyPrinted]).write(to: URL(fileURLWithPath: out))
+    }
+
+    /// Every pass has its pre-recorded narration in both languages, so Escuchar uses the clear voice offline.
+    func testNarrationBundledForEveryPass() {
+        for p in store.passes {
+            for l in ["es", "en"] { XCTAssertNotNil(Narration.url("\(p.id)-\(l)"), "\(p.date) \(l)") }
+        }
+    }
 }
