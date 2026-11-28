@@ -1,0 +1,1001 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0105531A4137003E351169D3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D1B7DFD414979599B2000B30 /* Assets.xcassets */; };
+		0290D96D4A7DF5C75B7D01F7 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59E4731097A0B2C11F04CB74 /* Log.swift */; };
+		042D462692D96B295BC23AB9 /* TownLensWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EC4CD9536CFBF037AF0B9179 /* TownLensWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0A4CE19AD67443EBC1AEC9FA /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E2F7C8C16DC36C97EB8DAB /* L10n.swift */; };
+		0BF9C2B9AF1A1F991F839F0C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F87E255D9212B0348F33AA03 /* RootView.swift */; };
+		110E04B46A0D3B37639E434B /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49BFC8CBC15465AC84053326 /* WidgetViews.swift */; };
+		118074708BEC581B5BCDEE75 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E2F7C8C16DC36C97EB8DAB /* L10n.swift */; };
+		16281C2FA01DC83E8C37D141 /* MapScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9740D72D1D6C0960CB924DE /* MapScreen.swift */; };
+		1CD7D86FA92DCA770E4ECF1A /* CheckScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96487FFDBE622EAB37DFDFB9 /* CheckScreen.swift */; };
+		216D8E5996EF1A5DAA064052 /* FieldCheckRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF1B58CF9CFA1403534174C /* FieldCheckRecord.swift */; };
+		21E9B6C8A69020D7C4FFD913 /* IntroScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2DF7CA7379D3FAB81BC473 /* IntroScreen.swift */; };
+		22DAB4C93372C715D416CBDB /* WetlandMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26DA54B51C962B50339EDDC /* WetlandMap.swift */; };
+		23BF07AC7F1D9705B93409A4 /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F362804680BEAB07E6AFABA0 /* Speaker.swift */; };
+		2B49A332278394EEE385EA37 /* OFL-AtkinsonHyperlegible.txt in Resources */ = {isa = PBXBuildFile; fileRef = 46EB37AFCE9B0967BEA1CF07 /* OFL-AtkinsonHyperlegible.txt */; };
+		2FEFAD28D6AFF470A1C1C261 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BCD8B869F77F8FC0A8900673 /* SwiftUI.framework */; };
+		33D80502F3798D7E96B8095B /* RoutePanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BA9DB3EC4FC25850BF77D8 /* RoutePanels.swift */; };
+		360B61C92AB09590EDDA1656 /* Alerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F6543CC9696DB0711A972B0 /* Alerts.swift */; };
+		46531B823D0FBE34B9E68F52 /* ARScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D760BC1FAF47AE25DC11EB2B /* ARScreen.swift */; };
+		4DB7C219B005CAACC5D54C97 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E0EDB728E82698D926D3DD46 /* Localizable.xcstrings */; };
+		51CC81497F866C0C029E0124 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = 4216E4C58A358B9FC6452456 /* Data */; };
+		59F6D66785B41120ADDA1F35 /* CheckDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22079F381A368680FE912964 /* CheckDetail.swift */; };
+		5BEAE29A9C04199554BC0B89 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C29845081D8A95F440898BB3 /* Theme.swift */; };
+		5C0A61A9EB46986472490B67 /* DetailsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD42D77C6665DD6043472F4F /* DetailsSection.swift */; };
+		64C571A4D5B818AD3EA0566F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDCD87D6D285D4DDE8BFB41 /* AppModel.swift */; };
+		68AC58BC1D8AC357CA6E068A /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 241E38B1005994C001F18523 /* Intents.swift */; };
+		758148816FEBD99CE9B59A75 /* AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B420EBF795E7EAF233E68F1 /* AppTests.swift */; };
+		7D5872F3468DCE2408960482 /* LagoonPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628A3FEFC80E7C383B63442A /* LagoonPicture.swift */; };
+		8C111154F6C141F29C3878CD /* AtkinsonHyperlegible-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2AC8DA5E74ABB7A41D4434B3 /* AtkinsonHyperlegible-Bold.ttf */; };
+		8CAC03EBA396B497E60FABA1 /* TownLensKit in Frameworks */ = {isa = PBXBuildFile; productRef = 41DE7216F187E8803C3E598D /* TownLensKit */; };
+		8DFCC0CD1F532EAB00D63F65 /* Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD191B6D44C7ABF807F4E67F /* Location.swift */; };
+		92654856CB161BA4BBC50161 /* ARController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8EF6AB4AD69C1AFA8F144AD /* ARController.swift */; };
+		92D25914D2EA4C1B338D0057 /* Plain.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F9EA565471E49088B7F4E6 /* Plain.swift */; };
+		9928139390CCAC80ABD67988 /* TownLensWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D88FB5445C1AE032F6D77C /* TownLensWidget.swift */; };
+		9D326576B6DA94AE152477BC /* ChooserScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A34FB519735E82D8D9C239A5 /* ChooserScreen.swift */; };
+		9F2C89D75ABFC642F2BB0271 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54CA71AA3C85366931CB1C00 /* SettingsScreen.swift */; };
+		A4B606F5A0012B6309A2D37C /* Plain.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F9EA565471E49088B7F4E6 /* Plain.swift */; };
+		A8061A343D55C2AD5A9A5469 /* TodayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437397608ED26104864D0511 /* TodayScreen.swift */; };
+		A822610AA7C2E249F33555CB /* WaterImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16256ED3A8730F3EB5FA2A00 /* WaterImages.swift */; };
+		AA14ECF67009D1CFADD30B39 /* TimeMachinePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A43508E0ABC498901794450E /* TimeMachinePanel.swift */; };
+		B756CEAFAAEF8CCAB7A3115F /* WidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F3FF2FDD94E06D1E15258A /* WidgetTests.swift */; };
+		B8E36162795F4E86D36776C7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3E02099A4BCF996F5D3FE3EE /* PrivacyInfo.xcprivacy */; };
+		BC8D74EAAE575E1064484395 /* TerrainModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF12DED6E060B15961CB27A /* TerrainModel.swift */; };
+		BE5CC51BFF1F36C109860C6E /* OFL-AtkinsonHyperlegible.txt in Resources */ = {isa = PBXBuildFile; fileRef = 46EB37AFCE9B0967BEA1CF07 /* OFL-AtkinsonHyperlegible.txt */; };
+		C5422E16D74C3B083D9C0567 /* GeoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10EAC658BC4C219A3D93BF7D /* GeoData.swift */; };
+		C5B86D7971E9FB2204A056D9 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49BFC8CBC15465AC84053326 /* WidgetViews.swift */; };
+		C7D69E28DD4A201C2AF40A3D /* AtkinsonHyperlegible-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0C040FC2A67FD096ABF7206E /* AtkinsonHyperlegible-Regular.ttf */; };
+		CB54B07B2592EE9ECDAB8E11 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = AD9A6C4452894E664F432E7E /* Data */; };
+		D3BABF8070B7E674CCB110D2 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9DEEFD944B09EB5A69BCF7F0 /* WidgetKit.framework */; };
+		D4C115A122A25EC6F69C8EF9 /* TownLensKit in Frameworks */ = {isa = PBXBuildFile; productRef = 43F92183451C686F07C160E1 /* TownLensKit */; };
+		D510BC33859FC2338C854141 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6E960500BA41E614FB1834D5 /* AppShortcuts.xcstrings */; };
+		E6558F6FC37ACC66226E0A35 /* AtkinsonHyperlegible-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0C040FC2A67FD096ABF7206E /* AtkinsonHyperlegible-Regular.ttf */; };
+		E6B2A7757F53A9FFC5AC9A85 /* TownLensKit in Frameworks */ = {isa = PBXBuildFile; productRef = 116E9FF2C37EAB4D01CB595B /* TownLensKit */; };
+		EB09B5D4EF23D5DF25A5A0F5 /* AtkinsonHyperlegible-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2AC8DA5E74ABB7A41D4434B3 /* AtkinsonHyperlegible-Bold.ttf */; };
+		ECB85AF90A3212E5CFD0409B /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5558DA696D2D549AAD4DA732 /* CameraPicker.swift */; };
+		EFBF1351BE1E51271B5A9A1A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C29845081D8A95F440898BB3 /* Theme.swift */; };
+		F5E5F4A8DBEBBEEE1DC757AC /* TownLensApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93D2EA50537FCC643E865E2 /* TownLensApp.swift */; };
+		F74C35B4E97BA15B4857C2A0 /* TimeMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7406B8C69D8F24C8C55CD3D2 /* TimeMachine.swift */; };
+		F7930477CAEBD4AFB4E54B87 /* FlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB7AD2842FD0348E7B63D59 /* FlowTests.swift */; };
+		F85E11817746D68458996C2E /* ReportScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E303DDD63E767704E3EBAF6 /* ReportScreen.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		23B7975011523FC4FC6DF472 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 098CB34D89EC52DAA03EFED6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3424E974E193E21C5F22AEFB;
+			remoteInfo = TownLens;
+		};
+		888EB7BBF82FC945E7917510 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 098CB34D89EC52DAA03EFED6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3D6E47272D030B7DC1C064D2;
+			remoteInfo = TownLensWidget;
+		};
+		A3EAE22EA0F1C901FA25E655 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 098CB34D89EC52DAA03EFED6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3424E974E193E21C5F22AEFB;
+			remoteInfo = TownLens;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		575262F238630EA69360276D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				042D462692D96B295BC23AB9 /* TownLensWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0C040FC2A67FD096ABF7206E /* AtkinsonHyperlegible-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegible-Regular.ttf"; sourceTree = "<group>"; };
+		0E303DDD63E767704E3EBAF6 /* ReportScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportScreen.swift; sourceTree = "<group>"; };
+		10EAC658BC4C219A3D93BF7D /* GeoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoData.swift; sourceTree = "<group>"; };
+		16256ED3A8730F3EB5FA2A00 /* WaterImages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterImages.swift; sourceTree = "<group>"; };
+		1B420EBF795E7EAF233E68F1 /* AppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTests.swift; sourceTree = "<group>"; };
+		1F6543CC9696DB0711A972B0 /* Alerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alerts.swift; sourceTree = "<group>"; };
+		22079F381A368680FE912964 /* CheckDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckDetail.swift; sourceTree = "<group>"; };
+		241E38B1005994C001F18523 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		2AC8DA5E74ABB7A41D4434B3 /* AtkinsonHyperlegible-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegible-Bold.ttf"; sourceTree = "<group>"; };
+		2AF12DED6E060B15961CB27A /* TerrainModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainModel.swift; sourceTree = "<group>"; };
+		2D7A3D6FD29ECB09107F816A /* TownLens.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TownLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		36E2F7C8C16DC36C97EB8DAB /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		3E02099A4BCF996F5D3FE3EE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		4216E4C58A358B9FC6452456 /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = TownLensWidget/Data; sourceTree = SOURCE_ROOT; };
+		433C64AC49AC446376B16872 /* TownLensUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TownLensUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		437397608ED26104864D0511 /* TodayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayScreen.swift; sourceTree = "<group>"; };
+		46EB37AFCE9B0967BEA1CF07 /* OFL-AtkinsonHyperlegible.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-AtkinsonHyperlegible.txt"; sourceTree = "<group>"; };
+		49BFC8CBC15465AC84053326 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
+		52423C327497C4DFA9BE18CB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		54CA71AA3C85366931CB1C00 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
+		5558DA696D2D549AAD4DA732 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
+		59E4731097A0B2C11F04CB74 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
+		628A3FEFC80E7C383B63442A /* LagoonPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LagoonPicture.swift; sourceTree = "<group>"; };
+		6E960500BA41E614FB1834D5 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
+		7406B8C69D8F24C8C55CD3D2 /* TimeMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachine.swift; sourceTree = "<group>"; };
+		7A2DF7CA7379D3FAB81BC473 /* IntroScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntroScreen.swift; sourceTree = "<group>"; };
+		8DB7AD2842FD0348E7B63D59 /* FlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTests.swift; sourceTree = "<group>"; };
+		96487FFDBE622EAB37DFDFB9 /* CheckScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckScreen.swift; sourceTree = "<group>"; };
+		9671174C1542D9C097840562 /* CanoNegro.gpx */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = CanoNegro.gpx; sourceTree = "<group>"; };
+		9DEEFD944B09EB5A69BCF7F0 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		A34FB519735E82D8D9C239A5 /* ChooserScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooserScreen.swift; sourceTree = "<group>"; };
+		A43508E0ABC498901794450E /* TimeMachinePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMachinePanel.swift; sourceTree = "<group>"; };
+		A9740D72D1D6C0960CB924DE /* MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreen.swift; sourceTree = "<group>"; };
+		AD191B6D44C7ABF807F4E67F /* Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Location.swift; sourceTree = "<group>"; };
+		AD9A6C4452894E664F432E7E /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = TownLens/Resources/Data; sourceTree = SOURCE_ROOT; };
+		B26DA54B51C962B50339EDDC /* WetlandMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WetlandMap.swift; sourceTree = "<group>"; };
+		B4F3FF2FDD94E06D1E15258A /* WidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTests.swift; sourceTree = "<group>"; };
+		B8EF6AB4AD69C1AFA8F144AD /* ARController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARController.swift; sourceTree = "<group>"; };
+		BCD8B869F77F8FC0A8900673 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		BD42D77C6665DD6043472F4F /* DetailsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailsSection.swift; sourceTree = "<group>"; };
+		BFF1B58CF9CFA1403534174C /* FieldCheckRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldCheckRecord.swift; sourceTree = "<group>"; };
+		C29845081D8A95F440898BB3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C6F9EA565471E49088B7F4E6 /* Plain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plain.swift; sourceTree = "<group>"; };
+		C7D88FB5445C1AE032F6D77C /* TownLensWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TownLensWidget.swift; sourceTree = "<group>"; };
+		D1B7DFD414979599B2000B30 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D760BC1FAF47AE25DC11EB2B /* ARScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARScreen.swift; sourceTree = "<group>"; };
+		D7D9832AEDED67DB097BE190 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		DEDCD87D6D285D4DDE8BFB41 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		E0EDB728E82698D926D3DD46 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		EC4CD9536CFBF037AF0B9179 /* TownLensWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TownLensWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F362804680BEAB07E6AFABA0 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
+		F4D7EEDE512BB00899EB63BA /* TownLensTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TownLensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5BA77199A42104A1419C022 /* TownLensKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TownLensKit; path = TownLensKit; sourceTree = SOURCE_ROOT; };
+		F6BA9DB3EC4FC25850BF77D8 /* RoutePanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePanels.swift; sourceTree = "<group>"; };
+		F87E255D9212B0348F33AA03 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		F93D2EA50537FCC643E865E2 /* TownLensApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TownLensApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3D1D96DF6EC96BEDD87EE6B5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6B2A7757F53A9FFC5AC9A85 /* TownLensKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54685B469C1BB471B836EE75 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8CAC03EBA396B497E60FABA1 /* TownLensKit in Frameworks */,
+				D3BABF8070B7E674CCB110D2 /* WidgetKit.framework in Frameworks */,
+				2FEFAD28D6AFF470A1C1C261 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F5876048E9AA9EA78DF247E8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4C115A122A25EC6F69C8EF9 /* TownLensKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0D033AF5A13B788363F3EBCA /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				36E2F7C8C16DC36C97EB8DAB /* L10n.swift */,
+				C29845081D8A95F440898BB3 /* Theme.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		275208CE7AB0802814D309C9 /* Today */ = {
+			isa = PBXGroup;
+			children = (
+				A34FB519735E82D8D9C239A5 /* ChooserScreen.swift */,
+				BD42D77C6665DD6043472F4F /* DetailsSection.swift */,
+				7A2DF7CA7379D3FAB81BC473 /* IntroScreen.swift */,
+				628A3FEFC80E7C383B63442A /* LagoonPicture.swift */,
+				F362804680BEAB07E6AFABA0 /* Speaker.swift */,
+				437397608ED26104864D0511 /* TodayScreen.swift */,
+			);
+			path = Today;
+			sourceTree = "<group>";
+		};
+		3AF7B1DF155ABCFE4A9133F6 = {
+			isa = PBXGroup;
+			children = (
+				EE50DF18C910A4C30BFC2B4F /* Demo */,
+				B31A629514D36288A8450EC5 /* Packages */,
+				CC7819A5700195EC37E5EDFC /* TownLens */,
+				3B2424D998C25F5A91F5DA25 /* TownLensTests */,
+				E60681206661D5D2760CBA1C /* TownLensUITests */,
+				FD1A8ABF01DBEA1A9158760E /* TownLensWidget */,
+				FDCAC0FC4AEB49647145888A /* Frameworks */,
+				A2F74ECF733907264CE57FA6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3B2424D998C25F5A91F5DA25 /* TownLensTests */ = {
+			isa = PBXGroup;
+			children = (
+				1B420EBF795E7EAF233E68F1 /* AppTests.swift */,
+			);
+			path = TownLensTests;
+			sourceTree = "<group>";
+		};
+		41E852C51C52AE6F55696002 /* Map */ = {
+			isa = PBXGroup;
+			children = (
+				10EAC658BC4C219A3D93BF7D /* GeoData.swift */,
+				A9740D72D1D6C0960CB924DE /* MapScreen.swift */,
+				F6BA9DB3EC4FC25850BF77D8 /* RoutePanels.swift */,
+				16256ED3A8730F3EB5FA2A00 /* WaterImages.swift */,
+				B26DA54B51C962B50339EDDC /* WetlandMap.swift */,
+			);
+			path = Map;
+			sourceTree = "<group>";
+		};
+		4FD598C04B87FE24A1D312F2 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				54CA71AA3C85366931CB1C00 /* SettingsScreen.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		85EFEB9A4253BF556AA46B36 /* Report */ = {
+			isa = PBXGroup;
+			children = (
+				0E303DDD63E767704E3EBAF6 /* ReportScreen.swift */,
+			);
+			path = Report;
+			sourceTree = "<group>";
+		};
+		8AC7F9E022594245577BB096 /* AR */ = {
+			isa = PBXGroup;
+			children = (
+				B8EF6AB4AD69C1AFA8F144AD /* ARController.swift */,
+				D760BC1FAF47AE25DC11EB2B /* ARScreen.swift */,
+				2AF12DED6E060B15961CB27A /* TerrainModel.swift */,
+			);
+			path = AR;
+			sourceTree = "<group>";
+		};
+		8C10517242D818D77983066A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1F6543CC9696DB0711A972B0 /* Alerts.swift */,
+				DEDCD87D6D285D4DDE8BFB41 /* AppModel.swift */,
+				241E38B1005994C001F18523 /* Intents.swift */,
+				59E4731097A0B2C11F04CB74 /* Log.swift */,
+				C6F9EA565471E49088B7F4E6 /* Plain.swift */,
+				F87E255D9212B0348F33AA03 /* RootView.swift */,
+				F93D2EA50537FCC643E865E2 /* TownLensApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		924F0CF9645909BD727AEF90 /* TimeMachine */ = {
+			isa = PBXGroup;
+			children = (
+				7406B8C69D8F24C8C55CD3D2 /* TimeMachine.swift */,
+				A43508E0ABC498901794450E /* TimeMachinePanel.swift */,
+			);
+			path = TimeMachine;
+			sourceTree = "<group>";
+		};
+		A2F74ECF733907264CE57FA6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2D7A3D6FD29ECB09107F816A /* TownLens.app */,
+				F4D7EEDE512BB00899EB63BA /* TownLensTests.xctest */,
+				433C64AC49AC446376B16872 /* TownLensUITests.xctest */,
+				EC4CD9536CFBF037AF0B9179 /* TownLensWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B31A629514D36288A8450EC5 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				F5BA77199A42104A1419C022 /* TownLensKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		BBF6366CDC491A6B63BCB44D /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				2AC8DA5E74ABB7A41D4434B3 /* AtkinsonHyperlegible-Bold.ttf */,
+				0C040FC2A67FD096ABF7206E /* AtkinsonHyperlegible-Regular.ttf */,
+				46EB37AFCE9B0967BEA1CF07 /* OFL-AtkinsonHyperlegible.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		C70A325B5DC44C025B10C022 /* Check */ = {
+			isa = PBXGroup;
+			children = (
+				5558DA696D2D549AAD4DA732 /* CameraPicker.swift */,
+				22079F381A368680FE912964 /* CheckDetail.swift */,
+				96487FFDBE622EAB37DFDFB9 /* CheckScreen.swift */,
+				BFF1B58CF9CFA1403534174C /* FieldCheckRecord.swift */,
+				AD191B6D44C7ABF807F4E67F /* Location.swift */,
+			);
+			path = Check;
+			sourceTree = "<group>";
+		};
+		CC7819A5700195EC37E5EDFC /* TownLens */ = {
+			isa = PBXGroup;
+			children = (
+				6E960500BA41E614FB1834D5 /* AppShortcuts.xcstrings */,
+				D1B7DFD414979599B2000B30 /* Assets.xcassets */,
+				D7D9832AEDED67DB097BE190 /* Info.plist */,
+				E0EDB728E82698D926D3DD46 /* Localizable.xcstrings */,
+				3E02099A4BCF996F5D3FE3EE /* PrivacyInfo.xcprivacy */,
+				8C10517242D818D77983066A /* App */,
+				8AC7F9E022594245577BB096 /* AR */,
+				C70A325B5DC44C025B10C022 /* Check */,
+				0D033AF5A13B788363F3EBCA /* Design */,
+				41E852C51C52AE6F55696002 /* Map */,
+				85EFEB9A4253BF556AA46B36 /* Report */,
+				EC4B0D22F269F0264C8C6D65 /* Resources */,
+				4FD598C04B87FE24A1D312F2 /* Settings */,
+				924F0CF9645909BD727AEF90 /* TimeMachine */,
+				275208CE7AB0802814D309C9 /* Today */,
+			);
+			path = TownLens;
+			sourceTree = "<group>";
+		};
+		E60681206661D5D2760CBA1C /* TownLensUITests */ = {
+			isa = PBXGroup;
+			children = (
+				8DB7AD2842FD0348E7B63D59 /* FlowTests.swift */,
+				B4F3FF2FDD94E06D1E15258A /* WidgetTests.swift */,
+			);
+			path = TownLensUITests;
+			sourceTree = "<group>";
+		};
+		EC4B0D22F269F0264C8C6D65 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AD9A6C4452894E664F432E7E /* Data */,
+				BBF6366CDC491A6B63BCB44D /* Fonts */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		EE50DF18C910A4C30BFC2B4F /* Demo */ = {
+			isa = PBXGroup;
+			children = (
+				9671174C1542D9C097840562 /* CanoNegro.gpx */,
+			);
+			path = Demo;
+			sourceTree = "<group>";
+		};
+		FD1A8ABF01DBEA1A9158760E /* TownLensWidget */ = {
+			isa = PBXGroup;
+			children = (
+				4216E4C58A358B9FC6452456 /* Data */,
+				52423C327497C4DFA9BE18CB /* Info.plist */,
+				C7D88FB5445C1AE032F6D77C /* TownLensWidget.swift */,
+				49BFC8CBC15465AC84053326 /* WidgetViews.swift */,
+			);
+			path = TownLensWidget;
+			sourceTree = "<group>";
+		};
+		FDCAC0FC4AEB49647145888A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BCD8B869F77F8FC0A8900673 /* SwiftUI.framework */,
+				9DEEFD944B09EB5A69BCF7F0 /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00903262828B8DB800956D0F /* TownLensUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 94F52487AEF5FD8B3CA333D6 /* Build configuration list for PBXNativeTarget "TownLensUITests" */;
+			buildPhases = (
+				F18A56D1087473AA4C88C992 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8315BEF7423C1B6013B6AF8E /* PBXTargetDependency */,
+			);
+			name = TownLensUITests;
+			packageProductDependencies = (
+			);
+			productName = TownLensUITests;
+			productReference = 433C64AC49AC446376B16872 /* TownLensUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		3424E974E193E21C5F22AEFB /* TownLens */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 84C5AB8ADC1E25B217C1CF5F /* Build configuration list for PBXNativeTarget "TownLens" */;
+			buildPhases = (
+				EFD59F203E300DD8F33AEC4E /* Sources */,
+				B9E9C7778CC865D51D5CB275 /* Resources */,
+				F5876048E9AA9EA78DF247E8 /* Frameworks */,
+				575262F238630EA69360276D /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9CF7DE71A1EA5CD324A547AC /* PBXTargetDependency */,
+			);
+			name = TownLens;
+			packageProductDependencies = (
+				43F92183451C686F07C160E1 /* TownLensKit */,
+			);
+			productName = TownLens;
+			productReference = 2D7A3D6FD29ECB09107F816A /* TownLens.app */;
+			productType = "com.apple.product-type.application";
+		};
+		3D6E47272D030B7DC1C064D2 /* TownLensWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E2FC6B8E78A13C5DC2F0771 /* Build configuration list for PBXNativeTarget "TownLensWidget" */;
+			buildPhases = (
+				EADDC8ABF3E7CBDA3F948FF1 /* Sources */,
+				E346B3248866C008778B7C3B /* Resources */,
+				54685B469C1BB471B836EE75 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TownLensWidget;
+			packageProductDependencies = (
+				41DE7216F187E8803C3E598D /* TownLensKit */,
+			);
+			productName = TownLensWidget;
+			productReference = EC4CD9536CFBF037AF0B9179 /* TownLensWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F0F11A53DFFBCD28170055D1 /* TownLensTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E7ECE31DF90818FDEB40B53 /* Build configuration list for PBXNativeTarget "TownLensTests" */;
+			buildPhases = (
+				FC328EF8BF6F397CACB6C194 /* Sources */,
+				3D1D96DF6EC96BEDD87EE6B5 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A47E94D86235C660ED4879C8 /* PBXTargetDependency */,
+			);
+			name = TownLensTests;
+			packageProductDependencies = (
+				116E9FF2C37EAB4D01CB595B /* TownLensKit */,
+			);
+			productName = TownLensTests;
+			productReference = F4D7EEDE512BB00899EB63BA /* TownLensTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		098CB34D89EC52DAA03EFED6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					00903262828B8DB800956D0F = {
+						DevelopmentTeam = N4NK54P8B7;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 3424E974E193E21C5F22AEFB;
+					};
+					3424E974E193E21C5F22AEFB = {
+						DevelopmentTeam = N4NK54P8B7;
+						ProvisioningStyle = Automatic;
+					};
+					3D6E47272D030B7DC1C064D2 = {
+						DevelopmentTeam = N4NK54P8B7;
+						ProvisioningStyle = Automatic;
+					};
+					F0F11A53DFFBCD28170055D1 = {
+						DevelopmentTeam = N4NK54P8B7;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5CED7106BC459DF5A4DB7133 /* Build configuration list for PBXProject "TownLens" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				es,
+			);
+			mainGroup = 3AF7B1DF155ABCFE4A9133F6;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A7B83E2A5C8B0B6AFD2A6BCB /* XCLocalSwiftPackageReference "TownLensKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A2F74ECF733907264CE57FA6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3424E974E193E21C5F22AEFB /* TownLens */,
+				3D6E47272D030B7DC1C064D2 /* TownLensWidget */,
+				F0F11A53DFFBCD28170055D1 /* TownLensTests */,
+				00903262828B8DB800956D0F /* TownLensUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B9E9C7778CC865D51D5CB275 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D510BC33859FC2338C854141 /* AppShortcuts.xcstrings in Resources */,
+				0105531A4137003E351169D3 /* Assets.xcassets in Resources */,
+				8C111154F6C141F29C3878CD /* AtkinsonHyperlegible-Bold.ttf in Resources */,
+				E6558F6FC37ACC66226E0A35 /* AtkinsonHyperlegible-Regular.ttf in Resources */,
+				CB54B07B2592EE9ECDAB8E11 /* Data in Resources */,
+				4DB7C219B005CAACC5D54C97 /* Localizable.xcstrings in Resources */,
+				2B49A332278394EEE385EA37 /* OFL-AtkinsonHyperlegible.txt in Resources */,
+				B8E36162795F4E86D36776C7 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E346B3248866C008778B7C3B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EB09B5D4EF23D5DF25A5A0F5 /* AtkinsonHyperlegible-Bold.ttf in Resources */,
+				C7D69E28DD4A201C2AF40A3D /* AtkinsonHyperlegible-Regular.ttf in Resources */,
+				51CC81497F866C0C029E0124 /* Data in Resources */,
+				BE5CC51BFF1F36C109860C6E /* OFL-AtkinsonHyperlegible.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EADDC8ABF3E7CBDA3F948FF1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A4CE19AD67443EBC1AEC9FA /* L10n.swift in Sources */,
+				92D25914D2EA4C1B338D0057 /* Plain.swift in Sources */,
+				5BEAE29A9C04199554BC0B89 /* Theme.swift in Sources */,
+				9928139390CCAC80ABD67988 /* TownLensWidget.swift in Sources */,
+				C5B86D7971E9FB2204A056D9 /* WidgetViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EFD59F203E300DD8F33AEC4E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				92654856CB161BA4BBC50161 /* ARController.swift in Sources */,
+				46531B823D0FBE34B9E68F52 /* ARScreen.swift in Sources */,
+				360B61C92AB09590EDDA1656 /* Alerts.swift in Sources */,
+				64C571A4D5B818AD3EA0566F /* AppModel.swift in Sources */,
+				ECB85AF90A3212E5CFD0409B /* CameraPicker.swift in Sources */,
+				59F6D66785B41120ADDA1F35 /* CheckDetail.swift in Sources */,
+				1CD7D86FA92DCA770E4ECF1A /* CheckScreen.swift in Sources */,
+				9D326576B6DA94AE152477BC /* ChooserScreen.swift in Sources */,
+				5C0A61A9EB46986472490B67 /* DetailsSection.swift in Sources */,
+				216D8E5996EF1A5DAA064052 /* FieldCheckRecord.swift in Sources */,
+				C5422E16D74C3B083D9C0567 /* GeoData.swift in Sources */,
+				68AC58BC1D8AC357CA6E068A /* Intents.swift in Sources */,
+				21E9B6C8A69020D7C4FFD913 /* IntroScreen.swift in Sources */,
+				118074708BEC581B5BCDEE75 /* L10n.swift in Sources */,
+				7D5872F3468DCE2408960482 /* LagoonPicture.swift in Sources */,
+				8DFCC0CD1F532EAB00D63F65 /* Location.swift in Sources */,
+				0290D96D4A7DF5C75B7D01F7 /* Log.swift in Sources */,
+				16281C2FA01DC83E8C37D141 /* MapScreen.swift in Sources */,
+				A4B606F5A0012B6309A2D37C /* Plain.swift in Sources */,
+				F85E11817746D68458996C2E /* ReportScreen.swift in Sources */,
+				0BF9C2B9AF1A1F991F839F0C /* RootView.swift in Sources */,
+				33D80502F3798D7E96B8095B /* RoutePanels.swift in Sources */,
+				9F2C89D75ABFC642F2BB0271 /* SettingsScreen.swift in Sources */,
+				23BF07AC7F1D9705B93409A4 /* Speaker.swift in Sources */,
+				BC8D74EAAE575E1064484395 /* TerrainModel.swift in Sources */,
+				EFBF1351BE1E51271B5A9A1A /* Theme.swift in Sources */,
+				F74C35B4E97BA15B4857C2A0 /* TimeMachine.swift in Sources */,
+				AA14ECF67009D1CFADD30B39 /* TimeMachinePanel.swift in Sources */,
+				A8061A343D55C2AD5A9A5469 /* TodayScreen.swift in Sources */,
+				F5E5F4A8DBEBBEEE1DC757AC /* TownLensApp.swift in Sources */,
+				A822610AA7C2E249F33555CB /* WaterImages.swift in Sources */,
+				22DAB4C93372C715D416CBDB /* WetlandMap.swift in Sources */,
+				110E04B46A0D3B37639E434B /* WidgetViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F18A56D1087473AA4C88C992 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F7930477CAEBD4AFB4E54B87 /* FlowTests.swift in Sources */,
+				B756CEAFAAEF8CCAB7A3115F /* WidgetTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FC328EF8BF6F397CACB6C194 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				758148816FEBD99CE9B59A75 /* AppTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8315BEF7423C1B6013B6AF8E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3424E974E193E21C5F22AEFB /* TownLens */;
+			targetProxy = 23B7975011523FC4FC6DF472 /* PBXContainerItemProxy */;
+		};
+		9CF7DE71A1EA5CD324A547AC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3D6E47272D030B7DC1C064D2 /* TownLensWidget */;
+			targetProxy = 888EB7BBF82FC945E7917510 /* PBXContainerItemProxy */;
+		};
+		A47E94D86235C660ED4879C8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3424E974E193E21C5F22AEFB /* TownLens */;
+			targetProxy = A3EAE22EA0F1C901FA25E655 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1255D26D67CD79C08EE1FE1B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = TownLens/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		2F71E6509A08A828C7EF68EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = TownLens/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		490B371AB8BA458662491305 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TownLens;
+			};
+			name = Release;
+		};
+		842BC817CF182B314D4C1189 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TownLens.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TownLens";
+			};
+			name = Debug;
+		};
+		86DB059F60E72795A03C941E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = N4NK54P8B7;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A6BE3D09F4E2C021E53B6510 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TownLens;
+			};
+			name = Debug;
+		};
+		AAAA6C579527E040CC3158DA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TownLens.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TownLens";
+			};
+			name = Release;
+		};
+		B8709BA76E8678CA6A4F7C87 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = TownLensWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7.widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BB84F13DCEA2499D917806E8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = TownLensWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.townlens.app.N4NK54P8B7.widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		DA6792ACAF73E5046518FAF5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = N4NK54P8B7;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5CED7106BC459DF5A4DB7133 /* Build configuration list for PBXProject "TownLens" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA6792ACAF73E5046518FAF5 /* Debug */,
+				86DB059F60E72795A03C941E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6E2FC6B8E78A13C5DC2F0771 /* Build configuration list for PBXNativeTarget "TownLensWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB84F13DCEA2499D917806E8 /* Debug */,
+				B8709BA76E8678CA6A4F7C87 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6E7ECE31DF90818FDEB40B53 /* Build configuration list for PBXNativeTarget "TownLensTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				842BC817CF182B314D4C1189 /* Debug */,
+				AAAA6C579527E040CC3158DA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		84C5AB8ADC1E25B217C1CF5F /* Build configuration list for PBXNativeTarget "TownLens" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2F71E6509A08A828C7EF68EA /* Debug */,
+				1255D26D67CD79C08EE1FE1B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		94F52487AEF5FD8B3CA333D6 /* Build configuration list for PBXNativeTarget "TownLensUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6BE3D09F4E2C021E53B6510 /* Debug */,
+				490B371AB8BA458662491305 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A7B83E2A5C8B0B6AFD2A6BCB /* XCLocalSwiftPackageReference "TownLensKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = TownLensKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		116E9FF2C37EAB4D01CB595B /* TownLensKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TownLensKit;
+		};
+		41DE7216F187E8803C3E598D /* TownLensKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TownLensKit;
+		};
+		43F92183451C686F07C160E1 /* TownLensKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TownLensKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 098CB34D89EC52DAA03EFED6 /* Project object */;
+}

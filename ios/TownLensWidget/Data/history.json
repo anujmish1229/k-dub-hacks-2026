@@ -1,0 +1,261 @@
+{
+ "source": "NASA OPERA DSWx-S1 (Sentinel-1), open water inside the refuge",
+ "frames": [
+  {
+   "month": "2024-08",
+   "date": "2024-08-31",
+   "openWaterHa": 407,
+   "coverage": 0.949,
+   "png": "/data/history/2024-08.png"
+  },
+  {
+   "month": "2024-09",
+   "date": "2024-09-17",
+   "openWaterHa": 384,
+   "coverage": 0.924,
+   "png": "/data/history/2024-09.png"
+  },
+  {
+   "month": "2024-10",
+   "date": "2024-10-18",
+   "openWaterHa": 339,
+   "coverage": 0.9,
+   "png": "/data/history/2024-10.png"
+  },
+  {
+   "month": "2024-11",
+   "date": "2024-11-16",
+   "openWaterHa": 700,
+   "coverage": 0.935,
+   "png": "/data/history/2024-11.png"
+  },
+  {
+   "month": "2024-12",
+   "date": "2024-12-17",
+   "openWaterHa": 1093,
+   "coverage": 0.931,
+   "png": "/data/history/2024-12.png"
+  },
+  {
+   "month": "2025-01",
+   "date": "2025-01-15",
+   "openWaterHa": 776,
+   "coverage": 0.95,
+   "png": "/data/history/2025-01.png"
+  },
+  {
+   "month": "2025-02",
+   "date": "2025-02-15",
+   "openWaterHa": 570,
+   "coverage": 0.96,
+   "png": "/data/history/2025-02.png"
+  },
+  {
+   "month": "2025-03",
+   "date": "2025-03-16",
+   "openWaterHa": 49,
+   "coverage": 0.924,
+   "png": "/data/history/2025-03.png"
+  },
+  {
+   "month": "2025-04",
+   "date": "2025-04-16",
+   "openWaterHa": 21,
+   "coverage": 0.935,
+   "png": "/data/history/2025-04.png"
+  },
+  {
+   "month": "2025-05",
+   "date": "2025-05-15",
+   "openWaterHa": 90,
+   "coverage": 0.931,
+   "png": "/data/history/2025-05.png"
+  },
+  {
+   "month": "2025-06",
+   "date": "2025-06-15",
+   "openWaterHa": 516,
+   "coverage": 0.954,
+   "png": "/data/history/2025-06.png"
+  },
+  {
+   "month": "2025-07",
+   "date": "2025-07-14",
+   "openWaterHa": 603,
+   "coverage": 0.948,
+   "png": "/data/history/2025-07.png"
+  },
+  {
+   "month": "2025-08",
+   "date": "2025-08-19",
+   "openWaterHa": 404,
+   "coverage": 0.94,
+   "png": "/data/history/2025-08.png"
+  },
+  {
+   "month": "2025-09",
+   "date": "2025-09-19",
+   "openWaterHa": 531,
+   "coverage": 0.912,
+   "png": "/data/history/2025-09.png"
+  },
+  {
+   "month": "2025-10",
+   "date": "2025-10-18",
+   "openWaterHa": 487,
+   "coverage": 0.932,
+   "png": "/data/history/2025-10.png"
+  },
+  {
+   "month": "2025-11",
+   "date": "2025-11-18",
+   "openWaterHa": 706,
+   "coverage": 0.883,
+   "png": "/data/history/2025-11.png"
+  },
+  {
+   "month": "2025-12",
+   "date": "2025-12-17",
+   "openWaterHa": 543,
+   "coverage": 0.943,
+   "png": "/data/history/2025-12.png"
+  },
+  {
+   "month": "2026-01",
+   "date": "2026-01-17",
+   "openWaterHa": 126,
+   "coverage": 0.929,
+   "png": "/data/history/2026-01.png"
+  },
+  {
+   "month": "2026-02",
+   "date": "2026-02-15",
+   "openWaterHa": 439,
+   "coverage": 0.956,
+   "png": "/data/history/2026-02.png"
+  },
+  {
+   "month": "2026-03",
+   "date": "2026-03-18",
+   "openWaterHa": 33,
+   "coverage": 0.923,
+   "png": "/data/history/2026-03.png"
+  },
+  {
+   "month": "2026-04",
+   "date": "2026-04-16",
+   "openWaterHa": 39,
+   "coverage": 0.905,
+   "png": "/data/history/2026-04.png"
+  },
+  {
+   "month": "2026-05",
+   "date": "2026-05-17",
+   "openWaterHa": 22,
+   "coverage": 0.932,
+   "png": "/data/history/2026-05.png"
+  },
+  {
+   "month": "2026-06",
+   "date": "2026-06-22",
+   "openWaterHa": 452,
+   "coverage": 0.96,
+   "png": "/data/history/2026-06.png"
+  },
+  {
+   "month": "2026-09",
+   "date": "2026-09-26",
+   "openWaterHa": 474,
+   "coverage": 0.932,
+   "png": "/data/history/2026-09.png"
+  },
+  {
+   "month": "2026-10",
+   "date": "2026-10-15",
+   "openWaterHa": 338,
+   "coverage": 0.941,
+   "png": "/data/history/2026-10.png"
+  },
+  {
+   "month": "2026-11",
+   "date": "2026-11-13",
+   "openWaterHa": 314,
+   "coverage": 0.938,
+   "png": "/data/history/2026-11.png"
+  }
+ ],
+ "normal": {
+  "8": {
+   "lowHa": 365,
+   "medianHa": 515,
+   "highHa": 613,
+   "dates": 4
+  },
+  "9": {
+   "lowHa": 425,
+   "medianHa": 515,
+   "highHa": 633,
+   "dates": 5
+  },
+  "10": {
+   "lowHa": 396,
+   "medianHa": 477,
+   "highHa": 579,
+   "dates": 6
+  },
+  "11": {
+   "lowHa": 479,
+   "medianHa": 629,
+   "highHa": 684,
+   "dates": 5
+  },
+  "12": {
+   "lowHa": 457,
+   "medianHa": 715,
+   "highHa": 947,
+   "dates": 5
+  },
+  "1": {
+   "lowHa": 722,
+   "medianHa": 770,
+   "highHa": 811,
+   "dates": 4
+  },
+  "2": {
+   "lowHa": 395,
+   "medianHa": 544,
+   "highHa": 639,
+   "dates": 5
+  },
+  "3": {
+   "lowHa": 39,
+   "medianHa": 55,
+   "highHa": 150,
+   "dates": 5
+  },
+  "4": {
+   "lowHa": 21,
+   "medianHa": 24,
+   "highHa": 29,
+   "dates": 4
+  },
+  "5": {
+   "lowHa": 22,
+   "medianHa": 90,
+   "highHa": 182,
+   "dates": 5
+  },
+  "6": {
+   "lowHa": 412,
+   "medianHa": 516,
+   "highHa": 997,
+   "dates": 5
+  },
+  "7": {
+   "lowHa": 662,
+   "medianHa": 786,
+   "highHa": 989,
+   "dates": 5
+  }
+ }
+}

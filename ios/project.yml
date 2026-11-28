@@ -1,0 +1,134 @@
+name: TownLens
+options:
+  bundleIdPrefix: com.townlens
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: N4NK54P8B7
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  TownLensKit:
+    path: TownLensKit
+targets:
+  TownLens:
+    type: application
+    platform: iOS
+    sources:
+      - path: TownLens
+        excludes:
+          - Resources/Data
+      - path: TownLens/Resources/Data
+        type: folder
+        buildPhase: resources
+      - path: Demo
+        buildPhase: none
+      - path: TownLensWidget/WidgetViews.swift
+    dependencies:
+      - package: TownLensKit
+      - target: TownLensWidget
+        embed: true
+    info:
+      path: TownLens/Info.plist
+      properties:
+        CFBundleDisplayName: Town Lens
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, es]
+        UILaunchScreen:
+          UIColorName: LaunchBlack
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Light
+        UIStatusBarStyle: UIStatusBarStyleDarkContent
+        UIViewControllerBasedStatusBarAppearance: false
+        UIAppFonts:
+          - AtkinsonHyperlegible-Regular.ttf
+          - AtkinsonHyperlegible-Bold.ttf
+        UIRequiredDeviceCapabilities: [arm64]
+        NSCameraUsageDescription: "Town Lens uses the camera for the table model and to photograph what you see during a field check."
+        NSLocationWhenInUseUsageDescription: "Town Lens compares your field check with the radar at the spot where you are standing."
+        NSPhotoLibraryUsageDescription: "Pick a photo for a field check."
+        NSSupportsLiveActivities: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.townlens.app
+            CFBundleURLSchemes: [townlens]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: true
+        TARGETED_DEVICE_FAMILY: "1"
+  TownLensWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TownLensWidget
+        excludes:
+          - Data
+      - path: TownLensWidget/Data
+        type: folder
+        buildPhase: resources
+      - path: TownLens/Resources/Fonts
+        buildPhase: resources
+      - path: TownLens/Design/Theme.swift
+      - path: TownLens/Design/L10n.swift
+      - path: TownLens/App/Plain.swift
+    dependencies:
+      - package: TownLensKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: TownLensWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Town Lens
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts:
+          - AtkinsonHyperlegible-Regular.ttf
+          - AtkinsonHyperlegible-Bold.ttf
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7.widget
+        TARGETED_DEVICE_FAMILY: "1"
+  TownLensTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TownLensTests]
+    dependencies:
+      - target: TownLens
+      - package: TownLensKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TownLens.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TownLens"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  TownLensUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TownLensUITests]
+    dependencies:
+      - target: TownLens
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.townlens.app.N4NK54P8B7.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TownLens
+schemes:
+  TownLens:
+    build:
+      targets:
+        TownLens: all
+    test:
+      targets:
+        - TownLensTests
+        - TownLensUITests
+    run:
+      config: Debug
+      simulateLocation:
+        allow: true
+        defaultLocation: Demo/CanoNegro.gpx
