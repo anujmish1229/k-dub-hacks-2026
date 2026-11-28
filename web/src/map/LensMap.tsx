@@ -10,7 +10,8 @@ import { LAGOON_CENTER, sampleFlags, type Flag } from "../data";
 import { t, fmtDate, type Lang, type Key } from "../i18n";
 import { cloudDataUrl, dither } from "./textures";
 
-export type MapMode = "result" | "radar" | "history";
+export type MapMode = "result" | "radar" | "history" | "terrain";
+const EXAGGERATION = 14; // the land rises only ~25 m across the refuge
 
 // grid the pipeline writes overlays on (pipeline/townlens/config.py BBOX)
 const PIPELINE_BOUNDS = { w: -84.85, s: 10.79, e: -84.69, n: 10.97 };
@@ -67,6 +68,16 @@ const analysisStyle: StyleSpecification = {
     refuge: { type: "geojson", data: "/data/osm-refuge.geojson" },
     flags: { type: "geojson", data: sampleFlags, promoteId: "id" },
     jrc: { type: "image", url: "/data/jrc-occurrence.png", coordinates: corners(PIPELINE_BOUNDS) },
+    landcover: { type: "image", url: "/data/landcover.png", coordinates: corners(PIPELINE_BOUNDS) },
+    dem: {
+      type: "raster-dem",
+      tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 15,
+      encoding: "terrarium",
+      attribution: "Elevation: AWS Terrain Tiles (SRTM and others)",
+    },
+    hillsrc: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 15, encoding: "terrarium" },
   },
   layers: [
     { id: "ground", type: "background", paint: { "background-color": "#000" } },
@@ -81,6 +92,9 @@ const analysisStyle: StyleSpecification = {
     { id: "veg-line", type: "line", source: "wetland", paint: { "line-color": "#7fb0ff", "line-width": 0.8, "line-opacity": 0.8 } },
     { id: "water-fill", type: "fill", source: "water", paint: { "fill-pattern": "dots-water" } },
     { id: "rivers-line", type: "line", source: "rivers", paint: { "line-color": "#2f8ad6", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 3.5] } },
+    // terrain: land cover draped on the relief, shaded
+    { id: "landcover", type: "raster", source: "landcover", paint: { "raster-opacity": 0.92, "raster-fade-duration": 0 }, layout: { visibility: "none" } },
+    { id: "hillshade", type: "hillshade", source: "hillsrc", paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#000000", "hillshade-highlight-color": "#f2f0ea", "hillshade-accent-color": "#000000" }, layout: { visibility: "none" } },
     // history: JRC 1984-2021
     { id: "jrc", type: "raster", source: "jrc", paint: { "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "nearest" }, layout: { visibility: "none" } },
     // shared
@@ -152,6 +166,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       zoom: narrow ? 12 : 12.7,
       minZoom: 10.5,
       maxZoom: 16.5,
+      maxPitch: 75,
       maxBounds: [
         [-85.05, 10.65],
         [-84.5, 11.15],
@@ -195,7 +210,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     });
 
     const sync = () => {
-      top.jumpTo({ center: base.getCenter(), zoom: base.getZoom(), bearing: 0, pitch: 0 });
+      top.jumpTo({ center: base.getCenter(), zoom: base.getZoom(), bearing: base.getBearing(), pitch: base.getPitch() });
       const pos: Record<string, { x: number; y: number }> = {};
       for (const l of LABELS) {
         const p = base.project(l.at);
@@ -314,11 +329,25 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     if (!ready || !m) return;
     if (!m.isStyleLoaded()) return;
     const radar = mode === "radar";
-    const history = mode === "history";
+    const terrain = mode === "terrain";
+    const history = mode === "history" || terrain;
     const result = mode === "result";
+    m.setLayoutProperty("landcover", "visibility", VIS(terrain));
+    m.setLayoutProperty("hillshade", "visibility", VIS(terrain));
+    if (terrain) {
+      m.setTerrain({ source: "dem", exaggeration: EXAGGERATION });
+      m.dragRotate.enable();
+      m.touchZoomRotate.enableRotation();
+      m.easeTo({ pitch: 62, bearing: -28, zoom: Math.min(m.getZoom(), 12.4), duration: 1400 });
+    } else if (m.getTerrain()) {
+      m.setTerrain(null);
+      m.dragRotate.disable();
+      m.touchZoomRotate.disableRotation();
+      m.easeTo({ pitch: 0, bearing: 0, duration: 900 });
+    }
     const measured = !!overlay;
     for (const id of ["radar-land", "radar-veg", "radar-water", "radar-rivers"]) m.setLayoutProperty(id, "visibility", VIS(radar));
-    m.setLayoutProperty("photo-dim", "visibility", VIS(!radar));
+    m.setLayoutProperty("photo-dim", "visibility", VIS(!radar && !terrain));
     for (const id of ["veg-fill", "veg-line", "water-fill"]) m.setLayoutProperty(id, "visibility", VIS(result && !measured));
     m.setLayoutProperty("rivers-line", "visibility", VIS(result || history));
     m.setLayoutProperty("jrc", "visibility", VIS(history));

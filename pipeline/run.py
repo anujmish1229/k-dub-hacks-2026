@@ -1,6 +1,7 @@
 """Town Lens pipeline entry point.
 
   uv run python run.py jrc        # long-term water baseline (public, no login)
+  uv run python run.py terrain    # elevation + land cover (public, no login)
   uv run python run.py discover   # list NISAR + OPERA granules over Caño Negro (public)
   uv run python run.py passes     # process NISAR passes (needs EARTHDATA_TOKEN)
 """
@@ -13,6 +14,10 @@ def main(cmd: str):
         from townlens import jrc
 
         print(json.dumps(jrc.run(), indent=1))
+    elif cmd == "terrain":
+        from townlens import terrain
+
+        print(json.dumps(terrain.run(), indent=1, ensure_ascii=False))
     elif cmd == "discover":
         from townlens import discover
 

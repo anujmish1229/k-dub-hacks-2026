@@ -38,7 +38,7 @@ def ha(mask: np.ndarray) -> float:
     return float(((mask & INSIDE) * AREA[:, None]).sum())
 
 
-def read_cog_window(fileobj, nodata=255):
+def read_cog_window(fileobj, nodata=255, resampling=Resampling.nearest, dtype=None):
     """Read the part of a GeoTIFF/COG (any CRS) that covers BBOX, resampled to the grid."""
     with rasterio.open(fileobj) as src:
         from rasterio.warp import transform_bounds
@@ -48,4 +48,6 @@ def read_cog_window(fileobj, nodata=255):
         win = from_bounds(w, s, e, n, transform=src.transform).round_offsets().round_lengths()
         win = win.intersection(rasterio.windows.Window(0, 0, src.width, src.height))
         data = src.read(1, window=win)
-        return to_grid(data, src.window_transform(win), src.crs, nodata=nodata)
+        if dtype is not None:
+            data = data.astype(dtype)
+        return to_grid(data, src.window_transform(win), src.crs, nodata=nodata, resampling=resampling)

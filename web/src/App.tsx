@@ -3,6 +3,7 @@ import { Activity, Bell, Map as MapIcon, MessageSquarePlus } from "lucide-react"
 import { LensMap, type MapMode } from "./map/LensMap";
 import { Acta } from "./components/Acta";
 import { PassStrip } from "./components/PassStrip";
+import { TerrainPanel } from "./components/TerrainPanel";
 import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
 import { figures, passes } from "./data";
 import { steps } from "./data/steps";
@@ -48,7 +49,7 @@ export function Segmented<T extends string>({ items, value, onChange, label }: {
           role="radio"
           aria-checked={value === it.id}
           onClick={() => onChange(it.id)}
-          className={`px-3.5 py-1.5 text-[16px] transition-colors duration-150 ${value === it.id ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}
+          className={`px-2.5 py-1.5 text-[16px] transition-colors duration-150 sm:px-3.5 ${value === it.id ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}
         >
           {it.label}
         </button>
@@ -96,6 +97,7 @@ export default function App() {
       { id: "result" as const, label: t(lang, "layerResult") },
       { id: "radar" as const, label: t(lang, "layerRadar") },
       { id: "history" as const, label: t(lang, "jrcLayer") },
+      { id: "terrain" as const, label: t(lang, "layer3d") },
     ],
     [lang],
   );
@@ -205,7 +207,8 @@ export default function App() {
         {tool === "how" && <HowPanel lang={lang} step={step} seen={seen} onStep={goStep} onClose={() => setTool(null)} />}
         {tool === "residents" && <ResidentsPanel lang={lang} pass={pass} onClose={() => setTool(null)} />}
         {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} />}
-        {!tool && (
+        {!tool && view === "terrain" && <TerrainPanel lang={lang} />}
+        {!tool && view !== "terrain" && (
           <div className="w-[300px]">
             <PassStrip lang={lang} selected={pass} onSelect={setPass} />
           </div>
@@ -242,6 +245,9 @@ export default function App() {
       </nav>
 
       <p className="pointer-events-none absolute bottom-6 left-6 border border-border bg-panel px-2.5 py-1 text-[14px] italic text-muted-foreground">{t(lang, "footnote")}</p>
+      {view === "terrain" && !tool && (
+        <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 border border-border bg-panel px-3 py-1 text-[15px] italic">{t(lang, "terrainHint")}</p>
+      )}
       {view === "history" && (
         <p className="pointer-events-none absolute bottom-[92px] left-1/2 max-w-[520px] -translate-x-1/2 border border-border bg-panel px-3 py-1 text-center text-[15px] italic">{t(lang, "jrcLegend")}</p>
       )}
