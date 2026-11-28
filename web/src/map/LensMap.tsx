@@ -48,9 +48,18 @@ type Props = {
   focusFlag: string | null;
   onFocusFlag: (id: string | null) => void;
   /** lasso: which area is being drawn, the finished areas, and the callback when one is drawn */
-  drawing?: "A" | "B" | null;
+  drawing?: "A" | "B" | "canal" | null;
   areas?: { A?: [number, number][]; B?: [number, number][] };
-  onDrawn?: (id: "A" | "B", ring: [number, number][]) => void;
+  /** a finished lasso (closed ring) or, for "canal", the open line as drawn */
+  onDrawn?: (id: "A" | "B" | "canal", ring: [number, number][]) => void;
+  /** simulation: when set, a click picks a point instead of pinning the spot card */
+  onPick?: ((at: [number, number]) => void) | null;
+  /** simulation drawing: the flow route and the canal, as lines */
+  simLines?: GeoJSON.FeatureCollection;
+  /** simulation raster on the pipeline grid (e.g. what a canal could drain), as a data URL */
+  simImage?: string | null;
+  /** an extra raster on the pipeline grid shown in place of the pass result (time machine, change map) */
+  frameImage?: string | null;
   /** measured class overlay for the selected pass (pipeline output), if any */
   overlay?: string | null;
   /** px reserved by floating UI, so the lens and camera avoid it */
@@ -87,6 +96,7 @@ const analysisStyle: StyleSpecification = {
     risk: { type: "geojson", data: "/data/water-risk.geojson" },
     areas: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     sketch: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+    sim: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     dem: {
       type: "raster-dem",
       tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
@@ -124,6 +134,11 @@ const analysisStyle: StyleSpecification = {
     { id: "areas-line-a", type: "line", source: "areas", filter: ["==", ["get", "id"], "A"], paint: { "line-color": "#f2f0ea", "line-width": 2 } },
     { id: "areas-line-b", type: "line", source: "areas", filter: ["==", ["get", "id"], "B"], paint: { "line-color": "#f2f0ea", "line-width": 2, "line-dasharray": [2, 1.5] } },
     { id: "sketch-line", type: "line", source: "sketch", paint: { "line-color": "#f2f0ea", "line-width": 2 } },
+    // simulation: the canal in drainage ochre, the route water takes in water blue over a black casing
+    { id: "sim-canal", type: "line", source: "sim", filter: ["==", ["get", "kind"], "canal"], paint: { "line-color": "#d29a4e", "line-width": 3.5 } },
+    { id: "sim-path-casing", type: "line", source: "sim", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#000", "line-width": 6, "line-opacity": 0.7 } },
+    { id: "sim-path", type: "line", source: "sim", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#8ab6ff", "line-width": 2.5 } },
+    { id: "sim-pts", type: "circle", source: "sim", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": ["match", ["get", "kind"], "end", "#2f8ad6", "#f2f0ea"], "circle-stroke-color": "#000", "circle-stroke-width": 1.5 } },
     // drinking-water risk at homes: red high, amber medium, bone low
     {
       id: "risk-points",
@@ -177,7 +192,7 @@ function hatch(color: string, angle: 45 | 135) {
 
 const VIS = (on: boolean) => (on ? "visible" : "none");
 
-export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding, drawing = null, areas, onDrawn }: Props) {
+export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding, drawing = null, areas, onDrawn, onPick = null, simLines, simImage = null, frameImage = null }: Props) {
   const baseRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -190,6 +205,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
   const overlayRef = useRef<React.MutableRefObject<{ data: Uint8ClampedArray; w: number; h: number } | null> | null>(null);
   const lensOnRef = useRef(lensOn);
   lensOnRef.current = lensOn;
+  const onPickRef = useRef(onPick);
+  onPickRef.current = onPick;
   const lensRRef = useRef(lensR);
   lensRRef.current = lensR;
 
@@ -306,6 +323,12 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     let raf = 0;
     base.on("mousemove", (e) => {
       if (drawingRef.current) return;
+      if (onPickRef.current) {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => moveLens(e.point.x, e.point.y));
+        setHover(null);
+        return;
+      }
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         moveLens(e.point.x, e.point.y);
@@ -315,6 +338,11 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     base.on("mouseout", () => setHover(null));
     base.on("click", (e) => {
       if (drawingRef.current) return;
+      if (onPickRef.current) {
+        setPinned(null);
+        onPickRef.current([e.lngLat.lng, e.lngLat.lat]);
+        return;
+      }
       const hit = classify(e.point, e.lngLat);
       setPinned(hit);
       onFocusFlag(hit.flag ? hit.flag.id : null);
@@ -393,13 +421,14 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       m.easeTo({ pitch: 0, bearing: 0, duration: 900 });
     }
     const measured = !!overlay;
+    const framed = !!frameImage; // a time-machine frame replaces the pass result
     for (const id of ["radar-land", "radar-veg", "radar-water", "radar-rivers"]) m.setLayoutProperty(id, "visibility", VIS(radar));
     m.setLayoutProperty("photo-dim", "visibility", VIS(!radar && !terrain));
-    for (const id of ["veg-fill", "veg-line", "water-fill"]) m.setLayoutProperty(id, "visibility", VIS(result && !measured));
+    for (const id of ["veg-fill", "veg-line", "water-fill"]) m.setLayoutProperty(id, "visibility", VIS(result && !measured && !framed));
     m.setLayoutProperty("rivers-line", "visibility", VIS(result || history));
-    m.setLayoutProperty("jrc", "visibility", VIS(history));
-    if (m.getLayer("pass")) m.setLayoutProperty("pass", "visibility", VIS(result && measured));
-  }, [mode, ready, overlay]);
+    m.setLayoutProperty("jrc", "visibility", VIS(history && !framed));
+    if (m.getLayer("pass")) m.setLayoutProperty("pass", "visibility", VIS(result && measured && !framed));
+  }, [mode, ready, overlay, frameImage]);
 
   // measured overlay for the selected pass
   const overlayPixels = useRef<{ data: Uint8ClampedArray; w: number; h: number } | null>(null);
@@ -455,6 +484,39 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
   drawingRef.current = drawing;
   const onDrawnRef = useRef(onDrawn);
   onDrawnRef.current = onDrawn;
+
+  // simulation: pick a point
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m || drawing) return;
+    m.getCanvas().style.cursor = onPick ? "crosshair" : "";
+  }, [onPick, drawing, ready]);
+
+  // simulation lines and raster
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    (m.getSource("sim") as maplibregl.GeoJSONSource).setData(simLines ?? { type: "FeatureCollection", features: [] });
+  }, [simLines, ready]);
+  useEffect(() => imageLayer("sim-img", simImage, 0.95), [simImage, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => imageLayer("frame-img", frameImage, 1), [frameImage, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** add, update or remove a raster on the pipeline grid, kept under the flags and outlines */
+  function imageLayer(id: string, url: string | null, opacity: number) {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    if (!url) {
+      if (m.getLayer(id)) m.removeLayer(id);
+      if (m.getSource(id)) m.removeSource(id);
+      return;
+    }
+    const src = m.getSource(id) as maplibregl.ImageSource | undefined;
+    if (src) src.updateImage({ url, coordinates: corners(PIPELINE_BOUNDS) });
+    else {
+      m.addSource(id, { type: "image", url, coordinates: corners(PIPELINE_BOUNDS) });
+      m.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": opacity, "raster-fade-duration": 0, "raster-resampling": "nearest" } }, "flags-fill");
+    }
+  }
   useEffect(() => {
     const m = mapRef.current;
     if (!ready || !m) return;
@@ -488,7 +550,8 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       if (!active) return;
       active = false;
       const id = drawingRef.current;
-      if (pts.length >= 3 && id) onDrawnRef.current?.(id, [...pts, pts[0]]);
+      if (id === "canal" && pts.length >= 2) onDrawnRef.current?.(id, [...pts]);
+      else if (id && id !== "canal" && pts.length >= 3) onDrawnRef.current?.(id, [...pts, pts[0]]);
       pts = [];
       sketch();
     };

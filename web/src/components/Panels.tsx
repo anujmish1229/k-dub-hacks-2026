@@ -4,6 +4,8 @@ import { Bell, Droplets, Flame, Shovel, Sun, TriangleAlert, X } from "lucide-rea
 import { steps } from "../data/steps";
 import { figures, passCode, pctVsNormal, previousSameTrack, sampleFlags, totalHa, type Pass } from "../data";
 import { fmtDate, fmtNum, t, type Lang } from "../i18n";
+import { areaStats, loadGrids, type AreaStats, type Ring } from "../lib/area";
+import type { CanalResult, FlowResult } from "../lib/sim";
 
 const panel = "border border-border bg-panel";
 
@@ -269,7 +271,32 @@ export function AlertsPanel({ lang }: { lang: Lang }) {
 
 /* ---------- Informe (printable) ---------- */
 
-export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onClose: () => void }) {
+type ReportExtras = { shareUrl?: string; areas?: { A?: Ring; B?: Ring }; flow?: FlowResult | null; canal?: CanalResult | null };
+
+export function ReportDoc({ lang, pass, onClose, shareUrl, areas, flow, canal }: { lang: Lang; pass: Pass; onClose: () => void } & ReportExtras) {
+  const es = lang === "es";
+  const [copied, setCopied] = useState(false);
+  const [stats, setStats] = useState<{ id: "A" | "B"; s: AreaStats }[]>([]);
+  useEffect(() => {
+    let live = true;
+    const rings = (["A", "B"] as const).filter((k) => areas?.[k]);
+    if (!rings.length) return;
+    loadGrids().then((g) => live && setStats(rings.map((id) => ({ id, s: areaStats(g, areas![id]!) }))));
+    return () => {
+      live = false;
+    };
+  }, [areas]);
+  const share = async () => {
+    if (!shareUrl) return;
+    if (navigator.share && window.matchMedia("(max-width: 767px)").matches) {
+      await navigator.share({ title: t(lang, "reportTitle"), url: shareUrl }).catch(() => {});
+      return;
+    }
+    await navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2200);
+  };
+  const isSample = figures(pass).isSample;
   const pct = pctVsNormal(pass);
   const prev = previousSameTrack(pass);
   const flags = sampleFlags.features.filter((f) => f.properties.firstSeen <= pass.date);
@@ -280,6 +307,11 @@ export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onC
         <button onClick={() => window.print()} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
           {lang === "es" ? "Imprimir o guardar PDF" : "Print or save PDF"}
         </button>
+        {shareUrl && (
+          <button onClick={share} className="border border-border-strong bg-black px-4 py-2 text-[16px] hover:bg-secondary" aria-live="polite">
+            {copied ? (es ? "Enlace copiado" : "Link copied") : es ? "Copiar enlace" : "Copy link"}
+          </button>
+        )}
         <button onClick={onClose} className="border border-border-strong bg-black px-4 py-2 text-[16px] hover:bg-secondary">
           {t(lang, "close")}
         </button>
@@ -306,6 +338,10 @@ export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onC
             <div className="text-[56px] leading-none lnum">
               {pct < 0 ? "−" : pct > 0 ? "+" : ""}
               {Math.abs(pct)}%
+              {/* a printed copy can travel without the app around it, so the sample label sits on the figure itself */}
+              {figures(pass).isSample && (
+                <span className="ml-3 border border-[#111] px-1.5 py-px align-[14px] text-[13px] not-italic">{t(lang, "sampleBadge")}</span>
+              )}
             </div>
             <div className="mt-1 text-[17px]">{t(lang, "vsNormal")}</div>
           </div>
@@ -321,13 +357,22 @@ export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onC
             {prev && (
               <>
                 <dt className="italic">{t(lang, "sincePrev")}</dt>
-                <dd className="text-right font-mono text-[13px]">{fmtNum(lang, totalHa(pass) - totalHa(prev))} ha</dd>
+                <dd className="text-right font-mono text-[13px]">
+                  {(() => {
+                    const d = totalHa(pass) - totalHa(prev);
+                    return d > 0 ? `+${fmtNum(lang, d)}` : d < 0 ? `−${fmtNum(lang, Math.abs(d))}` : "0";
+                  })()}{" "}
+                  ha
+                </dd>
               </>
             )}
           </dl>
         </section>
 
-        <h2 className="mt-6 text-[22px] italic">{t(lang, "flags")}</h2>
+        <h2 className="mt-6 text-[22px] italic">
+          {t(lang, "flags")}
+          <span className="ml-3 border border-[#111] px-1.5 py-px align-[3px] text-[13px] not-italic">{t(lang, "sampleFlag")}</span>
+        </h2>
         <table className="mt-2 w-full border-collapse text-[15px]">
           <thead>
             <tr className="border-b border-[#111] text-left">
@@ -352,6 +397,61 @@ export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onC
         </table>
         <p className="mt-2 text-[15px] italic">{t(lang, "verify")}.</p>
 
+        {stats.length > 0 && (
+          <>
+            <h2 className="mt-6 text-[22px] italic">{es ? "Áreas dibujadas" : "Drawn areas"}</h2>
+            <table className="mt-2 w-full border-collapse text-[15px]">
+              <thead>
+                <tr className="border-b border-[#111] text-left">
+                  <th className="py-1 font-normal italic"></th>
+                  {stats.map((x) => (
+                    <th key={x.id} className="py-1 text-right font-mono text-[13px] font-normal">{x.id}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(
+                  [
+                    [es ? "Superficie" : "Area", (a: AreaStats) => `${fmtNum(lang, a.areaHa)} ha`],
+                    [es ? "Con agua alguna vez, 1984 a 2021" : "Ever wet, 1984 to 2021", (a: AreaStats) => `${fmtNum(lang, a.everWetHa)} ha`],
+                    [es ? "Agua casi siempre" : "Wet almost always", (a: AreaStats) => `${fmtNum(lang, a.mostlyWetHa)} ha`],
+                    [es ? "Altura media del suelo" : "Mean ground height", (a: AreaStats) => `${fmtNum(lang, a.elevMean)} m`],
+                    [es ? "En el refugio" : "Inside the refuge", (a: AreaStats) => `${a.refugePct}%`],
+                  ] as const
+                ).map(([k, v]) => (
+                  <tr key={k} className="border-b border-[#ccc]">
+                    <td className="py-1.5 italic">{k}</td>
+                    {stats.map((x) => (
+                      <td key={x.id} className="py-1.5 text-right font-mono text-[13px]">{v(x.s)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        {(flow || canal) && (
+          <>
+            <h2 className="mt-6 text-[22px] italic">{es ? "Simulación" : "Simulation"}</h2>
+            {flow && flow.reached !== "already" && (
+              <p className="mt-1 text-[15px]">
+                {es
+                  ? `El agua del punto ${flow.path[0][1].toFixed(4)}, ${flow.path[0][0].toFixed(4)} recorre unos ${flow.km.toFixed(1)} km y baja ${flow.dropM.toFixed(1)} m hasta agua que está casi todos los años.`
+                  : `Water from ${flow.path[0][1].toFixed(4)}, ${flow.path[0][0].toFixed(4)} travels about ${flow.km.toFixed(1)} km and drops ${flow.dropM.toFixed(1)} m to water that is there most years.`}
+              </p>
+            )}
+            {canal && (
+              <p className="mt-1 text-[15px]">
+                {es
+                  ? `Un canal de ${canal.lengthKm.toFixed(2)} km con fondo a ${canal.bedM.toFixed(1)} m podría drenar unas ${fmtNum(lang, canal.atRiskHa)} ha de humedal (${fmtNum(lang, canal.mostlyWetHa)} ha que se inundan casi siempre). Drenar o rellenar un humedal está prohibido en Costa Rica (Ley 7554, art. 45).`
+                  : `A ${canal.lengthKm.toFixed(2)} km canal with its bed at ${canal.bedM.toFixed(1)} m could drain about ${fmtNum(lang, canal.atRiskHa)} ha of wetland (${fmtNum(lang, canal.mostlyWetHa)} ha that floods almost every year). Draining or filling a wetland is prohibited in Costa Rica (Law 7554, art. 45).`}
+              </p>
+            )}
+            <p className="mt-1 text-[14px] italic">{es ? "Simulación simplificada sobre la altura del suelo (Copernicus DEM) y la historia del agua (JRC); no es un modelo hidrológico." : "A simplified simulation on ground height (Copernicus DEM) and water history (JRC); not a hydrological model."}</p>
+          </>
+        )}
+
         <h2 className="mt-6 text-[22px] italic">{t(lang, "limits")}</h2>
         <ul className="mt-1 list-disc pl-5 text-[15px]">
           {(["limitDepth", "limitDrain", "limitGap", "limitTruth"] as const).map((k) => (
@@ -363,9 +463,8 @@ export function ReportDoc({ lang, pass, onClose }: { lang: Lang; pass: Pass; onC
         <p className="mt-1 break-all font-mono text-[11px] leading-relaxed">{pass.id}</p>
         <p className="font-mono text-[11px]">NASA ASF DAAC ({pass.crid}), NASA OPERA DSWx, OpenStreetMap</p>
 
-        <p className="mt-8 border-t border-[#111] pt-3 text-[14px] italic">
-          {t(lang, "sampleBadge")}. {t(lang, "sampleNote")}
-        </p>
+        <p className="mt-8 border-t border-[#111] pt-3 text-[14px] italic">{isSample ? `${t(lang, "sampleBadge")}. ${t(lang, "sampleNote")}` : t(lang, "measuredNote")}</p>
+        {shareUrl && <p className="mt-1 break-all font-mono text-[10.5px] text-[#555]">{shareUrl}</p>}
       </article>
     </div>
   );

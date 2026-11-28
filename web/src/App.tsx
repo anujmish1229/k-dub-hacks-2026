@@ -7,13 +7,18 @@ import { Terrain3D, type Bounds, type ModelStats, type ProfilePoint, type Skin, 
 import { ModelPanel } from "./model/ModelPanel";
 import { DrinkPanel } from "./components/DrinkPanel";
 import { AreaPanel } from "./components/AreaPanel";
-import type { Ring } from "./lib/area";
+import { SimPanel, type SimMode } from "./components/SimPanel";
+import { TimePanel, type Frame, type TimeShow, type TimeSource } from "./components/TimePanel";
+import { readShared, shareUrl } from "./lib/share";
+import { changeUrl, GRID_CELL_HA, howOftenUrl, loadHistory, outlook as buildOutlook, type History } from "./lib/frames";
+import { loadGrids, type Ring } from "./lib/area";
+import { canalImpact, flowPath, maskToDataUrl, type CanalResult, type FlowResult, type LonLat } from "./lib/sim";
 import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
 import { figures, passes } from "./data";
 import { steps } from "./data/steps";
 import { initialLang, saveLang, t, type Lang } from "./i18n";
 
-type Tool = "drain" | "how" | "residents" | "drink" | "area" | null;
+type Tool = "drain" | "how" | "residents" | "drink" | "area" | "sim" | "time" | null;
 type Tab = "status" | "map" | "report" | "alerts";
 
 function useNarrow() {
@@ -65,29 +70,255 @@ export function Segmented<T extends string>({ items, value, onChange, label }: {
 export default function App() {
   const narrow = useNarrow();
   const [lang, setLang] = useState<Lang>(initialLang);
-  const [pass, setPass] = useState(passes[passes.length - 1]);
-  const [view, setView] = useState<"lens" | MapMode>("lens");
-  const [tool, setTool] = useState<Tool>(null);
+  // a shared link (#p=...&a=...) opens the same view
+  const [shared] = useState(readShared);
+  const [pass, setPass] = useState(() => passes.find((p) => p.id === shared.pass) ?? passes[passes.length - 1]);
+  const [view, setView] = useState<"lens" | MapMode>(() => (shared.view as "lens" | MapMode | undefined) ?? "lens");
+  const [tool, setTool] = useState<Tool>(() => (shared.tool as Tool | undefined) ?? null);
   const [focusFlag, setFocusFlag] = useState<string | null>(null);
   const [report, setReport] = useState(false);
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(new Set());
   const [tab, setTab] = useState<Tab>("status");
   // lasso areas
-  const [areas, setAreas] = useState<{ A?: Ring; B?: Ring }>({});
-  const [drawing, setDrawing] = useState<"A" | "B" | null>(null);
-  const onDrawn = (id: "A" | "B", ring: Ring) => {
-    setAreas((a) => ({ ...a, [id]: ring }));
+  const [areas, setAreas] = useState<{ A?: Ring; B?: Ring }>(() => ({ ...(shared.A ? { A: shared.A } : {}), ...(shared.B ? { B: shared.B } : {}) }));
+  const [drawing, setDrawing] = useState<"A" | "B" | "canal" | null>(null);
+  const [monthMaps, setMonthMaps] = useState<{ label: string; url: string }[] | undefined>(undefined);
+  useEffect(() => {
+    loadHistory().then((h) => h && setMonthMaps(h.frames.map((f) => ({ label: f.month, url: f.png }))));
+  }, []);
+  const onDrawn = (id: "A" | "B" | "canal", ring: Ring) => {
+    if (id === "canal") setCanalLine(ring);
+    else setAreas((a) => ({ ...a, [id]: ring }));
     setDrawing(null);
     if (narrow) setTab("status");
   };
+  // simulation: where water goes, and what a canal could drain
+  const [simMode, setSimMode] = useState<SimMode>(shared.simMode ?? "flow");
+  const [flow, setFlow] = useState<FlowResult | null>(null);
+  const [flowFrom, setFlowFrom] = useState<LonLat | null>(null);
+  const [flowBusy, setFlowBusy] = useState(false);
+  const [canalLine, setCanalLine] = useState<LonLat[] | null>(shared.canal ?? null);
+  const [canalDepth, setCanalDepth] = useState(1.5);
+  const [canalReach, setCanalReach] = useState(500);
+  const [canal, setCanal] = useState<(CanalResult & { image: string }) | null>(null);
+  const pickFlow = (at: LonLat) => {
+    setFlowFrom(at);
+    setFlowBusy(true);
+    setFlow(null);
+    loadGrids().then((g) => {
+      setFlow(flowPath(g, at));
+      setFlowBusy(false);
+    });
+  };
+  useEffect(() => {
+    if (shared.flowFrom) pickFlow(shared.flowFrom);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!canalLine) {
+      setCanal(null);
+      return;
+    }
+    let live = true;
+    loadGrids().then((g) => {
+      const r = canalImpact(g, canalLine, canalDepth, canalReach);
+      if (live) setCanal(r ? { ...r, image: maskToDataUrl(g, r.mask) } : null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [canalLine, canalDepth, canalReach]);
+  const simLines = useMemo<GeoJSON.FeatureCollection>(() => {
+    const f: GeoJSON.Feature[] = [];
+    if (simMode === "flow" && flow) {
+      f.push({ type: "Feature", properties: { kind: "path" }, geometry: { type: "LineString", coordinates: flow.path } });
+      f.push({ type: "Feature", properties: { kind: "start" }, geometry: { type: "Point", coordinates: flow.path[0] } });
+      f.push({ type: "Feature", properties: { kind: "end" }, geometry: { type: "Point", coordinates: flow.path[flow.path.length - 1] } });
+    }
+    if (simMode === "canal" && canalLine) f.push({ type: "Feature", properties: { kind: "canal" }, geometry: { type: "LineString", coordinates: canalLine } });
+    return { type: "FeatureCollection", features: f };
+  }, [simMode, flow, canalLine]);
+  const simShown = tool === "sim" || (narrow && (flow || canal));
+  const simPanel = (onClose?: () => void) => (
+    <SimPanel
+      lang={lang}
+      mode={simMode}
+      setMode={(m) => {
+        setSimMode(m);
+        setDrawing(m === "canal" && !canalLine ? "canal" : null);
+      }}
+      flow={flow}
+      canal={canal}
+      canalDrawing={drawing === "canal"}
+      onDrawCanal={() => {
+        if (narrow) setTab("map");
+        setDrawing("canal");
+      }}
+      depth={canalDepth}
+      setDepth={setCanalDepth}
+      reach={canalReach}
+      setReach={setCanalReach}
+      busy={flowBusy}
+      onClear={() => {
+        setFlow(null);
+        setFlowFrom(null);
+        setCanalLine(null);
+        setDrawing(null);
+      }}
+      onClose={onClose}
+    />
+  );
+  // time machine: monthly OPERA maps since 2024, or the 2026 NISAR passes; water, change or how-often on the map
+  const [history, setHistory] = useState<History | null>(null);
+  useEffect(() => {
+    loadHistory().then(setHistory);
+  }, []);
+  const [timeSource, setTimeSource] = useState<TimeSource>(shared.source ?? "months");
+  const [monthIdx, setMonthIdx] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [timeShow, setTimeShow] = useState<TimeShow>(shared.show ?? "water");
+  const [timeTouched, setTimeTouched] = useState(false);
+  useEffect(() => {
+    if (history && shared.month) setMonthIdx(history.frames.findIndex((f) => f.month === shared.month));
+  }, [history]); // eslint-disable-line react-hooks/exhaustive-deps
+  const monthsReady = !!history && history.frames.length > 0;
+  const source: TimeSource = monthsReady ? timeSource : "passes";
+  const frames = useMemo<Frame[]>(() => {
+    if (source === "months" && history)
+      return history.frames.map((f) => ({ key: f.month, date: f.date, label: f.month, ha: f.openWaterHa, compareHa: f.openWaterHa, normal: history.normal[String(Number(f.month.slice(5, 7)))] ?? null, url: f.png }));
+    return passes.map((p) => {
+      const f = figures(p);
+      return {
+        key: p.id,
+        date: p.date,
+        label: p.date,
+        ha: f.openWaterHa,
+        vegHa: f.vegWaterHa,
+        compareHa: f.compareHa,
+        normal: { lowHa: f.normalLowHa, medianHa: f.normalHa, highHa: f.normalHighHa, dates: 0 },
+        url: f.overlay,
+        sample: f.isSample,
+      };
+    });
+  }, [source, history]);
+  const timeIndex = source === "months" ? (monthIdx < 0 || monthIdx >= frames.length ? frames.length - 1 : monthIdx) : Math.max(0, passes.findIndex((p) => p.id === pass.id));
+  const setTimeIndex = (i: number) => {
+    setTimeTouched(true);
+    if (source === "months") setMonthIdx(i);
+    else setPass(passes[i]);
+  };
+  const timeOn = tool === "time" || (narrow && timeTouched);
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => {
+      const next = timeIndex + 1;
+      if (next >= frames.length) {
+        setPlaying(false);
+        return;
+      }
+      setTimeIndex(next);
+    }, 1100);
+    return () => window.clearInterval(id);
+  }); // re-armed each render so it always steps from the current frame
+  const [frameImage, setFrameImage] = useState<string | null>(null);
+  const [change, setChange] = useState<{ gainedHa: number; lostHa: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setChange(null);
+    const cur = frames[timeIndex];
+    if (!timeOn || !cur) {
+      setFrameImage(null);
+      return;
+    }
+    if (timeShow === "water") setFrameImage(source === "months" ? cur.url : null);
+    else if (timeShow === "often") {
+      const urls = frames.map((f) => f.url).filter((u): u is string => !!u);
+      if (urls.length) howOftenUrl(urls).then((u) => live && setFrameImage(u));
+      else setFrameImage(null);
+    } else {
+      // change since the previous frame (passes: the previous measured pass on the same track)
+      const prev =
+        source === "months"
+          ? frames[timeIndex - 1]
+          : (() => {
+              const p = passes[timeIndex];
+              const q = [...passes.slice(0, timeIndex)].reverse().find((x) => x.track === p.track && figures(x).overlay);
+              return q ? frames[passes.indexOf(q)] : undefined;
+            })();
+      if (prev?.url && cur.url)
+        changeUrl(prev.url, cur.url).then((r) => {
+          if (!live) return;
+          setFrameImage(r.url);
+          setChange({ gainedHa: Math.round(r.gainedPx * GRID_CELL_HA), lostHa: Math.round(r.lostPx * GRID_CELL_HA) });
+        });
+      else setFrameImage(null);
+    }
+    return () => {
+      live = false;
+    };
+  }, [timeOn, timeShow, timeIndex, frames, source]); // eslint-disable-line react-hooks/exhaustive-deps
+  const outlookData = useMemo(() => (history ? buildOutlook(history) : null), [history]);
+  const link = shareUrl({
+    pass: pass.id,
+    view,
+    tool: tool ?? undefined,
+    A: areas.A,
+    B: areas.B,
+    simMode: tool === "sim" || flow || canalLine ? simMode : undefined,
+    flowFrom: flowFrom ?? undefined,
+    canal: canalLine ?? undefined,
+    source: tool === "time" ? source : undefined,
+    month: tool === "time" && source === "months" ? frames[timeIndex]?.label : undefined,
+    show: tool === "time" ? timeShow : undefined,
+  });
+  const timePanel = (onClose?: () => void) => (
+    <TimePanel
+      lang={lang}
+      source={source}
+      setSource={(s) => {
+        setTimeTouched(true);
+        setPlaying(false);
+        setTimeSource(s);
+      }}
+      frames={frames}
+      index={timeIndex}
+      setIndex={setTimeIndex}
+      playing={playing}
+      setPlaying={(b) => {
+        setTimeTouched(true);
+        setPlaying(b);
+      }}
+      show={timeShow}
+      setShow={(v) => {
+        setTimeTouched(true);
+        setTimeShow(v);
+      }}
+      change={change}
+      outlook={outlookData}
+      monthsReady={monthsReady}
+      onClose={onClose}
+    />
+  );
   const startDraw = (id: "A" | "B" | null) => {
     setDrawing(id);
     if (id && view === "terrain") setView("lens");
     if (id && narrow) setTab("map");
   };
   const areaPanel = (onClose?: () => void) => (
-    <AreaPanel lang={lang} areas={areas} drawing={drawing} onDraw={startDraw} onClear={() => { setAreas({}); setDrawing(null); }} onClose={onClose} />
+    <AreaPanel
+      lang={lang}
+      areas={areas}
+      drawing={drawing === "canal" ? null : drawing}
+      onDraw={startDraw}
+      onClear={() => {
+        setAreas({});
+        setDrawing(null);
+      }}
+      onClose={onClose}
+      passOverlay={figures(pass).overlay}
+      passDate={pass.date}
+      months={monthMaps}
+    />
   );
   // 3D model
   const [exaggeration, setExaggeration] = useState(18);
@@ -163,6 +394,13 @@ export default function App() {
     if (x === "how") goStep(step);
     if (x === "drink") setView(tool === "drink" ? "lens" : "drink");
     if (x === "area" && tool !== "area" && !areas.A) startDraw("A");
+    if (x === "time" && tool !== "time" && view !== "result") setView("result");
+    if (x === "time" && tool === "time") setPlaying(false);
+    if (x === "sim" && tool !== "sim") {
+      if (view === "lens" || view === "drink" || view === "terrain") setView("result");
+      setDrawing(simMode === "canal" && !canalLine ? "canal" : null);
+      return;
+    }
     if (x !== "area" || tool === "area") setDrawing(null);
     else if (tool === "drink") setView("lens");
   };
@@ -198,7 +436,23 @@ export default function App() {
           <Segmented items={langItems} value={lang} onChange={setLang} label="Idioma / Language" />
         </header>
         <div className={`relative shrink-0 border-y border-border transition-[height] duration-500 [transition-timing-function:var(--ease-out-expo)] ${mapTall ? "flex-1" : "h-[38dvh]"}`}>
-          <LensMap lang={lang} mode={mode} lensOn={lensOn && !drawing} focusFlag={focusFlag} onFocusFlag={setFocusFlag} overlay={figures(pass).overlay} drawing={drawing} areas={areas} onDrawn={onDrawn} />
+          <div className="absolute inset-0 isolate">
+            <LensMap
+              lang={lang}
+              mode={mode}
+              lensOn={lensOn && !drawing && tool !== "sim"}
+              focusFlag={focusFlag}
+              onFocusFlag={setFocusFlag}
+              overlay={figures(pass).overlay}
+              drawing={drawing}
+              areas={areas}
+              onDrawn={onDrawn}
+              onPick={tool === "sim" && simMode === "flow" ? pickFlow : null}
+              simLines={simShown ? simLines : undefined}
+              simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : null}
+              frameImage={timeOn ? frameImage : null}
+            />
+          </div>
           {view === "terrain" && tab === "map" && <div className="absolute inset-0">{model3d}</div>}
           {tab === "map" && (
             <div className="absolute bottom-3 left-3">
@@ -215,10 +469,21 @@ export default function App() {
                 <div className="border-t border-border">
                   <PassStrip lang={lang} selected={pass} onSelect={setPass} compact />
                 </div>
+                <div className="border-t border-border">{timePanel()}</div>
                 <div className="border-t border-border">
                   <ResidentsPanel lang={lang} pass={pass} />
                 </div>
                 <div className="border-t border-border">{areaPanel()}</div>
+                <div className="border-t border-border">
+                  {simPanel()}
+                  {tool !== "sim" && (
+                    <div className="px-5 pb-4">
+                      <button onClick={() => openTool("sim")} className="w-full border border-border-strong py-2.5 text-[17px]">
+                        {lang === "es" ? "Elegir un punto en el mapa" : "Pick a spot on the map"}
+                      </button>
+                    </div>
+                  )}
+                </div>
                 <div className="border-t border-border">
                   <DrinkPanel
                     lang={lang}
@@ -263,19 +528,24 @@ export default function App() {
             </button>
           ))}
         </nav>
-        {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} />}
+        {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} shareUrl={link} areas={areas} flow={flow} canal={canal} />}
       </div>
     );
   }
 
   /* ---------------- desktop ---------------- */
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-black">
-      <div className="absolute inset-0">
+    <div className="relative h-dvh w-full overflow-clip bg-black">
+      {/* isolate: keeps MapLibre's z-indexed controls under the 3D model and the plates */}
+      <div className="absolute inset-0 isolate">
         <LensMap
           lang={lang}
           mode={mode}
-          lensOn={lensOn && !drawing && tool !== "area"}
+          lensOn={lensOn && !drawing && tool !== "area" && tool !== "sim"}
+          onPick={tool === "sim" && simMode === "flow" ? pickFlow : null}
+          simLines={simShown ? simLines : undefined}
+          simImage={simShown && simMode === "canal" ? (canal?.image ?? null) : null}
+          frameImage={timeOn ? frameImage : null}
           focusFlag={focusFlag}
           onFocusFlag={setFocusFlag}
           overlay={figures(pass).overlay}
@@ -307,23 +577,27 @@ export default function App() {
         {tool === "residents" && <ResidentsPanel lang={lang} pass={pass} onClose={() => setTool(null)} />}
         {tool === "drink" && <DrinkPanel lang={lang} onClose={() => openTool("drink")} />}
         {tool === "area" && areaPanel(() => openTool("area"))}
+        {tool === "sim" && simPanel(() => openTool("sim"))}
+        {tool === "time" && timePanel(() => openTool("time"))}
         {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} />}
         {!tool && view === "terrain" && modelPanel()}
         {!tool && view !== "terrain" && (
           <div className="w-[300px]">
-            <PassStrip lang={lang} selected={pass} onSelect={setPass} />
+            <PassStrip lang={lang} selected={pass} onSelect={setPass} onOpenTime={() => openTool("time")} />
           </div>
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-[388px] right-6 flex justify-center">
+      {/* below xl the centred toolbar does not fit beside the acta column: right-align it clear of the attribution button */}
+      <div className="pointer-events-none absolute bottom-6 left-6 right-[52px] flex justify-end xl:left-[388px] xl:right-6 xl:justify-center">
       <nav className="pointer-events-auto flex items-stretch whitespace-nowrap border border-border bg-panel" aria-label="Town Lens">
-        <button onClick={() => setReport(true)} className="m-1 bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white xl:text-[17px]">
+        <button onClick={() => setReport(true)} className="m-1 bg-foreground px-4 py-2 text-[15px] text-black hover:bg-white lg:text-[16px] xl:text-[17px]">
           {t(lang, "report")}
         </button>
         {(
           [
             ["area", "toolArea"],
+            ["sim", "toolSim"],
             ["drain", "toolDrain"],
             ["drink", "toolDrink"],
             ["how", "toolHow"],
@@ -333,7 +607,7 @@ export default function App() {
             key={id}
             onClick={() => openTool(id)}
             aria-pressed={tool === id}
-            className={`px-3.5 text-[16px] transition-colors xl:px-4 xl:text-[17px] ${tool === id ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
+            className={`px-2 text-[15px] transition-colors xl:px-4 xl:text-[17px] ${tool === id ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
           >
             {t(lang, key)}
           </button>
@@ -342,14 +616,14 @@ export default function App() {
         <button
           onClick={() => openTool("residents")}
           aria-pressed={tool === "residents"}
-          className={`px-3.5 text-[16px] transition-colors xl:px-4 xl:text-[17px] ${tool === "residents" ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
+          className={`px-2 text-[15px] transition-colors xl:px-4 xl:text-[17px] ${tool === "residents" ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
         >
           {t(lang, "toolResidents")}
         </button>
       </nav>
       </div>
 
-      <p className="pointer-events-none absolute bottom-6 left-6 border border-border bg-panel px-2.5 py-1 text-[14px] italic text-muted-foreground">{t(lang, "footnote")}</p>
+      <p className="pointer-events-none absolute bottom-6 left-6 max-w-[180px] border border-border bg-panel px-2.5 py-1 text-[14px] italic text-muted-foreground xl:max-w-none">{t(lang, "footnote")}</p>
       {view === "terrain" && !tool && (
         <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 border border-border bg-panel px-3 py-1 text-[15px] italic">{t(lang, "terrainHint")}</p>
       )}
@@ -360,7 +634,7 @@ export default function App() {
         <p className="pointer-events-none absolute bottom-[92px] left-1/2 -translate-x-1/2 border border-border bg-panel px-3 py-1 text-[15px] italic">{t(lang, "lensHint")}</p>
       )}
 
-      {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} />}
+      {report && <ReportDoc lang={lang} pass={pass} onClose={() => setReport(false)} shareUrl={link} areas={areas} flow={flow} canal={canal} />}
     </div>
   );
 }

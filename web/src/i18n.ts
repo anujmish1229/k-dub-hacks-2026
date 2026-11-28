@@ -33,6 +33,7 @@ const dict = {
   limitTruth: { es: "OPERA es otro satélite, no observación en campo.", en: "OPERA is another satellite, not ground truth." },
   validation: { es: "Acuerdo con NASA OPERA", en: "Agreement with NASA OPERA" },
   pending: { es: "pendiente de procesar", en: "not processed yet" },
+  noCheck: { es: "sin mapa OPERA útil en ±3 días", en: "no usable OPERA map within 3 days" },
   passes: { es: "Pasadas del radar NISAR sobre la laguna", en: "NISAR radar passes over the lagoon" },
   lensHint: { es: "Mueva el lente: debajo de las nubes, el radar ve el agua.", en: "Move the lens: under the clouds, radar sees the water." },
   lensOn: { es: "Lente", en: "Lens" },
@@ -50,7 +51,7 @@ const dict = {
   low: { es: "baja", en: "low" },
   rDark: { es: "Eco del radar muy oscuro (superficie de agua lisa)", en: "Very dark radar echo (smooth water surface)" },
   rBright: { es: "Eco brillante: el agua rebota en tallos y troncos", en: "Bright echo: water bouncing off stems and trunks" },
-  rNormalWet: { es: "Normalmente con agua en noviembre, según OPERA, 2023 a 2025", en: "Normally wet in November according to OPERA, 2023 to 2025" },
+  rNormalWet: { es: "Normalmente con agua en noviembre, según OPERA, agosto de 2024 a 2025", en: "Normally wet in November according to OPERA, August 2024 to 2025" },
   rCanopy: { es: "Vegetación densa: baja la confianza", en: "Dense vegetation: lowers confidence" },
   rLand: { es: "Eco medio, típico de suelo o pasto seco", en: "Medium echo, typical of soil or dry pasture" },
   rDrained: { es: "Seco en varias pasadas donde suele haber agua", en: "Dry over several passes where water is usual" },
@@ -104,7 +105,7 @@ const dict = {
   jrcEver: { es: "Con agua alguna vez, 1984 a 2021", en: "Ever wet, 1984 to 2021" },
   jrcLayer: { es: "Histórico", en: "History" },
   jrcLegend: { es: "Agua vista por Landsat de 1984 a 2021 (JRC). Más azul, más años con agua.", en: "Water seen by Landsat from 1984 to 2021 (JRC). Bluer means wet more often." },
-  measuredNote: { es: "Medido con NISAR. Lo normal sale de NASA OPERA, 2023 a 2025.", en: "Measured with NISAR. Normal comes from NASA OPERA, 2023 to 2025." },
+  measuredNote: { es: "Medido con NISAR. Lo normal sale de NASA OPERA, agosto de 2024 a 2025.", en: "Measured with NISAR. Normal comes from NASA OPERA, August 2024 to 2025." },
   sampleBars: { es: "Barras de ejemplo hasta procesar el radar. Las fechas son reales.", en: "Sample bars until the radar is processed. Dates are real." },
   layer3d: { es: "3D", en: "3D" },
   terrainTitle: { es: "El terreno", en: "The land" },
@@ -126,6 +127,7 @@ const dict = {
   riskHome: { es: "Edificio", en: "Building" },
   riskSettlement: { es: "Poblado", en: "Settlement" },
   toolArea: { es: "Seleccionar área", en: "Select area" },
+  toolSim: { es: "Simular", en: "Simulate" },
   writing: { es: "Escribiendo", en: "Writing" },
   aiNote: { es: "Escrito por IA solo con las cifras de esta pasada.", en: "Written by AI from this pass's figures only." },
   askLabel: { es: "Pregunte sobre el humedal", en: "Ask about the wetland" },
@@ -158,11 +160,15 @@ export function fmtNum(lang: Lang, n: number) {
   return new Intl.NumberFormat(lang === "es" ? "es-CR" : "en-US").format(n);
 }
 
-/** Language shared by the landing page and the app: saved choice, else the browser's language. */
+/** Language shared by the landing page and the app: the visitor's saved choice, else English. */
 export function initialLang(): Lang {
-  const saved = typeof localStorage !== "undefined" ? localStorage.getItem("townlens-lang") : null;
-  if (saved === "es" || saved === "en") return saved;
-  return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("es") ? "es" : "en";
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem("townlens-lang");
+  } catch {
+    /* private mode */
+  }
+  return saved === "es" ? "es" : "en";
 }
 export function saveLang(lang: Lang) {
   try {

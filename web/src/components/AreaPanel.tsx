@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { areaStats, loadGrids, type AreaStats, type Ring } from "../lib/area";
-import { fmtNum, type Lang } from "../i18n";
+import { GRID_CELL_HA, waterInRing } from "../lib/frames";
+import { fmtDate, fmtNum, type Lang } from "../i18n";
 
 type Props = {
   lang: Lang;
   areas: { A?: Ring; B?: Ring };
+  /** the selected pass's measured water map, if any, and its date */
+  passOverlay?: string | null;
+  passDate?: string;
+  /** monthly water maps (time machine), oldest first */
+  months?: { label: string; url: string }[];
   drawing: "A" | "B" | null;
   onDraw: (id: "A" | "B" | null) => void;
   onClear: () => void;
@@ -30,10 +36,48 @@ function useStats(ring?: Ring) {
 
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
-export function AreaPanel({ lang, areas, drawing, onDraw, onClear, onClose }: Props) {
+/** Water inside the area on the selected pass and in every monthly map, from the pipeline's real maps. */
+function useWater(ring: Ring | undefined, overlay: string | null | undefined, months: { label: string; url: string }[] | undefined) {
+  const [now, setNow] = useState<number | null>(null);
+  const [series, setSeries] = useState<{ label: string; ha: number }[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    setNow(null);
+    if (ring && overlay) waterInRing(overlay, ring, GRID_CELL_HA).then((v) => live && setNow(v));
+    return () => {
+      live = false;
+    };
+  }, [ring, overlay]);
+  useEffect(() => {
+    let live = true;
+    setSeries(null);
+    if (ring && months?.length)
+      Promise.all(months.map((m) => waterInRing(m.url, ring, GRID_CELL_HA).then((ha) => ({ label: m.label, ha })))).then((v) => live && setSeries(v));
+    return () => {
+      live = false;
+    };
+  }, [ring, months]);
+  return { now, series };
+}
+
+function Spark({ series }: { series: { label: string; ha: number }[] }) {
+  const max = Math.max(1, ...series.map((x) => x.ha));
+  return (
+    <span className="inline-flex h-7 items-end gap-px" aria-hidden>
+      {series.map((x) => (
+        <span key={x.label} className="w-[2px] bg-water" style={{ height: Math.max(1, (x.ha / max) * 28) }} />
+      ))}
+    </span>
+  );
+}
+
+export function AreaPanel({ lang, areas, drawing, onDraw, onClear, onClose, passOverlay, passDate, months }: Props) {
   const es = lang === "es";
   const A = useStats(areas.A);
   const B = useStats(areas.B);
+  const wA = useWater(areas.A, passOverlay, months);
+  const wB = useWater(areas.B, passOverlay, months);
+  const water = [wA, wB].slice(0, [A, B].filter(Boolean).length);
   const cols = [A, B].filter(Boolean) as AreaStats[];
   const n = (v: number) => fmtNum(lang, v);
 
@@ -91,6 +135,44 @@ export function AreaPanel({ lang, areas, drawing, onDraw, onClear, onClose }: Pr
                 ))}
               </tr>
             ))}
+            {passOverlay && passDate && (
+              <tr className="border-b border-border align-top">
+                <th className="px-5 py-1.5 text-left font-normal italic text-muted-foreground">
+                  {es ? "Agua en la pasada" : "Water on the pass"}
+                  <div className="text-[12.5px] not-italic text-faint">{fmtDate(lang, passDate)}, NISAR</div>
+                </th>
+                {water.map((w, i) => (
+                  <td key={i} className="px-3 py-1.5 text-right">
+                    <div className="font-mono text-[13px] text-water-ink tnum">{w.now === null ? "…" : `${n(w.now)} ha`}</div>
+                    {w.now !== null && cols[i] && <div className="text-[12.5px] italic text-faint">{pct(w.now, cols[i].areaHa)}%</div>}
+                  </td>
+                ))}
+              </tr>
+            )}
+            {months && months.length > 0 && (
+              <tr className="border-b border-border align-top">
+                <th className="px-5 py-1.5 text-left font-normal italic text-muted-foreground">
+                  {es ? "Agua cada mes" : "Water each month"}
+                  <div className="text-[12.5px] not-italic text-faint">
+                    {months[0].label} {es ? "a" : "to"} {months[months.length - 1].label}, OPERA
+                  </div>
+                </th>
+                {water.map((w, i) => (
+                  <td key={i} className="px-3 py-1.5 text-right">
+                    {w.series ? (
+                      <>
+                        <Spark series={w.series} />
+                        <div className="font-mono text-[11.5px] text-faint tnum">
+                          {n(Math.min(...w.series.map((x) => x.ha)))}–{n(Math.max(...w.series.map((x) => x.ha)))} ha
+                        </div>
+                      </>
+                    ) : (
+                      <span className="font-mono text-[13px]">…</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            )}
             <tr className="border-b border-border align-top">
               <th className="px-5 py-1.5 text-left font-normal italic text-muted-foreground">{es ? "Cubierto por" : "Covered by"}</th>
               {cols.map((s, i) => (

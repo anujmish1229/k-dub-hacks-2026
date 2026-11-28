@@ -102,7 +102,7 @@ export const copy = {
   howSteps: [
     { t: { es: "El radar pasa", en: "The radar passes" }, d: { es: "NISAR, banda L, cada 6 días. Funciona de noche y con nubes.", en: "NISAR, L-band, every 6 days. Works at night and through cloud." } },
     { t: { es: "Encontramos el agua", en: "We find the water" }, d: { es: "Agua lisa se ve oscura; agua bajo pasto o árboles rebota brillante.", en: "Smooth water looks dark; water under grass or trees bounces back bright." } },
-    { t: { es: "Lo comparamos con lo normal", en: "We compare with normal" }, d: { es: "Lo normal para cada mes sale de NASA OPERA, 2023 a 2025.", en: "Normal for each month comes from NASA OPERA, 2023 to 2025." } },
+    { t: { es: "Lo comparamos con lo normal", en: "We compare with normal" }, d: { es: "Lo normal para cada mes sale de NASA OPERA, de agosto de 2024 a 2025.", en: "Normal for each month comes from NASA OPERA, August 2024 to 2025." } },
     { t: { es: "Lo comprobamos", en: "We check it" }, d: { es: "Cada mapa se mide contra el mapa de agua de NASA OPERA de la misma semana.", en: "Every map is scored against NASA OPERA's water map from the same week." } },
     { t: { es: "Lo explicamos y avisamos", en: "We explain and alert" }, d: { es: "Estado en español sencillo, alertas al teléfono y un informe listo para el SINAC.", en: "Status in plain Spanish, phone alerts and a report ready for SINAC." } },
   ] as { t: L; d: L }[],

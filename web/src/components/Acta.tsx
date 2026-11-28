@@ -87,7 +87,7 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
         <Row k={t(lang, "vegWater")} v={`${fmtNum(lang, f.vegWaterHa)} ha`} />
         <Row k={t(lang, "normalRange")} v={`${fmtNum(lang, f.normalLowHa)}–${fmtNum(lang, f.normalHighHa)} ha`} />
         <Row k={t(lang, "jrcEver")} v={`${fmtNum(lang, jrc.refuge.everWaterHa)} ha`} />
-        <Row k={t(lang, "validation")} v={f.f1 !== null ? `F1 ${f.f1.toFixed(2)}` : <span className="font-serif text-[14px] italic text-muted-foreground">{t(lang, "pending")}</span>} />
+        <Row k={t(lang, "validation")} v={f.f1 !== null ? `F1 ${f.f1.toFixed(2)}` : <span className="font-serif text-[14px] italic text-muted-foreground">{t(lang, f.isSample ? "pending" : "noCheck")}</span>} />
         {prev && delta !== null && (
           <Row
             k={`${t(lang, "sincePrev")} (${fmtDate(lang, prev.date, false)})`}
@@ -115,7 +115,8 @@ export function Acta({ lang, pass, onFlag, compact }: Props) {
           ) : (
             <li className="py-[3px] text-[16px] italic text-muted-foreground">{t(lang, "flags")}: 0</li>
           )}
-
+          {/* the flags are hand-placed examples until a drainage detector runs on the measured passes */}
+          {flags.length > 0 && <li className="pt-1 text-[13.5px] italic text-faint">{t(lang, "sampleFlag")}</li>}
         </ul>
       </div>
 

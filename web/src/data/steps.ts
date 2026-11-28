@@ -54,7 +54,7 @@ export const steps: Step[] = [
   {
     numeral: "VI",
     title: { es: "Comparado con lo normal", en: "Compared with normal" },
-    method: { es: "Lo normal para cada mes sale de OPERA de 2023 a 2025, incluida la sequía de El Niño 2024.", en: "Normal for each month comes from OPERA from 2023 to 2025, including the 2024 El Niño drought." },
+    method: { es: "Lo normal para cada mes sale de los mapas de radar de OPERA de agosto de 2024 a 2025, cuando empiezan para esta zona.", en: "Normal for each month comes from OPERA radar water maps from August 2024 to 2025, when they start for this area." },
     reliability: { es: "Tres años de historia: un rango, no un promedio exacto.", en: "Three years of history: a range, not an exact average." },
     check: { es: "Barra café = por debajo del rango normal.", en: "Brown bar = below the normal range." },
     mode: "result",

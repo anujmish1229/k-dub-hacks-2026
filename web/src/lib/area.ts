@@ -17,7 +17,7 @@ export type AreaStats = {
   refugePct: number;
 };
 
-type Grids = {
+export type Grids = {
   w: number;
   h: number;
   cellDeg: number;

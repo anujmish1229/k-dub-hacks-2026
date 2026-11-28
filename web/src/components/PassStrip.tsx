@@ -2,13 +2,13 @@ import { figures, passes, type Pass } from "../data";
 
 import { fmtDate, monthShort, t, type Lang } from "../i18n";
 
-type Props = { lang: Lang; selected: Pass; onSelect: (p: Pass) => void; compact?: boolean };
+type Props = { lang: Lang; selected: Pass; onSelect: (p: Pass) => void; compact?: boolean; onOpenTime?: () => void };
 
 /**
  * Every real NISAR pass over the lagoon as one bar. Bar = water in the refuge (sample values);
  * the ruled band behind it = normal range. Bars below the band turn ochre.
  */
-export function PassStrip({ lang, selected, onSelect, compact }: Props) {
+export function PassStrip({ lang, selected, onSelect, compact, onOpenTime }: Props) {
   const max = Math.max(...passes.map((p) => Math.max(figures(p).compareHa, figures(p).normalHighHa)));
   const H = compact ? 52 : 72;
   return (
@@ -67,6 +67,11 @@ export function PassStrip({ lang, selected, onSelect, compact }: Props) {
         </div>
         {passes.some((p) => figures(p).isSample) && (
           <p className="mt-1 text-[13px] italic text-muted-foreground">{t(lang, "sampleBars")}</p>
+        )}
+        {onOpenTime && (
+          <button onClick={onOpenTime} className="mt-2 w-full border border-border-strong py-1.5 text-[15.5px] hover:bg-secondary">
+            {lang === "es" ? "Abrir la máquina del tiempo" : "Open the time machine"}
+          </button>
         )}
       </div>
     </section>
