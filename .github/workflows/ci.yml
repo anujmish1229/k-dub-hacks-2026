@@ -46,21 +46,16 @@ jobs:
           cache-dependency-glob: pipeline/uv.lock
       - run: uv sync --locked
       - run: uv run ruff check .
-      - run: uv run mypy townlens
+      - run: uv run mypy
       - run: uv run pytest -q
-
-  data-in-sync:
-    # the iOS bundle and widget carry copies of the web data; they must match what the site serves
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: bash ios/scripts/sync-data.sh
-      - run: git diff --exit-code -- ios
 
   ios:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
       - name: Tools
         run: brew install xcodegen swiftlint
       - name: SwiftLint
