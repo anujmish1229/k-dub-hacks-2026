@@ -1,0 +1,187 @@
+import Foundation
+
+// The same JSON the website reads (web/src/data/passes.json, web/public/data/history.json).
+
+public struct Pass: Codable, Identifiable, Hashable, Sendable {
+    public struct Normal: Codable, Hashable, Sendable {
+        public let lowHa: Int
+        public let medianHa: Int
+        public let highHa: Int
+        public let dates: Int
+    }
+    public struct Check: Codable, Hashable, Sendable {
+        public let operaDate: String
+        public let precision: Double
+        public let recall: Double
+        public let f1: Double
+        public let pixels: Int
+    }
+    public struct Measured: Codable, Hashable, Sendable {
+        public let openWaterHa: Int
+        public let vegWaterHa: Int
+        public let coverage: Double
+        public let openThresholdDb: Double
+        public let normal: Normal?
+        public let pctOpenVsNormal: Int?
+        public let check: Check?
+        public let overlay: String
+    }
+    public struct Sample: Codable, Hashable, Sendable {
+        public let openWaterHa: Int
+        public let vegWaterHa: Int
+        public let normalHa: Int
+        public let normalLowHa: Int
+        public let normalHighHa: Int
+    }
+
+    public let id: String
+    public let n: Int
+    public let cycle: Int
+    public let track: Int
+    public let direction: String
+    public let frame: Int
+    public let date: String
+    public let time: String
+    public let crid: String
+    public let collection: String
+    public let measured: Measured?
+    public let sample: Sample
+
+    public var isAscending: Bool { direction == "ascending" }
+    /** e.g. 105A */
+    public var code: String { String(format: "%03d", track) + (isAscending ? "A" : "D") }
+}
+
+/// One view of a pass's numbers: measured when available, sample otherwise (figures() in web/src/data/index.ts).
+public struct Figures: Hashable, Sendable {
+    public let isSample: Bool
+    public let openWaterHa: Int
+    public let vegWaterHa: Int
+    public let compareHa: Int
+    public let normalHa: Int
+    public let normalLowHa: Int
+    public let normalHighHa: Int
+    public let f1: Double?
+    public let overlay: String?
+    public let comparesOpenOnly: Bool
+
+    public var totalHa: Int { openWaterHa + vegWaterHa }
+    /** water vs normal, whole percent */
+    public var pctVsNormal: Int { jsRound((Double(compareHa) / Double(normalHa) - 1) * 100) }
+    public var lowPct: Int { jsRound((Double(normalLowHa) / Double(normalHa) - 1) * 100) }
+    public var highPct: Int { jsRound((Double(normalHighHa) / Double(normalHa) - 1) * 100) }
+
+    public enum Verdict: Sendable { case drier, normal, wetter }
+    public var verdict: Verdict { pctVsNormal < lowPct ? .drier : pctVsNormal > highPct ? .wetter : .normal }
+}
+
+/// Math.round from JavaScript (halves round up), so numbers match the website exactly.
+public func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
+
+extension Pass {
+    public var figures: Figures {
+        if let m = measured, let nm = m.normal {
+            return Figures(isSample: false, openWaterHa: m.openWaterHa, vegWaterHa: m.vegWaterHa,
+                           compareHa: m.openWaterHa, normalHa: nm.medianHa, normalLowHa: nm.lowHa, normalHighHa: nm.highHa,
+                           f1: m.check?.f1, overlay: m.overlay, comparesOpenOnly: true)
+        }
+        let s = sample
+        return Figures(isSample: true, openWaterHa: s.openWaterHa, vegWaterHa: s.vegWaterHa,
+                       compareHa: s.openWaterHa + s.vegWaterHa, normalHa: s.normalHa, normalLowHa: s.normalLowHa,
+                       normalHighHa: s.normalHighHa, f1: nil, overlay: nil, comparesOpenOnly: false)
+    }
+}
+
+public struct HistoryFrame: Codable, Hashable, Sendable {
+    public let month: String
+    public let date: String
+    public let openWaterHa: Int
+    public let coverage: Double
+    public let png: String
+}
+
+public struct MonthNormal: Codable, Hashable, Sendable {
+    public let lowHa: Int
+    public let medianHa: Int
+    public let highHa: Int
+    public let dates: Int
+}
+
+public struct History: Codable, Sendable {
+    public let source: String
+    public let frames: [HistoryFrame]
+    public let normal: [String: MonthNormal]
+}
+
+public struct JRCStats: Codable, Sendable {
+    public struct Refuge: Codable, Sendable {
+        public let everWaterHa: Int
+        public let permanentHa: Int
+        public let seasonalHa: Int
+        public let occurrence50Ha: Int
+    }
+    public let source: String
+    public let refuge: Refuge
+}
+
+public struct ModelMeta: Codable, Sendable {
+    public let width: Int
+    public let height: Int
+    public let bounds: [Double]
+    public let cellDeg: Double
+    public let elevationScale: Double
+    public let minM: Double
+    public let maxM: Double
+    public let lagoonSurfaceM: Double
+    public let maxEstimatedDepthM: Double
+    public let sources: [String]
+}
+
+/// SAMPLE drainage flags, hand-placed to demonstrate the feature (sampleFlags in web/src/data/index.ts). Not findings.
+public struct Flag: Hashable, Sendable, Identifiable {
+    public let id: String
+    public let hectares: Int
+    public let firstSeen: String
+    public let passesDry: Int
+    public let centroid: LonLat
+    public let ring: [LonLat]
+
+    public static let samples: [Flag] = [
+        Flag(id: "PD-01", hectares: 41, firstSeen: "2026-11-05", passesDry: 4, centroid: LonLat(-84.7262, 10.9148), ring: [
+            LonLat(-84.7305, 10.9172), LonLat(-84.7228, 10.9179), LonLat(-84.7214, 10.9151), LonLat(-84.7231, 10.9121),
+            LonLat(-84.7290, 10.9116), LonLat(-84.7312, 10.9139), LonLat(-84.7305, 10.9172),
+        ]),
+        Flag(id: "PD-02", hectares: 23, firstSeen: "2026-11-12", passesDry: 3, centroid: LonLat(-84.8128, 10.8362), ring: [
+            LonLat(-84.8158, 10.8381), LonLat(-84.8101, 10.8384), LonLat(-84.8094, 10.8352), LonLat(-84.8127, 10.8337),
+            LonLat(-84.8160, 10.8350), LonLat(-84.8158, 10.8381),
+        ]),
+    ]
+}
+
+public struct LonLat: Hashable, Sendable, Codable {
+    public var lon: Double
+    public var lat: Double
+    public init(_ lon: Double, _ lat: Double) { self.lon = lon; self.lat = lat }
+}
+
+/// Ray-casting point-in-polygon, same as inside() in web/src/lib/area.ts.
+public func pointInRing(_ ring: [LonLat], _ p: LonLat) -> Bool {
+    var c = false
+    var j = ring.count - 1
+    for i in 0..<ring.count {
+        let a = ring[i], b = ring[j]
+        if (a.lat > p.lat) != (b.lat > p.lat), p.lon < (b.lon - a.lon) * (p.lat - a.lat) / (b.lat - a.lat) + a.lon { c.toggle() }
+        j = i
+    }
+    return c
+}
+
+public enum Geo {
+    /** Laguna Caño Negro (OSM) */
+    public static let lagoonCenter = LonLat(-84.7835, 10.885)
+    public static let refugeSW = LonLat(-84.835, 10.80)
+    public static let refugeNE = LonLat(-84.704, 10.956)
+    public static let village = LonLat(-84.78652, 10.89231)
+    public static let kmPerDegLon = 111.32 * cos(10.88 * .pi / 180)
+    public static let kmPerDegLat = 110.6
+}

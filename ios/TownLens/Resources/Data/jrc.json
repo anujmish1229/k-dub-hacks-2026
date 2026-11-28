@@ -1,0 +1,15 @@
+{
+ "source": "JRC Global Surface Water v1.4 (1984-2021), Pekel et al. 2016",
+ "bounds": [
+  -84.85,
+  10.79,
+  -84.69,
+  10.97
+ ],
+ "refuge": {
+  "everWaterHa": 1052,
+  "permanentHa": 17,
+  "seasonalHa": 722,
+  "occurrence50Ha": 245
+ }
+}
