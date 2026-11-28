@@ -4,8 +4,6 @@ Voices (Piper, run locally; no cloud service), chosen as the most intelligible f
 app's real sentences and Whisper (small) transcribed them back; these two had 0% word errors:
   Spanish  es_ES-sharvard-medium     (CC BY 3.0, "sharvard" Spanish Harvard sentences corpus)
   English  en_US-libritts_r-medium   (CC BY 4.0, LibriTTS-R)
-  (runners-up: es_AR-daniela-high 4.2%, es_ES-davefx-medium 4.2%, es_MX-ald-medium 5.0%, es_MX-claude-high 5.5%;
-   en_US-ljspeech-high 2.9%)
 
 Phonemes come from the system espeak-ng (brew install espeak-ng): the copies inside the pip wheels have their
 build machine's data path compiled in and fail on macOS.
@@ -17,6 +15,7 @@ Writes <out dir>/<id>.m4a (AAC via macOS afconvert) and skips lines whose file a
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import unicodedata
@@ -34,6 +33,8 @@ from piper import PiperVoice, SynthesisConfig  # noqa: E402
 VOICES = {"es": ("es_ES-sharvard-medium", "es"), "en": ("en_US-libritts_r-medium", "en-us")}
 # a touch slower and steadier than the defaults: residents listening outdoors, often on a phone speaker
 SPEED = {"es": 1.08, "en": 1.05}
+# ids become file names: letters, digits, "-" and "_" only, so a line can't write outside <out dir>
+SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 
 
 def phonemes(backend: EspeakBackend, text: str) -> list[str]:
@@ -50,6 +51,10 @@ def main() -> None:
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     for line in lines:
         lang, text, ident = line["lang"], line["text"], line["id"]
+        if not isinstance(ident, str) or not SAFE_ID.fullmatch(ident):
+            sys.exit(f"unsafe line id {ident!r}: use only letters, digits, '-' and '_'")
+        if lang not in VOICES:
+            sys.exit(f"unknown language {lang!r} for line {ident}")
         digest = hashlib.sha1(text.encode()).hexdigest()[:12]
         target = out / f"{ident}.m4a"
         if target.exists() and manifest.get(ident) == digest:
