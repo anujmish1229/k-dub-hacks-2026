@@ -27,6 +27,7 @@ targets:
         buildPhase: resources
       - path: Demo
         buildPhase: none
+      - path: TownLensWidget/WidgetViews.swift
     dependencies:
       - package: TownLensKit
       - target: TownLensWidget
@@ -74,6 +75,8 @@ targets:
         buildPhase: resources
       - path: TownLens/Resources/Fonts
         buildPhase: resources
+      - path: TownLens/Design/Theme.swift
+      - path: TownLens/Design/L10n.swift
     dependencies:
       - package: TownLensKit
       - sdk: WidgetKit.framework
