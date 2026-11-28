@@ -125,6 +125,7 @@ const dict = {
   riskAdvice: { es: "Solo un análisis dice si el agua es segura. Pregunte a su ASADA o al AyA.", en: "Only a lab test says whether water is safe. Ask your ASADA or AyA." },
   riskHome: { es: "Edificio", en: "Building" },
   riskSettlement: { es: "Poblado", en: "Settlement" },
+  toolArea: { es: "Seleccionar área", en: "Select area" },
   writing: { es: "Escribiendo", en: "Writing" },
   aiNote: { es: "Escrito por IA solo con las cifras de esta pasada.", en: "Written by AI from this pass's figures only." },
   askLabel: { es: "Pregunte sobre el humedal", en: "Ask about the wetland" },

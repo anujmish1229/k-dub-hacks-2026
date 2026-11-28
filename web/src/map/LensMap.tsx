@@ -47,6 +47,10 @@ type Props = {
   lensOn: boolean;
   focusFlag: string | null;
   onFocusFlag: (id: string | null) => void;
+  /** lasso: which area is being drawn, the finished areas, and the callback when one is drawn */
+  drawing?: "A" | "B" | null;
+  areas?: { A?: [number, number][]; B?: [number, number][] };
+  onDrawn?: (id: "A" | "B", ring: [number, number][]) => void;
   /** measured class overlay for the selected pass (pipeline output), if any */
   overlay?: string | null;
   /** px reserved by floating UI, so the lens and camera avoid it */
@@ -81,6 +85,8 @@ const analysisStyle: StyleSpecification = {
     jrc: { type: "image", url: "/data/jrc-occurrence.png", coordinates: corners(PIPELINE_BOUNDS) },
     landcover: { type: "image", url: "/data/landcover.png", coordinates: corners(PIPELINE_BOUNDS) },
     risk: { type: "geojson", data: "/data/water-risk.geojson" },
+    areas: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+    sketch: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     dem: {
       type: "raster-dem",
       tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
@@ -113,6 +119,11 @@ const analysisStyle: StyleSpecification = {
     { id: "flags-fill", type: "fill", source: "flags", paint: { "fill-pattern": "hatch-dry" } },
     { id: "flags-line", type: "line", source: "flags", paint: { "line-color": "#d29a4e", "line-width": ["case", ["boolean", ["feature-state", "focus"], false], 2.5, 1.25] } },
     { id: "refuge-line", type: "line", source: "refuge", paint: { "line-color": "#f2f0ea", "line-width": 1, "line-dasharray": [3, 3], "line-opacity": 0.7 } },
+    // lasso areas: A solid, B dashed, both bone
+    { id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": "#f2f0ea", "fill-opacity": 0.08 } },
+    { id: "areas-line-a", type: "line", source: "areas", filter: ["==", ["get", "id"], "A"], paint: { "line-color": "#f2f0ea", "line-width": 2 } },
+    { id: "areas-line-b", type: "line", source: "areas", filter: ["==", ["get", "id"], "B"], paint: { "line-color": "#f2f0ea", "line-width": 2, "line-dasharray": [2, 1.5] } },
+    { id: "sketch-line", type: "line", source: "sketch", paint: { "line-color": "#f2f0ea", "line-width": 2 } },
     // drinking-water risk at homes: red high, amber medium, bone low
     {
       id: "risk-points",
@@ -166,7 +177,7 @@ function hatch(color: string, angle: 45 | 135) {
 
 const VIS = (on: boolean) => (on ? "visible" : "none");
 
-export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding }: Props) {
+export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, padding, drawing = null, areas, onDrawn }: Props) {
   const baseRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -294,6 +305,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
 
     let raf = 0;
     base.on("mousemove", (e) => {
+      if (drawingRef.current) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         moveLens(e.point.x, e.point.y);
@@ -302,6 +314,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     });
     base.on("mouseout", () => setHover(null));
     base.on("click", (e) => {
+      if (drawingRef.current) return;
       const hit = classify(e.point, e.lngLat);
       setPinned(hit);
       onFocusFlag(hit.flag ? hit.flag.id : null);
@@ -436,6 +449,75 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusFlag, ready]);
+
+  // lasso drawing: press and drag to draw, release to close the shape
+  const drawingRef = useRef(drawing);
+  drawingRef.current = drawing;
+  const onDrawnRef = useRef(onDrawn);
+  onDrawnRef.current = onDrawn;
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    if (!drawing) {
+      m.dragPan.enable();
+      m.getCanvas().style.cursor = "";
+      return;
+    }
+    m.dragPan.disable();
+    m.getCanvas().style.cursor = "crosshair";
+    let pts: [number, number][] = [];
+    let active = false;
+    const sketch = () =>
+      (m.getSource("sketch") as maplibregl.GeoJSONSource).setData({
+        type: "FeatureCollection",
+        features: pts.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pts } }] : [],
+      });
+    const down = (e: maplibregl.MapMouseEvent | maplibregl.MapTouchEvent) => {
+      active = true;
+      pts = [[e.lngLat.lng, e.lngLat.lat]];
+    };
+    const move = (e: maplibregl.MapMouseEvent | maplibregl.MapTouchEvent) => {
+      if (!active) return;
+      const last = pts[pts.length - 1];
+      const a = m.project(last as [number, number]);
+      if (Math.hypot(a.x - e.point.x, a.y - e.point.y) < 4) return;
+      pts.push([e.lngLat.lng, e.lngLat.lat]);
+      sketch();
+    };
+    const up = () => {
+      if (!active) return;
+      active = false;
+      const id = drawingRef.current;
+      if (pts.length >= 3 && id) onDrawnRef.current?.(id, [...pts, pts[0]]);
+      pts = [];
+      sketch();
+    };
+    m.on("mousedown", down);
+    m.on("mousemove", move);
+    m.on("mouseup", up);
+    m.on("touchstart", down);
+    m.on("touchmove", move);
+    m.on("touchend", up);
+    return () => {
+      m.off("mousedown", down);
+      m.off("mousemove", move);
+      m.off("mouseup", up);
+      m.off("touchstart", down);
+      m.off("touchmove", move);
+      m.off("touchend", up);
+      m.dragPan.enable();
+      m.getCanvas().style.cursor = "";
+    };
+  }, [drawing, ready]);
+
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    const feats = (["A", "B"] as const)
+      .filter((k) => areas?.[k])
+      .map((k) => ({ type: "Feature" as const, properties: { id: k }, geometry: { type: "Polygon" as const, coordinates: [areas![k]!] } }));
+    (m.getSource("areas") as maplibregl.GeoJSONSource).setData({ type: "FeatureCollection", features: feats });
+  }, [areas, ready]);
 
   const card = pinned ?? hover;
 

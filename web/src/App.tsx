@@ -6,12 +6,14 @@ import { PassStrip } from "./components/PassStrip";
 import { Terrain3D, type ModelStats, type ProfilePoint, type Slice } from "./model/Terrain3D";
 import { ModelPanel } from "./model/ModelPanel";
 import { DrinkPanel } from "./components/DrinkPanel";
+import { AreaPanel } from "./components/AreaPanel";
+import type { Ring } from "./lib/area";
 import { AlertsPanel, DrainPanel, HowPanel, ReportDoc, ReportForm, ResidentsPanel } from "./components/Panels";
 import { figures, passes } from "./data";
 import { steps } from "./data/steps";
 import { initialLang, saveLang, t, type Lang } from "./i18n";
 
-type Tool = "drain" | "how" | "residents" | "drink" | null;
+type Tool = "drain" | "how" | "residents" | "drink" | "area" | null;
 type Tab = "status" | "map" | "report" | "alerts";
 
 function useNarrow() {
@@ -71,6 +73,22 @@ export default function App() {
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(new Set());
   const [tab, setTab] = useState<Tab>("status");
+  // lasso areas
+  const [areas, setAreas] = useState<{ A?: Ring; B?: Ring }>({});
+  const [drawing, setDrawing] = useState<"A" | "B" | null>(null);
+  const onDrawn = (id: "A" | "B", ring: Ring) => {
+    setAreas((a) => ({ ...a, [id]: ring }));
+    setDrawing(null);
+    if (narrow) setTab("status");
+  };
+  const startDraw = (id: "A" | "B" | null) => {
+    setDrawing(id);
+    if (id && view === "terrain") setView("lens");
+    if (id && narrow) setTab("map");
+  };
+  const areaPanel = (onClose?: () => void) => (
+    <AreaPanel lang={lang} areas={areas} drawing={drawing} onDraw={startDraw} onClear={() => { setAreas({}); setDrawing(null); }} onClose={onClose} />
+  );
   // 3D model
   const [exaggeration, setExaggeration] = useState(18);
   const [waterOpacity, setWaterOpacity] = useState(0.45);
@@ -120,6 +138,8 @@ export default function App() {
     setTool((cur) => (cur === x ? null : x));
     if (x === "how") goStep(step);
     if (x === "drink") setView(tool === "drink" ? "lens" : "drink");
+    if (x === "area" && tool !== "area" && !areas.A) startDraw("A");
+    if (x !== "area" || tool === "area") setDrawing(null);
     else if (tool === "drink") setView("lens");
   };
   const focus = (id: string | null) => {
@@ -154,7 +174,7 @@ export default function App() {
           <Segmented items={langItems} value={lang} onChange={setLang} label="Idioma / Language" />
         </header>
         <div className={`relative shrink-0 border-y border-border transition-[height] duration-500 [transition-timing-function:var(--ease-out-expo)] ${mapTall ? "flex-1" : "h-[38dvh]"}`}>
-          <LensMap lang={lang} mode={mode} lensOn={lensOn} focusFlag={focusFlag} onFocusFlag={setFocusFlag} overlay={figures(pass).overlay} />
+          <LensMap lang={lang} mode={mode} lensOn={lensOn && !drawing} focusFlag={focusFlag} onFocusFlag={setFocusFlag} overlay={figures(pass).overlay} drawing={drawing} areas={areas} onDrawn={onDrawn} />
           {view === "terrain" && tab === "map" && <div className="absolute inset-0">{model3d}</div>}
           {tab === "map" && (
             <div className="absolute bottom-3 left-3">
@@ -174,6 +194,7 @@ export default function App() {
                 <div className="border-t border-border">
                   <ResidentsPanel lang={lang} pass={pass} />
                 </div>
+                <div className="border-t border-border">{areaPanel()}</div>
                 <div className="border-t border-border">
                   <DrinkPanel
                     lang={lang}
@@ -230,10 +251,13 @@ export default function App() {
         <LensMap
           lang={lang}
           mode={mode}
-          lensOn={lensOn}
+          lensOn={lensOn && !drawing && tool !== "area"}
           focusFlag={focusFlag}
           onFocusFlag={setFocusFlag}
           overlay={figures(pass).overlay}
+          drawing={drawing}
+          areas={areas}
+          onDrawn={onDrawn}
           padding={{ left: 380, right: tool ? 400 : 300, top: 80, bottom: 90 }}
         />
       </div>
@@ -258,6 +282,7 @@ export default function App() {
         {tool === "how" && <HowPanel lang={lang} step={step} seen={seen} onStep={goStep} onClose={() => setTool(null)} />}
         {tool === "residents" && <ResidentsPanel lang={lang} pass={pass} onClose={() => setTool(null)} />}
         {tool === "drink" && <DrinkPanel lang={lang} onClose={() => openTool("drink")} />}
+        {tool === "area" && areaPanel(() => openTool("area"))}
         {tool === "drain" && <DrainPanel lang={lang} pass={pass} focus={focusFlag} onFocus={(id) => focus(id)} onClose={() => setTool(null)} />}
         {!tool && view === "terrain" && modelPanel()}
         {!tool && view !== "terrain" && (
@@ -267,12 +292,14 @@ export default function App() {
         )}
       </div>
 
-      <nav className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-stretch border border-border bg-panel" aria-label="Town Lens">
-        <button onClick={() => setReport(true)} className="m-1 bg-foreground px-4 py-2 text-[17px] text-black hover:bg-white">
+      <div className="pointer-events-none absolute bottom-6 left-[388px] right-6 flex justify-center">
+      <nav className="pointer-events-auto flex items-stretch whitespace-nowrap border border-border bg-panel" aria-label="Town Lens">
+        <button onClick={() => setReport(true)} className="m-1 bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white xl:text-[17px]">
           {t(lang, "report")}
         </button>
         {(
           [
+            ["area", "toolArea"],
             ["drain", "toolDrain"],
             ["drink", "toolDrink"],
             ["how", "toolHow"],
@@ -282,7 +309,7 @@ export default function App() {
             key={id}
             onClick={() => openTool(id)}
             aria-pressed={tool === id}
-            className={`px-4 text-[17px] transition-colors ${tool === id ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
+            className={`px-3.5 text-[16px] transition-colors xl:px-4 xl:text-[17px] ${tool === id ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
           >
             {t(lang, key)}
           </button>
@@ -291,11 +318,12 @@ export default function App() {
         <button
           onClick={() => openTool("residents")}
           aria-pressed={tool === "residents"}
-          className={`px-4 text-[17px] transition-colors ${tool === "residents" ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
+          className={`px-3.5 text-[16px] transition-colors xl:px-4 xl:text-[17px] ${tool === "residents" ? "italic text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`}
         >
           {t(lang, "toolResidents")}
         </button>
       </nav>
+      </div>
 
       <p className="pointer-events-none absolute bottom-6 left-6 border border-border bg-panel px-2.5 py-1 text-[14px] italic text-muted-foreground">{t(lang, "footnote")}</p>
       {view === "terrain" && !tool && (
