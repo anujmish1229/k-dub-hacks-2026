@@ -59,7 +59,7 @@ function Seg<T extends string>({ items, value, onChange, label }: { items: { id:
           aria-checked={value === it.id}
           disabled={it.disabled}
           onClick={() => onChange(it.id)}
-          className={`px-2 py-1.5 text-[15px] leading-tight transition-colors disabled:opacity-40 ${value === it.id ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}
+          className={`px-2 py-1.5 text-[15px] leading-tight transition-colors disabled:opacity-40 ${value === it.id ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}
         >
           {it.label}
         </button>
@@ -205,7 +205,7 @@ export function TimePanel(p: Props) {
                 if (!p.playing && index === frames.length - 1) p.setIndex(0);
                 p.setPlaying(!p.playing);
               }}
-              className="flex items-center gap-1.5 bg-foreground px-4 py-1.5 text-[16px] text-black hover:bg-white"
+              className="flex items-center gap-1.5 bg-action px-4 py-1.5 text-[16px] text-white hover:bg-action-deep"
             >
               {p.playing ? <Pause className="size-4" strokeWidth={1.8} /> : <Play className="size-4" strokeWidth={1.8} />}
               {p.playing ? (es ? "Pausa" : "Pause") : es ? "Reproducir" : "Play"}
@@ -266,7 +266,7 @@ export function TimePanel(p: Props) {
                   {es ? "Agua nueva" : "New water"} {p.change ? `${int(lang, p.change.gainedHa)} ha` : ""}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="size-2.5 bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)]" />
+                  <span className="size-2.5 bg-[repeating-linear-gradient(45deg,#B4532A_0_2px,transparent_2px_4px)]" />
                   {es ? "Agua perdida" : "Water lost"} {p.change ? `${int(lang, p.change.lostHa)} ha` : ""}
                 </span>
                 <span className="not-italic text-faint">{es ? "desde la fecha anterior" : "since the previous date"}</span>

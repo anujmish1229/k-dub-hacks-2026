@@ -54,7 +54,7 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
     [es ? "Cobertura" : "Coverage", m ? `${Math.round(m.coverage * 100)}%` : "—"],
   ];
   return (
-    <div className="min-h-dvh overflow-y-auto bg-black">
+    <div className="min-h-dvh overflow-y-auto bg-background">
       <header className="flex items-start justify-between p-6">{header}</header>
       <main className="mx-auto grid max-w-[1180px] gap-x-14 gap-y-10 px-6 pb-16 pt-4 lg:grid-cols-[420px_1fr]">
         <section>
@@ -98,7 +98,7 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
             </div>
           )}
           <div className="mt-6 flex items-center gap-5">
-            <button onClick={onBuild} className="bg-foreground px-5 py-2.5 text-[18px] text-black hover:bg-white">
+            <button onClick={onBuild} className="bg-action px-5 py-2.5 text-[18px] text-white hover:bg-action-deep">
               {es ? "Ver las capas" : "See the layers"}
             </button>
             <button onClick={onSkip} className="text-[16px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
@@ -138,12 +138,12 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
             ).map(([label, src, sub]) => (
               <figure key={label}>
                 <figcaption className="mb-1.5 text-[16px] italic">{label}</figcaption>
-                <div className="relative aspect-[8/9] overflow-hidden border border-border bg-[#060606]">
+                <div className="relative aspect-[8/9] overflow-hidden border border-border bg-[#E6EBDA]">
                   {/* zoomed on the lagoon (41% across, 49% down the refuge grid), where the change happens */}
                   {src ? <img src={src} alt="" className="absolute inset-0 size-full object-contain [image-rendering:pixelated]" style={{ transform: "scale(2.1)", transformOrigin: "41% 49%" }} /> : null}
                   {/* hairline crosshair on the lagoon, like Pathfinder's slice lines */}
-                  <span className="absolute inset-y-0 left-[41%] w-px bg-white/15" aria-hidden />
-                  <span className="absolute inset-x-0 top-[49%] h-px bg-white/15" aria-hidden />
+                  <span className="absolute inset-y-0 left-[41%] w-px bg-black/10" aria-hidden />
+                  <span className="absolute inset-x-0 top-[49%] h-px bg-black/10" aria-hidden />
                 </div>
                 <p className="mt-1 font-mono text-[10.5px] leading-snug text-faint">{sub}</p>
               </figure>
@@ -186,8 +186,8 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 function legend(lang: Lang, i: number): Swatch[] {
   const es = lang === "es";
   const water = "bg-water";
-  const veg = "bg-[repeating-linear-gradient(135deg,#7fb0ff_0_2px,transparent_2px_4px)]";
-  const dry = "bg-[repeating-linear-gradient(45deg,#d29a4e_0_2px,transparent_2px_4px)]";
+  const veg = "bg-[repeating-linear-gradient(135deg,#6FA3D9_0_2px,transparent_2px_4px)]";
+  const dry = "bg-[repeating-linear-gradient(45deg,#B4532A_0_2px,transparent_2px_4px)]";
   const boundary = isFlagship() ? (es ? "Límite del refugio" : "Refuge boundary") : isCustom() ? (es ? "Su contorno" : "Your outline") : es ? "Límite del sitio" : "Site boundary";
   return (
     [
@@ -283,7 +283,7 @@ export function BuildRail({ lang, header, step, seen, onStep, onBackToPass, onOp
         ))}
       </ol>
       <div className="px-4 pb-3">
-        <button onClick={onOpen} className="w-full bg-foreground py-2.5 text-[17px] text-black hover:bg-white">
+        <button onClick={onOpen} className="w-full bg-action py-2.5 text-[17px] text-white hover:bg-action-deep">
           {es ? "Abrir el mapa" : "Open the map"}
         </button>
       </div>
@@ -374,7 +374,7 @@ export function BuildCard({
         <button onClick={onBack} disabled={step === 0} className="border border-border-strong px-4 py-1.5 text-[16px] hover:bg-secondary disabled:opacity-40">
           {es ? "Atrás" : "Back"}
         </button>
-        <button onClick={onNext} className="bg-foreground px-4 py-1.5 text-[16px] text-black hover:bg-white">
+        <button onClick={onNext} className="bg-action px-4 py-1.5 text-[16px] text-white hover:bg-action-deep">
           {last ? (es ? "Abrir el mapa" : "Open the map") : es ? "Siguiente" : "Next"}
         </button>
       </div>
@@ -391,7 +391,7 @@ export function StepRow({ lang, step, seen, onStep }: { lang: Lang; step: number
           <button
             onClick={() => onStep(i)}
             aria-current={i === step ? "step" : undefined}
-            className={`relative w-full py-2 text-[15px] italic ${i === step ? "bg-foreground text-black" : seen.has(i) ? "text-foreground" : "text-faint"}`}
+            className={`relative w-full py-2 text-[15px] italic ${i === step ? "bg-action text-white" : seen.has(i) ? "text-foreground" : "text-faint"}`}
           >
             {s.numeral}
             {seen.has(i) && i !== step && <span className="absolute right-1 top-1 size-1 bg-muted-foreground" aria-hidden />}

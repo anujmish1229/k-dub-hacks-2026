@@ -65,7 +65,7 @@ export function ServerMissing({ lang }: { lang: Lang }) {
   return (
     <div className="text-[15.5px] leading-snug">
       <p>{es ? "El servidor de medición no está corriendo. Inícielo en una terminal:" : "The measuring server isn't running. Start it in a terminal:"}</p>
-      <code className="mt-1.5 block bg-black px-2 py-1 font-mono text-[12.5px]">{SERVER_CMD}</code>
+      <code className="mt-1.5 block bg-background px-2 py-1 font-mono text-[12.5px]">{SERVER_CMD}</code>
     </div>
   );
 }
@@ -145,7 +145,7 @@ export function MeasuringPage({ lang, slug }: { lang: Lang; slug: string }) {
   }, [st?.site?.name, es]);
   const failed = st?.state === "failed" || st?.state === "unknown";
   return (
-    <div className="min-h-dvh bg-black">
+    <div className="min-h-dvh bg-background">
       <header className="p-6">
         <Mark lang={lang} sub={es ? "Medir con NISAR" : "Measure with NISAR"} />
       </header>

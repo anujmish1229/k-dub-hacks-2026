@@ -67,20 +67,20 @@ function RouteProfile({ lang, flow }: { lang: Lang; flow: FlowResult }) {
   return (
     <figure className="px-5 pb-1 pt-2">
       <svg viewBox={`0 0 ${W} ${H + 14}`} className="w-full" role="img" aria-label={lang === "es" ? "Perfil del terreno a lo largo de la ruta" : "Ground profile along the route"}>
-        <path d={land} fill="#1c1c1c" stroke="#a3a09a" strokeWidth="1" />
+        <path d={land} fill="#EFEADF" stroke="#55605A" strokeWidth="1" />
         {flow.profile.map((p, i) =>
           p.occ > 0 ? (
-            <rect key={i} x={x(p.km) - 1} y={y(p.m) - (p.occ >= 50 ? 3 : 2)} width={2} height={p.occ >= 50 ? 3 : 2} fill={p.occ >= 50 ? "#2f8ad6" : "#7fb0ff"} opacity={p.occ >= 50 ? 1 : 0.7} />
+            <rect key={i} x={x(p.km) - 1} y={y(p.m) - (p.occ >= 50 ? 3 : 2)} width={2} height={p.occ >= 50 ? 3 : 2} fill={p.occ >= 50 ? "#2B6CB0" : "#6FA3D9"} opacity={p.occ >= 50 ? 1 : 0.7} />
           ) : null,
         )}
-        <text x="0" y={H + 12} className="fill-[#8a8781] font-mono text-[10px]">0 km</text>
-        <text x={W} y={H + 12} textAnchor="end" className="fill-[#8a8781] font-mono text-[10px]">
+        <text x="0" y={H + 12} className="fill-[#66706A] font-mono text-[10px]">0 km</text>
+        <text x={W} y={H + 12} textAnchor="end" className="fill-[#66706A] font-mono text-[10px]">
           {dec(lang, flow.km)} km
         </text>
-        <text x={W} y="9" textAnchor="end" className="fill-[#8a8781] font-mono text-[10px]">
+        <text x={W} y="9" textAnchor="end" className="fill-[#66706A] font-mono text-[10px]">
           {hi} m
         </text>
-        <text x={W} y={H - 3} textAnchor="end" className="fill-[#8a8781] font-mono text-[10px]">
+        <text x={W} y={H - 3} textAnchor="end" className="fill-[#66706A] font-mono text-[10px]">
           {lo} m
         </text>
       </svg>
@@ -122,7 +122,7 @@ export function SimPanel(p: Props) {
             role="radio"
             aria-checked={p.mode === t.id}
             onClick={() => p.setMode(t.id)}
-            className={`px-2 py-1.5 text-[15px] leading-tight transition-colors ${p.mode === t.id ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}
+            className={`px-2 py-1.5 text-[15px] leading-tight transition-colors ${p.mode === t.id ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}
           >
             {t.label}
           </button>
@@ -227,7 +227,7 @@ export function SimPanel(p: Props) {
           </p>
           <div className="flex flex-wrap gap-2 px-5 pb-4 pt-3">
             {!p.canalDrawing && (
-              <button onClick={p.onDrawCanal} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+              <button onClick={p.onDrawCanal} className="bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
                 {p.canal ? (es ? "Trazar otro canal" : "Draw another canal") : es ? "Trazar un canal" : "Draw a canal"}
               </button>
             )}

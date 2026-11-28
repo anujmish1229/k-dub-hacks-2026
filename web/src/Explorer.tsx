@@ -214,15 +214,15 @@ export default function Explorer() {
         },
         layers: [
           { id: "ground", type: "background", paint: { "background-color": "#000" } },
-          { id: "photo", type: "raster", source: "esri", paint: { "raster-saturation": -1, "raster-brightness-max": 0.5 } },
+          { id: "photo", type: "raster", source: "esri", paint: { "raster-saturation": -0.55, "raster-brightness-min": 0.08, "raster-brightness-max": 0.86 } },
           // the water history fades in toward wetland scale: at continent scale every ocean is "water 100% of years"
           { id: "jrc", type: "raster", source: "jrc", paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 4.5, 0, 7.5, 0.95], "raster-resampling": "nearest" } },
           { id: "area-fill", type: "fill", source: "shapes", filter: ["==", ["get", "kind"], "area"], paint: { "fill-color": "#f2f0ea", "fill-opacity": 0.08 } },
           { id: "area-line", type: "line", source: "shapes", filter: ["==", ["get", "kind"], "area"], paint: { "line-color": "#f2f0ea", "line-width": 2 } },
-          { id: "canal", type: "line", source: "shapes", filter: ["==", ["get", "kind"], "canal"], paint: { "line-color": "#d29a4e", "line-width": 3.5 } },
+          { id: "canal", type: "line", source: "shapes", filter: ["==", ["get", "kind"], "canal"], paint: { "line-color": "#B4532A", "line-width": 3.5 } },
           { id: "path-casing", type: "line", source: "shapes", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#000", "line-width": 6, "line-opacity": 0.7 } },
-          { id: "path", type: "line", source: "shapes", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#8ab6ff", "line-width": 2.5 } },
-          { id: "pts", type: "circle", source: "shapes", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": ["match", ["get", "kind"], "end", "#2f8ad6", "#f2f0ea"], "circle-stroke-color": "#000", "circle-stroke-width": 1.5 } },
+          { id: "path", type: "line", source: "shapes", filter: ["==", ["get", "kind"], "path"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#1F5A99", "line-width": 2.5 } },
+          { id: "pts", type: "circle", source: "shapes", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": ["match", ["get", "kind"], "end", "#2B6CB0", "#f2f0ea"], "circle-stroke-color": "#000", "circle-stroke-width": 1.5 } },
           { id: "sketch", type: "line", source: "sketch", paint: { "line-color": "#f2f0ea", "line-width": 2 } },
         ],
       },
@@ -254,7 +254,7 @@ export default function Explorer() {
       const el = document.createElement("button");
       el.className = "group flex items-center gap-1.5 text-left";
       el.setAttribute("aria-label", s.name);
-      const dot = st?.pct !== null && st?.pct !== undefined ? (st.pct < 0 ? "#d29a4e" : "#2f8ad6") : "#f2f0ea";
+      const dot = st?.pct !== null && st?.pct !== undefined ? (st.pct < 0 ? "#B4532A" : "#2B6CB0") : "#f2f0ea";
       // zoomed out, only the flagship is named: Costa Rica's three sites would sit on top of each other
       const named = s.flagship || !zoomedOut;
       el.innerHTML = `<span style="width:11px;height:11px;background:${dot};outline:1.5px solid #000;display:block"></span>${named ? `<span style="font-family:'EB Garamond',Georgia,serif;font-size:16px;color:#fff;text-shadow:0 1px 3px rgb(0 0 0 / .95);white-space:nowrap">${s.name}</span>` : ""}`;
@@ -445,7 +445,7 @@ export default function Explorer() {
   const st = selected ? statuses[selected.slug] : undefined;
 
   return (
-    <div className="relative h-dvh w-full overflow-clip bg-black">
+    <div className="relative h-dvh w-full overflow-clip bg-background">
       {/* inline position: MapLibre's own .maplibregl-map class would otherwise override "absolute" */}
       <div className="absolute inset-0 isolate">
         <div ref={host} style={{ position: "absolute", inset: 0 }} aria-label={es ? "Mapa de las Américas" : "Map of the Americas"} />
@@ -467,7 +467,7 @@ export default function Explorer() {
               : "A watched wetland, to check its latest radar pass step by step, or anywhere in the Americas, to draw your own area."}
           </p>
           <form onSubmit={search} className="relative mt-3" role="search">
-            <label className="flex items-center gap-2 border border-border-strong bg-black px-2.5 focus-within:border-foreground">
+            <label className="flex items-center gap-2 border border-border-strong bg-background px-2.5 focus-within:border-foreground">
               <Search className="size-4 shrink-0 text-faint" strokeWidth={1.6} aria-hidden />
               <span className="sr-only">{es ? "Buscar un lugar" : "Search for a place"}</span>
               <input
@@ -639,11 +639,11 @@ export default function Explorer() {
             )}
             <div className="flex items-center gap-3 border-t border-border px-5 py-3">
               {st?.ready ? (
-                <a href={sitePath(selected)} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+                <a href={sitePath(selected)} className="bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
                   {es ? `Empezar con ${selected.name}` : `Start with ${selected.name}`}
                 </a>
               ) : st?.noNormal || st?.disagree !== undefined ? (
-                <button onClick={() => openTool("area")} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+                <button onClick={() => openTool("area")} className="bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
                   {es ? "Dibujar un área aquí" : "Draw an area here"}
                 </button>
               ) : (
@@ -735,7 +735,7 @@ export default function Explorer() {
                   <div className="mt-1.5">
                     <MeasureProgressView lang={lang} job={job} compact />
                     {job.st?.state === "ready" && (
-                      <a href={`/map/${measureSlug}`} className="mt-3 inline-block bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+                      <a href={`/map/${measureSlug}`} className="mt-3 inline-block bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
                         {es ? "Empezar con esta área" : "Start with this area"}
                       </a>
                     )}
@@ -768,7 +768,7 @@ export default function Explorer() {
                     ) : measureErr ? (
                       <p className="mt-2 text-[15px] text-dry">{measureErr}</p>
                     ) : null}
-                    <button onClick={measure} disabled={measureBusy} className="mt-2.5 bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white disabled:opacity-50">
+                    <button onClick={measure} disabled={measureBusy} className="mt-2.5 bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep disabled:opacity-50">
                       {measureBusy ? (es ? "Enviando…" : "Sending…") : es ? "Medir con NISAR" : "Measure with NISAR"}
                     </button>
                   </>
@@ -782,7 +782,7 @@ export default function Explorer() {
                     {es ? "Ver en 3D" : "See it in 3D"}
                   </button>
                 )}
-                <button onClick={() => setDrawing("area")} className={area ? "border border-border-strong px-4 py-2 text-[16px] hover:bg-secondary" : "bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white"}>
+                <button onClick={() => setDrawing("area")} className={area ? "border border-border-strong px-4 py-2 text-[16px] hover:bg-secondary" : "bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep"}>
                   {area ? (es ? "Dibujar otra" : "Draw another") : es ? "Dibujar un área" : "Draw an area"}
                 </button>
               </div>
@@ -857,7 +857,7 @@ export default function Explorer() {
         </p>
       )}
       {show3d && area && full && (
-        <div className="absolute inset-0 z-20 bg-black">
+        <div className="absolute inset-0 z-20 bg-background">
           <Terrain3D
             section={(() => {
               const lo = area.ring.map((q) => q[0]), la = area.ring.map((q) => q[1]);

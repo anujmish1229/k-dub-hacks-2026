@@ -10,7 +10,7 @@
 export const ZONE_COLORS = ["#d95926", "#199e70", "#c98500", "#d55181", "#9085e9"] as const;
 
 /** the colour for the n-th zone of a list (0-based); a sixth zone and beyond fall back to the plain dry ochre */
-export const zoneColor = (n: number) => ZONE_COLORS[n] ?? "#d29a4e";
+export const zoneColor = (n: number) => ZONE_COLORS[n] ?? "#B4532A";
 
 export const hexRgb = (hex: string): [number, number, number] => {
   const v = parseInt(hex.slice(1), 16);

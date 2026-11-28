@@ -51,7 +51,7 @@ function NotReady({ name, why }: { name: string; why: Why }) {
             ? `Its radar passes are measured, but they fail the check: NISAR and NASA's OPERA maps agree on only ${Math.round(why.f1 * 100)}% of the water here (we need ${Math.round(MIN_AGREEMENT * 100)}% or more). Until someone checks it on the ground, we don't show a number. You can still draw an area there and read its water history.`
             : "The radar passes for this wetland haven't been processed yet. You can still draw an area there and read its water history."}
       </p>
-      <a href="/americas" className="mt-8 inline-block bg-foreground px-5 py-2.5 text-[17px] text-black hover:bg-white">
+      <a href="/americas" className="mt-8 inline-block bg-action px-5 py-2.5 text-[17px] text-white hover:bg-action-deep">
         Choose another place
       </a>
     </main>

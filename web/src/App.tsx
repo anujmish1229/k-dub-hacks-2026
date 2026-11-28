@@ -44,7 +44,7 @@ export function Mark({ lang, sub }: { lang: Lang; sub?: string }) {
       <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
         <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
         <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.3" />
-        <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#2f8ad6" strokeWidth="1.6" />
+        <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#2B6CB0" strokeWidth="1.6" />
       </svg>
       <div>
         <div className="text-[25px] italic leading-none">Town Lens</div>
@@ -95,7 +95,7 @@ export function Segmented<T extends string>({ items, value, onChange, label }: {
           role="radio"
           aria-checked={value === it.id}
           onClick={() => onChange(it.id)}
-          className={`px-2.5 py-1.5 text-[16px] transition-colors duration-150 sm:px-3.5 ${value === it.id ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"}`}
+          className={`px-2.5 py-1.5 text-[16px] transition-colors duration-150 sm:px-3.5 ${value === it.id ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}
         >
           {it.label}
         </button>
@@ -617,7 +617,7 @@ export default function App() {
     );
     if (narrow)
       return (
-        <div className="flex h-dvh flex-col bg-black">
+        <div className="flex h-dvh flex-col bg-background">
           <header className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-[max(12px,env(safe-area-inset-top))]">
             {brand}
             {langSwitch}
@@ -643,7 +643,7 @@ export default function App() {
         </div>
       );
     return (
-      <div className="relative h-dvh w-full overflow-clip bg-black">
+      <div className="relative h-dvh w-full overflow-clip bg-background">
         <div className="absolute inset-0 isolate">{buildMapEl}</div>
         <div className="pointer-events-none absolute left-6 top-6">
           <BuildRail lang={lang} header={brand} step={buildStep} seen={seenLayers} onStep={setBuildStep} onBackToPass={() => setStage("pass")} onOpen={finishBuild} />
@@ -659,7 +659,7 @@ export default function App() {
   if (narrow) {
     const mapTall = tab === "map" && view !== "terrain";
     return (
-      <div className="flex h-dvh flex-col bg-black">
+      <div className="flex h-dvh flex-col bg-background">
         <header className="flex shrink-0 items-center justify-between px-4 pb-2.5 pt-[max(12px,env(safe-area-inset-top))]">
           <Mark lang={lang} />
           <Segmented items={langItems} value={lang} onChange={setLang} label={lang === "es" ? "Idioma" : "Language"} />
@@ -741,7 +741,7 @@ export default function App() {
                   </button>
                 </div>
                 <div className="border-t border-border p-5">
-                  <button onClick={() => setReport(true)} className="w-full bg-foreground py-3 text-[18px] text-black">
+                  <button onClick={() => setReport(true)} className="w-full bg-action py-3 text-[18px] text-white">
                     {t(lang, "report")}
                   </button>
                 </div>
@@ -829,13 +829,13 @@ export default function App() {
           aria-current={d.on ? "step" : undefined}
           className={`flex items-center gap-1.5 px-2 text-[14px] transition-colors 2xl:px-2.5 2xl:text-[15px] ${d.on ? "italic text-foreground" : "text-muted-foreground hover:text-foreground"}`}
         >
-          <span className={`grid size-[18px] place-items-center rounded-full font-mono text-[11px] not-italic ${d.on ? "bg-foreground text-black" : "border border-border-strong"}`}>{k + 1}</span>
+          <span className={`grid size-[18px] place-items-center rounded-full font-mono text-[11px] not-italic ${d.on ? "bg-action text-white" : "border border-border-strong"}`}>{k + 1}</span>
           {d.label}
         </button>
       ))}
       <button
         onClick={() => demo[(demoAt + 1) % demo.length].go()}
-        className="m-1 bg-foreground px-3 py-1.5 text-[14px] text-black hover:bg-white 2xl:text-[15px]"
+        className="m-1 bg-action px-3 py-1.5 text-[14px] text-white hover:bg-action-deep 2xl:text-[15px]"
       >
         {demoAt === demo.length - 1 ? (es ? "Volver al inicio" : "Start over") : es ? "Siguiente →" : "Next →"}
       </button>
@@ -843,7 +843,7 @@ export default function App() {
   );
 
   return (
-    <div className="relative h-dvh w-full overflow-clip bg-black">
+    <div className="relative h-dvh w-full overflow-clip bg-background">
       {/* isolate: keeps MapLibre's z-indexed controls under the 3D model and the plates */}
       <div className="absolute inset-0 isolate">
         <LensMap
@@ -911,7 +911,7 @@ export default function App() {
       {/* below xl the centred toolbar does not fit beside the acta column: right-align it clear of the attribution button */}
       <div className="pointer-events-none absolute bottom-6 left-6 right-[52px] flex justify-end 2xl:left-[388px] 2xl:right-6 2xl:justify-center">
       <nav className="pointer-events-auto flex items-stretch whitespace-nowrap border border-border bg-panel" aria-label="Town Lens">
-        <button onClick={() => setReport(true)} className="m-1 bg-foreground px-3 py-2 text-[15px] text-black hover:bg-white 2xl:px-4 2xl:text-[17px]">
+        <button onClick={() => setReport(true)} className="m-1 bg-action px-3 py-2 text-[15px] text-white hover:bg-action-deep 2xl:px-4 2xl:text-[17px]">
           {t(lang, "report")}
         </button>
         {(

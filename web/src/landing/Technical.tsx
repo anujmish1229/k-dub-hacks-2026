@@ -1,12 +1,12 @@
-// "/tech": the technical page, in the website's dark instrument look. One headline, the product working, four steps,
-// the proof, the SDG line, then into the map. Every number is read from the data, not written in.
+// "/tech": the technical page. One headline, the product working, the method shown with its own maps,
+// a sourced table of the proof, the SDG line, then into the map. Every number is read from the data.
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { Mark, Segmented } from "../App";
 import { LensMap } from "../map/LensMap";
 import { SITES, sitePath } from "../lib/site";
 import { fmtNum, initialLang, saveLang, type Lang } from "../i18n";
-import { LagoonPicture, Reveal, SideSwitch, f1Range, useLive } from "./shared";
+import { Footer, TopBar } from "./chrome";
+import { LagoonPicture, Reveal, f1Range, useLive, type Live, type PictureShow } from "./shared";
 
 /** The live map needs WebGL; without it the page shows the radar picture instead of going blank. */
 class MapOrPicture extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
@@ -28,22 +28,17 @@ const hasWebGL = () => {
   }
 };
 
-function Step({ n, title, line }: { n: string; title: string; line: string }) {
+function MethodMap({ live, show, title, line }: { live: Live; show: PictureShow; title: string; line: string }) {
   return (
-    <div className="border-t border-border pt-5">
-      <div className="font-mono text-[12px] text-faint">{n}</div>
-      <h3 className="mt-3 text-[26px] italic leading-tight">{title}</h3>
-      <p className="mt-2 max-w-[34ch] text-[17px] leading-snug text-muted-foreground">{line}</p>
-    </div>
-  );
-}
-
-function Proof({ value, line }: { value: string; line: string }) {
-  return (
-    <div className="border-t border-border pt-4">
-      <div className="text-[clamp(44px,5vw,68px)] leading-[0.9] tracking-[-0.03em] lnum">{value}</div>
-      <p className="mt-3 max-w-[24ch] text-[16px] leading-snug text-muted-foreground">{line}</p>
-    </div>
+    <figure>
+      <div className="overflow-hidden rounded-xl border border-border bg-panel p-2">
+        <LagoonPicture live={live} show={show} label={false} className="rounded-md" />
+      </div>
+      <figcaption className="mt-3">
+        <div className="text-[18px] font-bold">{title}</div>
+        <p className="mt-1 text-[16px] leading-snug text-muted-foreground">{line}</p>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -60,34 +55,36 @@ export default function Technical() {
   }, [lang, es]);
 
   const ind = live?.indicator;
-  const months = live?.history?.frames.length ?? 0;
+  const months = live?.history?.frames ?? [];
+  const pictureFallback = live ? <LagoonPicture live={live} show="today" label={false} className="mx-auto !h-full !w-auto" /> : null;
+
+  const proof: [string, string, string][] = live
+    ? [
+        [es ? "Pasadas de radar medidas" : "Radar passes measured", es ? `${live.passCount}, del ${live.firstDate} al ${live.pass.date}` : `${live.passCount}, ${live.firstDate} to ${live.pass.date}`, "NASA ASF DAAC, NISAR L2 GCOV"],
+        [es ? "Acuerdo con NASA OPERA (F1)" : "Agreement with NASA OPERA (F1)", f1 ? `${f1[0].toFixed(2)} a ${f1[1].toFixed(2)}` : "…", es ? "OPERA DSWx-S1, ±3 días" : "OPERA DSWx-S1, ±3 days"],
+        [es ? "Mapas mensuales para lo normal" : "Monthly maps for normal", months.length ? `${months.length}, ${es ? "desde" : "since"} ${months[0].month}` : "…", "OPERA DSWx-S1"],
+        [es ? "Hoy, contra lo normal" : "Today, against normal", `${live.pct > 0 ? "+" : ""}${live.pct}%, ${fmtNum(lang, live.openHa)} ha ${es ? "de agua abierta" : "open water"}`, `NISAR ${live.pass.date}`],
+        [es ? "Humedales vigilados" : "Watched wetlands", es ? `${SITES.length}, y cualquier área dibujada en las Américas` : `${SITES.length}, plus any area drawn in the Americas`, "pipeline/sites.json"],
+      ]
+    : [];
 
   return (
-    <div className="min-h-dvh bg-black text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-black/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-6 py-3 md:px-10">
-          <Mark lang={lang} sub="" />
-          <nav className="hidden items-center gap-7 text-[16px] text-muted-foreground xl:flex" aria-label={es ? "Secciones" : "Sections"}>
-            <a href="#how" className="hover:text-foreground">{es ? "Cómo funciona" : "How it works"}</a>
-            <a href="#proof" className="hover:text-foreground">{es ? "La prueba" : "Proof"}</a>
-            <a href="#sdg" className="hover:text-foreground">{es ? "ODS 6" : "SDG 6"}</a>
-          </nav>
-          <div className="flex items-center gap-2.5">
-            <SideSwitch lang={lang} value="technical" tone="dark" />
-            <div className="hidden sm:block">
-              <Segmented items={[{ id: "es" as const, label: "ES" }, { id: "en" as const, label: "EN" }]} value={lang} onChange={setLang} label={es ? "Idioma" : "Language"} />
-            </div>
-            <a href={sitePath(flagship)} className="hidden bg-foreground px-4 py-1.5 text-[16px] text-black hover:bg-white lg:block">
-              {es ? "Abrir el mapa" : "Open the map"}
-            </a>
-          </div>
-        </div>
-      </header>
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      <TopBar
+        lang={lang}
+        setLang={setLang}
+        side="technical"
+        cta={
+          <a href={sitePath(flagship)} className="hidden rounded-full bg-action px-4 py-2 text-[15px] font-bold text-white hover:bg-action-deep lg:block">
+            {es ? "Abrir el mapa" : "Open the map"}
+          </a>
+        }
+      />
 
-      <main>
-        <section className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 pb-20 pt-14 md:px-10 lg:grid-cols-[1fr_1.15fr] lg:pt-20">
+      <main className="w-full">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 pb-20 pt-14 md:px-8 lg:grid-cols-[1fr_1.15fr] lg:pt-20">
           <div className="settle">
-            <h1 className="max-w-[14ch] text-[clamp(46px,6vw,86px)] italic leading-[0.98] tracking-[-0.02em]">
+            <h1 className="max-w-[15ch] text-[clamp(44px,5.6vw,80px)] font-bold leading-[0.98] tracking-[-0.035em]">
               {es ? "El agua de los humedales, medida a través de las nubes." : "Wetland water, measured through the clouds."}
             </h1>
             <p className="mt-6 max-w-[44ch] text-[20px] leading-[1.45] text-muted-foreground">
@@ -96,36 +93,33 @@ export default function Technical() {
                 : "NASA-ISRO's NISAR radar sees Caño Negro every 6 days. Town Lens turns each pass into a checked measurement against normal."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={sitePath(flagship)} className="flex items-center gap-2 bg-foreground px-6 py-3.5 text-[18px] text-black hover:bg-white">
-                {es ? "Abrir el mapa" : "Open the map"} <ArrowRight className="size-4" strokeWidth={1.6} />
+              <a href={sitePath(flagship)} className="inline-flex items-center gap-2 rounded-full bg-action px-6 py-3.5 text-[17px] font-bold text-white hover:bg-action-deep">
+                {es ? "Abrir el mapa" : "Open the map"} <ArrowRight className="size-5" strokeWidth={2.2} />
               </a>
-              <a href="/americas" className="border border-border-strong px-6 py-3.5 text-[18px] hover:bg-secondary">
+              <a href="/americas" className="inline-flex items-center rounded-full border-2 border-foreground px-6 py-3 text-[17px] font-bold hover:bg-foreground hover:text-white">
                 {es ? "Medir otro humedal" : "Measure another wetland"}
               </a>
             </div>
           </div>
 
-          {/* the product, working: the live lens over the newest pass, with its record */}
           <figure className="relative">
-            <div className="relative h-[440px] overflow-hidden border border-border md:h-[540px]">
+            <div className="relative h-[440px] overflow-hidden rounded-2xl border border-border bg-[#E9ECDF] md:h-[540px]">
               {hasWebGL() ? (
-                <MapOrPicture fallback={live ? <LagoonPicture live={live} tone="dark" label={false} className="h-full !w-auto mx-auto" /> : null}>
+                <MapOrPicture fallback={pictureFallback}>
                   <LensMap lang={lang} mode="result" lensOn focusFlag={null} onFocusFlag={() => {}} />
                 </MapOrPicture>
-              ) : live ? (
-                <LagoonPicture live={live} tone="dark" label={false} className="mx-auto h-full !w-auto" />
-              ) : null}
+              ) : (
+                pictureFallback
+              )}
             </div>
             {live && (
-              <div className="pointer-events-none absolute -bottom-6 left-4 border border-border bg-panel px-5 py-4 md:-left-8">
-                <div className="flex items-baseline gap-3">
-                  <span className={`text-[64px] leading-[0.86] tracking-[-0.03em] lnum ${live.pct < 0 ? "text-dry" : "text-water-ink"}`}>
-                    {live.pct > 0 ? "+" : live.pct < 0 ? "−" : ""}
-                    {Math.abs(live.pct)}%
-                  </span>
+              <div className="pointer-events-none absolute -bottom-6 left-4 rounded-xl border border-border bg-panel px-5 py-4 shadow-[0_20px_40px_-28px_rgba(21,32,27,0.5)] md:-left-6">
+                <div className={`font-mono text-[52px] leading-none tracking-[-0.04em] ${live.pct < 0 ? "text-dry" : "text-water-ink"}`}>
+                  {live.pct > 0 ? "+" : live.pct < 0 ? "−" : ""}
+                  {Math.abs(live.pct)}%
                 </div>
                 <div className="mt-2 text-[15px] text-muted-foreground">{es ? "agua abierta vs. lo normal del mes" : "open water vs the month's normal"}</div>
-                <div className="mt-1 font-mono text-[11px] text-faint">
+                <div className="mt-0.5 font-mono text-[12px] text-faint">
                   NISAR {live.pass.date}, {fmtNum(lang, live.openHa)} + {fmtNum(lang, live.vegHa)} ha
                 </div>
               </div>
@@ -133,87 +127,71 @@ export default function Technical() {
           </figure>
         </section>
 
-        <section id="how" className="mx-auto max-w-[1240px] px-6 py-20 md:px-10 md:py-28">
-          <Reveal>
-            <h2 className="max-w-[20ch] text-[clamp(32px,3.6vw,48px)] italic leading-[1.05]">{es ? "Cómo funciona" : "How it works"}</h2>
-          </Reveal>
-          <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              { t: es ? "Una pasada de radar" : "A radar pass", l: es ? "NISAR envía su propia señal en banda L: ve de noche, a través de las nubes y bajo las plantas." : "NISAR sends its own L-band signal: it sees at night, through cloud and under plants." },
-              { t: es ? "Agua, clasificada" : "Water, classified", l: es ? "Eco oscuro: agua abierta. Eco brillante de tallos y troncos: agua bajo vegetación." : "Dark echo: open water. Bright echo off stems and trunks: water under vegetation." },
-              { t: es ? "Comprobada" : "Checked", l: es ? "Cada pasada se compara con los mapas OPERA de la NASA. Si no coinciden, no mostramos número." : "Every pass is compared with NASA's OPERA maps. If they disagree, we show no number." },
-              { t: es ? "Contra lo normal" : "Against normal", l: es ? "Lo normal de cada mes sale de los mapas mensuales desde 2024. El resultado, en palabras sencillas." : "Each month's normal comes from monthly maps since 2024. The result, in plain words." },
-            ].map((s, i) => (
-              <Reveal key={i} delay={i * 80}>
-                <Step n={`0${i + 1}`} title={s.t} line={s.l} />
+        {live && (
+          <section id="how" className="border-t border-border bg-panel">
+            <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+              <Reveal>
+                <h2 className="max-w-[22ch] text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.025em]">
+                  {es ? "Cómo funciona, con los mapas de esta pasada" : "How it works, with this pass's own maps"}
+                </h2>
               </Reveal>
-            ))}
-          </div>
-        </section>
+              <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <Reveal><MethodMap live={live} show="today" title={es ? "La pasada de radar" : "The radar pass"} line={es ? "NISAR ve a través de las nubes y bajo las plantas. Eco oscuro: agua." : "NISAR sees through cloud and under plants. A dark echo: water."} /></Reveal>
+                <Reveal delay={80}><MethodMap live={live} show="opera" title={es ? "La comprobación" : "The check"} line={es ? "El mapa OPERA de la NASA del mismo mes. Si no coinciden, no hay número." : "NASA's OPERA map for the same month. If they disagree, there's no number."} /></Reveal>
+                <Reveal delay={160}><MethodMap live={live} show="normal" title={es ? "Lo normal" : "Normal"} line={es ? "Donde suele haber agua en este mes, de los mapas mensuales desde 2024." : "Where there's usually water this month, from monthly maps since 2024."} /></Reveal>
+                <Reveal delay={240}><MethodMap live={live} show="both" title={es ? "El resultado" : "The result"} line={live.plain.sentence} /></Reveal>
+              </div>
+            </div>
+          </section>
+        )}
 
         <section id="proof" className="border-t border-border">
-          <div className="mx-auto grid max-w-[1240px] gap-10 px-6 py-20 md:grid-cols-2 md:px-10 md:py-28 lg:grid-cols-4">
-            <Reveal><Proof value={fmtNum(lang, live?.passCount ?? 0)} line={es ? `pasadas de radar medidas desde el ${live?.firstDate ?? ""}` : `radar passes measured since ${live?.firstDate ?? ""}`} /></Reveal>
-            <Reveal delay={80}><Proof value={f1 ? `${f1[0].toFixed(2)}–${f1[1].toFixed(2)}` : "…"} line={es ? "acuerdo con NASA OPERA (F1) en las pasadas comprobadas" : "agreement with NASA OPERA (F1) on the checked passes"} /></Reveal>
-            <Reveal delay={160}><Proof value={fmtNum(lang, months)} line={es ? "mapas mensuales desde 2024 para saber qué es normal" : "monthly maps since 2024 to know what's normal"} /></Reveal>
-            <Reveal delay={240}><Proof value={fmtNum(lang, SITES.length)} line={es ? "humedales vigilados en las Américas, y cualquier área que dibuje" : "watched wetlands across the Americas, plus any area you draw"} /></Reveal>
+          <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+            <Reveal>
+              <h2 className="max-w-[22ch] text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.025em]">{es ? "Lo que se puede comprobar" : "What you can check"}</h2>
+            </Reveal>
+            <Reveal delay={80}>
+              <table className="mt-10 w-full border-collapse text-left">
+                <tbody>
+                  {proof.map(([k, v, src]) => (
+                    <tr key={k} className="border-t border-border align-baseline">
+                      <th scope="row" className="py-4 pr-6 text-[17px] font-normal text-muted-foreground md:w-[34%]">{k}</th>
+                      <td className="py-4 pr-6 text-[19px] font-bold">{v}</td>
+                      <td className="hidden py-4 text-right font-mono text-[12px] text-faint md:table-cell">{src}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Reveal>
           </div>
         </section>
 
-        <section id="sdg" className="border-t border-border">
-          <div className="mx-auto max-w-[1240px] px-6 py-20 md:px-10 md:py-28">
+        <section id="sdg" className="border-t border-border bg-action text-white">
+          <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
             <Reveal>
-              <h2 className="max-w-[22ch] text-[clamp(36px,4.4vw,62px)] italic leading-[1.02]">
+              <h2 className="max-w-[24ch] text-[clamp(34px,4vw,56px)] font-bold leading-[1.03] tracking-[-0.025em]">
                 {es ? "El indicador 6.6.1 de la ONU, para una comunidad, cada 6 días." : "UN indicator 6.6.1, for one community, every 6 days."}
               </h2>
             </Reveal>
             {ind && (
               <Reveal delay={80}>
-                <p className="mt-6 max-w-[56ch] text-[19px] leading-[1.45] text-muted-foreground">
+                <p className="mt-6 max-w-[58ch] text-[19px] leading-[1.5] text-white/85">
                   {es
-                    ? `Agua abierta en Caño Negro: ${fmtNum(lang, ind.nowHa)} ha, ${ind.pct}% respecto al mismo mes de ${ind.baseMonth.slice(0, 4)} (${fmtNum(lang, ind.baseHa)} ha).`
-                    : `Open water at Caño Negro: ${fmtNum(lang, ind.nowHa)} ha, ${ind.pct > 0 ? "+" : ""}${ind.pct}% against the same month in ${ind.baseMonth.slice(0, 4)} (${fmtNum(lang, ind.baseHa)} ha).`}
+                    ? `Agua abierta en Caño Negro: ${fmtNum(lang, ind.nowHa)} ha, ${ind.pct}% respecto al mismo mes de ${ind.baseMonth.slice(0, 4)} (${fmtNum(lang, ind.baseHa)} ha). También aporta a las metas 6.4 (falta de agua), 6.3 (turbidez), 6.1 (riesgo del agua potable) y 6.b (participación de la comunidad).`
+                    : `Open water at Caño Negro: ${fmtNum(lang, ind.nowHa)} ha, ${ind.pct > 0 ? "+" : ""}${ind.pct}% against the same month in ${ind.baseMonth.slice(0, 4)} (${fmtNum(lang, ind.baseHa)} ha). It also serves targets 6.4 (lack of water), 6.3 (turbidity), 6.1 (drinking-water risk) and 6.b (community participation).`}
                 </p>
               </Reveal>
             )}
             <Reveal delay={140}>
-              <ul className="mt-10 grid gap-x-8 gap-y-5 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-5">
-                {[
-                  ["6.6", es ? "Proteger los humedales" : "Protect wetlands"],
-                  ["6.4", es ? "Falta de agua, medida" : "Lack of water, measured"],
-                  ["6.3", es ? "Señal de turbidez" : "Turbidity signal"],
-                  ["6.1", es ? "Riesgo del agua potable" : "Drinking-water risk"],
-                  ["6.b", es ? "La comunidad participa" : "Communities take part"],
-                ].map(([t, l]) => (
-                  <li key={t}>
-                    <div className="font-mono text-[13px] text-water-ink">{t}</div>
-                    <div className="mt-1 text-[18px]">{l}</div>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="border-t border-border">
-          <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-8 px-6 py-20 md:flex-row md:items-end md:justify-between md:px-10 md:py-28">
-            <Reveal>
-              <h2 className="max-w-[16ch] text-[clamp(40px,5vw,72px)] italic leading-none">{es ? "Véalo funcionar." : "See it work."}</h2>
-            </Reveal>
-            <Reveal delay={80}>
-              <a href={sitePath(flagship)} className="flex items-center gap-2 bg-foreground px-6 py-3.5 text-[18px] text-black hover:bg-white">
-                {es ? "Abrir el mapa de Caño Negro" : "Open the Caño Negro map"} <ArrowRight className="size-4" strokeWidth={1.6} />
+              <a href={sitePath(flagship)} className="mt-10 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[17px] font-bold text-action hover:bg-[#F5F2EA]">
+                {es ? "Abrir el mapa de Caño Negro" : "Open the Caño Negro map"} <ArrowRight className="size-5" strokeWidth={2.2} />
               </a>
             </Reveal>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto max-w-[1240px] px-6 py-6 text-[14px] text-faint md:px-10">
-          {es ? "Datos abiertos: NASA-ISRO NISAR, NASA OPERA, JRC Global Surface Water, ESA WorldCover, FABDEM, Sentinel-2, OpenStreetMap. Guía de planificación; el radar no mide la profundidad." : "Open data: NASA-ISRO NISAR, NASA OPERA, JRC Global Surface Water, ESA WorldCover, FABDEM, Sentinel-2, OpenStreetMap. Planning aid only; radar doesn't measure depth."}
-        </div>
-      </footer>
+      <Footer lang={lang} setLang={setLang} />
     </div>
   );
 }

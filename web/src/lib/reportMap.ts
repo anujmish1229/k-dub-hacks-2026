@@ -70,7 +70,7 @@ const siteOutline = () => {
   return outlineP.p;
 };
 
-const TONE: Record<string, string> = { blue: "#8ab6ff", ochre: "#d29a4e", green: "#9fc26b", red: "#ef5a5f", amber: "#f5a524", bone: "#f2f0ea" };
+const TONE: Record<string, string> = { blue: "#1F5A99", ochre: "#B4532A", green: "#4E8A3A", red: "#C0392B", amber: "#B7791F", bone: "#f2f0ea" };
 
 export type MapLayer = {
   /** a transparent image covering the site's box (a pass overlay, a change map, the hotspot zones…) */
@@ -144,11 +144,11 @@ export async function reportMap(layers: MapLayer[]): Promise<string> {
       if (f.geometry.type === "LineString") {
         const pts = f.geometry.coordinates as number[][];
         const style: Record<string, [string, number, number[]]> = {
-          fix: ["#8ab6ff", 4, [10, 6]],
-          outlet: ["#d29a4e", 3, [4, 5]],
+          fix: ["#1F5A99", 4, [10, 6]],
+          outlet: ["#B4532A", 3, [4, 5]],
           well: ["#f2f0ea", 2.5, [3, 4]],
-          path: ["#8ab6ff", 3, []],
-          canal: ["#d29a4e", 4, []],
+          path: ["#1F5A99", 3, []],
+          canal: ["#B4532A", 4, []],
         };
         const [col, wdt, dash] = style[k] ?? ["#f2f0ea", 2, []];
         g.lineJoin = g.lineCap = "round";
@@ -185,7 +185,7 @@ export async function reportMap(layers: MapLayer[]): Promise<string> {
       } else if (f.geometry.type === "Point" && k !== "focus") {
         const [lon, lat] = f.geometry.coordinates as number[];
         if (k !== "label") {
-          const col = ({ source: "#2f8ad6", pond: "#2f8ad6", end: "#2f8ad6", block: "#d29a4e", well: "#f2f0ea", "home-high": "#ef5a5f", "home-medium": "#f5a524" } as Record<string, string>)[k] ?? "#f2f0ea";
+          const col = ({ source: "#2B6CB0", pond: "#2B6CB0", end: "#2B6CB0", block: "#B4532A", well: "#f2f0ea", "home-high": "#C0392B", "home-medium": "#B7791F" } as Record<string, string>)[k] ?? "#f2f0ea";
           const r = k === "block" || k === "pond" ? 8 : k.startsWith("home") ? 5 : 6.5;
           g.beginPath();
           g.arc(X(lon), Y(lat), r, 0, Math.PI * 2);

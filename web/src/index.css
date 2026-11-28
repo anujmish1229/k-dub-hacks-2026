@@ -1,51 +1,56 @@
 @import "tailwindcss";
-@import "@fontsource/eb-garamond/400.css";
-@import "@fontsource/eb-garamond/400-italic.css";
-@import "@fontsource/eb-garamond/500.css";
-@import "@fontsource/eb-garamond/500-italic.css";
-@import "@fontsource/eb-garamond/600.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/atkinson-hyperlegible/400.css";
 @import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/atkinson-hyperlegible/400-italic.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 /* Town Lens: Pathfinder's black instrument world with Inklit's hairline discipline.
    Colour is evidence: blue = water, ochre = possible drainage, amber/red = alerts. Nothing else is coloured. */
 :root {
-  color-scheme: dark;
+  /* Town Lens: one warm, light palette for every page, the map and the iPhone app.
+     Paper ground, white surfaces, green-black ink, one lagoon-green action colour.
+     Data colours mean one thing each: blue = water, terracotta = drier than normal or possible drainage,
+     amber / red = alerts. */
+  color-scheme: light;
 
-  --background: #000000;
-  --panel: #0c0c0c;
-  --panel-2: #151515;
-  --secondary: #1c1c1c;
-  --border: #262626;
-  --border-strong: #3a3a3a;
-  --foreground: #f2f0ea;
-  --muted-foreground: #a3a09a;
-  --faint: #8a8781;
-  --ring: #f2f0ea;
+  --background: #F5F2EA;
+  --panel: #FFFFFF;
+  --panel-2: #FAF8F3;
+  --secondary: #EFEADF;
+  --border: #E3DDD0;
+  --border-strong: #CFC7B6;
+  --foreground: #15201B;
+  --muted-foreground: #55605A;
+  --faint: #66706A;
+  --ring: #1E5B45;
 
-  --water: #2f8ad6;
-  --water-ink: #8ab6ff;
-  --water-soft: #7fb0ff;
-  --water-wash: rgb(47 138 214 / 0.14);
-  --water-line: rgb(47 138 214 / 0.45);
+  --action: #1E5B45;
+  --action-deep: #164634;
+  --action-wash: #E4EEE8;
 
-  --dry: #d29a4e;
-  --dry-wash: rgb(210 154 78 / 0.14);
-  --dry-line: rgb(210 154 78 / 0.5);
+  --water: #2B6CB0;
+  --water-ink: #1F5A99;
+  --water-soft: #6FA3D9;
+  --water-wash: rgb(43 108 176 / 0.1);
+  --water-line: rgb(43 108 176 / 0.4);
 
-  --warn: #f5a524;
-  --warn-wash: rgb(245 165 36 / 0.12);
-  --danger: #ef5a5f;
-  --danger-wash: rgb(239 90 95 / 0.12);
+  --dry: #B4532A;
+  --dry-wash: rgb(180 83 42 / 0.1);
+  --dry-line: rgb(180 83 42 / 0.45);
+
+  --warn: #B7791F;
+  --warn-wash: rgb(183 121 31 / 0.12);
+  --danger: #C0392B;
+  --danger-wash: rgb(192 57 43 / 0.1);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --font-serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --font-serif: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-background: var(--background);
@@ -58,6 +63,9 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-faint: var(--faint);
   --color-ring: var(--ring);
+  --color-action: var(--action);
+  --color-action-deep: var(--action-deep);
+  --color-action-wash: var(--action-wash);
   --color-water: var(--water);
   --color-water-ink: var(--water-ink);
   --color-water-soft: var(--water-soft);

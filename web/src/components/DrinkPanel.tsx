@@ -99,7 +99,7 @@ export function DrinkPanel({ lang, onClose, onShowMap }: { lang: Lang; onClose?:
             : "If your home shows red or amber, or your well flooded, ask your ASADA or AyA for a test and boil water meanwhile. For health questions, contact the Ministry of Health."}
         </p>
         {onShowMap && (
-          <button onClick={onShowMap} className="mt-3 w-full bg-foreground py-2.5 text-[17px] text-black">
+          <button onClick={onShowMap} className="mt-3 w-full bg-action py-2.5 text-[17px] text-white">
             {es ? "Ver en el mapa" : "Show on the map"}
           </button>
         )}

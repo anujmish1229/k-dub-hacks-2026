@@ -195,12 +195,12 @@ export function AreaPanel({ lang, areas, drawing, onDraw, onClear, onClose, pass
 
       <div className="flex flex-wrap gap-2 px-5 pb-4 pt-3">
         {!A && !drawing && (
-          <button onClick={() => onDraw("A")} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+          <button onClick={() => onDraw("A")} className="bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
             {es ? "Dibujar área" : "Draw an area"}
           </button>
         )}
         {A && !B && !drawing && (
-          <button onClick={() => onDraw("B")} className="bg-foreground px-4 py-2 text-[16px] text-black hover:bg-white">
+          <button onClick={() => onDraw("B")} className="bg-action px-4 py-2 text-[16px] text-white hover:bg-action-deep">
             {es ? "Comparar con otra área" : "Compare with another area"}
           </button>
         )}

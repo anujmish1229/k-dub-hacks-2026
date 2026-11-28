@@ -27,20 +27,15 @@ export function saveSide(s: Side) {
   }
 }
 
-/** The switch in both pages' top bars: residents | technical. Flipping it remembers the new side. */
-export function SideSwitch({ lang, value, tone }: { lang: Lang; value: Side; tone: "light" | "dark" }) {
+/** The switch in the top bar: residents | technical. Flipping it remembers the new side. */
+export function SideSwitch({ lang, value }: { lang: Lang; value: Side }) {
   const es = lang === "es";
   const items: { id: Side; label: string }[] = [
     { id: "residents", label: es ? "Residentes" : "Residents" },
     { id: "technical", label: es ? "Técnico" : "Technical" },
   ];
-  const light = tone === "light";
   return (
-    <div
-      role="radiogroup"
-      aria-label={es ? "Versión de la página" : "Page version"}
-      className={`flex rounded-full p-1 ${light ? "bg-[#E4DCCB]" : "border border-border bg-panel"}`}
-    >
+    <div role="radiogroup" aria-label={es ? "Versión de la página" : "Page version"} className="flex rounded-full border border-border bg-panel p-0.5">
       {items.map((it) => {
         const on = it.id === value;
         return (
@@ -50,11 +45,7 @@ export function SideSwitch({ lang, value, tone }: { lang: Lang; value: Side; ton
             aria-checked={on}
             href={SIDE_PATH[it.id]}
             onClick={() => saveSide(it.id)}
-            className={`rounded-full px-3.5 py-1.5 text-[15px] transition-colors duration-200 ${
-              light
-                ? on ? "bg-[#2E5E3E] text-white" : "text-[#46524B] hover:text-[#1C2420]"
-                : on ? "bg-foreground text-black" : "text-muted-foreground hover:text-foreground"
-            }`}
+            className={`rounded-full px-3.5 py-1.5 text-[15px] font-bold transition-colors duration-200 ${on ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}
           >
             {it.label}
           </a>
@@ -212,35 +203,38 @@ function loadLines() {
   return linesP;
 }
 
-export type PictureTone = "light" | "dark";
-const PALETTE = {
-  light: { land: "#E6EBDA", normal: "#9EC1E4", today: "#1F6FB8", river: "#BBD3EA", refuge: "rgba(138,90,54,0.7)", village: "#1C2420" },
-  dark: { land: "#0c0c0c", normal: "rgba(47,138,214,0.28)", today: "#2f8ad6", river: "rgba(47,138,214,0.35)", refuge: "rgba(242,240,234,0.55)", village: "#f2f0ea" },
-};
+/** which water to draw: today's (the radar pass), a month's normal, both, or the month's NASA OPERA map */
+export type PictureShow = "both" | "today" | "normal" | "opera";
+const P = { land: "#E9ECDF", normal: "#A9C6E6", today: "#2B6CB0", opera: "#1E5B45", river: "#C5D7EA", refuge: "rgba(21,32,27,0.45)", village: "#15201B" };
 
 /**
  * Today's water (solid cells) over the water of a normal month (pale cells), always in whole cells, the satellite's
  * own grain. Today's water fills in from the lagoon outward when it first appears.
  */
-export function LagoonPicture({ live, tone, label = true, className = "" }: { live: Live; tone: PictureTone; label?: boolean; className?: string }) {
+export function LagoonPicture({ live, show = "both", label = true, className = "" }: { live: Live; show?: PictureShow; label?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [data, setData] = useState<{ today: Cell[]; normal: Cell[]; lines: Awaited<ReturnType<typeof loadLines>> } | null>(null);
   useEffect(() => {
     const overlay = figures(live.pass).overlay;
     if (!overlay) return;
     let alive = true;
-    Promise.all([wetCells(overlay), live.history ? normalCells(live.history, live.pass.date.slice(5, 7)) : Promise.resolve([]), loadLines()]).then(([today, normal, lines]) => {
+    const opera = live.history?.frames.filter((f) => f.month === live.pass.date.slice(0, 7)).at(-1) ?? live.history?.frames.at(-1);
+    Promise.all([
+      show === "opera" && opera ? wetCells(opera.png) : show === "normal" ? Promise.resolve([] as Cell[]) : wetCells(overlay),
+      show === "today" || show === "opera" || !live.history ? Promise.resolve([] as Cell[]) : normalCells(live.history, live.pass.date.slice(5, 7)),
+      loadLines(),
+    ]).then(([today, normal, lines]) => {
       if (alive) setData({ today, normal, lines });
     });
     return () => {
       alive = false;
     };
-  }, [live.pass, live.history]);
+  }, [live.pass, live.history, show]);
 
   useEffect(() => {
     const cv = ref.current;
     if (!cv || !data) return;
-    const p = PALETTE[tone];
+    const p = { ...P, today: show === "opera" ? P.opera : P.today };
     const W = (C1 - C0) / STEP, H = (R1 - R0) / STEP;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const maxD = Math.max(1, ...data.today.map((c) => c[2]));
@@ -303,7 +297,7 @@ export function LagoonPicture({ live, tone, label = true, className = "" }: { li
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [data, tone, label]);
+  }, [data, show, label]);
 
   return <canvas ref={ref} className={`block aspect-square w-full max-w-full ${className}`} role="img" aria-label={live.plain.sentence} />;
 }

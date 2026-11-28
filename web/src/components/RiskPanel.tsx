@@ -176,7 +176,7 @@ export function RiskPanel({
       {count ? <ul className="border-t border-border">{children}</ul> : <p className="px-5 pb-3 text-[14.5px] italic text-muted-foreground">{empty}</p>}
     </div>
   );
-  const farmHatch = "bg-[repeating-linear-gradient(45deg,#9fc26b_0_2px,transparent_2px_4px)]";
+  const farmHatch = "bg-[repeating-linear-gradient(45deg,#4E8A3A_0_2px,transparent_2px_4px)]";
 
   return (
     <section className={onClose ? "w-[400px] border border-border bg-panel" : ""} aria-label={es ? "En riesgo" : "At risk"}>
@@ -195,7 +195,7 @@ export function RiskPanel({
         {onFuture && ahead && ahead.zones.length > 0 && (
           <>
             {" "}
-            <button onClick={() => document.getElementById("risk-coming-up")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="italic text-[#d29a4e] underline underline-offset-4">
+            <button onClick={() => document.getElementById("risk-coming-up")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="italic text-[#B4532A] underline underline-offset-4">
               {es ? `${ahead.zones.length} lugares más podrían secarse pronto.` : `${ahead.zones.length} more could dry out soon.`}
             </button>
           </>
@@ -251,7 +251,7 @@ export function RiskPanel({
                   key={f.id}
                   h={f}
                   swatch={farmHatch}
-                  color="#9fc26b"
+                  color="#4E8A3A"
                   title={es ? `${n0(f.ha)} ha de cultivos` : `${n0(f.ha)} ha of crops`}
                   sub={es ? `A ${n1(f.km)} km del agua permanente más cercana (un río, o agua casi todos los años).` : `${n1(f.km)} km from the nearest year-round water (a river, or water most years).`}
                 />
@@ -261,7 +261,7 @@ export function RiskPanel({
           {hs.homes.length > 0 &&
             section(
               es ? "Casas en riesgo por el agua potable" : "Homes at risk for drinking water",
-              "rounded-full bg-[#ef5a5f]",
+              "rounded-full bg-[#C0392B]",
               hs.homes.length,
               hs.homes.map((g) => {
                 const names = [...new Set(g.homes.map((x) => x.name).filter(Boolean))] as string[];
@@ -271,7 +271,7 @@ export function RiskPanel({
                   <Item
                     key={g.id}
                     h={g}
-                    swatch={g.worst === "high" ? "rounded-full bg-[#ef5a5f]" : "rounded-full bg-[#f5a524]"}
+                    swatch={g.worst === "high" ? "rounded-full bg-[#C0392B]" : "rounded-full bg-[#B7791F]"}
                     title={label}
                     sub={g.worst === "high" ? (es ? "Riesgo alto" : "High risk") : es ? "Riesgo medio" : "Medium risk"}
                   />
@@ -282,7 +282,7 @@ export function RiskPanel({
           {onFuture && (
             <div id="risk-coming-up" className="scroll-mt-2 border-t border-border">
               <div className="flex items-center gap-2.5 px-5 pb-1 pt-3">
-                <span className="size-3 border border-dashed border-[#d29a4e]" aria-hidden />
+                <span className="size-3 border border-dashed border-[#B4532A]" aria-hidden />
                 <h3 className="flex-1 text-[17px] italic">{es ? "Lo que viene (proyección)" : "Coming up (projection)"}</h3>
                 <span className="font-mono text-[12.5px] text-faint">{ahead ? ahead.zones.length : "…"}</span>
               </div>
