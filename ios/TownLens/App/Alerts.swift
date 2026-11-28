@@ -52,7 +52,7 @@ enum Alerts {
     }
 
     /// Demo tools: the alert residents will get when the latest pass arrives, in a few seconds so the phone can be locked.
-    static func simulateLatest(_ store: DataStore, lang: Lang, delay: TimeInterval = 5) async -> Bool {
+    static func simulateLatest(_ store: DataStore, lang: Lang, delay: TimeInterval = 8) async -> Bool {
         if !(await authorized()) { guard await requestPermission() else { return false } }
         // one demo alert at a time: older ones would stack up in Notification Center
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()

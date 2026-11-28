@@ -23,7 +23,7 @@ struct TodayScreen: View {
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(L.settings.in(lang))
             } action: {
-                Button { speaker.toggle(plain.spoken, lang: lang) } label: {
+                Button { speaker.toggle(plain.spoken, lang: lang, clip: "\(pass.id)-\(lang.rawValue)") } label: {
                     Label((speaker.speaking ? L.stopReading : L.listen).in(lang), systemImage: speaker.speaking ? "stop.fill" : "speaker.wave.2.fill")
                         .font(.headline)
                         .foregroundStyle(Pal.green)
@@ -70,7 +70,7 @@ struct TodayScreen: View {
                         Hairline().padding(.leading, 64)
                         AnswerRow(symbol: "exclamationmark.triangle.fill", question: L.qDrain.in(lang),
                                   answer: plain.drainCount > 0 ? L.aDrain(lang, ["n": "\(plain.drainCount)"]) : L.aDrainNone.in(lang),
-                                  note: plain.drainCount > 0 ? L.drainExample.in(lang) : nil, tone: plain.drainCount > 0 ? Pal.dry : Pal.green) {
+                                  note: plain.drainCount > 0 ? (Flag.areExamples ? L.drainExample.in(lang) : L.verify.in(lang) + ".") : nil, tone: plain.drainCount > 0 ? Pal.dry : Pal.green) {
                             model.mapFocusFlag = Flag.samples.first?.id
                             model.tab = .map
                         }
@@ -91,10 +91,17 @@ struct TodayScreen: View {
 
                     HowWeKnow(pass: pass)
 
-                    Button { model.showReport = true } label: {
-                        Label(L.sendReport.in(lang), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    // WhatsApp is how news travels in Caño Negro: the same plain words, ready to forward
+                    HStack(spacing: 10) {
+                        ShareLink(item: "\(plain.spoken)\n\(L.shareFooter(lang, ["date": lang.longDate(pass.date, weekday: false)]))") {
+                            Label(L.shareNews.in(lang), systemImage: "bubble.left.and.text.bubble.right").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(OutlineButtonStyle())
+                        Button { model.showReport = true } label: {
+                            Label(L.sendReport.in(lang), systemImage: "doc.text").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(OutlineButtonStyle())
                     }
-                    .buttonStyle(OutlineButtonStyle())
 
                     DetailsSection(pass: pass, open: $details)
 
@@ -233,40 +240,4 @@ struct RiskPicture: View {
 
 func spokenSummary(_ store: TownLensKit.DataStore, _ p: Pass, _ lang: Lang) -> String {
     Plain(store: store, pass: p, boat: nil, lang: lang).spoken
-}
-
-@MainActor
-@Observable
-final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
-    private let synth = AVSpeechSynthesizer()
-    var speaking = false
-
-    override init() {
-        super.init()
-        synth.delegate = self
-    }
-
-    func toggle(_ text: String, lang: Lang) {
-        if speaking { stop(); return }
-        if !Quiet.on { try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio) }
-        let u = AVSpeechUtterance(string: text)
-        u.voice = AVSpeechSynthesisVoice(language: lang.voice)
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
-        if Quiet.on { u.volume = 0 }
-        speaking = true
-        synth.speak(u)
-    }
-
-    func stop() {
-        synth.stopSpeaking(at: .immediate)
-        speaking = false
-    }
-
-    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        Task { @MainActor in self.speaking = false }
-    }
-
-    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) {
-        Task { @MainActor in self.speaking = false }
-    }
 }

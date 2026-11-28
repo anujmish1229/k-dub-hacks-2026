@@ -8,6 +8,8 @@ struct SettingsScreen: View {
     @State private var alertsOn = false
     @State private var demoNote: String?
     @State private var showDemo = ProcessInfo.processInfo.arguments.contains("-demo")
+    @AppStorage("demoLocation") private var demoLocation = false
+    @State private var speaker = Speaker()
 
     var body: some View {
         @Bindable var model = model
@@ -39,6 +41,19 @@ struct SettingsScreen: View {
                     Text(L.alertsBody.in(lang))
                 }
                 .listRowBackground(Pal.paper)
+                Section {
+                    LabeledContent(L.voiceNow.in(lang), value: Voices.name(lang))
+                    Button {
+                        speaker.toggle(L.voiceSample.in(lang), lang: lang)
+                    } label: {
+                        Label((speaker.speaking ? L.stopReading : L.voiceTry).in(lang), systemImage: speaker.speaking ? "stop.fill" : "speaker.wave.2")
+                    }
+                } header: {
+                    Text(L.voice.in(lang))
+                } footer: {
+                    if Voices.canImprove(lang) { Text(L.voiceHint.in(lang)) }
+                }
+                .listRowBackground(Pal.paper)
                 Section(L.about.in(lang)) {
                     Text(L.aboutBody.in(lang))
                     Button { dismiss(); model.showIntro = true } label: { Label(L.howTitle.in(lang), systemImage: "questionmark.circle") }
@@ -54,6 +69,8 @@ struct SettingsScreen: View {
                             }
                         }
                         Text(demoNote ?? L.simulateNote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3)
+                        Toggle(L.demoLocation.in(lang), isOn: $demoLocation).tint(Pal.green)
+                        Text(L.demoLocationNote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3)
                     }
                 } header: {
                     // hidden behind a long press so it doesn't read as a product feature
@@ -74,5 +91,6 @@ struct SettingsScreen: View {
         .modifier(TownLensBase())
         .environment(\.lang, lang)
         .task { alertsOn = await Alerts.authorized() }
+        .onDisappear { speaker.stop() }
     }
 }

@@ -146,7 +146,27 @@ public struct Flag: Hashable, Sendable, Identifiable {
     public let centroid: LonLat
     public let ring: [LonLat]
 
-    public static let samples: [Flag] = [
+    /// The flags the app shows: the pipeline's real detector output when it has been synced in
+    /// (Data/flags.json from web/public/data/flags.json), otherwise the labelled examples below.
+    public static let samples: [Flag] = bundled ?? examples
+    /** true while the flags are hand-placed examples; every screen then labels them "Ejemplo" */
+    public static let areExamples = bundled == nil
+
+    /// flags.json: [{"id", "hectares", "firstSeen", "passesDry", "centroid": [lon, lat], "ring": [[lon, lat], ...]}]
+    static let bundled: [Flag]? = {
+        guard let url = Bundle.main.url(forResource: "Data", withExtension: nil)?.appendingPathComponent("flags.json"),
+              let d = try? Data(contentsOf: url),
+              let arr = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else { return nil }
+        let flags = arr.compactMap { o -> Flag? in
+            guard let id = o["id"] as? String, let ha = o["hectares"] as? Int, let first = o["firstSeen"] as? String,
+                  let c = o["centroid"] as? [Double], c.count == 2, let ring = o["ring"] as? [[Double]] else { return nil }
+            return Flag(id: id, hectares: ha, firstSeen: first, passesDry: (o["passesDry"] as? Int) ?? 0, centroid: LonLat(c[0], c[1]),
+                        ring: ring.compactMap { $0.count >= 2 ? LonLat($0[0], $0[1]) : nil })
+        }
+        return flags
+    }()
+
+    static let examples: [Flag] = [
         Flag(id: "PD-01", hectares: 41, firstSeen: "2026-11-05", passesDry: 4, centroid: LonLat(-84.7262, 10.9148), ring: [
             LonLat(-84.7305, 10.9172), LonLat(-84.7228, 10.9179), LonLat(-84.7214, 10.9151), LonLat(-84.7231, 10.9121),
             LonLat(-84.7290, 10.9116), LonLat(-84.7312, 10.9139), LonLat(-84.7305, 10.9172),

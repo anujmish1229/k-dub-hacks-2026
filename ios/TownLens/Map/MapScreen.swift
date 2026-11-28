@@ -307,7 +307,7 @@ struct SpotCard: View {
             }
             .padding(.vertical, -6)
             if case .drained(let fl) = reading {
-                Text("\(L.verify.in(lang)). \(L.since.in(lang)) \(lang.date(fl.firstSeen)). \(L.sampleFlag.in(lang)).")
+                Text("\(L.verify.in(lang)). \(L.since.in(lang)) \(lang.date(fl.firstSeen)).\(Flag.areExamples ? " " + L.sampleFlag.in(lang) + "." : "")")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Pal.dry)
             }
             if spec.conf != nil || !spec.reasons.isEmpty {

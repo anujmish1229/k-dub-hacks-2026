@@ -80,7 +80,7 @@ struct DetailsSection: View {
                 }
             }
             if !flags.isEmpty {
-                Text("\(L.verify.in(lang)). \(L.sampleFlag.in(lang)).").font(.footnote).foregroundStyle(Pal.ink3)
+                Text("\(L.verify.in(lang)).\(Flag.areExamples ? " " + L.sampleFlag.in(lang) + "." : "")").font(.footnote).foregroundStyle(Pal.ink3)
             }
         }
     }

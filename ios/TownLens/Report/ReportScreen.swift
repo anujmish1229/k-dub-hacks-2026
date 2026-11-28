@@ -180,7 +180,7 @@ private struct SummaryPage: View {
                 PaperRow(k: "\(fl.id), \(L.since.in(lang).lowercased()) \(lang.date(fl.firstSeen)), \(fl.passesDry) \(lang == .es ? "pasadas secas" : "dry passes")",
                          v: "\(fl.hectares) ha")
             }
-            Text("\(L.verify.in(lang)). \(L.sampleFlag.in(lang)).").font(Typo.serif(10.5, italic: true)).padding(.top, 3)
+            Text("\(L.verify.in(lang)).\(Flag.areExamples ? " " + L.sampleFlag.in(lang) + "." : "")").font(Typo.serif(10.5, italic: true)).padding(.top, 3)
 
             Text(L.reportPasses.in(lang)).font(Typo.serif(14, italic: true)).padding(.top, 16)
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 3) {
