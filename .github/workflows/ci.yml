@@ -8,9 +8,11 @@ on:
 permissions:
   contents: read
 
+# superseded pull-request runs are cancelled; every push to main gets a finished run (a cancelled run on main
+# shows as a red X and turns the README badge to "failing")
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   web:
