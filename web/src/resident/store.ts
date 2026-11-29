@@ -12,7 +12,13 @@ export type SavedPlace = { id: string; kind: PlaceKind; name: string; at: [numbe
 export type ReportKind = "water_down" | "channel_blocked" | "road_flooded" | "dead_fish" | "new_ditch" | "wildlife" | "other";
 export type Report = { id: string; kind: ReportKind; text: string; at: [number, number] | null; photo: string | null; createdAt: string; shareWish: boolean };
 
-const KEYS = { prefs: "townlens-resident-preferences-v1", places: "townlens-resident-places-v1", reports: "townlens-resident-notes-v1" } as const;
+const KEYS = {
+  prefs: "townlens-resident-preferences-v1",
+  places: "townlens-resident-places-v1",
+  reports: "townlens-resident-notes-v1",
+  seen: "townlens-resident-lastseen-v1",
+  plans: "townlens-resident-plans-v1",
+} as const;
 const EVENT = "townlens-resident-store";
 
 function read<T>(key: string, fallback: T): T {
@@ -58,6 +64,22 @@ function useStored<T>(key: string, fallback: T): [T, (v: T | ((x: T) => T)) => v
 export const usePrefs = () => useStored<Prefs>(KEYS.prefs, { activities: [], wantPlaces: [], onboarded: false });
 export const usePlaces = () => useStored<SavedPlace[]>(KEYS.places, []);
 export const useReports = () => useStored<Report[]>(KEYS.reports, []);
+/** a plan's ticks, per activity, for one satellite view (a new view starts a fresh list) */
+export type PlanTicks = Record<string, { pass: string; done: string[] }>;
+export const usePlans = () => useStored<PlanTicks>(KEYS.plans, {});
+
+/** The newest satellite view this person has seen, for "What changed since your last visit?" (read before writing). */
+const SEEN = "townlens-resident-lastseen-v1";
+export function readLastSeen(): { passId: string; at: string } | null {
+  return read<{ passId: string; at: string } | null>(SEEN, null);
+}
+export function writeLastSeen(passId: string) {
+  try {
+    localStorage.setItem(SEEN, JSON.stringify({ passId, at: new Date().toISOString() }));
+  } catch {
+    /* storage blocked: every visit counts as the first */
+  }
+}
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 

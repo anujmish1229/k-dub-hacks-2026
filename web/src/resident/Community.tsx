@@ -6,6 +6,7 @@ import type { Lang } from "../i18n";
 import { dayMonth, placeName, VILLAGE } from "./guidance";
 import { useR } from "./ResidentApp";
 import { Loading } from "./Today";
+import { fromQuery } from "./Places";
 import { newId, shrinkPhoto, useReports, type Report, type ReportKind } from "./store";
 import { Button, Card, Icon, SectionTitle, SiteMap } from "./ui";
 
@@ -25,7 +26,7 @@ export default function Community() {
   const es = lang === "es";
   const [reports, setReports] = useReports();
   const ask = new URLSearchParams(window.location.search).get("kind") as ReportKind | null;
-  const [open, setOpen] = useState(Boolean(ask));
+  const [open, setOpen] = useState(Boolean(ask) || Boolean(fromQuery()));
   if (!b) return <Loading lang={lang} />;
   return (
     <div className="mx-auto max-w-[760px]">
@@ -99,7 +100,7 @@ export default function Community() {
 function ReportForm({ lang, base, kind0, cancel, save }: { lang: Lang; base: import("../lib/reportMap").MapLayer[]; kind0: ReportKind | null; cancel: () => void; save: (r: Report) => void }) {
   const es = lang === "es";
   const [kind, setKind] = useState<ReportKind | null>(kind0);
-  const [at, setAt] = useState<[number, number] | null>(null);
+  const [at, setAt] = useState<[number, number] | null>(fromQuery);
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [share, setShare] = useState(false);
@@ -129,6 +130,7 @@ function ReportForm({ lang, base, kind0, cancel, save }: { lang: Lang; base: imp
 
       <p className="mt-6 text-[16px] font-bold">{es ? "2. ¿Dónde? (opcional, aproximado)" : "2. Where? (optional, approximate)"}</p>
       <SiteMap
+        lang={lang}
         className="mt-2"
         base={base}
         onPick={setAt}

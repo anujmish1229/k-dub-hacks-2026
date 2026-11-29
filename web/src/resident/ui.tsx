@@ -176,12 +176,12 @@ export const PLACE_ICON: Record<PlaceKind, string> = { field: "farming", pasture
 
 const mapCache = new Map<string, Promise<string>>();
 /** a static map image, drawn once per spec */
-export function useMapImage(spec: MapSpec | { layers: MapLayer[]; focus?: MapSpec["focus"] } | null, key: string) {
+export function useMapImage(spec: MapSpec | { layers: MapLayer[]; focus?: MapSpec["focus"] } | null, key: string, width = 760) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (!spec) return;
     let live = true;
-    if (!mapCache.has(key)) mapCache.set(key, reportMap(spec.layers, spec.focus, { light: true, width: 760, labelScale: 1.45 }).catch(() => ""));
+    if (!mapCache.has(key)) mapCache.set(key, reportMap(spec.layers, spec.focus, { light: true, width, labelScale: 1.45 }).catch(() => ""));
     mapCache.get(key)!.then((s) => live && setSrc(s || null));
     return () => {
       live = false;
@@ -206,54 +206,279 @@ export function siteAspect() {
   return ((b.e - b.w) * Math.cos((((b.n + b.s) / 2) * Math.PI) / 180)) / (b.n - b.s);
 }
 
-export type Marker = { id: string; at: [number, number]; label: string; icon?: string; tone?: "village" | "place" | "draft" };
+// ---------------------------------------------------------------- pan and zoom
 
-/** The whole site with today's water, saved places and the village as markers on top. Tap to pick a point (optional). */
+/** What part of a map is in view: `s` the zoom (1 = all of it), `cx`/`cy` the centre as fractions of the map. */
+type View = { s: number; cx: number; cy: number };
+const MAX_ZOOM = 8;
+const fit = (s: number, cx: number, cy: number): View => {
+  const z = Math.min(MAX_ZOOM, Math.max(1, s));
+  const h = 0.5 / z; // never past the edge, so the photo always fills the frame
+  return { s: z, cx: Math.min(1 - h, Math.max(h, cx)), cy: Math.min(1 - h, Math.max(h, cy)) };
+};
+
+/**
+ * Zooming and panning one map, Google-Maps style, while the pointer is on it: the wheel or a trackpad pinch zooms
+ * around the cursor (and no longer scrolls or zooms the page), dragging pans, two fingers pinch on a phone (one finger
+ * still scrolls the page), and `zoomBy` serves the +/- buttons. `target` ({x, y, s} as fractions) moves the view from
+ * outside, gliding (Places' "See on map"); null goes back to the whole map. A drag never counts as a tap.
+ */
+function usePanZoom(target: { x: number; y: number; s: number; n?: number } | null | undefined) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<View>({ s: 1, cx: 0.5, cy: 0.5 });
+  const [glide, setGlide] = useState(false);
+  const v = useRef(view);
+  v.current = view;
+  const tx = target?.x, ty = target?.y, ts = target?.s, tn = target?.n;
+  useEffect(() => {
+    setGlide(true);
+    setView(tx === undefined || ty === undefined || ts === undefined ? { s: 1, cx: 0.5, cy: 0.5 } : fit(ts, tx, ty));
+  }, [tx, ty, ts, tn]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // the latest view, updated at once: a trackpad sends several events per frame, each building on the last
+    const apply = (next: View) => {
+      v.current = next;
+      setView(next);
+    };
+    const frac = (x: number, y: number) => {
+      const r = el.getBoundingClientRect();
+      return { fx: (x - r.left) / r.width, fy: (y - r.top) / r.height, w: r.width, h: r.height };
+    };
+    /** zoom by `k` keeping the point under (fx, fy) still */
+    const zoomAt = (fx: number, fy: number, k: number) => {
+      const o = v.current;
+      const px = (fx - 0.5) / o.s + o.cx, py = (fy - 0.5) / o.s + o.cy;
+      const s = Math.min(MAX_ZOOM, Math.max(1, o.s * k));
+      setGlide(false);
+      apply(fit(s, px - (fx - 0.5) / s, py - (fy - 0.5) / s));
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault(); // the page neither scrolls nor zooms while the pointer is on the map
+      const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      const { fx, fy } = frac(e.clientX, e.clientY);
+      zoomAt(fx, fy, Math.exp(-d * (e.ctrlKey ? 0.01 : 0.002))); // ctrlKey: a trackpad pinch
+    };
+    // Safari's trackpad pinch
+    let gScale = 1;
+    const onGestureStart = (e: Event) => {
+      e.preventDefault();
+      gScale = 1;
+    };
+    const onGestureChange = (e: Event) => {
+      e.preventDefault();
+      const g = e as Event & { scale: number; clientX: number; clientY: number };
+      const { fx, fy } = frac(g.clientX, g.clientY);
+      zoomAt(fx, fy, g.scale / gScale);
+      gScale = g.scale;
+    };
+    // drag to pan (mouse or one finger), pinch with two fingers
+    const pts = new Map<number, { x: number; y: number }>();
+    let moved = 0;
+    let pinch: { d: number; mx: number; my: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest("[data-map-control]")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) moved = 0;
+      if (e.pointerType === "mouse") el.setPointerCapture(e.pointerId);
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      }
+    };
+    const onMove = (e: PointerEvent) => {
+      const last = pts.get(e.pointerId);
+      if (!last) return;
+      const now = { x: e.clientX, y: e.clientY };
+      pts.set(e.pointerId, now);
+      if (pts.size === 2 && pinch) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const { fx, fy, w, h } = frac(mx, my);
+        zoomAt(fx, fy, d / Math.max(1, pinch.d));
+        const o = v.current;
+        apply(fit(o.s, o.cx - (mx - pinch.mx) / (w * o.s), o.cy - (my - pinch.my) / (h * o.s)));
+        pinch = { d, mx, my };
+        moved += 10;
+        return;
+      }
+      const dx = now.x - last.x, dy = now.y - last.y;
+      moved += Math.abs(dx) + Math.abs(dy);
+      const o = v.current;
+      if (o.s <= 1) return;
+      const { w, h } = frac(now.x, now.y);
+      setGlide(false);
+      apply(fit(o.s, o.cx - dx / (w * o.s), o.cy - dy / (h * o.s)));
+    };
+    const onUp = (e: PointerEvent) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = null;
+    };
+    // a drag or a pinch is not a tap: don't drop a pin or open a marker at the end of it
+    const onClick = (e: MouseEvent) => {
+      if (moved > 6 && !(e.target as HTMLElement).closest("[data-map-control]")) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      moved = 0;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("gesturestart", onGestureStart);
+    el.addEventListener("gesturechange", onGestureChange);
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("click", onClick, true);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("gesturestart", onGestureStart);
+      el.removeEventListener("gesturechange", onGestureChange);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  const zoomBy = (k: number) => {
+    setGlide(true);
+    setView((o) => fit(o.s * k, o.cx, o.cy));
+  };
+  const reset = () => {
+    setGlide(true);
+    setView({ s: 1, cx: 0.5, cy: 0.5 });
+  };
+  return { ref, view, glide, zoomBy, reset };
+}
+
+/** the image's transform for a view (origin top-left) */
+const viewTransform = (o: View) => `translate(${(0.5 - o.cx * o.s) * 100}%, ${(0.5 - o.cy * o.s) * 100}%) scale(${o.s})`;
+
+/** +, - and "whole map", bottom right of a map */
+function ZoomControls({ lang, view, zoomBy, reset, noReset }: { lang: Lang; view: View; zoomBy: (k: number) => void; reset: () => void; noReset?: boolean }) {
+  const es = lang === "es";
+  const btn = "grid h-10 w-10 place-items-center bg-white text-foreground hover:bg-secondary disabled:text-faint";
+  const stop = (e: React.MouseEvent) => e.stopPropagation();
+  return (
+    <div data-map-control className="absolute bottom-3 right-3 z-20 flex flex-col items-end gap-2" onClick={stop}>
+      {view.s > 1.01 && !noReset && (
+        <button type="button" onClick={reset} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-white px-3 text-[14px] font-bold text-foreground shadow hover:bg-secondary">
+          <Icon name="map" size={16} />
+          {es ? "Todo el mapa" : "Whole map"}
+        </button>
+      )}
+      <div className="flex flex-col overflow-hidden rounded-xl shadow">
+        <button type="button" className={`${btn} border-b border-border`} onClick={() => zoomBy(1.6)} disabled={view.s >= MAX_ZOOM - 0.01} aria-label={es ? "Acercar" : "Zoom in"}>
+          <Icon name="plus" size={20} stroke={2.4} />
+        </button>
+        <button type="button" className={btn} onClick={() => zoomBy(1 / 1.6)} disabled={view.s <= 1.01} aria-label={es ? "Alejar" : "Zoom out"}>
+          <svg viewBox="0 0 32 32" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden>
+            <path d="M7 16h18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export type Marker = { id: string; at: [number, number]; label: string; icon?: string; tone?: "village" | "place" | "draft" | "focus" | "spot"; /** a "spot" marker's colour (an activity place) */ color?: string };
+/** zoom the site map in on a point (scale 1 = the whole site) */
+export type Zoom = { at: [number, number]; scale: number; /** bump to glide back even to the same place */ n?: number };
+
+const MARK: Record<NonNullable<Marker["tone"]>, string> = { village: "bg-white text-foreground", place: "bg-action text-white", draft: "bg-[#B7791F] text-white", focus: "bg-[#B7791F] text-white ring-4 ring-white/70", spot: "text-white ring-2 ring-white/80" };
+const STEM: Record<NonNullable<Marker["tone"]>, string> = { village: "bg-white", place: "bg-action", draft: "bg-[#B7791F]", focus: "bg-[#B7791F]", spot: "bg-white" };
+
+/** The whole site with today's water, saved places and the village as markers on top. Tap to pick a point (optional);
+ *  `zoom` glides in on one point (the photo scales, the markers keep their size); `onMarker` makes markers tappable. */
 export function SiteMap({
   base,
   markers,
   onPick,
+  onMarker,
+  zoom,
+  overlay,
   alt,
+  lang = "en",
   className = "",
+  photo = false,
+  layers = [],
 }: {
+  /** draw the photo alone (no water baked in), for maps that stack their own `layers` */
+  photo?: boolean;
+  /** images on the site grid (water now, usual, changes), stacked on the photo and zoomed with it */
+  layers?: { key: string; src: string; opacity?: number }[];
   base: MapLayer[];
   markers: Marker[];
   onPick?: (at: [number, number]) => void;
+  onMarker?: (id: string) => void;
+  zoom?: Zoom | null;
+  overlay?: ReactNode;
   alt: string;
+  lang?: Lang;
   className?: string;
 }) {
-  const src = useMapImage({ layers: base }, "site-base");
-  const ref = useRef<HTMLDivElement>(null);
+  // drawn wide enough to stay sharp when zoomed in
+  const src = useMapImage({ layers: photo ? [] : base }, photo ? "site-photo-1400" : "site-base-1400", 1400);
+  const z = zoom ? sitePos(zoom.at) : null;
+  const { ref, view, glide, zoomBy, reset } = usePanZoom(z && zoom ? { x: z.x, y: z.y, s: zoom.scale, n: zoom.n } : null);
+  const toView = (p: { x: number; y: number }) => ({ x: (p.x - view.cx) * view.s + 0.5, y: (p.y - view.cy) * view.s + 0.5 });
   const pick = (e: React.MouseEvent) => {
     if (!onPick || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
-    onPick(siteAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height));
+    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    onPick(siteAt((fx - 0.5) / view.s + view.cx, (fy - 0.5) / view.s + view.cy));
   };
+  const motion = glide ? "transition-all duration-500 ease-out motion-reduce:transition-none" : "";
   return (
     <div
       ref={ref}
       onClick={pick}
-      className={`relative overflow-hidden rounded-2xl bg-[#2a2f2b] ${onPick ? "cursor-crosshair" : ""} ${className}`}
-      style={{ aspectRatio: String(siteAspect()) }}
+      className={`relative select-none overflow-hidden overscroll-contain rounded-2xl bg-[#2a2f2b] ${onPick ? "cursor-crosshair" : view.s > 1 ? "cursor-grab active:cursor-grabbing" : ""} ${className}`}
+      style={{ aspectRatio: String(siteAspect()), touchAction: "pan-y" }}
     >
-      {src ? <img src={src} alt={alt} className="absolute inset-0 h-full w-full select-none object-cover" draggable={false} /> : <div className="absolute inset-0 animate-pulse bg-[#3a403b]" />}
+      {src ? (
+        <div className={`absolute inset-0 origin-top-left ${motion}`} style={{ transform: viewTransform(view) }}>
+          <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+          {layers.map((l) => (
+            <img key={l.key} src={l.src} alt="" aria-hidden className="absolute inset-0 h-full w-full [image-rendering:pixelated]" style={{ opacity: l.opacity ?? 1 }} draggable={false} />
+          ))}
+        </div>
+      ) : (
+        <div className="absolute inset-0 animate-pulse bg-[#3a403b]" />
+      )}
       {markers.map((m) => {
-        const p = sitePos(m.at);
-        if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return null;
+        const p = toView(sitePos(m.at));
+        if (p.x < -0.05 || p.x > 1.05 || p.y < -0.05 || p.y > 1.1) return null;
+        const tone = m.tone ?? "place";
+        const Tag = onMarker && tone !== "village" ? "button" : "span";
         return (
-          <span key={m.id} className="pointer-events-none absolute -translate-x-1/2 -translate-y-full" style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
-            <span
-              className={`flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-bold shadow ${
-                m.tone === "village" ? "bg-white text-foreground" : m.tone === "draft" ? "bg-[#B7791F] text-white" : "bg-action text-white"
-              }`}
-            >
-              {m.icon && <Icon name={m.icon} size={14} stroke={2.4} />}
+          <Tag
+            key={m.id}
+            {...(Tag === "button" ? { type: "button" as const, onClick: (e: React.MouseEvent) => (e.stopPropagation(), onMarker!(m.id)), "aria-label": m.label } : {})}
+            className={`absolute -translate-x-1/2 -translate-y-full ${tone === "draft" ? "" : motion} ${Tag === "button" ? "cursor-pointer" : "pointer-events-none"} ${tone === "focus" ? "z-10" : ""}`}
+            style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
+          >
+            <span className={`flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 font-bold shadow ${tone === "focus" ? "text-[15px]" : "text-[13px]"} ${MARK[tone]}`} style={tone === "spot" ? { background: m.color ?? "#1F5A99" } : undefined}>
+              {m.icon && <Icon name={m.icon} size={tone === "focus" ? 16 : 14} stroke={2.4} />}
               {m.label}
             </span>
-            <span className={`mx-auto block h-2 w-0.5 ${m.tone === "village" ? "bg-white" : m.tone === "draft" ? "bg-[#B7791F]" : "bg-action"}`} />
-          </span>
+            <span className={`mx-auto block h-2 w-0.5 ${STEM[tone]}`} />
+            {tone === "focus" && (
+              <span className="absolute left-1/2 top-full block h-3 w-3 -translate-x-1/2 -translate-y-1/2" aria-hidden>
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#F2B544] motion-reduce:animate-none" />
+                <span className="absolute inset-0.5 rounded-full border-2 border-white bg-[#B7791F]" />
+              </span>
+            )}
+          </Tag>
         );
       })}
+      {overlay}
+      <ZoomControls lang={lang} view={view} zoomBy={zoomBy} reset={reset} noReset={Boolean(zoom)} />
     </div>
   );
 }
@@ -261,10 +486,26 @@ export function SiteMap({
 /** an activity's own map (cropped to its places), with a legend under it */
 export function GuideMap({ lang, spec, id, alt, legend }: { lang: Lang; spec: MapSpec; id: string; alt: string; legend?: { color: string; dashed?: boolean; text: T }[] }) {
   const src = useMapImage(localMap(spec, lang), `guide-${id}-${lang}`);
+  const { ref, view, glide, zoomBy, reset } = usePanZoom(null);
   return (
     <figure>
-      <div className="overflow-hidden rounded-2xl bg-[#2a2f2b]">
-        {src ? <img src={src} alt={alt} className="block w-full" /> : <div className="aspect-[4/3] w-full animate-pulse bg-[#3a403b]" />}
+      <div
+        ref={ref}
+        className={`relative select-none overflow-hidden overscroll-contain rounded-2xl bg-[#2a2f2b] ${view.s > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
+        style={{ touchAction: "pan-y" }}
+      >
+        {src ? (
+          <img
+            src={src}
+            alt={alt}
+            className={`block w-full origin-top-left ${glide ? "transition-transform duration-500 ease-out motion-reduce:transition-none" : ""}`}
+            style={{ transform: viewTransform(view) }}
+            draggable={false}
+          />
+        ) : (
+          <div className="aspect-[4/3] w-full animate-pulse bg-[#3a403b]" />
+        )}
+        {src && <ZoomControls lang={lang} view={view} zoomBy={zoomBy} reset={reset} />}
       </div>
       {legend && (
         <figcaption className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-muted-foreground">

@@ -159,9 +159,11 @@ export { monthWord };
 const C0 = 175, C1 = 545, R0 = 255, R1 = 625, STEP = 2;
 const GRID = { w: -84.85, n: 10.97, cell: 0.0002 };
 
-type Cell = [number, number, number]; // col, row (window cells), distance from the lagoon
+export type Cell = [number, number, number]; // col, row (window cells), distance from the lagoon
+/** the lagoon window (pipeline grid cells), its cell step, and the grid's origin, for other drawings of the lagoon */
+export const LAGOON_WINDOW = { C0, C1, R0, R1, STEP, GRID };
 
-async function wetCells(url: string): Promise<Cell[]> {
+export async function wetCells(url: string): Promise<Cell[]> {
   const px = await pixels(url);
   const out: Cell[] = [];
   const cc = (333 - C0) / STEP, cr = (425 - R0) / STEP; // the lagoon centre
@@ -184,7 +186,7 @@ async function wetCells(url: string): Promise<Cell[]> {
 }
 
 /** Cells wet in at least half of this calendar month's monthly maps: "a normal November". */
-async function normalCells(h: History, month: string): Promise<Cell[]> {
+export async function normalCells(h: History, month: string): Promise<Cell[]> {
   const frames = h.frames.filter((f) => f.month.slice(5, 7) === month);
   if (!frames.length) return [];
   const all = await Promise.all(frames.map((f) => wetCells(f.png)));
@@ -201,7 +203,7 @@ async function normalCells(h: History, month: string): Promise<Cell[]> {
 
 type Line = [number, number][];
 let linesP: Promise<{ rivers: Line[]; refuge: Line }> | null = null;
-function loadLines() {
+export function loadLines() {
   linesP ??= Promise.all([
     fetch("/data/osm-rivers.geojson").then((r) => r.json()),
     fetch("/data/osm-refuge.geojson").then((r) => r.json()),

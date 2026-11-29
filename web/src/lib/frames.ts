@@ -124,6 +124,19 @@ export async function changeUrl(beforeUrl: string, afterUrl: string): Promise<{ 
   return { url, gainedPx: gained, lostPx: lost };
 }
 
+/** The usual water for a calendar month: cells wet in at least half of that month's maps (the same rule as the
+ *  lagoon picture's "a normal November"), drawn in a soft blue. */
+export async function usualUrl(urls: string[]): Promise<string | null> {
+  if (!urls.length) return null;
+  const maps = await Promise.all(urls.map(pixels));
+  const { w, h } = maps[0];
+  const count = new Uint16Array(w * h);
+  for (const m of maps) for (let i = 0; i < w * h; i++) if (wet(m, i)) count[i]++;
+  return toUrl(w, h, (img) => {
+    for (let i = 0; i < w * h; i++) if (count[i] * 2 >= maps.length) img.data.set([111, 163, 217, 215], i * 4);
+  });
+}
+
 /** How often each spot held water across the frames, in four steps drawn as dot density (no smooth heatmap). */
 export async function howOftenUrl(urls: string[]): Promise<string> {
   const maps = await Promise.all(urls.map(pixels));

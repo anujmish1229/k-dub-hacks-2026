@@ -13,6 +13,7 @@ import ActivityPage from "./Activity";
 import Places from "./Places";
 import Plan from "./Plan";
 import Community from "./Community";
+import MapPage from "./MapPage";
 
 export const ACT_SLUG: Record<GuideId, string> = { farming: "farming", boating: "boating", fishing: "fishing", livestock: "livestock", home: "home-water", tours: "tours" };
 const SLUG_ACT = Object.fromEntries(Object.entries(ACT_SLUG).map(([k, v]) => [v, k])) as Record<string, GuideId>;
@@ -33,6 +34,7 @@ export const ACT_TASK: Record<GuideId, { en: string; es: string }> = {
   tours: { en: "Taking visitors / watching birds", es: "Llevar visitantes / ver aves" },
 };
 export const GUIDE_OF: Partial<Record<ActivityKey, GuideId>> = { farming: "farming", fishing: "fishing", boating: "boating", livestock: "livestock", home: "home", tours: "tours" };
+const RESIDENT_ACCENT = { "--action": "#0E5A6A", "--action-deep": "#0A4552", "--action-wash": "#E0EEF0", "--ring": "#0E5A6A" } as React.CSSProperties;
 export const ORDER: GuideId[] = ["farming", "boating", "fishing", "livestock", "home", "tours"];
 
 // ---------------------------------------------------------------- the little router
@@ -60,14 +62,17 @@ export function Go({ to, children, className = "", label }: { to: string; childr
   );
 }
 
+// Today, the water map, the person's places and their plan, like a weather app's tabs; Community is reached from
+// Today's local updates, every activity page and the menu
 const TABS = [
   { id: "today", path: "/hoy", icon: "today", en: "Today", es: "Hoy" },
+  { id: "map", path: "/hoy/map", icon: "map", en: "Map", es: "Mapa" },
   { id: "places", path: "/hoy/places", icon: "places", en: "My places", es: "Mis lugares" },
   { id: "plan", path: "/hoy/plan", icon: "plan", en: "Plan", es: "Planear" },
-  { id: "community", path: "/hoy/community", icon: "community", en: "Community", es: "Comunidad" },
 ] as const;
 
 function tabOf(path: string) {
+  if (path.startsWith("/hoy/map")) return "map";
   if (path.startsWith("/hoy/places")) return "places";
   if (path.startsWith("/hoy/plan")) return "plan";
   if (path.startsWith("/hoy/community")) return "community";
@@ -114,6 +119,7 @@ export default function ResidentApp() {
   const tab = tabOf(path);
   let page: ReactNode;
   if (SLUG_ACT[slug]) page = <ActivityPage id={SLUG_ACT[slug]} />;
+  else if (tab === "map") page = <MapPage />;
   else if (tab === "places") page = <Places />;
   else if (tab === "plan") page = <Plan />;
   else if (tab === "community") page = <Community />;
@@ -123,7 +129,8 @@ export default function ResidentApp() {
 
   return (
     <C.Provider value={{ lang, b, failed, path, go, prefs, setPrefs, openWelcome: () => setWelcome(true) }}>
-      <div className="min-h-dvh bg-background pb-[calc(76px+env(safe-area-inset-bottom))] text-foreground md:pb-0">
+      {/* the residents' side takes the lagoon's teal as its accent (the brief's palette); the rest of the tokens are the site's */}
+      <div className="min-h-dvh bg-background pb-[calc(76px+env(safe-area-inset-bottom))] text-foreground md:pb-0" style={RESIDENT_ACCENT}>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-panel focus:px-3 focus:py-2">
           {es ? "Saltar al contenido" : "Skip to content"}
         </a>
@@ -281,6 +288,10 @@ function Menu({ lang, setLang, close, openWelcome }: { lang: Lang; setLang: (l: 
                 : "Town Lens reads the NASA-ISRO NISAR radar, which sees water through clouds, and compares it with what's usual for each month. Here we turn that into advice for your day. It's a planning guide, not an official notice."}
             </p>
           )}
+          <Go to="/hoy/community" className={row}>
+            {es ? "Comunidad: cuéntenos lo que ve" : "Community: tell us what you see"}
+            <Icon name="chevron" size={18} />
+          </Go>
           <a className={row} href="/tech#proof">
             {es ? "Datos y límites" : "Data and limitations"}
             <Icon name="chevron" size={18} />
