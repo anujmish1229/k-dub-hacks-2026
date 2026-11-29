@@ -21,6 +21,7 @@ one community, every 6 days.
 [Residents](https://town-lens.vercel.app/hoy) &nbsp;|&nbsp;
 [Technical](https://town-lens.vercel.app/tech) &nbsp;|&nbsp;
 [The map](https://town-lens.vercel.app/map/cano-negro) &nbsp;|&nbsp;
+[**Demo video (2:32)**](docs/media/demo.mp4) &nbsp;|&nbsp;
 [Field office (demo logins)](https://town-lens.vercel.app/login) &nbsp;|&nbsp;
 [Business plan (PDF)](docs/Town-Lens-Business-Plan.pdf) &nbsp;|&nbsp;
 [Pitch and demo script](docs/pitch.md)
@@ -30,6 +31,11 @@ one community, every 6 days.
 <br />
 
 <img src="docs/media/entry.gif" width="880" alt="The first screen: residents on the left, technical visitors on the right. Choosing a side widens it into that page." />
+
+<br /><br />
+
+<a href="docs/media/demo.mp4"><img src="docs/media/demo-poster.jpg" width="640" alt="The demo video: the iPhone app's Today screen, 'One picture, one sentence', in Spanish with English captions" /></a><br />
+<sub><b><a href="docs/media/demo.mp4">Watch the demo (2:32)</a></b>: the problem, the radar through the clouds, the November 24 measurement, the iPhone app for residents, the report for SINAC, and the wetlands across the Americas. Satellite view of the clouds: NASA VIIRS via NASA GIBS.</sub>
 
 </div>
 
