@@ -17,14 +17,14 @@ one community, every 6 days.
 [![UN SDG 6.6.1](https://img.shields.io/badge/UN%20SDG-6.6.1-2B6CB0?style=flat-square)](https://unstats.un.org/sdgs/metadata/?Text=&Goal=6&Target=6.6)
 [![License: MIT](https://img.shields.io/badge/license-MIT-55605A?style=flat-square)](LICENSE)
 
-[**Live site**](https://town-lens-kappa.vercel.app) ·
-[Residents](https://town-lens-kappa.vercel.app/hoy) ·
-[Technical](https://town-lens-kappa.vercel.app/tech) ·
-[The map](https://town-lens-kappa.vercel.app/map/cano-negro) ·
-[Pitch and demo script](docs/pitch.md) ·
+[**Live site**](https://town-lens-kappa.vercel.app) &nbsp;|&nbsp;
+[Residents](https://town-lens-kappa.vercel.app/hoy) &nbsp;|&nbsp;
+[Technical](https://town-lens-kappa.vercel.app/tech) &nbsp;|&nbsp;
+[The map](https://town-lens-kappa.vercel.app/map/cano-negro) &nbsp;|&nbsp;
+[Pitch and demo script](docs/pitch.md) &nbsp;|&nbsp;
 [Business plan (PDF)](report/Town-Lens-Business-Plan.pdf)
 
-<sub>K-Dub Hacks 2026 · Track 1: UN Sustainable Development Goals · made by Anuj Mishra, Suad Alam and Tamir Saif</sub>
+<sub>Made for K-Dub Hacks 2026, Track 1 (UN Sustainable Development Goals), by Anuj Mishra, Suad Alam and Tamir Saif</sub>
 
 <br />
 
@@ -159,8 +159,8 @@ flowchart LR
   C -- "no" --> X["No number shown"]
   C -- "yes" --> D["Against normal<br/>same month, OPERA since 2024"]
   D --> E["Possible drainage<br/>dry 3 passes where usually wet"]
-  D --> F["Residents<br/>/hoy · iPhone · alert"]
-  D --> G["SINAC<br/>/tech · map · PDF report"]
+  D --> F["Residents<br/>/hoy, iPhone, alert"]
+  D --> G["SINAC<br/>/tech, map, PDF report"]
   E --> G
   H["GitHub Action, every 6 h<br/>new pass in NASA's catalogue?"] -.-> A
 ```
@@ -289,8 +289,8 @@ reused. Code started on Friday 27 November 2026 at about 5:40 PM.
 
 **Anuj Mishra**, **Suad Alam** and **Tamir Saif**, for K-Dub Hacks 2026.
 
-More: [the pitch and demo script](docs/pitch.md) · [the business plan](docs/business-plan.md) ·
-[the design system](docs/design-system.md) · [the two sides of the site](docs/two-sides.md) ·
+More: [the pitch and demo script](docs/pitch.md) · [the business plan](docs/business-plan.md) &nbsp;|&nbsp;
+[the design system](docs/design-system.md) · [the two sides of the site](docs/two-sides.md) &nbsp;|&nbsp;
 [the handoff notes](docs/handoff.md) · [contributing](CONTRIBUTING.md)
 
 <sub>Town Lens is a planning aid. It doesn't replace official notices or local knowledge. In an emergency in Costa Rica, call 911.</sub>
