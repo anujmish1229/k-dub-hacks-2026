@@ -21,8 +21,7 @@ one community, every 6 days.
 [Residents](https://town-lens.vercel.app/hoy) &nbsp;|&nbsp;
 [Technical](https://town-lens.vercel.app/tech) &nbsp;|&nbsp;
 [The map](https://town-lens.vercel.app/map/cano-negro) &nbsp;|&nbsp;
-[Pitch and demo script](docs/pitch.md) &nbsp;|&nbsp;
-[Business plan (PDF)](docs/Town-Lens-Business-Plan.pdf)
+[Pitch and demo script](docs/pitch.md)
 
 <sub>Made for K-Dub Hacks 2026, Track 1 (UN Sustainable Development Goals), by Anuj Mishra, Suad Alam and Tamir Saif</sub>
 
@@ -169,7 +168,7 @@ report builder.</sub>
 <table>
 <tr>
 <td width="60%"><img src="docs/media/footer.gif" alt="The footer: a globe of the watched wetlands, and the name filled with water to today's level" /></td>
-<td valign="top"><sub><b>The footer</b> is a gauge: the letters hold as much water as the lagoon does today (47% of normal), and the globe marks the nine wetlands Town Lens watches across the Americas.</sub><br /><br /><img src="docs/media/report-cover.png" width="220" alt="The business plan report cover" /><br /><sub><a href="docs/Town-Lens-Business-Plan.pdf">The business plan</a>: free for communities, paid by the programs that already have to measure this.</sub></td>
+<td valign="top"><sub><b>The footer</b> is a gauge: the letters hold as much water as the lagoon does today (47% of normal), and the globe marks the nine wetlands Town Lens watches across the Americas.</sub></td>
 </tr>
 </table>
 
@@ -274,7 +273,7 @@ environment variables. The `api/ai` function deploys with the site.
 │   └── public/data/     every measured pass, map and record the site reads
 ├── pipeline/            Python: NISAR, OPERA, JRC, Sentinel-2 and OSM in, the site's data out
 ├── ios/                 the native iPhone app (SwiftUI, widgets, AR, offline)
-├── docs/                the business plan (PDF), the pitch and demo script, design system, product notes, handoff, early plans, media
+├── docs/                the pitch and demo script, design system, product notes, handoff, early plans, media
 └── .github/             CI, the new-pass automation, issue and pull request templates
 ```
 
@@ -311,7 +310,7 @@ reused. Code started on Friday 27 November 2026 at about 5:40 PM.
 
 **Anuj Mishra**, **Suad Alam** and **Tamir Saif**, for K-Dub Hacks 2026.
 
-More: [the pitch and demo script](docs/pitch.md) &nbsp;|&nbsp; [the business plan (PDF)](docs/Town-Lens-Business-Plan.pdf) &nbsp;|&nbsp;
+More: [the pitch and demo script](docs/pitch.md) &nbsp;|&nbsp;
 [the design system](docs/design-system.md) &nbsp;|&nbsp; [the two sides of the site](docs/two-sides.md) &nbsp;|&nbsp;
 [the handoff notes](docs/handoff.md) &nbsp;|&nbsp; [contributing](CONTRIBUTING.md)
 
