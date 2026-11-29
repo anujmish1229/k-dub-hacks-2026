@@ -1,5 +1,5 @@
 // The top bar and the footer the entry screen, the residents' page and the technical page share.
-import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Segmented } from "../App";
 import { SITES, sitePath } from "../lib/site";
 import type { Lang } from "../i18n";
@@ -12,8 +12,17 @@ export { Logo };
 
 export function TopBar({ lang, setLang, side, cta }: { lang: Lang; setLang: (l: Lang) => void; side?: Side; cta?: ReactNode }) {
   const es = lang === "es";
+  // the footer is a screen of its own: the bar steps out of its way
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const f = document.getElementById("site-footer");
+    if (!f) return;
+    const io = new IntersectionObserver(([e]) => setAway(e.intersectionRatio > 0.12), { threshold: [0, 0.12, 0.3] });
+    io.observe(f);
+    return () => io.disconnect();
+  }, []);
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+    <header className={`sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md transition-transform duration-500 ease-[cubic-bezier(0.33,1,0.68,1)] ${away ? "-translate-y-full" : ""}`}>
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-5 py-3 md:px-8">
         <a href="/?choose" className="flex items-center gap-2.5 text-foreground" aria-label={es ? "Town Lens, inicio" : "Town Lens, home"}>
           <Logo />
@@ -30,6 +39,9 @@ export function TopBar({ lang, setLang, side, cta }: { lang: Lang; setLang: (l: 
     </header>
   );
 }
+
+/** the team, as on the submission */
+const TEAM = ["Anuj Mishra", "Suad Alam", "Tamir Saif"];
 
 const flagshipMap = () => sitePath(SITES.find((x) => x.flagship)!);
 
@@ -54,11 +66,17 @@ function Wordmark({ level }: { level: number | null }) {
     return () => ro.disconnect();
   }, []);
   const pct = level === null ? null : Math.round(Math.max(0.04, Math.min(1, level)) * 100);
+  // one wave tile (200 × 100, stretched to the letters' height): water below a gentle curve at the level
+  const wave = (fill: string, lift: number) => {
+    const y = 100 - (pct ?? 0) + lift;
+    const d = `M0 ${y} C 50 ${y - 3.2}, 50 ${y - 3.2}, 100 ${y} S 150 ${y + 3.2}, 200 ${y} V100 H0 Z`;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'><path d='${d}' fill='${fill}'/></svg>`)}")`;
+  };
   return (
     <div ref={box} className="w-full overflow-hidden" aria-hidden>
       <span
         ref={text}
-        className="inline-block whitespace-nowrap font-bold leading-[0.78] tracking-[-0.045em]"
+        className={`inline-block whitespace-nowrap font-bold leading-[0.78] tracking-[-0.045em] ${pct === null ? "" : "tl-waves"}`}
         style={{
           fontSize: `${px}px`,
           paddingBottom: "0.06em",
@@ -66,8 +84,10 @@ function Wordmark({ level }: { level: number | null }) {
             ? { color: "#F5F2EA" }
             : {
                 color: "transparent",
-                // two flat colours, no blend: the water line is a hard edge
-                backgroundImage: `linear-gradient(to top, #5DA0E6 0 ${pct}%, #F5F2EA ${pct}% 100%)`,
+                backgroundColor: "#F5F2EA",
+                backgroundImage: `${wave("#5DA0E6", 0)}, ${wave("#3F7FC4", -1.8)}`,
+                backgroundSize: "2.4em 100%, 3.1em 100%",
+                backgroundRepeat: "repeat-x",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
               }),
@@ -113,9 +133,10 @@ export function Footer({ lang, setLang, waterPct }: { lang: Lang; setLang: (l: L
   ];
   const others = SITES.length - 1;
   return (
-    <footer className="mt-auto overflow-hidden bg-foreground text-[#F5F2EA]">
-      <div className="mx-auto max-w-[1200px] px-5 pt-16 md:px-8 md:pt-20">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+    // one screen tall: the words and the globe share what the name and the last line leave
+    <footer id="site-footer" className="mt-auto flex min-h-dvh flex-col overflow-hidden bg-foreground text-[#F5F2EA] lg:h-dvh">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-center px-5 pt-14 md:px-8 lg:min-h-0 lg:pt-10">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
           <div>
             <p className="max-w-[22ch] text-[28px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[34px]">
               {es ? "El agua de los humedales, medida a través de las nubes." : "Wetland water, measured through the clouds."}
@@ -123,7 +144,7 @@ export function Footer({ lang, setLang, waterPct }: { lang: Lang; setLang: (l: L
             <a href="/hoy" className="mt-6 inline-flex min-h-[48px] items-center rounded-full bg-[#F5F2EA] px-6 text-[16px] font-bold text-foreground transition-colors hover:bg-white">
               {es ? "Ver el agua de hoy" : "See today's water"}
             </a>
-            <nav className="mt-12 grid gap-8 sm:grid-cols-3" aria-label={es ? "Pie de página" : "Footer"}>
+            <nav className="mt-10 grid gap-8 sm:grid-cols-3" aria-label={es ? "Pie de página" : "Footer"}>
               {cols.map((c) => (
                 <div key={c.title}>
                   <h3 className="text-[14px] font-bold text-[#F5F2EA]/55">{c.title}</h3>
@@ -139,8 +160,16 @@ export function Footer({ lang, setLang, waterPct }: { lang: Lang; setLang: (l: L
                 </div>
               ))}
             </nav>
+            <div className="mt-10">
+              <h3 className="text-[14px] font-bold text-[#F5F2EA]/55">{es ? "Hecho por" : "Made by"}</h3>
+              <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[20px] font-bold">
+                {TEAM.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <figure className="mx-auto w-full min-w-0 max-w-[440px]">
+          <figure className="mx-auto w-full min-w-0 max-w-[440px] lg:w-[min(440px,46dvh)]">
             <Suspense fallback={<div className="aspect-square" />}>
               <Globe label={es ? "Un globo con los humedales que vigila Town Lens" : "A globe with the wetlands Town Lens watches"} />
             </Suspense>
@@ -153,7 +182,7 @@ export function Footer({ lang, setLang, waterPct }: { lang: Lang; setLang: (l: L
       </div>
 
       {/* the name, edge to edge */}
-      <div className="mt-14 px-3 md:mt-16 md:px-5">
+      <div className="mt-10 px-3 md:px-5">
         <Wordmark level={level} />
       </div>
 
