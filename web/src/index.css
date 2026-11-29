@@ -283,3 +283,18 @@
   background: var(--foreground);
   border: 1px solid #000;
 }
+
+/* same-site page changes cross-fade instead of flashing (Chrome, Edge, Safari 18.2+; others just navigate) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

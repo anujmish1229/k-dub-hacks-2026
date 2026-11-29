@@ -39,14 +39,15 @@ export function Logo({ size = 28 }: { size?: number }) {
 }
 
 /** The switch in the top bar: residents | technical. Flipping it remembers the new side. */
-export function SideSwitch({ lang, value }: { lang: Lang; value: Side }) {
+/** `wide`: two equal halves across the full width (the residents' menu), like the language buttons above it */
+export function SideSwitch({ lang, value, wide = false }: { lang: Lang; value: Side; wide?: boolean }) {
   const es = lang === "es";
   const items: { id: Side; label: string }[] = [
     { id: "residents", label: es ? "Residentes" : "Residents" },
     { id: "technical", label: es ? "Técnico" : "Technical" },
   ];
   return (
-    <div role="radiogroup" aria-label={es ? "Versión de la página" : "Page version"} className="flex rounded-full border border-border bg-panel p-0.5">
+    <div role="radiogroup" aria-label={es ? "Versión de la página" : "Page version"} className={wide ? "grid grid-cols-2 gap-2" : "flex rounded-full border border-border bg-panel p-0.5"}>
       {items.map((it) => {
         const on = it.id === value;
         return (
@@ -56,7 +57,11 @@ export function SideSwitch({ lang, value }: { lang: Lang; value: Side }) {
             aria-checked={on}
             href={SIDE_PATH[it.id]}
             onClick={() => saveSide(it.id)}
-            className={`rounded-full px-3.5 py-1.5 text-[15px] font-bold transition-colors duration-200 ${on ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}
+            className={
+              wide
+                ? `flex min-h-[48px] items-center justify-center rounded-full border text-[17px] font-bold transition-colors duration-200 ${on ? "border-action bg-action text-white" : "border-border-strong bg-panel text-foreground hover:bg-secondary"}`
+                : `rounded-full px-3.5 py-1.5 text-[15px] font-bold transition-colors duration-200 ${on ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`
+            }
           >
             {it.label}
           </a>
@@ -353,51 +358,3 @@ export const fmtDate = (lang: Lang, iso: string) => {
   return lang === "es" ? `${d} de ${monthWord(lang, iso)}` : `${monthWord(lang, iso)} ${d}`;
 };
 
-// ---------------------------------------------------------------- the circle wipe between the door and a side
-
-const WIPE_KEY = "townlens-wipe";
-const WIPE_COLOR: Record<Side, string> = { residents: "#1E5B45", technical: "#15201B" };
-const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-/** grow a circle of the side's colour from (x, y) to cover the screen, then open the side */
-export function startWipe(side: Side, x: number, y: number, href: string) {
-  if (reduced()) {
-    window.location.href = href;
-    return;
-  }
-  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
-  const el = document.createElement("div");
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { position: "fixed", inset: "0", zIndex: "100", background: WIPE_COLOR[side], clipPath: `circle(0px at ${x}px ${y}px)`, pointerEvents: "none" });
-  document.body.appendChild(el);
-  const a = el.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }], { duration: 620, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" });
-  try {
-    sessionStorage.setItem(WIPE_KEY, JSON.stringify({ side, x: x / innerWidth, y: y / innerHeight }));
-  } catch {
-    /* the second half of the wipe is a nicety */
-  }
-  a.onfinish = () => (window.location.href = href);
-}
-
-/** on the page that was opened: the colour shrinks back into the point it came from, uncovering the page */
-export function finishWipe() {
-  let w: { side: Side; x: number; y: number } | null = null;
-  try {
-    w = JSON.parse(sessionStorage.getItem(WIPE_KEY) || "null");
-    sessionStorage.removeItem(WIPE_KEY);
-  } catch {
-    return;
-  }
-  if (!w || !WIPE_COLOR[w.side] || reduced()) return;
-  const x = w.x * innerWidth;
-  const y = w.y * innerHeight;
-  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
-  const el = document.createElement("div");
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { position: "fixed", inset: "0", zIndex: "100", background: WIPE_COLOR[w.side], pointerEvents: "none" });
-  document.body.appendChild(el);
-  // a hole opens where the click was and grows until the page is uncovered
-  const hole = (k: number) => `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z M${x - k} ${y}a${k} ${k} 0 1 0 ${2 * k} 0a${k} ${k} 0 1 0 ${-2 * k} 0Z")`;
-  const a = el.animate([{ clipPath: hole(0.01) }, { clipPath: hole(r) }], { duration: 620, delay: 380, easing: "cubic-bezier(0.33, 1, 0.68, 1)", fill: "forwards" });
-  a.onfinish = () => el.remove();
-}

@@ -50,18 +50,21 @@ export function Mark({ lang, sub }: { lang: Lang; sub?: string }) {
         <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#2B6CB0" strokeWidth="1.6" />
       </svg>
       <div>
-        <div className="text-[25px] italic leading-none">Town Lens</div>
-        <div className="mt-1 text-[14px] text-muted-foreground">{sub ?? (site.flagship ? "Caño Negro, Los Chiles, Costa Rica" : `${site.name}, ${site.country}`)}</div>
+        <div className="text-[21px] font-bold leading-none tracking-[-0.01em]">Town Lens</div>
+        {sub !== "" && <div className="mt-1 text-[14px] text-muted-foreground">{sub ?? (site.flagship ? "Caño Negro, Los Chiles, Costa Rica" : `${site.name}, ${site.country}`)}</div>}
       </div>
     </a>
   );
 }
 
 /** Jump to another watched wetland, or back to step 0 to choose a place. Each site is its own page. */
-export function SiteSwitcher({ lang }: { lang: Lang }) {
+export function SiteSwitcher({ lang, className = "mt-2.5 block" }: { lang: Lang; className?: string }) {
   return (
-    <label className="mt-2.5 block">
+    <label className={`relative ${className}`}>
       <span className="sr-only">{lang === "es" ? "Humedal" : "Wetland"}</span>
+      <svg viewBox="0 0 20 20" className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M5 8l5 5 5-5" />
+      </svg>
       <select
         value={site.slug}
         onChange={(e) => {
@@ -69,7 +72,7 @@ export function SiteSwitcher({ lang }: { lang: Lang }) {
           const next = SITES.find((x) => x.slug === v);
           window.location.href = next ? sitePath(next) : "/americas";
         }}
-        className="w-full border border-border-strong bg-panel px-2 py-1 text-[15px] text-foreground hover:border-foreground"
+        className="min-h-[40px] w-full cursor-pointer appearance-none rounded-full border border-border-strong bg-panel py-1.5 pl-4 pr-10 text-[15px] font-bold text-foreground transition-colors hover:border-foreground"
       >
         {/* a drawn area is not in the list of watched wetlands: show it first */}
         {site.custom && (
@@ -589,7 +592,10 @@ export default function App() {
         lang={lang}
         header={
           <>
-            {brand}
+            <div className="flex min-w-0 items-center gap-5">
+              <Mark lang={lang} sub="" />
+              <SiteSwitcher lang={lang} className="hidden w-[260px] sm:block" />
+            </div>
             {langSwitch}
           </>
         }

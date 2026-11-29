@@ -1,7 +1,7 @@
 import { lazy, StrictMode, Suspense, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { finishWipe, SIDE_PATH, savedSide } from "./landing/shared";
+import { SIDE_PATH, savedSide } from "./landing/shared";
 import { passes, setDetectedFlags, setPasses, type DetectedFlag, type Pass } from "./data";
 import { dataUrl, setSite, setSummary, site, SITES, type Site } from "./lib/site";
 import { bundledAreas, measureStatus } from "./lib/measure";
@@ -125,8 +125,6 @@ async function boot() {
     </StrictMode>,
   );
 }
-// arriving from the door's circle wipe: cover the page in that colour at once, then uncover it
-finishWipe();
 boot();
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {

@@ -4,11 +4,12 @@
 // from. A visitor who skipped the welcome still gets the general overview.
 import { useEffect, useState } from "react";
 import type { Lang } from "../i18n";
-import type { Briefing, GuideId, RStatus, T } from "./guidance";
-import { dayMonth, VILLAGE } from "./guidance";
+import type { Briefing, GuideId, MapSpec, RStatus, T } from "./guidance";
+import type { MapLayer } from "../lib/reportMap";
+import { dayMonth, localMap, VILLAGE } from "./guidance";
 import { ACT_NAME, ACT_SLUG, ACT_TASK, Go, GUIDE_OF, ORDER, useR } from "./ResidentApp";
 import { usePlaces, useReports, type Prefs } from "./store";
-import { Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill, statusInk, statusWash, statusWord, todayWord } from "./ui";
+import { Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill, statusInk, statusWash, statusWord, todayWord, useMapImage } from "./ui";
 
 const RANK: Record<RStatus, number> = { avoid_for_now: 0, check_first: 1, no_recent_data: 2, good_to_know: 3, looks_okay: 4 };
 const VIEW: Record<GuideId, T> = {
@@ -65,14 +66,14 @@ export default function Today() {
   const mine = picked(prefs);
   const look = mine.length ? mine : ORDER;
   const tips = tipsFor(b, prefs);
-  const notices: { status: RStatus; text: T; icon: string; name: T; to: string; link: T }[] = [];
+  const notices: { status: RStatus; text: T; icon: string; name: T; to: string; link: T; map: MapSpec | null }[] = [];
   for (const id of [...look].sort((a, z) => RANK[b.guides[a].status] - RANK[b.guides[z].status])) {
     const g = b.guides[id];
     if (g.status !== "check_first" && g.status !== "avoid_for_now") continue;
-    notices.push({ status: g.status, text: g.notice, icon: id, name: ACT_NAME[id], to: `/hoy/${ACT_SLUG[id]}`, link: VIEW[id] });
+    notices.push({ status: g.status, text: g.notice, icon: id, name: ACT_NAME[id], to: `/hoy/${ACT_SLUG[id]}`, link: VIEW[id], map: g.map });
   }
   notices.splice(2);
-  notices.push({ status: b.roads.status, text: b.roads.line, icon: "road", name: { en: "Roads", es: "Caminos" }, to: "/hoy/home-water#roads", link: { en: "View roads", es: "Ver caminos" } });
+  notices.push({ status: b.roads.status, text: b.roads.line, icon: "road", name: { en: "Roads", es: "Caminos" }, to: "/hoy/home-water#roads", link: { en: "View roads", es: "Ver caminos" }, map: b.roads.map });
   const spoken = `${greeting(lang)} ${b.waterLine[lang]} ${tips.map((t) => t[lang]).join(" ")} ${notices.map((n) => `${n.name[lang]}: ${n.text[lang]}`).join(" ")}`;
 
   return (
@@ -120,26 +121,10 @@ export default function Today() {
         <SectionTitle>
           <span id="know">{es ? "Revise antes de salir" : "Check before you head out"}</span>
         </SectionTitle>
-        <ul className="mt-4 grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
-          {notices.map((n) => (
+        <ul className="mt-4 grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
+          {notices.map((n, i) => (
             <li key={n.icon}>
-              <Go to={n.to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-panel transition-colors hover:border-border-strong">
-                <span className="h-1.5" style={{ background: statusInk(n.status) }} aria-hidden />
-                <span className="flex flex-1 flex-col p-4 md:p-5">
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2.5 text-[19px] font-bold">
-                      <Icon name={n.icon} size={26} />
-                      {n.name[lang]}
-                    </span>
-                    <StatusPill lang={lang} status={n.status} size="sm" />
-                  </span>
-                  <span className="mt-2 block flex-1 text-[17px] leading-snug">{n.text[lang]}</span>
-                  <span className="mt-3 inline-flex items-center gap-1 text-[16px] font-bold text-action group-hover:underline group-hover:underline-offset-4">
-                    {n.link[lang]}
-                    <Icon name="chevron" size={14} stroke={2.6} />
-                  </span>
-                </span>
-              </Go>
+              <NoticeCard lang={lang} n={n} base={b.baseMap} tilt={i % 2 ? 3 : -4} />
             </li>
           ))}
         </ul>
@@ -182,6 +167,34 @@ export default function Today() {
         <Notices b={b} lang={lang} />
       </div>
     </div>
+  );
+}
+
+/** One thing to check: the place it's about (the activity's own map), stamped with the status like a field
+ *  inspector's stamp, then the line and where to go. The whole card is the link. */
+function NoticeCard({ lang, n, base, tilt }: { lang: Lang; n: { status: RStatus; text: T; icon: string; name: T; to: string; link: T; map: MapSpec | null }; base: MapLayer[]; tilt: number }) {
+  const src = useMapImage(n.map ? localMap(n.map, lang) : { layers: base }, n.map ? `guide-${n.icon === "road" ? "roads" : n.icon}-${lang}` : "site-base");
+  const ink = statusInk(n.status);
+  return (
+    <Go to={n.to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-[0_18px_40px_-32px_rgba(21,32,27,0.5)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(21,32,27,0.55)]">
+      <span className="relative block h-[170px] overflow-hidden bg-[#2a2f2b]">
+        {src && <img src={src} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
+        <span
+          className="absolute bottom-4 right-4 rounded-md border-[3px] bg-[#F5F2EA]/95 px-3 py-1 text-[19px] font-bold leading-tight shadow-sm transition-transform duration-300 group-hover:rotate-0"
+          style={{ color: ink, borderColor: ink, transform: `rotate(${tilt}deg)` }}
+        >
+          {statusWord(lang, n.status)}
+        </span>
+      </span>
+      <span className="flex flex-1 flex-col p-5">
+        <span className="text-[21px] font-bold leading-tight">{n.name[lang]}</span>
+        <span className="mt-1.5 block flex-1 text-[17px] leading-snug">{n.text[lang]}</span>
+        <span className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-secondary px-4 py-2 text-[15px] font-bold text-action transition-colors group-hover:bg-action group-hover:text-white">
+          {n.link[lang]}
+          <Icon name="chevron" size={14} stroke={2.6} className="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </span>
+    </Go>
   );
 }
 

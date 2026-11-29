@@ -55,130 +55,141 @@ export function PassIntro({ lang, header, pass, onPass, onBuild, onSkip }: { lan
     [es ? "Área leída" : "Area read", `${site.place}, ${fmtNum(lang, siteSummary().refugeHa)} ha`],
     [es ? "Cobertura" : "Coverage", m ? `${Math.round(m.coverage * 100)}%` : "—"],
   ];
+  const pctN = pctVsNormal(pass);
+  const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "");
+  const maps = (
+    [
+      [es ? "Esta pasada" : "This pass", f.overlay, es ? "agua abierta y bajo vegetación" : "open water and under vegetation"],
+      ...(isFlagship()
+        ? ([
+            [es ? "Historia" : "History", dataUrl("jrc-occurrence.png"), "JRC 1984–2021"],
+            [es ? "Cobertura" : "Land cover", dataUrl("landcover.png"), "ESA WorldCover 2021"],
+          ] as const)
+        : ([
+            [es ? "Último mes" : "Latest month", lastMonthUrl, "NASA OPERA DSWx-S1"],
+            [es ? "Primer mes" : "First month", firstMonthUrl, "NASA OPERA DSWx-S1"],
+          ] as const)),
+    ] as const
+  );
   return (
     <div className="min-h-dvh overflow-y-auto bg-background">
-      <header className="flex items-start justify-between p-6">{header}</header>
-      <main className="mx-auto grid max-w-[1180px] gap-x-14 gap-y-10 px-6 pb-16 pt-4 lg:grid-cols-[420px_1fr]">
-        <section>
-          {/* step 0 was choosing the place; it stays one click away */}
-          <p className="mb-5 flex flex-wrap items-baseline gap-x-2 text-[16px]">
-            <span className="font-mono text-[12.5px] uppercase text-faint">{es ? "Lugar" : "Place"}</span>
-            <span>
-              {site.name}, {site.country}
-            </span>
-            <a href="/americas" className="italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
-              {es ? "Elegir otro lugar" : "Choose another place"}
-            </a>
-          </p>
-          <h1 className="max-w-[24ch] text-[34px] italic leading-[1.12]">{said.sentence}</h1>
-          {said.trend && <p className={`mt-2 text-[21px] italic leading-snug ${said.trendDir === "down" ? "text-dry" : said.trendDir === "up" ? "text-water-ink" : "text-muted-foreground"}`}>{said.trend}</p>}
-          {!es && isFlagship() && (
-            <p className="mt-2 text-[15px] italic leading-snug text-faint">
-              In Spanish, as residents read it in the app: “{saidEs.sentence}
-              {saidEs.trend ? ` ${saidEs.trend}` : ""}”
+      <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 py-3 md:px-8">{header}</div>
+      </header>
+      <main className="mx-auto max-w-[1240px] px-5 pb-20 pt-8 md:px-8 md:pt-12">
+        {/* 1. the answer beside its evidence */}
+        <section className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+          <div className="flex flex-col">
+            <p className="text-[16px] text-muted-foreground">
+              {es ? "Pasada de NISAR del " : "NISAR pass of "}
+              <b className="font-bold text-foreground">{fmtDate(lang, pass.date)}</b>
             </p>
-          )}
-          <ForResidents lang={lang} className="mt-4 max-w-[46ch]">
-            {meansPass(lang, pass, hist)}
-          </ForResidents>
-          {ind && (
-            <div className="mt-5 border-y border-border py-2.5">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-mono text-[12.5px] uppercase text-faint">{es ? "ODS 6.6.1" : "SDG 6.6.1"}</span>
-                <span className={`font-mono text-[20px] tnum ${ind.pct < 0 ? "text-dry" : "text-water-ink"}`}>
-                  {ind.pct > 0 ? "+" : ind.pct < 0 ? "−" : ""}
+            <h1 className="mt-3 text-[34px] font-bold leading-[1.08] tracking-[-0.02em] md:text-[44px]">{said.sentence}</h1>
+            {said.trend && <p className={`mt-3 text-[20px] font-bold leading-snug ${said.trendDir === "down" ? "text-dry" : said.trendDir === "up" ? "text-water-ink" : "text-muted-foreground"}`}>{said.trend}</p>}
+            {!es && isFlagship() && (
+              <p className="mt-3 max-w-[48ch] text-[15px] leading-snug text-muted-foreground">
+                In Spanish, as residents read it in the app: “{saidEs.sentence}
+                {saidEs.trend ? ` ${saidEs.trend}` : ""}”
+              </p>
+            )}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button onClick={onBuild} className="inline-flex min-h-[48px] items-center rounded-full bg-action px-6 text-[17px] font-bold text-white transition-colors hover:bg-action-deep">
+                {es ? "Ver las capas" : "See the layers"}
+              </button>
+              <button onClick={onSkip} className="inline-flex min-h-[48px] items-center rounded-full border-2 border-foreground px-6 text-[17px] font-bold transition-colors hover:bg-foreground hover:text-white">
+                {es ? "Ir directo al mapa" : "Skip to the map"}
+              </button>
+            </div>
+            {/* the three numbers, large, where the eye ends up after the sentence */}
+            <dl className="mt-auto grid grid-cols-3 gap-4 pt-10">
+              {(
+                [
+                  [`${fmtNum(lang, f.openWaterHa)}`, "ha", es ? "agua abierta" : "open water", ""],
+                  [`${fmtNum(lang, f.vegWaterHa)}`, "ha", es ? "bajo vegetación" : "under vegetation", ""],
+                  [`${sign(pctN)}${Math.abs(pctN)}`, "%", es ? "respecto a lo normal" : "against normal", pctN < 0 ? "text-dry" : pctN > 0 ? "text-water-ink" : ""],
+                ] as const
+              ).map(([v, u, k, tone]) => (
+                <div key={k} className="border-t-2 border-foreground pt-2">
+                  <dd className={`font-mono text-[30px] leading-none tracking-[-0.03em] tnum md:text-[36px] ${tone}`}>
+                    {v}
+                    <span className="ml-1 text-[16px] tracking-normal">{u}</span>
+                  </dd>
+                  <dt className="mt-1.5 text-[14px] text-muted-foreground">{k}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="flex flex-col">
+            <div className="grid grid-cols-3 gap-3 lg:flex-1">
+              {maps.map(([label, src, sub]) => (
+                <figure key={label} className="flex flex-col">
+                  <figcaption className="mb-2 text-[16px] font-bold">{label}</figcaption>
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-[#E6EBDA] lg:aspect-auto lg:min-h-[280px] lg:flex-1">
+                    {/* zoomed on the lagoon (41% across, 49% down the refuge grid), where the change happens */}
+                    {src ? <img src={src} alt="" className="absolute inset-0 size-full object-contain [image-rendering:pixelated]" style={{ transform: "scale(2.1)", transformOrigin: "41% 49%" }} /> : null}
+                    <span className="absolute inset-y-0 left-[41%] w-px bg-black/10" aria-hidden />
+                    <span className="absolute inset-x-0 top-[49%] h-px bg-black/10" aria-hidden />
+                  </div>
+                  <p className="mt-1.5 font-mono text-[11px] leading-snug text-faint">{sub}</p>
+                </figure>
+              ))}
+            </div>
+            <label className="mt-6 block rounded-2xl border border-border bg-panel px-5 py-4">
+              <span className="flex items-baseline justify-between gap-3 text-[16px]">
+                <span className="font-bold">{es ? "Elija una pasada" : "Pick a pass"}</span>
+                <span className="font-mono text-[13px] tnum text-muted-foreground">
+                  {idx + 1} / {passes.length}, {fmtDate(lang, pass.date)}
+                </span>
+              </span>
+              <input type="range" min={0} max={passes.length - 1} value={idx} onChange={(e) => onPass(passes[Number(e.target.value)])} className="tl-range mt-3 w-full" aria-label={es ? "Pasada" : "Pass"} />
+            </label>
+          </div>
+        </section>
+
+        {/* 2. what it means, the UN indicator, and the record, side by side */}
+        <section className="mt-16 grid gap-10 border-t border-border pt-10 md:grid-cols-3 md:gap-8">
+          <div>
+            <h2 className="text-[22px] font-bold">{es ? "Qué significa" : "What it means"}</h2>
+            <p className="mt-3 text-[17px] leading-relaxed">{meansPass(lang, pass, hist)}</p>
+          </div>
+          {ind ? (
+            <div>
+              <h2 className="flex items-baseline justify-between gap-3 text-[22px] font-bold">
+                {es ? "ODS 6.6.1" : "SDG 6.6.1"}
+                <span className={`font-mono text-[24px] font-normal tnum ${ind.pct < 0 ? "text-dry" : "text-water-ink"}`}>
+                  {sign(ind.pct)}
                   {Math.abs(ind.pct)}%
                 </span>
-              </div>
-              <p className="mt-0.5 text-[15.5px] leading-snug text-muted-foreground">
+              </h2>
+              <p className="mt-3 text-[16px] leading-snug">
                 {es
                   ? `Extensión del agua contra la línea base de ${ind.baseMonth.slice(0, 4)}: ${fmtNum(lang, ind.nowHa)} ha de agua abierta en esta pasada, ${fmtNum(lang, ind.baseHa)} ha en ${fmtMonthYear(lang, ind.baseMonth)}.`
                   : `Water extent against the ${ind.baseMonth.slice(0, 4)} baseline: ${fmtNum(lang, ind.nowHa)} ha of open water on this pass, ${fmtNum(lang, ind.baseHa)} ha in ${fmtMonthYear(lang, ind.baseMonth)}.`}
               </p>
-              <p className="mt-0.5 text-[13px] italic leading-snug text-faint">
+              <p className="mt-2 text-[14px] leading-snug text-muted-foreground">
                 {es
                   ? "Indicador 6.6.1 de la ONU: cambio en la extensión de los ecosistemas de agua. Línea base: el mismo mes del primer año de mapas mensuales de NASA OPERA."
                   : "UN indicator 6.6.1: change in the extent of water-related ecosystems over time. Baseline: the same month in the first year of NASA OPERA monthly maps."}
               </p>
-              <ForResidents lang={lang} className="mt-2">
+              <ForResidents lang={lang} className="mt-4">
                 {means661(lang, ind)}
               </ForResidents>
             </div>
+          ) : (
+            <div />
           )}
-          <div className="mt-6 flex items-center gap-5">
-            <button onClick={onBuild} className="bg-action px-5 py-2.5 text-[18px] text-white hover:bg-action-deep">
-              {es ? "Ver las capas" : "See the layers"}
-            </button>
-            <button onClick={onSkip} className="text-[16px] italic text-muted-foreground underline underline-offset-4 hover:text-foreground">
-              {es ? "Ir directo al mapa" : "Skip to the map"}
-            </button>
-          </div>
-          <h2 className="mt-10 text-[40px] italic leading-[0.95] tracking-[-0.01em]">{es ? "La pasada" : "The pass"}</h2>
-          <p className="mt-3 max-w-[380px] text-[18px] leading-snug text-muted-foreground">
-            {es ? `Una pasada del radar sobre ${site.name}. Cada paso que sigue se construye a partir de este registro.` : `One radar pass over ${site.name}. Every step that follows is built from this record.`}
-          </p>
-          <dl className="mt-8 grid grid-cols-[104px_1fr] gap-x-4 gap-y-1.5 text-[16px]">
-            {rows.map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="italic text-muted-foreground">{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 break-all font-mono text-[11px] leading-relaxed text-faint">{pass.id}</p>
-        </section>
-
-        <section>
-          <div className="grid grid-cols-3 gap-3">
-            {(
-              [
-                [es ? "Esta pasada" : "This pass", f.overlay, es ? "agua abierta y bajo vegetación" : "open water and under vegetation"],
-                ...(isFlagship()
-                  ? ([
-                      [es ? "Historia" : "History", dataUrl("jrc-occurrence.png"), "JRC 1984–2021"],
-                      [es ? "Cobertura" : "Land cover", dataUrl("landcover.png"), "ESA WorldCover 2021"],
-                    ] as const)
-                  : ([
-                      [es ? "Último mes" : "Latest month", lastMonthUrl, "NASA OPERA DSWx-S1"],
-                      [es ? "Primer mes" : "First month", firstMonthUrl, "NASA OPERA DSWx-S1"],
-                    ] as const)),
-              ] as const
-            ).map(([label, src, sub]) => (
-              <figure key={label}>
-                <figcaption className="mb-1.5 text-[16px] italic">{label}</figcaption>
-                <div className="relative aspect-[8/9] overflow-hidden border border-border bg-[#E6EBDA]">
-                  {/* zoomed on the lagoon (41% across, 49% down the refuge grid), where the change happens */}
-                  {src ? <img src={src} alt="" className="absolute inset-0 size-full object-contain [image-rendering:pixelated]" style={{ transform: "scale(2.1)", transformOrigin: "41% 49%" }} /> : null}
-                  {/* hairline crosshair on the lagoon, like Pathfinder's slice lines */}
-                  <span className="absolute inset-y-0 left-[41%] w-px bg-black/10" aria-hidden />
-                  <span className="absolute inset-x-0 top-[49%] h-px bg-black/10" aria-hidden />
+          <div>
+            <h2 className="text-[22px] font-bold">{es ? "La pasada" : "The pass"}</h2>
+            <dl className="mt-3 grid grid-cols-[96px_1fr] gap-x-4 gap-y-1.5 text-[15.5px]">
+              {rows.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd>{v}</dd>
                 </div>
-                <p className="mt-1 font-mono text-[10.5px] leading-snug text-faint">{sub}</p>
-              </figure>
-            ))}
-          </div>
-          <label className="mt-4 block">
-            <span className="flex items-baseline justify-between text-[15.5px]">
-              <span className="italic text-muted-foreground">{es ? "Pasada" : "Pass"}</span>
-              <span className="font-mono text-[12.5px] tnum">
-                {idx + 1} / {passes.length}, {fmtDate(lang, pass.date)}
-              </span>
-            </span>
-            <input type="range" min={0} max={passes.length - 1} value={idx} onChange={(e) => onPass(passes[Number(e.target.value)])} className="tl-range mt-1.5 w-full" aria-label={es ? "Pasada" : "Pass"} />
-          </label>
-          <div className="mt-6 grid grid-cols-3 border-y border-border text-center">
-            {(
-              [
-                [`${fmtNum(lang, f.openWaterHa)} ha`, es ? "agua abierta" : "open water"],
-                [`${fmtNum(lang, f.vegWaterHa)} ha`, es ? "bajo vegetación" : "under vegetation"],
-                [`${pctVsNormal(pass) > 0 ? "+" : pctVsNormal(pass) < 0 ? "−" : ""}${Math.abs(pctVsNormal(pass))}%`, es ? "respecto a lo normal" : "against normal"],
-              ] as const
-            ).map(([v, k], i) => (
-              <div key={k} className={`py-3 ${i ? "border-l border-border" : ""}`}>
-                <div className={`font-mono text-[17px] tnum ${i === 2 && pctVsNormal(pass) < 0 ? "text-dry" : ""}`}>{v}</div>
-                <div className="text-[14px] italic text-muted-foreground">{k}</div>
-              </div>
-            ))}
+              ))}
+            </dl>
+            <p className="mt-3 break-all font-mono text-[11px] leading-relaxed text-faint">{pass.id}</p>
           </div>
         </section>
       </main>

@@ -253,7 +253,7 @@ function Menu({ lang, setLang, close, openWelcome }: { lang: Lang; setLang: (l: 
         <p className="mt-6 text-[16px] font-bold">{es ? "Idioma" : "Language"}</p>
         <div className="mt-2 flex gap-2">
           {(["es", "en"] as const).map((l) => (
-            <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-[48px] flex-1 rounded-full border text-[17px] font-bold ${lang === l ? "border-action bg-action text-white" : "border-border-strong bg-panel"}`}>
+            <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-[48px] flex-1 rounded-full border text-[17px] font-bold transition-colors ${lang === l ? "border-action bg-action text-white" : "border-border-strong bg-panel hover:bg-secondary"}`}>
               {l === "es" ? "Español" : "English"}
             </button>
           ))}
@@ -261,7 +261,7 @@ function Menu({ lang, setLang, close, openWelcome }: { lang: Lang; setLang: (l: 
 
         <p className="mt-6 text-[16px] font-bold">{es ? "Versión" : "Version"}</p>
         <div className="mt-2">
-          <SideSwitch lang={lang} value="residents" />
+          <SideSwitch lang={lang} value="residents" wide />
         </div>
 
         <div className="mt-6 border-t border-border">

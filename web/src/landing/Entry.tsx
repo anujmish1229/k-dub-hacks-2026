@@ -1,13 +1,13 @@
 // "/": the door. Two halves in one palette, each a large invitation over a live preview of what's behind it:
 // residents first (left on wide screens, top on phones), technical visitors second. The page is exactly one screen
-// tall at every size. Choosing a side grows a circle of that side's colour from the click, then opens it; the page
-// on the other side finishes the wipe (see finishWipe in shared.tsx). The choice is remembered.
+// tall at every size. Choosing a side widens that half to fill the screen while its words fade, in the next page's
+// ground colour; the browser then cross-fades into the page (@view-transition in index.css). The choice is remembered.
 import { useEffect, useState, type MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { fmtNum, initialLang, saveLang, type Lang } from "../i18n";
 import { Logo } from "./chrome";
 import { Segmented } from "../App";
-import { LagoonPicture, SIDE_PATH, saveSide, startWipe, useLive, type Side } from "./shared";
+import { LagoonPicture, SIDE_PATH, saveSide, useLive, type Side } from "./shared";
 
 export default function Entry() {
   const [lang, setLang] = useState<Lang>(initialLang);
@@ -19,12 +19,20 @@ export default function Entry() {
     saveLang(lang);
   }, [lang]);
 
+  const [leaving, setLeaving] = useState<Side | null>(null);
   const choose = (s: Side) => (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
     saveSide(s);
-    startWipe(s, e.clientX, e.clientY, SIDE_PATH[s]);
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    if (leaving) return;
+    setLeaving(s);
+    window.setTimeout(() => (window.location.href = SIDE_PATH[s]), 560);
   };
+  // while leaving: the chosen half takes the whole screen, the other folds away, and the words fade
+  const half = (s: Side) =>
+    leaving ? (leaving === s ? { flexGrow: 1, background: "var(--background)" } : { flexGrow: 0, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 0, borderWidth: 0 }) : undefined;
+  const words = (s: Side) => (leaving ? `transition-[opacity,transform] duration-300 ${leaving === s ? "opacity-0 -translate-y-2" : "opacity-0"}` : "");
 
   const pct = live ? `${live.pct > 0 ? "+" : live.pct < 0 ? "−" : ""}${Math.abs(live.pct)}%` : "";
   // the preview's size follows the screen's height, so the button is always on screen
@@ -43,8 +51,8 @@ export default function Entry() {
       </div>
 
       {/* residents */}
-      <a href={SIDE_PATH.residents} onClick={choose("residents")} className="group relative flex min-h-0 flex-1 flex-col justify-center bg-background px-5 pb-5 pt-16 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:px-12 lg:pb-10 lg:pt-20 lg:hover:grow-[1.2]">
-        <div className="mx-auto w-full max-w-[480px]">
+      <a href={SIDE_PATH.residents} onClick={choose("residents")} style={half("residents")} className={`group relative flex min-h-0 min-w-0 flex-1 flex-col justify-center overflow-hidden bg-background px-5 pb-5 pt-16 transition-[flex-grow,padding,background-color] duration-[550ms] ease-[cubic-bezier(0.65,0,0.35,1)] lg:px-12 lg:pb-10 lg:pt-20 ${leaving ? "" : "lg:hover:grow-[1.2]"}`}>
+        <div className={`mx-auto w-full max-w-[480px] ${words("residents")}`}>
           <div className="flex items-center gap-4 rounded-2xl border border-border bg-panel p-2.5 shadow-[0_20px_50px_-30px_rgba(21,32,27,0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 lg:block lg:w-fit lg:p-3">
             <div className={`${pic} shrink-0 overflow-hidden rounded-lg bg-[#E9ECDF]`}>{live && <LagoonPicture live={live} label={false} className="h-full w-full" />}</div>
             <p className="min-w-0 text-[16px] font-bold leading-snug lg:max-w-[clamp(220px,calc(100dvh-470px),440px)] lg:px-1 lg:pb-1 lg:pt-3 lg:text-[17px]">{live?.plain.sentence ?? " "}</p>
@@ -61,8 +69,8 @@ export default function Entry() {
       </a>
 
       {/* technical */}
-      <a href={SIDE_PATH.technical} onClick={choose("technical")} className="group relative flex min-h-0 flex-1 flex-col justify-center border-t border-border bg-panel px-5 py-5 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:border-l lg:border-t-0 lg:px-12 lg:pb-10 lg:pt-20 lg:hover:grow-[1.2]">
-        <div className="mx-auto w-full max-w-[480px]">
+      <a href={SIDE_PATH.technical} onClick={choose("technical")} style={half("technical")} className={`group relative flex min-h-0 min-w-0 flex-1 flex-col justify-center overflow-hidden border-t border-border bg-panel px-5 py-5 transition-[flex-grow,padding,background-color] duration-[550ms] ease-[cubic-bezier(0.65,0,0.35,1)] lg:border-l lg:border-t-0 lg:px-12 lg:pb-10 lg:pt-20 ${leaving ? "" : "lg:hover:grow-[1.2]"}`}>
+        <div className={`mx-auto w-full max-w-[480px] ${words("technical")}`}>
           <div className="flex items-center gap-4 rounded-2xl border border-border bg-panel p-2.5 shadow-[0_20px_50px_-30px_rgba(21,32,27,0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 lg:relative lg:block lg:w-fit lg:p-3">
             <div className={`${pic} shrink-0 overflow-hidden rounded-lg bg-[#E9ECDF]`}>{live && <LagoonPicture live={live} show="today" label={false} className="h-full w-full" />}</div>
             {live && (

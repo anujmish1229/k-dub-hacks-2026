@@ -293,7 +293,7 @@ export default function Technical() {
         </section>
       </main>
 
-      <Footer lang={lang} setLang={setLang} />
+      <Footer lang={lang} setLang={setLang} waterPct={live?.pct} />
     </div>
   );
 }
