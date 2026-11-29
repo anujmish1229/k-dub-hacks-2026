@@ -1,0 +1,47 @@
+# SwiftLint for Town Lens. Lenient on purpose: it catches real problems (force casts, unused code, unsafe patterns)
+# without forcing a mass reformat of compact SwiftUI code. Run: `swiftlint` from ios/.
+included:
+  - TownLens
+  - TownLensKit/Sources
+  - TownLensKit/Tests
+  - TownLensWidget
+  - TownLensTests
+  - TownLensUITests
+excluded:
+  - build
+  - TownLensKit/.build
+  - scripts
+
+disabled_rules:
+  - line_length            # long SwiftUI modifier chains and bilingual strings
+  - identifier_name        # short math names (w, h, r, c, x0) are clearer in grid code
+  - type_name
+  - statement_position     # `} else` placement in one-line branches
+  - opening_brace
+  - multiple_closures_with_trailing_closure
+  - large_tuple
+  - function_body_length
+  - type_body_length
+  - file_length
+  - cyclomatic_complexity
+  - function_parameter_count
+  - nesting
+  - for_where
+  - trailing_comma
+  - vertical_parameter_alignment_on_call
+  - non_optional_string_data_conversion
+  # (discouraged_optional_boolean is left off: Bool? is a real three-state value here, agrees / disagrees / unknown)
+
+opt_in_rules:
+  - force_unwrapping
+  - empty_count
+  - first_where
+  - contains_over_first_not_nil
+  - unused_optional_binding
+  - weak_delegate
+
+force_cast: error
+force_try: error
+# force_unwrapping stays a warning: app code has none left; the few remaining are in tests, where a crash is a failure
+force_unwrapping:
+  severity: warning

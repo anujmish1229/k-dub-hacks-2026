@@ -4,7 +4,8 @@ Public data, no login. Produces:
   web/public/data/jrc-occurrence.png   RGBA overlay, blue by % of time water was seen
   web/public/data/jrc.json             bounds + hectares inside the refuge
 """
-import json
+
+from __future__ import annotations
 
 import numpy as np
 import rasterio
@@ -13,6 +14,8 @@ from rasterio.windows import from_bounds
 
 from .config import BBOX, CACHE, WEB_DATA
 from .geo import hectares, pixel_area_ha_lonlat, refuge_mask, round_bounds
+from .inputs import verify
+from .output import save_png, write_json
 
 BASE = "https://storage.googleapis.com/global-surface-water/downloads2021"
 
@@ -26,7 +29,8 @@ def _read(layer: str):
         return src.read(1, window=win), src.window_transform(win)
 
 
-def run():
+def run() -> dict:
+    verify("jrc_occurrence_90W_20N.tif", "jrc_seasonality_90W_20N.tif")
     occ, transform = _read("occurrence")  # 0-100 %, 255 = no data
     sea, _ = _read("seasonality")  # months per year with water, 0-12
     occ = np.where(occ == 255, 0, occ)
@@ -53,7 +57,6 @@ def run():
     rgba[..., 2] = (255 * (1 - t) + 235 * t).astype(np.uint8)
     rgba[..., 3] = np.where(occ > 0, (60 + 190 * t).astype(np.uint8), 0)
 
-    WEB_DATA.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(rgba, "RGBA").save(WEB_DATA / "jrc-occurrence.png", optimize=True)
-    (WEB_DATA / "jrc.json").write_text(json.dumps(stats, indent=1))
+    save_png(Image.fromarray(rgba, "RGBA"), WEB_DATA / "jrc-occurrence.png")
+    write_json(WEB_DATA / "jrc.json", stats, indent=1)
     return stats

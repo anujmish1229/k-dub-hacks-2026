@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, ios-app]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:lambda
+      - run: npm audit --omit=dev --audit-level=high
+
+  pipeline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pipeline/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Tools
+        run: brew install xcodegen swiftlint
+      - name: SwiftLint
+        run: cd ios && swiftlint lint --strict
+      - name: TownLensKit tests
+        run: cd ios/TownLensKit && swift test
+      - name: App tests (Simulator); UI tests are built, and run locally
+        # The UI tests drive the map and the Home Screen; on hosted runners they time out reading the map's
+        # accessibility tree and can't synthesize Home Screen gestures, so CI builds them and runs the app tests.
+        run: |
+          cd ios
+          xcodegen generate
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,v in d.items() if 'iOS' in r for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild build-for-testing -project TownLens.xcodeproj -scheme TownLens \
+            -destination "id=$SIM" -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          xcodebuild test-without-building -project TownLens.xcodeproj -scheme TownLens \
+            -destination "id=$SIM" -derivedDataPath build -only-testing:TownLensTests

@@ -8,7 +8,6 @@ dependencies = [
     "numpy>=2.4.6",
     "pillow>=13.0.0",
     "rasterio>=1.4.4",
-    "remotezip>=0.12.6",
     "requests>=2.34.2",
     "scipy>=1.17.1",
     "shapely>=2.2.0",
@@ -16,8 +15,37 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "mypy>=1.13",
     "pytest>=9.2.0",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+]
+# only for the one-off FABDEM extraction described in the README; the pipeline never imports it
+fetch = [
+    "remotezip>=0.12.6",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+addopts = "--strict-markers"
+filterwarnings = ["error::DeprecationWarning:townlens.*"]
+
+[tool.coverage.run]
+source = ["townlens"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+extend-exclude = ["cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# line length is the formatter's job; the long one-line dicts and comprehensions read better unwrapped
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+files = ["townlens", "run.py", "serve.py"]

@@ -13,19 +13,30 @@ function aiApi(): Plugin {
           res.statusCode = 405;
           return res.end();
         }
+        const { handle, MAX_BODY_BYTES } = await server.ssrLoadModule("/server/ai.ts");
+        const send = (status: number, json: unknown) => {
+          res.statusCode = status;
+          res.setHeader("Content-Type", "application/json");
+          res.end(JSON.stringify(json));
+        };
         let raw = "";
-        for await (const chunk of req) raw += chunk;
-        const { handle } = await server.ssrLoadModule("/server/ai.ts");
+        for await (const chunk of req) {
+          raw += chunk;
+          if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+            // answer first, then drop the rest of the upload
+            res.setHeader("Connection", "close");
+            res.on("finish", () => req.destroy());
+            return send(413, { error: "body too large" });
+          }
+        }
         let body: unknown = null;
         try {
           body = JSON.parse(raw || "null");
         } catch {
-          /* handled as 400 below */
+          return send(400, { error: "invalid JSON" });
         }
-        const out = await handle(req.url ?? "", body);
-        res.statusCode = out.status;
-        res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify(out.json));
+        const out = await handle(req.url ?? "", body, { clientId: req.socket.remoteAddress ?? "local" });
+        send(out.status, out.json);
       });
     },
   };

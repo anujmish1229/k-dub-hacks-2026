@@ -13,7 +13,15 @@ One job at a time. Each runs run.py's own commands, trimmed for speed (about 3 t
 ground height and JRC water history, NISAR and OPERA discovery, the latest two passes on one track with their
 OPERA check and that month's normal, six months of OPERA maps, the summary. Needs the Earthdata login in
 ~/.netrc, like `run.py passes`. Everything an area produces stays in cache/areas/<slug>/ (git-ignored).
+
+It listens on 127.0.0.1 only and has no login: it is a local tool behind the web dev server. It still refuses
+requests whose Host is not local (DNS rebinding), POSTs that are not application/json (a cross-site form can't
+send that without a CORS preflight, which this server never grants), bodies over 64 KB and rings that aren't
+finite coordinates.
 """
+
+from __future__ import annotations
+
 import hashlib
 import json
 import math
@@ -26,6 +34,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from townlens.output import write_json, write_text
+
 ROOT = Path(__file__).resolve().parent
 AREAS = ROOT / "cache" / "areas"
 PORT = int(os.getenv("PORT", "8787"))
@@ -35,6 +45,11 @@ PORT = int(os.getenv("PORT", "8787"))
 AMERICAS = (-170.0, -56.0, -30.0, 73.0)
 MAX_SPAN, MIN_SPAN = 0.35, 0.005
 MAX_WAITING = 6
+MAX_BODY = 64 * 1024
+MAX_POINTS = 1000
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]", "::1"}
+# run.py exit codes that mean the stage produced its files (3: finished but skipped some granules)
+STAGE_OK = (0, 3)
 
 STAGES = [
     ("base", "Ground height and 1984–2021 water history", ["site-base"]),
@@ -45,7 +60,7 @@ STAGES = [
 ]
 TYPES = {".json": "application/json", ".geojson": "application/geo+json", ".png": "image/png", ".bin": "application/octet-stream"}
 
-jobs: "queue.Queue[str]" = queue.Queue()
+jobs: queue.Queue[str] = queue.Queue()
 waiting: list[str] = []
 lock = threading.Lock()
 
@@ -63,15 +78,29 @@ def _status(slug: str) -> dict:
 
 def _set_status(slug: str, **kw):
     st = {**_status(slug), **kw}
-    (AREAS / slug / "status.json").write_text(json.dumps(st, indent=1))
+    # atomic: the poller must never read a half-written file (it would see "unknown" and lose the fields)
+    write_json(AREAS / slug / "status.json", st, indent=1)
     return st
 
 
+def _point(p) -> list[float] | None:
+    """[lon, lat] as finite floats, or None. Booleans and strings are not coordinates."""
+    if not isinstance(p, list) or len(p) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in p):
+        return None
+    lon, lat = float(p[0]), float(p[1])
+    return [round(lon, 5), round(lat, 5)] if math.isfinite(lon) and math.isfinite(lat) else None
+
+
 def _new_area(body: dict) -> tuple[int, dict]:
-    ring = body.get("ring")
-    if not isinstance(ring, list) or len(ring) < 3 or not all(isinstance(p, list) and len(p) == 2 for p in ring):
-        return 400, {"error": "ring: at least three [lon, lat] points"}
-    ring = [[round(float(p[0]), 5), round(float(p[1]), 5)] for p in ring]
+    if not isinstance(body, dict):
+        return 400, {"error": "expected a JSON object"}
+    raw_ring = body.get("ring")
+    if not isinstance(raw_ring, list) or not 3 <= len(raw_ring) <= MAX_POINTS:
+        return 400, {"error": f"ring: 3 to {MAX_POINTS} [lon, lat] points"}
+    points = [_point(p) for p in raw_ring]
+    if any(p is None for p in points):
+        return 400, {"error": "ring: every point must be [lon, lat] with finite numbers"}
+    ring = [p for p in points if p is not None]
     if ring[0] != ring[-1]:
         ring.append(ring[0])
     lo = [p[0] for p in ring]
@@ -116,10 +145,10 @@ def _new_area(body: dict) -> tuple[int, dict]:
         "createdAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     (d / "web").mkdir(parents=True, exist_ok=True)
-    (d / "site.json").write_text(json.dumps(site, indent=1, ensure_ascii=False))
+    write_json(d / "site.json", site, indent=1, ensure_ascii=False)
     # the outline the refuge mask and the map use: the drawn ring itself
     outline = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"name": name}, "geometry": {"type": "Polygon", "coordinates": [ring]}}]}
-    (d / "web" / "osm-refuge.geojson").write_text(json.dumps(outline))
+    write_text(d / "web" / "osm-refuge.geojson", json.dumps(outline))
     st = _set_status(slug, state="queued", stage=None, stages=[{"id": k, "label": t} for k, t, _ in STAGES], done=[], message=None, queuedAt=time.time())
     _enqueue(slug)
     return 202, {"slug": slug, **st}
@@ -154,10 +183,10 @@ def _measure(slug: str):
             code = 1
             for _ in range(tries):
                 code = _run(slug, args, log)
-                if code == 0:
+                if code in STAGE_OK:
                     break
                 time.sleep(8)
-            if code != 0:
+            if code not in STAGE_OK:
                 return _set_status(slug, state="failed", message=f"{label}: the pipeline stopped (see cache/areas/{slug}/log.txt).", finishedAt=time.time())
             if key == "discover":
                 found = _read(d / "cache" / "discover.json", {})
@@ -177,7 +206,9 @@ def _worker():
         try:
             _measure(slug)
         except Exception as e:  # never take the server down with one area
-            _set_status(slug, state="failed", message=f"Unexpected error: {e}", finishedAt=time.time())
+            # the details go to the server's console; the visitor sees only the kind of error
+            sys.stderr.write(f"area {slug} failed: {type(e).__name__}: {e}\n")
+            _set_status(slug, state="failed", message=f"Unexpected error ({type(e).__name__}).", finishedAt=time.time())
         finally:
             with lock:
                 if slug in waiting:
@@ -207,17 +238,38 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _local(self) -> bool:
+        """Host must be this machine (blocks DNS rebinding: a page on evil.example resolving to 127.0.0.1)."""
+        host = (self.headers.get("Host") or "").strip().lower()
+        name = host.rsplit(":", 1)[0] if not host.startswith("[") else host.split("]")[0] + "]"
+        return name in LOCAL_HOSTS
+
     def do_POST(self):
+        if not self._local():
+            return self._json(403, {"error": "local requests only"})
         if self.path.rstrip("/") != "/api/measure":
             return self._json(404, {"error": "not found"})
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+            return self._json(415, {"error": "Content-Type must be application/json"})
         try:
-            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
+            return self._json(400, {"error": "bad Content-Length"})
+        if length < 0:
+            return self._json(400, {"error": "bad Content-Length"})
+        if length > MAX_BODY:
+            self.close_connection = True
+            return self._json(413, {"error": f"body over {MAX_BODY // 1024} KB"})
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+        except ValueError:  # also UnicodeDecodeError
             return self._json(400, {"error": "bad JSON"})
         code, out = _new_area(body)
         self._json(code, out)
 
     def do_GET(self):
+        if not self._local():
+            return self._json(403, {"error": "local requests only"})
         path = self.path.split("?")[0]
         if path.rstrip("/") == "/api/areas":
             return self._json(200, _areas())
@@ -249,7 +301,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):  # quiet: the dev server polls every few seconds
         if not self.path.startswith("/api/measure/"):
-            sys.stderr.write("%s %s\n" % (self.command, self.path))
+            sys.stderr.write(f"{self.command} {self.path}\n")
 
 
 def main():

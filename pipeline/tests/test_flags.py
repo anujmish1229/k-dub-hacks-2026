@@ -2,7 +2,7 @@
 import json
 
 import numpy as np
-from rasterio.transform import from_origin
+from rasterio.transform import Affine
 
 from townlens import flags as F
 
@@ -45,7 +45,7 @@ def test_patch_drying_inside_wet_surroundings_is_flagged():
     assert f.first == DATES[2] and f.last == DATES[-1]
     assert f.dry == 1.0 and f.expected == 0.0
 
-    out = F.to_json(flags, from_origin(-84.8, 10.9, 0.0005, 0.0005), 0.0005)
+    out = F.to_json(flags, Affine(0.0005, 0.0, -84.8, 0.0, -0.0005, 10.9), 0.0005)
     assert len(out) == 1
     o = json.loads(json.dumps(out))[0]
     assert o["id"] == "PD-01"

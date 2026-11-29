@@ -1,0 +1,900 @@
+[
+ {
+  "id": "NISAR_L2_PR_GCOV_023_105_A_007_4005_DHDH_A_20260621T111331_20260621T111405_P05023_N_F_J_001",
+  "cycle": 23,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-06-21",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 1,
+  "sample": {
+   "openWaterHa": 261,
+   "vegWaterHa": 683,
+   "normalHa": 1038,
+   "normalLowHa": 913,
+   "normalHighHa": 1142
+  },
+  "measured": {
+   "openWaterHa": 452,
+   "vegWaterHa": 84,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 412,
+    "medianHa": 516,
+    "highHa": 997,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -12,
+   "check": {
+    "operaDate": "2026-06-22",
+    "precision": 0.9,
+    "recall": 0.873,
+    "f1": 0.886,
+    "pixels": 201588
+   },
+   "overlay": "/data/passes/2026-06-21-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_023_170_D_083_4005_DHDH_A_20260626T000911_20260626T000945_P05023_N_F_J_001",
+  "cycle": 23,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-06-26",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 2,
+  "sample": {
+   "openWaterHa": 257,
+   "vegWaterHa": 727,
+   "normalHa": 1060,
+   "normalLowHa": 932,
+   "normalHighHa": 1166
+  },
+  "measured": {
+   "openWaterHa": 467,
+   "vegWaterHa": 109,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 412,
+    "medianHa": 516,
+    "highHa": 997,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -10,
+   "check": null,
+   "overlay": "/data/passes/2026-06-26-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_024_105_A_007_4005_DHDH_A_20260703T111330_20260703T111405_P05023_N_F_J_001",
+  "cycle": 24,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-07-03",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 3,
+  "sample": {
+   "openWaterHa": 279,
+   "vegWaterHa": 727,
+   "normalHa": 1088,
+   "normalLowHa": 958,
+   "normalHighHa": 1197
+  },
+  "measured": {
+   "openWaterHa": 487,
+   "vegWaterHa": 111,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -38,
+   "check": null,
+   "overlay": "/data/passes/2026-07-03-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_024_170_D_083_4005_SHSH_A_20260708T000910_20260708T000944_P05023_N_F_J_001",
+  "cycle": 24,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-07-08",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 4,
+  "sample": {
+   "openWaterHa": 275,
+   "vegWaterHa": 769,
+   "normalHa": 1108,
+   "normalLowHa": 975,
+   "normalHighHa": 1218
+  },
+  "measured": {
+   "openWaterHa": 747,
+   "vegWaterHa": 0,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -5,
+   "check": null,
+   "overlay": "/data/passes/2026-07-08-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_025_105_A_007_4005_DHDH_A_20260715T111330_20260715T111404_P05023_N_F_J_001",
+  "cycle": 25,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-07-15",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 5,
+  "sample": {
+   "openWaterHa": 296,
+   "vegWaterHa": 766,
+   "normalHa": 1132,
+   "normalLowHa": 996,
+   "normalHighHa": 1245
+  },
+  "measured": {
+   "openWaterHa": 830,
+   "vegWaterHa": 300,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 6,
+   "check": null,
+   "overlay": "/data/passes/2026-07-15-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_025_170_D_083_4005_DHDH_A_20260720T000909_20260720T000944_P05023_N_F_J_001",
+  "cycle": 25,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-07-20",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 6,
+  "sample": {
+   "openWaterHa": 290,
+   "vegWaterHa": 806,
+   "normalHa": 1147,
+   "normalLowHa": 1010,
+   "normalHighHa": 1262
+  },
+  "measured": {
+   "openWaterHa": 1012,
+   "vegWaterHa": 361,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 29,
+   "check": null,
+   "overlay": "/data/passes/2026-07-20-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_026_105_A_007_4005_DHDH_A_20260727T111329_20260727T111403_P05023_N_F_J_001",
+  "cycle": 26,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-07-27",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 7,
+  "sample": {
+   "openWaterHa": 310,
+   "vegWaterHa": 800,
+   "normalHa": 1167,
+   "normalLowHa": 1027,
+   "normalHighHa": 1284
+  },
+  "measured": {
+   "openWaterHa": 852,
+   "vegWaterHa": 324,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 662,
+    "medianHa": 786,
+    "highHa": 989,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 8,
+   "check": null,
+   "overlay": "/data/passes/2026-07-27-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_027_170_D_083_4005_DHDH_A_20260813T000908_20260813T000942_P05023_N_F_J_001",
+  "cycle": 27,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-08-13",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 8,
+  "sample": {
+   "openWaterHa": 313,
+   "vegWaterHa": 861,
+   "normalHa": 1199,
+   "normalLowHa": 1055,
+   "normalHighHa": 1319
+  },
+  "measured": {
+   "openWaterHa": 630,
+   "vegWaterHa": 359,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 365,
+    "medianHa": 515,
+    "highHa": 613,
+    "dates": 4
+   },
+   "pctOpenVsNormal": 22,
+   "check": null,
+   "overlay": "/data/passes/2026-08-13-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_028_105_A_007_4005_DHDH_A_20260820T111328_20260820T111402_P05023_N_F_J_001",
+  "cycle": 28,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-08-20",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 9,
+  "sample": {
+   "openWaterHa": 328,
+   "vegWaterHa": 845,
+   "normalHa": 1206,
+   "normalLowHa": 1061,
+   "normalHighHa": 1327
+  },
+  "measured": {
+   "openWaterHa": 1065,
+   "vegWaterHa": 653,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 365,
+    "medianHa": 515,
+    "highHa": 613,
+    "dates": 4
+   },
+   "pctOpenVsNormal": 107,
+   "check": null,
+   "overlay": "/data/passes/2026-08-20-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_028_170_D_083_4005_DHDH_A_20260825T000907_20260825T000942_P05023_N_F_J_001",
+  "cycle": 28,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-08-25",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 10,
+  "sample": {
+   "openWaterHa": 319,
+   "vegWaterHa": 876,
+   "normalHa": 1209,
+   "normalLowHa": 1064,
+   "normalHighHa": 1330
+  },
+  "measured": {
+   "openWaterHa": 916,
+   "vegWaterHa": 540,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 365,
+    "medianHa": 515,
+    "highHa": 613,
+    "dates": 4
+   },
+   "pctOpenVsNormal": 78,
+   "check": null,
+   "overlay": "/data/passes/2026-08-25-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_029_105_A_007_4005_DHDH_A_20260901T111327_20260901T111402_P05023_N_F_J_001",
+  "cycle": 29,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-09-01",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 11,
+  "sample": {
+   "openWaterHa": 333,
+   "vegWaterHa": 855,
+   "normalHa": 1209,
+   "normalLowHa": 1064,
+   "normalHighHa": 1330
+  },
+  "measured": {
+   "openWaterHa": 859,
+   "vegWaterHa": 603,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 67,
+   "check": null,
+   "overlay": "/data/passes/2026-09-01-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_029_170_D_083_4005_DHDH_A_20260906T000907_20260906T000942_P05023_N_F_J_001",
+  "cycle": 29,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-09-06",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 12,
+  "sample": {
+   "openWaterHa": 322,
+   "vegWaterHa": 882,
+   "normalHa": 1208,
+   "normalLowHa": 1063,
+   "normalHighHa": 1328
+  },
+  "measured": {
+   "openWaterHa": 663,
+   "vegWaterHa": 483,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 29,
+   "check": null,
+   "overlay": "/data/passes/2026-09-06-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_030_105_A_007_4005_DHDH_A_20260913T111327_20260913T111402_P05023_N_F_J_001",
+  "cycle": 30,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-09-13",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 13,
+  "sample": {
+   "openWaterHa": 333,
+   "vegWaterHa": 856,
+   "normalHa": 1201,
+   "normalLowHa": 1057,
+   "normalHighHa": 1321
+  },
+  "measured": {
+   "openWaterHa": 531,
+   "vegWaterHa": 561,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 3,
+   "check": null,
+   "overlay": "/data/passes/2026-09-13-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_030_170_D_083_4005_DHDH_A_20260918T000907_20260918T000942_P05023_F_F_J_001",
+  "cycle": 30,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-09-18",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 14,
+  "sample": {
+   "openWaterHa": 320,
+   "vegWaterHa": 879,
+   "normalHa": 1194,
+   "normalLowHa": 1051,
+   "normalHighHa": 1314
+  },
+  "measured": {
+   "openWaterHa": 650,
+   "vegWaterHa": 411,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 26,
+   "check": null,
+   "overlay": "/data/passes/2026-09-18-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_031_105_A_007_4005_DHDH_A_20260925T111327_20260925T111402_P05023_N_F_J_001",
+  "cycle": 31,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-09-25",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 15,
+  "sample": {
+   "openWaterHa": 330,
+   "vegWaterHa": 848,
+   "normalHa": 1182,
+   "normalLowHa": 1040,
+   "normalHighHa": 1301
+  },
+  "measured": {
+   "openWaterHa": 566,
+   "vegWaterHa": 405,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 10,
+   "check": {
+    "operaDate": "2026-09-26",
+    "precision": 0.768,
+    "recall": 0.871,
+    "f1": 0.816,
+    "pixels": 195737
+   },
+   "overlay": "/data/passes/2026-09-25-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_031_170_D_083_4005_DHDH_A_20260930T000907_20260930T000942_P05023_N_F_J_001",
+  "cycle": 31,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-09-30",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 16,
+  "sample": {
+   "openWaterHa": 316,
+   "vegWaterHa": 868,
+   "normalHa": 1171,
+   "normalLowHa": 1030,
+   "normalHighHa": 1288
+  },
+  "measured": {
+   "openWaterHa": 712,
+   "vegWaterHa": 577,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 425,
+    "medianHa": 515,
+    "highHa": 633,
+    "dates": 5
+   },
+   "pctOpenVsNormal": 38,
+   "check": null,
+   "overlay": "/data/passes/2026-09-30-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_105_A_007_4005_DHDH_A_20261007T111327_20261007T111402_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-10-07",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 17,
+  "sample": {
+   "openWaterHa": 323,
+   "vegWaterHa": 832,
+   "normalHa": 1153,
+   "normalLowHa": 1015,
+   "normalHighHa": 1268
+  },
+  "measured": {
+   "openWaterHa": 577,
+   "vegWaterHa": 334,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": 21,
+   "check": {
+    "operaDate": "2026-10-08",
+    "precision": 0.791,
+    "recall": 0.829,
+    "f1": 0.809,
+    "pixels": 202088
+   },
+   "overlay": "/data/passes/2026-10-07-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_032_170_D_083_4005_DHDH_A_20261012T000907_20261012T000942_P05023_N_F_J_001",
+  "cycle": 32,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-10-12",
+  "time": "00:09",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 18,
+  "sample": {
+   "openWaterHa": 307,
+   "vegWaterHa": 848,
+   "normalHa": 1138,
+   "normalLowHa": 1001,
+   "normalHighHa": 1252
+  },
+  "measured": {
+   "openWaterHa": 502,
+   "vegWaterHa": 459,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": 5,
+   "check": {
+    "operaDate": "2026-10-15",
+    "precision": 0.772,
+    "recall": 0.876,
+    "f1": 0.821,
+    "pixels": 197587
+   },
+   "overlay": "/data/passes/2026-10-12-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_105_A_007_4005_DHDH_A_20261019T111327_20261019T111402_P05023_N_F_J_001",
+  "cycle": 33,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-10-19",
+  "time": "11:13",
+  "crid": "P05023",
+  "collection": "provisional",
+  "n": 19,
+  "sample": {
+   "openWaterHa": 312,
+   "vegWaterHa": 807,
+   "normalHa": 1114,
+   "normalLowHa": 980,
+   "normalHighHa": 1225
+  },
+  "measured": {
+   "openWaterHa": 291,
+   "vegWaterHa": 332,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": -39,
+   "check": {
+    "operaDate": "2026-10-20",
+    "precision": 0.954,
+    "recall": 0.604,
+    "f1": 0.74,
+    "pixels": 202974
+   },
+   "overlay": "/data/passes/2026-10-19-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_033_170_D_083_4005_DHDH_A_20261024T000907_20261024T000942_P05036_N_F_J_001",
+  "cycle": 33,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-10-24",
+  "time": "00:09",
+  "crid": "P05036",
+  "collection": "validated",
+  "n": 20,
+  "sample": {
+   "openWaterHa": 296,
+   "vegWaterHa": 820,
+   "normalHa": 1095,
+   "normalLowHa": 964,
+   "normalHighHa": 1205
+  },
+  "measured": {
+   "openWaterHa": 512,
+   "vegWaterHa": 212,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": 7,
+   "check": null,
+   "overlay": "/data/passes/2026-10-24-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_105_A_007_4005_DHDH_A_20261031T111328_20261031T111402_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-10-31",
+  "time": "11:13",
+  "crid": "P05036",
+  "collection": "validated",
+  "n": 21,
+  "sample": {
+   "openWaterHa": 299,
+   "vegWaterHa": 775,
+   "normalHa": 1067,
+   "normalLowHa": 939,
+   "normalHighHa": 1174
+  },
+  "measured": {
+   "openWaterHa": 378,
+   "vegWaterHa": 92,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 396,
+    "medianHa": 477,
+    "highHa": 579,
+    "dates": 6
+   },
+   "pctOpenVsNormal": -21,
+   "check": {
+    "operaDate": "2026-11-01",
+    "precision": 0.818,
+    "recall": 0.887,
+    "f1": 0.851,
+    "pixels": 200779
+   },
+   "overlay": "/data/passes/2026-10-31-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_034_170_D_083_4005_DHDH_A_20261105T000908_20261105T000942_P05036_N_F_J_001",
+  "cycle": 34,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-11-05",
+  "time": "00:09",
+  "crid": "P05036",
+  "collection": "validated",
+  "n": 22,
+  "sample": {
+   "openWaterHa": 268,
+   "vegWaterHa": 750,
+   "normalHa": 1046,
+   "normalLowHa": 920,
+   "normalHighHa": 1150
+  },
+  "measured": {
+   "openWaterHa": 397,
+   "vegWaterHa": 116,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -37,
+   "check": null,
+   "overlay": "/data/passes/2026-11-05-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_105_A_007_4005_DHDH_A_20261112T111328_20261112T111403_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-11-12",
+  "time": "11:13",
+  "crid": "P05036",
+  "collection": "validated",
+  "n": 23,
+  "sample": {
+   "openWaterHa": 260,
+   "vegWaterHa": 675,
+   "normalHa": 1014,
+   "normalLowHa": 892,
+   "normalHighHa": 1115
+  },
+  "measured": {
+   "openWaterHa": 403,
+   "vegWaterHa": 97,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -36,
+   "check": {
+    "operaDate": "2026-11-13",
+    "precision": 0.76,
+    "recall": 0.916,
+    "f1": 0.831,
+    "pixels": 196972
+   },
+   "overlay": "/data/passes/2026-11-12-105.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_035_170_D_083_4005_DHDH_A_20261117T000908_20261117T000943_P05036_N_F_J_001",
+  "cycle": 35,
+  "track": 170,
+  "direction": "descending",
+  "frame": 83,
+  "date": "2026-11-17",
+  "time": "00:09",
+  "crid": "P05036",
+  "collection": "validated",
+  "n": 24,
+  "sample": {
+   "openWaterHa": 234,
+   "vegWaterHa": 658,
+   "normalHa": 990,
+   "normalLowHa": 872,
+   "normalHighHa": 1089
+  },
+  "measured": {
+   "openWaterHa": 363,
+   "vegWaterHa": 55,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -42,
+   "check": {
+    "operaDate": "2026-11-20",
+    "precision": 0.531,
+    "recall": 0.951,
+    "f1": 0.682,
+    "pixels": 196994
+   },
+   "overlay": "/data/passes/2026-11-17-170.png"
+  }
+ },
+ {
+  "id": "NISAR_L2_PR_GCOV_036_105_A_007_4005_DHDH_A_20261124T111329_20261124T111403_P05036_N_F_J_001",
+  "cycle": 36,
+  "track": 105,
+  "direction": "ascending",
+  "frame": 7,
+  "date": "2026-11-24",
+  "time": "11:13",
+  "crid": "P05036",
+  "collection": "validated",
+  "n": 25,
+  "sample": {
+   "openWaterHa": 226,
+   "vegWaterHa": 591,
+   "normalHa": 956,
+   "normalLowHa": 842,
+   "normalHighHa": 1052
+  },
+  "measured": {
+   "openWaterHa": 295,
+   "vegWaterHa": 72,
+   "coverage": 1.0,
+   "openThresholdDb": -14.0,
+   "normal": {
+    "lowHa": 479,
+    "medianHa": 629,
+    "highHa": 684,
+    "dates": 5
+   },
+   "pctOpenVsNormal": -53,
+   "check": null,
+   "overlay": "/data/passes/2026-11-24-105.png"
+  }
+ }
+]

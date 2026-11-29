@@ -20,6 +20,28 @@ npm run build:lambda         # AI route as an AWS Lambda in dist-lambda/index.mj
    - Different domain: set `ALLOWED_ORIGIN` on the Lambda to the site's URL and build the site with
      `VITE_AI_BASE=https://<function-url-host>`.
 
+### Protecting the AI route
+
+The route has no login (residents don't sign in), so anyone who finds it can call it. The code limits what a call can do:
+it accepts only the exact numbers the app sends (no free text besides a 500-character question), refuses bodies over
+8 KB, rate-limits each client (10 a minute) and each instance (300 an hour), and never returns the provider's error text.
+Those counters live in memory, so also set the hard limits on AWS and the provider:
+
+- **Reserved concurrency** on the Lambda (for example 2), so a flood of calls can't fan out.
+- **A spending cap** on the Spur key.
+- Behind CloudFront: set `TRUST_FORWARDED_FOR=1` so clients are told apart by IP, and optionally add an AWS WAF
+  rate-based rule on `/api/*`. Don't set it when the Function URL is reached directly (the header could be forged).
+- Tune the in-memory limits with `AI_RATE_PER_MINUTE` and `AI_RATE_PER_HOUR_GLOBAL`.
+
+## Checks
+
+```bash
+npm run lint        # ESLint (typescript-eslint + react-hooks), zero warnings allowed
+npm run typecheck   # tsc, strict
+npm test            # Vitest: AI route validation, rate limiting, the Lambda entry, share links
+npm run check       # all three (what CI runs, plus the builds)
+```
+
 ## Data
 
 - `public/data/osm-*.geojson`: OpenStreetMap geometry for the refuge, lagoon, rivers, roads.

@@ -1,0 +1,21 @@
+{
+ "places": 261,
+ "counts": {
+  "high": 6,
+  "medium": 15,
+  "low": 240
+ },
+ "lagoonSurfaceM": 35.1,
+ "rules": {
+  "farmHighPct": 5.0,
+  "farmMediumPct": 2.0,
+  "farmRadiusM": 1000,
+  "lowLyingM": 5.0
+ },
+ "sources": [
+  "OpenStreetMap buildings and settlements",
+  "JRC Global Surface Water 1984-2021",
+  "Copernicus GLO-30 DEM",
+  "ESA WorldCover 2021"
+ ]
+}

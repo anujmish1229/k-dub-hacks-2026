@@ -4,6 +4,7 @@ Classes:
   0 land, 1 open water (dark: the beam reflects away), 2 water under vegetation (bright HH:
   the beam bounces off water then stems or trunks), 255 no data.
 """
+
 from dataclasses import dataclass
 
 import numpy as np

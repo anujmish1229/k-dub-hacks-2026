@@ -37,7 +37,8 @@ from rasterio.errors import NotGeoreferencedWarning, WindowError
 from rasterio.windows import Window, from_bounds
 
 from .config import BBOX, CACHE, RES, URL_BASE, WEB_DATA
-from .grid import AREA, COLS, INSIDE, ROWS, to_grid
+from .grid import AREA, COLS, ROWS, to_grid
+from .grid import inside as site_inside
 
 BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE"
 SOURCE = "JRC Global Surface Water v1.4 (Landsat), 1984-2021"
@@ -133,7 +134,8 @@ def seen_share(grid: np.ndarray, inside: np.ndarray) -> float:
     return float(((grid != NODATA) & inside).sum() / n) if n else 0.0
 
 
-def year_stats(grid: np.ndarray, inside: np.ndarray = INSIDE, area: np.ndarray = AREA) -> dict:
+def year_stats(grid: np.ndarray, inside: np.ndarray | None = None, area: np.ndarray = AREA) -> dict:
+    inside = site_inside() if inside is None else inside
     return {
         "permanentHa": round(_ha(grid == YEAR_PERMANENT, inside, area)),
         "seasonalHa": round(_ha(grid == YEAR_SEASONAL, inside, area)),
@@ -141,7 +143,8 @@ def year_stats(grid: np.ndarray, inside: np.ndarray = INSIDE, area: np.ndarray =
     }
 
 
-def month_stats(grid: np.ndarray, inside: np.ndarray = INSIDE, area: np.ndarray = AREA) -> dict:
+def month_stats(grid: np.ndarray, inside: np.ndarray | None = None, area: np.ndarray = AREA) -> dict:
+    inside = site_inside() if inside is None else inside
     return {"waterHa": round(_ha(grid == MONTH_WATER, inside, area)), "seen": round(seen_share(grid, inside), 3)}
 
 
@@ -226,7 +229,7 @@ def _save(kind: str, key: str, grid: np.ndarray):
 def _write_png(kind: str, key: str, grid: np.ndarray, redraw: bool, ever: np.ndarray | None = None) -> str | None:
     """Writes (or keeps) the map when enough of the outline's ever-wet zone was seen; returns its URL, or None."""
     path = WEB_DATA / _png_rel(kind, key)
-    if seen_share(grid, INSIDE if ever is None else INSIDE & ever) < MIN_SEEN:
+    if seen_share(grid, site_inside() if ever is None else site_inside() & ever) < MIN_SEEN:
         path.unlink(missing_ok=True)  # a map from an older rule
         return None
     if redraw or not path.exists():
@@ -254,7 +257,7 @@ def _assemble(redraw: bool, missing: dict) -> dict:
     ever = np.zeros((ROWS, COLS), bool)
     for g in (ygrids or mgrids).values():
         ever |= g != NODATA
-    zone = INSIDE & ever
+    zone = site_inside() & ever
     # redrawn every time: the zone (and so the no-data checker) grows as more maps arrive
     for y, g in ygrids.items():
         years.append({"year": int(y), **year_stats(g, zone), "png": _write_png("years", y, g, True, ever)})
@@ -262,7 +265,7 @@ def _assemble(redraw: bool, missing: dict) -> dict:
         months.append({"month": m, **month_stats(g, zone), "png": _write_png("months", m, g, True, ever)})
     out = {
         "source": SOURCE,
-        "everWetHa": round(_ha(zone, INSIDE, AREA)),
+        "everWetHa": round(_ha(zone, site_inside(), AREA)),
         "years": years,
         "months": months,
         "missing": {

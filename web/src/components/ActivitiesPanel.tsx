@@ -43,9 +43,9 @@ export function ActivitiesPanel({ lang, pass, onLayer, onClose }: { lang: Lang; 
     return () => {
       live = false;
     };
-  }, [pass.id, lang]);
+  }, [pass, lang]);
 
-  const list = data && data !== "none" ? data.a.list : [];
+  const list = useMemo(() => (data && data !== "none" ? data.a.list : []), [data]);
   const picked = useMemo(() => list.find((a) => a.id === sel) ?? list[0] ?? null, [list, sel]);
   useEffect(() => {
     if (!data || data === "none" || !picked) return onLayer(null);

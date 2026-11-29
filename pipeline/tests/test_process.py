@@ -1,4 +1,5 @@
 """Synthetic radar scene: land, a dark lake and a bright flooded-forest patch with speckle."""
+
 import numpy as np
 
 from townlens.process import LAND, OPEN, VEG, agreement, classify
@@ -13,7 +14,10 @@ def scene(seed=0):
     hv_db[40:110, 30:120] = -30.0
     hh_db[130:180, 120:180] = 0.0  # flooded forest: bright HH, HH-HV large
     hv_db[130:180, 120:180] = -12.0
-    speckle = lambda: rng.gamma(4.0, 1 / 4.0, (h, w))  # 4-look speckle
+
+    def speckle():
+        return rng.gamma(4.0, 1 / 4.0, (h, w))  # 4-look speckle
+
     hh = 10 ** (hh_db / 10) * speckle()
     hv = 10 ** (hv_db / 10) * speckle()
     truth = np.zeros((h, w), np.uint8)

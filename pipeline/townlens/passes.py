@@ -8,22 +8,30 @@ Writes:
   web/public/data/passes/<date>-<track>.png   class overlay (open water, water under vegetation)
   web/src/data/passes.json                    each pass gains a "measured" block; "sample" stays as fallback
 """
+
+from __future__ import annotations
+
 import argparse
-import time
 import json
+import logging
+from functools import partial
 
 import h5py
 import numpy as np
 from PIL import Image
 from rasterio.crs import CRS
-from rasterio.transform import from_origin
+from rasterio.transform import Affine
 from rasterio.warp import transform_bounds
 
 from . import opera
 from .config import BBOX, CACHE, CUSTOM, URL_BASE, WEB_DATA, WEB_PASSES
 from .earthdata import login, open_granule
-from .grid import INSIDE, ha, to_grid
+from .grid import ha, inside, to_grid
+from .net import SKIPPABLE_ERRORS, DataUnavailable, record_failure, with_retry
+from .output import save_png, write_json
 from .process import NODATA, OPEN, VEG, agreement, classify
+
+log = logging.getLogger(__name__)
 
 GRIDS = "/science/LSAR/GCOV/grids/frequencyA"
 MIN_CHECK_SHARE = 0.3  # an OPERA map must overlap at least 30% of the refuge to count as a check
@@ -31,7 +39,7 @@ MIN_CHECK_SHARE = 0.3  # an OPERA map must overlap at least 30% of the refuge to
 
 def read_nisar(p: dict):
     """Read HH and HV power for BBOX from one GCOV file over HTTPS (range reads)."""
-    with h5py.File(open_granule(p["conceptId"], p["id"]), "r") as f:
+    with open_granule(p["conceptId"], p["id"]) as fo, h5py.File(fo, "r") as f:
         g = f[GRIDS]
         epsg = int(np.asarray(g["projection"].attrs["epsg_code"]).item())
         x = g["xCoordinates"][()]
@@ -41,11 +49,11 @@ def read_nisar(p: dict):
         # y runs north to south
         r0, r1 = np.searchsorted(-y, [-n, -s])
         if c1 <= c0 or r1 <= r0:
-            raise ValueError(f"{p['id']}: frame does not cover the area")
+            raise DataUnavailable(f"{p['id']}: frame does not cover the area")
         hh = g["HHHH"][r0:r1, c0:c1].astype(np.float32)
         hv = g["HVHV"][r0:r1, c0:c1].astype(np.float32) if "HVHV" in g else None
         dx, dy = float(x[1] - x[0]), float(y[0] - y[1])
-        transform = from_origin(float(x[c0]) - dx / 2, float(y[r0]) + dy / 2, dx, dy)
+        transform = Affine(dx, 0.0, float(x[c0]) - dx / 2, 0.0, -dy, float(y[r0]) + dy / 2)
         for a in (hh, hv):
             if a is not None:
                 a[(a <= 0) | ~np.isfinite(a)] = np.nan
@@ -56,8 +64,7 @@ def overlay_png(cls: np.ndarray, path):
     rgba = np.zeros((*cls.shape, 4), np.uint8)
     rgba[cls == OPEN] = (47, 138, 214, 235)
     rgba[cls == VEG] = (127, 176, 255, 170)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(rgba, "RGBA").save(path, optimize=True)
+    save_png(Image.fromarray(rgba, "RGBA"), path)
 
 
 def process(p: dict, normal: dict) -> dict:
@@ -65,16 +72,17 @@ def process(p: dict, normal: dict) -> dict:
     native, th, _ = classify(hh, hv)
     cls = to_grid(native, transform, crs, nodata=NODATA)
     open_ha, veg_ha = ha(cls == OPEN), ha(cls == VEG)
-    coverage = float(((cls != NODATA) & INSIDE).sum() / INSIDE.sum())
+    refuge = inside()
+    coverage = float(((cls != NODATA) & refuge).sum() / refuge.sum())
 
     # Score against the closest OPERA map that actually sees most of the refuge: a map that is mostly
     # masked (a partial frame, or no data) gives a meaningless score from a few hundred pixels.
     check = None
     for d in opera.dates_near(p["date"]):
         ref = opera.water_on(d)
-        valid = (ref != opera.NODATA) & (cls != NODATA) & INSIDE
-        if valid.sum() < MIN_CHECK_SHARE * INSIDE.sum():
-            print(f"  OPERA {d}: only {int(valid.sum())} overlapping pixels, trying the next date")
+        valid = (ref != opera.NODATA) & (cls != NODATA) & refuge
+        if valid.sum() < MIN_CHECK_SHARE * refuge.sum():
+            log.info("  OPERA %s: only %d overlapping pixels, trying the next date", d, int(valid.sum()))
             continue
         # OPERA (C-band and optical) maps open water; compare like with like
         check = {"operaDate": d, **agreement(np.where(cls == VEG, 0, cls), ref == opera.WATER, valid)}
@@ -95,7 +103,7 @@ def process(p: dict, normal: dict) -> dict:
     }
 
 
-def run(argv: list[str]):
+def run(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(prog="run.py passes")
     ap.add_argument("--last", type=int, default=0)
     ap.add_argument("--track", type=int)
@@ -121,33 +129,25 @@ def run(argv: list[str]):
         need = {int(p["date"][5:7]) for p in todo}
         have = {int(k) for k in json.loads(normal_path.read_text())} if normal_path.exists() else set()
         if need - have:
-            print(f"building the monthly normal for month(s) {sorted(need - have)} from OPERA", flush=True)
+            log.info("building the monthly normal for month(s) %s from OPERA", sorted(need - have))
             opera.normal_ranges(months=need - have)
     elif not a.skip_normal and not normal_path.exists():
-        print("building the monthly normal from OPERA 2023-2025 (one-time, a few minutes)")
+        log.info("building the monthly normal from OPERA 2023-2025 (one-time, a few minutes)")
         opera.normal_ranges()
     normal = json.loads(normal_path.read_text()) if normal_path.exists() else {}
 
     web = json.loads(WEB_PASSES.read_text()) if WEB_PASSES.exists() else []
     by_id = {p["id"]: p for p in web}
     for p in todo:
-        print(f"{p['date']} track {p['track']}{p['direction'][0].upper()} ...", flush=True)
-        m = None
-        for attempt in range(3):
-            try:
-                m = process(p, normal)
-                break
-            except Exception as e:  # keep going: one bad pass shouldn't stop the rest
-                flaky = any(s in str(e) for s in ("NameResolution", "Max retries", "Connection", "Timeout", "timed out"))
-                if flaky and attempt < 2:
-                    print(f"  network trouble, retrying in 20 s ({type(e).__name__})", flush=True)
-                    time.sleep(20)
-                    continue
-                print(f"  skipped: {e}", flush=True)
-                break
-        if m is None:
+        what = f"{p['date']} track {p['track']}{p['direction'][0].upper()}"
+        log.info("%s ...", what)
+        try:
+            # network errors are retried with backoff; anything else (a bug) stops the run
+            m = with_retry(partial(process, p, normal), what)
+        except SKIPPABLE_ERRORS as e:  # one unreadable pass shouldn't stop the rest
+            record_failure(what, e)
             continue
-        print(f"  open {m['openWaterHa']} ha, under vegetation {m['vegWaterHa']} ha, check {m['check']}")
+        log.info("  open %s ha, under vegetation %s ha, check %s", m["openWaterHa"], m["vegWaterHa"], m["check"])
         entry = by_id.get(p["id"])
         if entry is None:
             entry = {k: p[k] for k in ("id", "cycle", "track", "direction", "frame", "date", "time", "crid", "collection")}
@@ -156,5 +156,5 @@ def run(argv: list[str]):
     web.sort(key=lambda p: (p["date"], p["track"]))
     for i, p in enumerate(web):
         p["n"] = i + 1
-    WEB_PASSES.write_text(json.dumps(web, indent=1))
-    print(f"wrote {WEB_PASSES}")
+    write_json(WEB_PASSES, web, indent=1)
+    log.info("wrote %s", WEB_PASSES)

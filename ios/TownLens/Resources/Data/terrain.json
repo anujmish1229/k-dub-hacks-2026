@@ -1,0 +1,69 @@
+{
+ "sources": {
+  "dem": "FABDEM v1.2 (Copernicus GLO-30 with forests and buildings removed), CC BY-NC-SA 4.0",
+  "landcover": "ESA WorldCover 2021 v200 (10 m)"
+ },
+ "elevation": {
+  "minM": 34.2,
+  "medianM": 39.3,
+  "maxM": 56.3,
+  "openWaterSurfaceM": 35.0
+ },
+ "cover": {
+  "tree": {
+   "code": 10,
+   "es": "Bosque",
+   "en": "Tree cover",
+   "ha": 6524,
+   "rgb": [
+    46,
+    94,
+    62
+   ]
+  },
+  "grass": {
+   "code": 30,
+   "es": "Pasto",
+   "en": "Grassland",
+   "ha": 3101,
+   "rgb": [
+    150,
+    140,
+    92
+   ]
+  },
+  "wetland": {
+   "code": 90,
+   "es": "Humedal herbáceo",
+   "en": "Herbaceous wetland",
+   "ha": 332,
+   "rgb": [
+    94,
+    160,
+    170
+   ]
+  },
+  "water": {
+   "code": 80,
+   "es": "Agua",
+   "en": "Open water",
+   "ha": 203,
+   "rgb": [
+    47,
+    138,
+    214
+   ]
+  },
+  "crop": {
+   "code": 40,
+   "es": "Cultivos",
+   "en": "Cropland",
+   "ha": 8,
+   "rgb": [
+    196,
+    160,
+    98
+   ]
+  }
+ }
+}

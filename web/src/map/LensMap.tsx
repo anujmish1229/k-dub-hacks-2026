@@ -474,7 +474,6 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
     if (!ready || !mapRef.current) return;
     const p = mapRef.current.project(site.center);
     moveLens(p.x, p.y);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, lensR]);
 
   // lens on/off: off shows the full analysis layer
@@ -488,7 +487,6 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
       const p = mapRef.current.project(site.center);
       moveLens(p.x, p.y);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lensOn]);
 
   // camera padding so the lagoon sits in the visible gap between floating panels
@@ -576,7 +574,6 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
         moveLens(p.x, p.y);
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusFlag, ready]);
 
   // lasso drawing: press and drag to draw, release to close the shape
@@ -618,7 +615,7 @@ export function LensMap({ lang, mode, lensOn, focusFlag, onFocusFlag, overlay, p
         { padding: 40, maxZoom: 15, duration: 900 },
       );
     }
-  }, [simLines, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [simLines, ready]);
   useEffect(() => imageLayer("sim-img", simImage, 0.95), [simImage, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => imageLayer("frame-img", frameImage, 1), [frameImage, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 

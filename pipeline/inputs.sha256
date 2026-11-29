@@ -1,0 +1,5 @@
+# sha256 of the hand-fetched inputs in cache/; regenerate with `uv run python run.py hash-inputs`
+647db9cbc52d55c6cad5199a66a715499a4f4b869482144cf3f44a2770f13869  cache/jrc_occurrence_90W_20N.tif
+2beb5b3a80c9ab7db0abb4807b2182217ef35cd724d656d357660e4a9375f365  cache/jrc_seasonality_90W_20N.tif
+d7cd289839320f5a751a6c23ddcc5bd90702a2c8f1ed917110109933d6fee148  cache/N10W085_FABDEM_V1-2.tif
+3ad5e801a5463e0c0f06d3a8b72d643358eefaae4f79ada0f21961967594d60c  cache/osm_homes.json

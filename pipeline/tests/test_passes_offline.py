@@ -1,7 +1,8 @@
 """Run passes.process() end to end with a fake NISAR read (UTM 16N) and no OPERA, writing to a temp dir."""
+
 import numpy as np
 from rasterio.crs import CRS
-from rasterio.transform import from_origin
+from rasterio.transform import Affine
 from rasterio.warp import transform
 
 from townlens import opera, passes
@@ -23,7 +24,7 @@ def fake_read(_p):
     hv_db[r0:r1, c0:c1] = -30
     hh = (10 ** (hh_db / 10) * rng.gamma(4, 0.25, (h, w))).astype(np.float32)
     hv = (10 ** (hv_db / 10) * rng.gamma(4, 0.25, (h, w))).astype(np.float32)
-    return hh, hv, from_origin(x0, y0, 20, 20), crs
+    return hh, hv, Affine(20, 0, x0, 0, -20, y0), crs
 
 
 def test_process_offline(tmp_path, monkeypatch):
@@ -38,3 +39,53 @@ def test_process_offline(tmp_path, monkeypatch):
     assert m["coverage"] > 0.95
     assert m["pctOpenVsNormal"] is not None
     assert (tmp_path / "passes" / "2026-11-24-105.png").exists()
+
+
+def _setup_run(tmp_path, monkeypatch, process):
+    import json
+
+    from townlens import net
+
+    base = {"cycle": 1, "track": 105, "direction": "ascending", "frame": 8, "time": "11:30", "crid": "P05000", "collection": "provisional", "conceptId": "c"}
+    found = [{**base, "id": f"g{i}", "date": f"2026-11-{i:02d}"} for i in (1, 2)]
+    (tmp_path / "discover.json").write_text(json.dumps({"nisar": found}))
+    web = tmp_path / "passes.json"
+    web.write_text("[]")
+    monkeypatch.setattr(passes, "CACHE", tmp_path)
+    monkeypatch.setattr(passes, "WEB_PASSES", web)
+    monkeypatch.setattr(passes, "login", lambda: None)
+    monkeypatch.setattr(passes, "process", process)
+    monkeypatch.setattr(net.time, "sleep", lambda s: None)
+    net.reset_failures()
+    return web
+
+
+def test_run_skips_and_records_unreadable_pass(tmp_path, monkeypatch):
+    import json
+
+    import requests
+
+    from townlens import net
+
+    def process(p, normal):
+        if p["id"] == "g1":
+            raise requests.ConnectionError("Max retries exceeded")
+        return {"openWaterHa": 1, "vegWaterHa": 0, "check": None}
+
+    web = _setup_run(tmp_path, monkeypatch, process)
+    passes.run(["--skip-normal"])
+    out = json.loads(web.read_text())
+    assert [p["id"] for p in out] == ["g2"]
+    assert len(net.failures()) == 1 and "g1" not in net.failures()[0] and "2026-11-01" in net.failures()[0]
+
+
+def test_run_stops_on_a_bug(tmp_path, monkeypatch):
+    import pytest
+
+    def process(p, normal):
+        raise KeyError("medianHa")
+
+    web = _setup_run(tmp_path, monkeypatch, process)
+    with pytest.raises(KeyError):
+        passes.run(["--skip-normal"])
+    assert web.read_text() == "[]"  # nothing half-written

@@ -1,0 +1,21 @@
+{
+ "width": 800,
+ "height": 900,
+ "bounds": [
+  -84.85,
+  10.790000000000001,
+  -84.69,
+  10.97
+ ],
+ "cellDeg": 0.0002,
+ "elevationScale": 0.1,
+ "minM": 33.28,
+ "maxM": 73.07,
+ "lagoonSurfaceM": 35.13,
+ "maxEstimatedDepthM": 3.0,
+ "sources": [
+  "Copernicus GLO-30 DEM",
+  "JRC Global Surface Water 1984-2021",
+  "ESA WorldCover 2021 (texture)"
+ ]
+}

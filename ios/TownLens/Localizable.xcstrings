@@ -1,0 +1,56 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "How is Caño Negro?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo está Caño Negro?"
+          }
+        }
+      }
+    },
+    "Says how much water the Caño Negro wetland has on the latest NISAR radar pass, compared with normal.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dice cuánta agua tiene el humedal de Caño Negro en la última foto del satélite, comparado con lo normal."
+          }
+        }
+      }
+    },
+    "Start a field check": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar lo que veo"
+          }
+        }
+      }
+    },
+    "Caño Negro status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de Caño Negro"
+          }
+        }
+      }
+    },
+    "Field check": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
