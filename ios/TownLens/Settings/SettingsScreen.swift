@@ -52,6 +52,9 @@ struct SettingsScreen: View {
                         Text(L.viewDetailed.in(lang)).tag("detailed")
                     }
                     .pickerStyle(.segmented)
+                    // the first-load menu again, with both views side by side
+                    Button { dismiss(); model.showChooser = true } label: { Label(L.chooseAgain.in(lang), systemImage: "rectangle.split.1x2") }
+                        .accessibilityIdentifier("chooseAgain")
                 } header: {
                     Text(L.viewTitle.in(lang))
                 } footer: {

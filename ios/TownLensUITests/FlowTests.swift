@@ -66,6 +66,12 @@ final class FlowTests: XCTestCase {
         app.buttons["Everyday"].tap()
         app.buttons["Done"].tap()
         XCTAssertFalse(app.staticTexts["Record 25"].waitForExistence(timeout: 2), "the everyday view keeps the record closed")
+        // and the menu itself can be opened again from Settings
+        app.buttons["Settings"].tap()
+        app.buttons["chooseAgain"].tap()
+        XCTAssertTrue(app.buttons["chooseDetailed"].waitForExistence(timeout: 5), "Settings reopens the first-load menu")
+        app.buttons["chooseDetailed"].tap()
+        XCTAssertTrue(app.staticTexts["Record 25"].waitForExistence(timeout: 5), "choosing again switches the view")
     }
 
     /// Scrolls Today and opens Ask, saving a screenshot at each step to $TEST_RUNNER_SHOTS_OUT (skipped otherwise).

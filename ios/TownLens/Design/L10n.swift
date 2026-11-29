@@ -313,6 +313,7 @@ enum L {
     static let viewTitle = t("Vista", "View")
     static let viewSimple = t("Sencilla", "Everyday")
     static let viewDetailed = t("Detallada", "Detailed")
+    static let chooseAgain = t("Elegir la vista de nuevo", "Choose your view again")
     static let viewNote = t("La vista detallada abre todas las cifras y fuentes: para SINAC, guías y lectores técnicos.", "The detailed view opens every number and source: for SINAC, guides and technical readers.")
     static let chooseSimpleQ = t("¿Vive cerca de un humedal?", "Live near a wetland?")
     static let chooseSimpleLine = t("Cómo está el agua hoy, en palabras sencillas.", "How the water is today, in plain words.")

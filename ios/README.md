@@ -34,7 +34,7 @@ The app is built for residents of Caño Negro first, and follows the website's r
 | **Reportar** | Pick what you see (picture buttons), add a photo, and the app says whether the satellite saw the same thing at that spot. Saved on the phone and included in the SINAC report. |
 | **En 3D** | The refuge on the table in AR (orbit preview in the Simulator); the month slider fills and empties the lagoon. Water level, cross-section and surface are under "Ver detalles". |
 
-Also: a three-screen intro on first launch (Settings > "¿Cómo lo sabemos?" shows it again), Home and Lock Screen widgets that repeat the plain sentence, a local alert for new passes (Settings > long-press "Demo tools"), Siri ("How is Caño Negro in Town Lens"), and a language switch.
+Also: a first-launch menu that asks for the everyday or the detailed view (Settings > "Elegir la vista de nuevo" opens it again; run with `-showChooser` to see it on every launch), a three-screen intro on first launch (Settings > "¿Cómo lo sabemos?" shows it again), Home and Lock Screen widgets that repeat the plain sentence, a local alert for new passes (Settings > long-press "Demo tools"), Siri ("How is Caño Negro in Town Lens"), and a language switch.
 
 ## Field office (crew mode)
 

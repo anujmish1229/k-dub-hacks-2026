@@ -147,7 +147,7 @@ website's Gemini route answers from today's data only, and the answer is read al
 
 <img src="docs/media/ios-strip.png" alt="The iPhone app: the first-launch choice, the map, reporting what you see, and the lagoon in 3D" />
 
-It opens on a choice between the everyday and the detailed view (changeable in Settings), then **Mapa** (today,
+It opens on a choice between the everyday and the detailed view (Settings switches it, or opens the choice again), then **Mapa** (today,
 normal and change over the satellite photo, the boat route, the time machine), **Reportar** (a photo and "Está seco"
 at the lagoon's edge, compared with the radar at that exact spot: "El satélite también vio esto"), and **En 3D** (the
 lagoon filling and emptying across the year, on a table in AR). Home and Lock Screen widget, an alert when a new
