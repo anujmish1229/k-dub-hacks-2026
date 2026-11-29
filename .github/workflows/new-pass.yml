@@ -1,0 +1,124 @@
+name: New NISAR pass
+
+# Every 6 hours: ask NASA's catalogue (public, no login) whether NISAR has flown over Caño Negro since the last
+# measured pass. If it has:
+#   - with the EARTHDATA_TOKEN secret: measure it, rebuild the monthly maps, the drainage flags and the turbidity
+#     signal, commit the new data to main, and redeploy the site when VERCEL_TOKEN is set too;
+#   - without it: open an issue saying a new pass is waiting, so nobody has to watch the catalogue by hand.
+# Free secrets: EARTHDATA_TOKEN (urs.earthdata.nasa.gov > Generate Token), VERCEL_TOKEN (vercel.com/account/tokens).
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Process the latest passes even if none look new"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: new-pass
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.compare.outputs.new }}
+      dates: ${{ steps.compare.outputs.dates }}
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pipeline/uv.lock
+      - run: uv sync --locked
+      - name: Ask NASA's catalogue for passes over the site
+        run: uv run python run.py discover
+      - name: Compare with the measured passes
+        id: compare
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          seen = {(p["date"], p["track"]) for p in json.load(open("../web/src/data/passes.json"))}
+          found = json.load(open("cache/discover.json"))["nisar"]
+          new = sorted({p["date"] for p in found if (p["date"], p["track"]) not in seen})
+          print(f"new={'true' if new else 'false'}")
+          print(f"dates={', '.join(new)}")
+          PY
+      - name: Summary
+        run: |
+          echo "### NISAR over Caño Negro" >> "$GITHUB_STEP_SUMMARY"
+          echo "New passes: ${{ steps.compare.outputs.dates || 'none' }}" >> "$GITHUB_STEP_SUMMARY"
+
+  measure:
+    needs: check
+    if: needs.check.outputs.new == 'true' || inputs.force
+    runs-on: ubuntu-latest
+    env:
+      EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: No Earthdata token yet, so say so in an issue
+        if: env.EARTHDATA_TOKEN == ''
+        run: |
+          title="New NISAR pass over Caño Negro: ${{ needs.check.outputs.dates }}"
+          if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+            gh issue create --title "$title" --label "data" --body "NASA's catalogue lists NISAR passes over Caño Negro that aren't measured yet (${{ needs.check.outputs.dates }}). Add the free \`EARTHDATA_TOKEN\` secret to measure them automatically, or run \`uv run python run.py passes\` locally." \
+              || gh issue create --title "$title" --body "NASA's catalogue lists NISAR passes over Caño Negro that aren't measured yet (${{ needs.check.outputs.dates }}). Add the free EARTHDATA_TOKEN secret to measure them automatically."
+          fi
+      - uses: astral-sh/setup-uv@v6
+        if: env.EARTHDATA_TOKEN != ''
+        with:
+          enable-cache: true
+          cache-dependency-glob: pipeline/uv.lock
+      # the pipeline's working files (the OPERA normal, granule reads) carry over between runs
+      - uses: actions/cache@v4
+        if: env.EARTHDATA_TOKEN != ''
+        with:
+          path: pipeline/cache
+          key: pipeline-cache-${{ github.run_id }}
+          restore-keys: pipeline-cache-
+      - name: Measure the new passes and rebuild what depends on them
+        if: env.EARTHDATA_TOKEN != ''
+        working-directory: pipeline
+        run: |
+          uv sync --locked
+          ok() { "$@"; c=$?; [ $c -eq 0 ] || [ $c -eq 3 ]; }   # exit 3: finished, some items skipped
+          ok uv run python run.py discover
+          ok uv run python run.py passes --last 4
+          ok uv run python run.py history --last-months 2
+          ok uv run python run.py flags
+          ok uv run python run.py turbidity || echo "::warning::turbidity skipped"
+      - name: Commit the new data
+        if: env.EARTHDATA_TOKEN != ''
+        id: commit
+        run: |
+          git config user.name "town-lens-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data web/src/data/passes.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Data: NISAR pass ${{ needs.check.outputs.dates }} measured"
+          git pull --rebase origin main && git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.commit.outputs.changed == 'true' && env.VERCEL_TOKEN != ''
+        with:
+          node-version: 22
+      - name: Redeploy the site
+        if: steps.commit.outputs.changed == 'true' && env.VERCEL_TOKEN != ''
+        working-directory: web
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

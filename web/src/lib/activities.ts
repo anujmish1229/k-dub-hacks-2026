@@ -261,7 +261,7 @@ export async function findActivities(pass: Pass, g: Grids, rivers: RiverLine[], 
           const alt = boatRoute(g, cls, ch, s, tt, Infinity);
           if (alt) {
             feats.push(...alt.segs.map((sg) => lineFeature(sg.kind === "passable" ? "path" : "fix", sg.points)));
-            feats.push(pointFeature("pond", toLonLat(g, tt), { text: `B · ${n0(bestHa)} ha, ${n1(alt.km)} km`, tone: "blue" }));
+            feats.push(pointFeature("pond", toLonLat(g, tt), { text: `B: ${n0(bestHa)} ha, ${n1(alt.km)} km`, tone: "blue" }));
             instead.push({
               es: `Quedarse en el agua que sí está conectada: hasta B (${n0(bestHa)} ha de agua abierta, ${n1(alt.km)} km por el río) sin cruzar tramos secos.`,
               en: `Stay on water that is still connected: go to B (${n0(bestHa)} ha of open water, ${n1(alt.km)} km by river) without crossing dry stretches.`,
@@ -356,7 +356,7 @@ export async function findActivities(pass: Pass, g: Grids, rivers: RiverLine[], 
         },
       ],
       spots,
-      features: spots.map((s) => pointFeature("label", s.at, { text: `${s.id} · ${n0(s.ha)} ha`, tone: s.color })),
+      features: spots.map((s) => pointFeature("label", s.at, { text: `${s.id}: ${n0(s.ha)} ha`, tone: s.color })),
     });
   }
 
@@ -386,7 +386,7 @@ export async function findActivities(pass: Pass, g: Grids, rivers: RiverLine[], 
         : { es: "No hay orillas recién descubiertas grandes en esta pasada.", en: "No large freshly exposed shores on this pass." },
       instead: [{ es: "Observe desde la orilla o el bote sin bajar al barro: es blando y es donde las aves comen.", en: "Watch from the shore or the boat without stepping onto the mud: it's soft, and it's where the birds feed." }],
       spots,
-      features: spots.map((s) => pointFeature("label", s.at, { text: `${s.id} · ${n0(s.ha)} ha`, tone: s.color })),
+      features: spots.map((s) => pointFeature("label", s.at, { text: `${s.id}: ${n0(s.ha)} ha`, tone: s.color })),
     });
   }
 
@@ -426,7 +426,7 @@ export async function findActivities(pass: Pass, g: Grids, rivers: RiverLine[], 
         note: { es: `Pasto a ${n1(b.now)} km del agua más cercana hoy (normalmente ${n1(b.before)} km).`, en: `Pasture ${n1(b.now)} km from the nearest water today (usually ${n1(b.before)} km).` },
       };
     });
-    feats.push(...spots.map((s) => pointFeature("label", s.at, { text: `${s.id} · ${n0(s.ha)} ha`, tone: "green" })));
+    feats.push(...spots.map((s) => pointFeature("label", s.at, { text: `${s.id}: ${n0(s.ha)} ha`, tone: "green" })));
     list.push({
       id: "cattle",
       status: spots.length ? "harder" : "good",
@@ -507,7 +507,7 @@ export async function findActivities(pass: Pass, g: Grids, rivers: RiverLine[], 
         : { es: "Casi no hay agua bajo los árboles en esta pasada: mala época para el cangrejo.", en: "Almost no water under the trees on this pass: a poor time for crawfish." },
       instead: [],
       spots,
-      features: spots.map((s) => pointFeature("label", s.at, { text: `${s.id} · ${n0(s.ha)} ha`, tone: s.color })),
+      features: spots.map((s) => pointFeature("label", s.at, { text: `${s.id}: ${n0(s.ha)} ha`, tone: s.color })),
     });
   }
 

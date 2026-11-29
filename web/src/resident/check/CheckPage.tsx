@@ -229,11 +229,11 @@ function Start({ lang, onFile, reopen }: { lang: Lang; onFile: (f: File | null) 
   ];
   return (
     <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-[28px] text-white" style={{ background: "linear-gradient(160deg,#0A3550 0%,#0E5A6A 55%,#2C7D77 100%)" }}>
+      <section className="relative overflow-hidden rounded-[28px] bg-[#0E5A6A] text-white">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[18px] border-white/10" />
         <div aria-hidden className="pointer-events-none absolute -right-4 top-10 h-40 w-40 rounded-full border-[10px] border-white/10" />
         <div className="relative p-6 sm:p-9">
-          <p className="text-[14px] font-bold uppercase tracking-[0.12em] text-white/75">{es ? "Revisar un lugar" : "Check a spot"}</p>
+          <p className="text-[14px] font-bold text-white/75">{es ? "Revisar un lugar" : "Check a spot"}</p>
           <h1 className="mt-2 max-w-[18ch] text-[34px] font-bold leading-[1.05] sm:text-[46px]">{es ? "Su foto, frente a lo que vio el satélite" : "Your photo, next to what the satellite saw"}</h1>
           <p className="mt-3 max-w-[48ch] text-[17px] leading-snug text-white/90">
             {es
@@ -291,7 +291,7 @@ function Start({ lang, onFile, reopen }: { lang: Lang; onFile: (f: File | null) 
                     <StatusPill lang={lang} status={c.status as never} size="sm" />
                     <span className="mt-1 block text-[16px] font-bold leading-snug">{c.headline[lang]}</span>
                     <span className="block text-[14px] text-muted-foreground">
-                      {placeName(c.at)[lang]} · {dayMonth(lang, localDay(c.createdAt))}
+                      {placeName(c.at)[lang]}, {dayMonth(lang, localDay(c.createdAt))}
                     </span>
                   </span>
                 </button>
@@ -662,7 +662,7 @@ function Result({
     setNoted(true);
   };
   const share = async () => {
-    const text = [`Town Lens · ${es ? "Revisión de un lugar" : "Spot check"} · ${name[lang]}`, r.headline[lang], r.summary[lang], ...r.phases.flatMap((p) => [`${p.title[lang]}:`, ...p.steps.map((s, i) => `${i + 1}. ${s.t[lang]}`)])].join("\n");
+    const text = [`Town Lens, ${es ? "revisión de un lugar" : "spot check"}: ${name[lang]}`, r.headline[lang], r.summary[lang], ...r.phases.flatMap((p) => [`${p.title[lang]}:`, ...p.steps.map((s, i) => `${i + 1}. ${s.t[lang]}`)])].join("\n");
     try {
       if (navigator.share) await navigator.share({ title: "Town Lens", text });
       else {
@@ -704,8 +704,8 @@ function Result({
             </div>
           )}
           <div className="p-5 sm:p-7">
-            <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-action">
-              {es ? "Su revisión" : "Your spot check"} · {intent?.label[lang]}
+            <p className="text-[13px] font-bold text-action">
+              {es ? "Su revisión" : "Your spot check"}: {intent?.label[lang].toLowerCase()}
             </p>
             <p className="mt-1 text-[16px] text-muted-foreground">{name[lang]}</p>
             <h1 className="mt-2 text-[30px] font-bold leading-[1.1] sm:text-[36px]">{r.headline[lang]}</h1>
@@ -714,8 +714,8 @@ function Result({
             </div>
             <p className="mt-3 text-[18px] leading-relaxed">{r.summary[lang]}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-bold">
-              {photoDate && <span className="rounded-full bg-secondary px-3 py-1">{es ? `Su foto · ${dayMonth(lang, photoDate.slice(0, 10))}` : `Your photo · ${dayMonth(lang, photoDate.slice(0, 10))}`}</span>}
-              <span className="rounded-full bg-water-wash px-3 py-1 text-water-ink">{es ? `Vista del satélite · ${dayMonth(lang, b.date)}` : `Satellite view · ${dayMonth(lang, b.date)}`}</span>
+              {photoDate && <span className="rounded-full bg-secondary px-3 py-1">{es ? `Su foto del ${dayMonth(lang, photoDate.slice(0, 10))}` : `Your photo from ${dayMonth(lang, photoDate.slice(0, 10))}`}</span>}
+              <span className="rounded-full bg-water-wash px-3 py-1 text-water-ink">{es ? `Vista del satélite del ${dayMonth(lang, b.date)}` : `Satellite view from ${dayMonth(lang, b.date)}`}</span>
             </div>
           </div>
         </div>
@@ -728,7 +728,7 @@ function Result({
         </h2>
         <div className="mt-3 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr]">
           <div className="rounded-2xl border border-border bg-panel p-4">
-            <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+            <p className="flex items-center gap-2 text-[13px] font-bold text-muted-foreground">
               <EyeIcon /> {es ? "Lo que usted ve" : "What you see"}
             </p>
             <p className="mt-2 text-[17px] leading-snug">{r.compare.you[lang]}</p>
@@ -742,8 +742,8 @@ function Result({
             </span>
           </div>
           <div className="rounded-2xl border border-border bg-panel p-4">
-            <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.08em] text-water-ink">
-              <SatIcon /> {es ? `El satélite · ${dayMonth(lang, b.date)}` : `The satellite · ${dayMonth(lang, b.date)}`}
+            <p className="flex items-center gap-2 text-[13px] font-bold text-water-ink">
+              <SatIcon /> {es ? `El satélite, el ${dayMonth(lang, b.date)}` : `The satellite, on ${dayMonth(lang, b.date)}`}
             </p>
             <p className="mt-2 text-[17px] leading-snug">{facts ? r.compare.satellite[lang] : es ? "Leyendo…" : "Reading…"}</p>
           </div>
@@ -766,9 +766,9 @@ function Result({
               width={2200}
               alt={es ? "Mapa del punto con el agua más cercana" : "Map of the spot with the nearest water"}
               legend={[
-                { color: "#1F5A99", text: { en: `Nearest water now · ${dist(facts.nearest.now, "en")}`, es: `Agua más cercana ahora · ${dist(facts.nearest.now, "es")}` } },
-                { color: "#1F5A99", dashed: true, text: { en: `Where water usually is · ${dist(facts.nearest.usual, "en")}`, es: `Donde suele haber agua · ${dist(facts.nearest.usual, "es")}` } },
-                { color: "#7A7F76", dashed: true, text: { en: `Water all year · ${dist(facts.nearest.persist, "en")}`, es: `Agua todo el año · ${dist(facts.nearest.persist, "es")}` } },
+                { color: "#1F5A99", text: { en: `Nearest water now: ${dist(facts.nearest.now, "en")}`, es: `Agua más cercana ahora: ${dist(facts.nearest.now, "es")}` } },
+                { color: "#1F5A99", dashed: true, text: { en: `Where water usually is: ${dist(facts.nearest.usual, "en")}`, es: `Donde suele haber agua: ${dist(facts.nearest.usual, "es")}` } },
+                { color: "#7A7F76", dashed: true, text: { en: `Water all year: ${dist(facts.nearest.persist, "en")}`, es: `Agua todo el año: ${dist(facts.nearest.persist, "es")}` } },
               ]}
             />
           ) : (

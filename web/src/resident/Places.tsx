@@ -96,7 +96,7 @@ export default function Places() {
                 ]}
                 overlay={
                   focused && (
-                    <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/55 to-transparent p-3 pb-8">
+                    <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-foreground/85 px-4 py-3">
                       <p className="min-w-0 text-[15px] font-bold leading-snug text-white drop-shadow">
                         {focused.name}
                         <span className="block text-[13px] font-normal text-white/85">{placeName(focused.at)[lang]}</span>
@@ -250,9 +250,7 @@ function PlaceCard({ lang, p, date, on, show, update, remove }: { lang: Lang; p:
       className={`rounded-2xl border-2 bg-panel p-4 transition-colors ${edit ? "" : "cursor-pointer hover:border-action/50"} ${on ? "!border-[#B7791F] shadow-[0_6px_18px_-10px_rgba(183,121,31,0.6)]" : "border-border"}`}
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-action-wash text-action">
-          <Icon name={PLACE_ICON[p.kind]} size={24} />
-        </span>
+        <Icon name={PLACE_ICON[p.kind]} size={30} className="mt-0.5 text-action" />
         <div className="min-w-0 flex-1">
           {edit ? (
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="min-h-[44px] w-full rounded-xl border border-border-strong px-3 text-[17px] font-bold" aria-label={es ? "Nombre" : "Name"} />
@@ -260,7 +258,7 @@ function PlaceCard({ lang, p, date, on, show, update, remove }: { lang: Lang; p:
             <p className="text-[19px] font-bold leading-snug">{p.name}</p>
           )}
           <p className="text-[15px] text-muted-foreground">
-            {kindOf(p.kind)[lang]} · {placeName(p.at)[lang]}
+            {kindOf(p.kind)[lang]}, {placeName(p.at)[lang]}
           </p>
         </div>
       </div>

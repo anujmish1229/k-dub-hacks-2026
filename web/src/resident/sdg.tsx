@@ -51,8 +51,8 @@ export function YourWetland({ b, lang }: { b: Briefing; lang: Lang }) {
   ];
   return (
     <section id="sdg" aria-labelledby="sdg-h" className="scroll-mt-24 overflow-hidden rounded-[24px] border border-[#26BDE2]/40 bg-panel">
-      <div className="px-5 pb-5 pt-5 sm:px-7" style={{ background: "linear-gradient(180deg, rgba(38,189,226,0.14), rgba(38,189,226,0))" }}>
-        <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#0B6E8A]">{es ? "Su humedal · ODS 6 de la ONU" : "Your wetland · UN SDG 6"}</p>
+      <div className="bg-[#26BDE2]/10 px-5 pb-5 pt-5 sm:px-7">
+        <p className="text-[14px] font-bold text-[#0B6E8A]">{es ? "Su humedal y el ODS 6 de la ONU" : "Your wetland and UN SDG 6"}</p>
         <h2 id="sdg-h" className="mt-1 text-[24px] font-bold leading-tight md:text-[28px]">
           {es ? "Caño Negro y las metas del agua de la ONU" : "Caño Negro and the UN water goals"}
         </h2>

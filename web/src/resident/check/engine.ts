@@ -293,7 +293,7 @@ export function buildCheck(b: Briefing, f: SpotFacts | null, a: Answers, family:
   if (flags.has("plants")) tell.push({ who: { en: "Other boat users and SINAC", es: "Otros boteros y SINAC" }, why: { en: "Plants blocking a channel.", es: "Plantas tapando un canal." } });
   if (flags.has("trash")) tell.push({ who: { en: "The municipality", es: "La municipalidad" }, why: { en: "Trash in or near the water.", es: "Basura en el agua o cerca." } });
   if (intent === "drink") tell.push({ who: { en: "Your ASADA or AyA", es: "Su ASADA o el AyA" }, why: { en: "To test your drinking water.", es: "Para analizar su agua para tomar." } });
-  if (intent === "cross" && status === "avoid_for_now") tell.push({ who: { en: "The municipality · 911 in an emergency", es: "La municipalidad · 911 en una emergencia" }, why: { en: "Water over a road.", es: "Agua sobre un camino." } });
+  if (intent === "cross" && status === "avoid_for_now") tell.push({ who: { en: "The municipality, or 911 in an emergency", es: "La municipalidad, o el 911 en una emergencia" }, why: { en: "Water over a road.", es: "Agua sobre un camino." } });
 
   // ---- what to keep in mind, and why
   const watch: T[] = [{ en: "A photo and a satellite image can't show depth, current, or what's in the water.", es: "Una foto y una imagen de satélite no muestran la profundidad, la corriente ni lo que tiene el agua." }];

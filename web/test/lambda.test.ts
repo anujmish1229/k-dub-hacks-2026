@@ -19,13 +19,13 @@ describe("lambda handler", () => {
     expect((await handler(ev({ requestContext: { http: { method: "GET" } } }))).statusCode).toBe(405);
   });
 
-  it("refuses bodies over 8 KB and invalid JSON", async () => {
-    expect((await handler(ev({ body: "x".repeat(9000) }))).statusCode).toBe(413);
+  it("refuses bodies over 12 KB and invalid JSON", async () => {
+    expect((await handler(ev({ body: "x".repeat(13000) }))).statusCode).toBe(413);
     expect((await handler(ev({ body: "{not json" }))).statusCode).toBe(400);
   });
 
   it("checks base64 bodies after decoding", async () => {
-    const big = Buffer.from(JSON.stringify({ q: "x".repeat(9000) })).toString("base64");
+    const big = Buffer.from(JSON.stringify({ q: "x".repeat(13000) })).toString("base64");
     expect((await handler(ev({ body: big, isBase64Encoded: true }))).statusCode).toBe(413);
   });
 

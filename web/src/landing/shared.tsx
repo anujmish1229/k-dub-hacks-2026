@@ -39,14 +39,15 @@ export function Logo({ size = 28 }: { size?: number }) {
 }
 
 /** The switch in the top bar: residents | technical. Flipping it remembers the new side. */
-export function SideSwitch({ lang, value }: { lang: Lang; value: Side }) {
+/** `wide`: two equal halves across the full width (the residents' menu), like the language buttons above it */
+export function SideSwitch({ lang, value, wide = false }: { lang: Lang; value: Side; wide?: boolean }) {
   const es = lang === "es";
   const items: { id: Side; label: string }[] = [
     { id: "residents", label: es ? "Residentes" : "Residents" },
     { id: "technical", label: es ? "Técnico" : "Technical" },
   ];
   return (
-    <div role="radiogroup" aria-label={es ? "Versión de la página" : "Page version"} className="flex rounded-full border border-border bg-panel p-0.5">
+    <div role="radiogroup" aria-label={es ? "Versión de la página" : "Page version"} className={wide ? "grid grid-cols-2 gap-2" : "flex rounded-full border border-border bg-panel p-0.5"}>
       {items.map((it) => {
         const on = it.id === value;
         return (
@@ -56,7 +57,11 @@ export function SideSwitch({ lang, value }: { lang: Lang; value: Side }) {
             aria-checked={on}
             href={SIDE_PATH[it.id]}
             onClick={() => saveSide(it.id)}
-            className={`rounded-full px-3.5 py-1.5 text-[15px] font-bold transition-colors duration-200 ${on ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`}
+            className={
+              wide
+                ? `flex min-h-[48px] items-center justify-center rounded-full border text-[17px] font-bold transition-colors duration-200 ${on ? "border-action bg-action text-white" : "border-border-strong bg-panel text-foreground hover:bg-secondary"}`
+                : `rounded-full px-3.5 py-1.5 text-[15px] font-bold transition-colors duration-200 ${on ? "bg-action text-white" : "text-muted-foreground hover:text-foreground"}`
+            }
           >
             {it.label}
           </a>
@@ -354,3 +359,4 @@ export const fmtDate = (lang: Lang, iso: string) => {
   const d = Number(iso.slice(8, 10));
   return lang === "es" ? `${d} de ${monthWord(lang, iso)}` : `${monthWord(lang, iso)} ${d}`;
 };
+

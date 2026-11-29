@@ -284,6 +284,35 @@
   border: 1px solid #000;
 }
 
+/* the footer wordmark's water: two wave layers drifting against each other */
+@keyframes tl-waves {
+  to {
+    background-position: 2.4em 0, -3.1em 0;
+  }
+}
+.tl-waves {
+  animation: tl-waves 7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-waves {
+    animation: none;
+  }
+}
+
+/* same-site page changes cross-fade instead of flashing (Chrome, Edge, Safari 18.2+; others just navigate) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
 /* the residents' map: a place's sheet slides up from the bottom of the map */
 @keyframes sheet-in {
   from {

@@ -32,7 +32,7 @@ export function BackupWater({ lang, at, purpose, label, id = "backup" }: { lang:
   const head = (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-action">{es ? "Agua de respaldo" : "Backup water"}</p>
+        <p className="text-[14px] font-bold text-action">{es ? "Agua de respaldo" : "Backup water"}</p>
         <SdgChips lang={lang} sdg={["6.4"]} />
       </div>
       <h2 className="mt-1 text-[24px] font-bold leading-tight">{es ? "De dónde podría venir el agua de respaldo" : "Where backup water could come from"}</h2>
@@ -115,7 +115,7 @@ export function BackupWater({ lang, at, purpose, label, id = "backup" }: { lang:
           <div className="min-w-0 space-y-4">
             {/* the distance ruler: the land at 0, each source where it falls */}
             <div className="rounded-2xl border border-border bg-panel p-4">
-              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{es ? "Qué tan lejos" : "How far"}</p>
+              <p className="text-[14px] font-bold text-muted-foreground">{es ? "Qué tan lejos" : "How far"}</p>
               <div className="relative mb-12 ml-12 mr-3 mt-14 h-1.5 rounded-full bg-border-strong" role="img" aria-label={S.map((s) => `${s.n}. ${s.name[lang]}: ${kmWord(s.km, lang)}`).join("; ")}>
                 {/* the field sits just before 0, so a source right beside it never covers it */}
                 <span className="absolute -left-11 -top-[13px] text-center">

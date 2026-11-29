@@ -374,11 +374,11 @@ export function hotspotFeatures(hs: Hotspots, selected: Hotspot | null, fixFeatu
   });
   const line = (kind: string, coords: LonLat[]): GeoJSON.Feature => ({ type: "Feature", properties: { kind }, geometry: { type: "LineString", coordinates: coords } });
   if (selected?.kind === "drying") {
-    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${n0(selected.ha)} ha sin su agua` : `${selected.id} · ${n0(selected.ha)} ha losing water`, tone: selected.color }));
+    f.push(pt("label", selected.at, { text: es ? `${selected.id}: ${n0(selected.ha)} ha sin su agua` : `${selected.id}: ${n0(selected.ha)} ha losing water`, tone: selected.color }));
     if (selected.plan) f.push(...fixFeatures(selected.plan).features);
   }
   if (selected?.kind === "farm") {
-    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${n0(selected.ha)} ha de cultivos` : `${selected.id} · ${n0(selected.ha)} ha of crops`, tone: "green" }));
+    f.push(pt("label", selected.at, { text: es ? `${selected.id}: ${n0(selected.ha)} ha de cultivos` : `${selected.id}: ${n0(selected.ha)} ha of crops`, tone: "green" }));
     const c = selected.canal;
     if (c) {
       const name = c.sourceName ?? (es ? "agua permanente" : "year-round water");
@@ -388,7 +388,7 @@ export function hotspotFeatures(hs: Hotspots, selected: Hotspot | null, fixFeatu
     } else f.push(pt("pond", selected.pond, { text: es ? "Estanque aquí (punto más bajo)" : "Farm pond here (lowest point)", step: 1, tone: "blue" }));
   }
   if (selected?.kind === "homes") {
-    f.push(pt("label", selected.at, { text: es ? `${selected.id} · ${selected.homes.length} casa${selected.homes.length > 1 ? "s" : ""}` : `${selected.id} · ${selected.homes.length} home${selected.homes.length > 1 ? "s" : ""}`, tone: selected.worst === "high" ? "red" : "amber" }));
+    f.push(pt("label", selected.at, { text: es ? `${selected.id}: ${selected.homes.length} casa${selected.homes.length > 1 ? "s" : ""}` : `${selected.id}: ${selected.homes.length} home${selected.homes.length > 1 ? "s" : ""}`, tone: selected.worst === "high" ? "red" : "amber" }));
     if (selected.well) {
       f.push(line("well", [selected.at, selected.well.at]));
       f.push(pt("well", selected.well.at, { text: es ? `Pozo más seguro: +${n1(selected.well.higherM)} m, nunca inundado` : `Safer well: +${n1(selected.well.higherM)} m, never flooded`, step: 1, tone: "bone" }));
@@ -397,7 +397,7 @@ export function hotspotFeatures(hs: Hotspots, selected: Hotspot | null, fixFeatu
   for (const g of hs.homes) for (const h of g.homes) f.push(pt(h.risk === "high" ? "home-high" : "home-medium", h.at));
   // nothing picked: every zone named on the map in its colour, so the list and the map read together
   if (!selected) {
-    for (const z of hs.drying) f.push(pt("label", z.at, { text: `${z.id} · ${n0(z.ha)} ha`, tone: z.color }));
+    for (const z of hs.drying) f.push(pt("label", z.at, { text: `${z.id}: ${n0(z.ha)} ha`, tone: z.color }));
     for (const z of hs.farms) f.push(pt("label", z.at, { text: z.id, tone: "green" }));
     for (const z of hs.homes) f.push(pt("label", z.at, { text: z.id, tone: z.worst === "high" ? "red" : "amber" }));
   }

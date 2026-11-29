@@ -203,7 +203,7 @@ export default function Spot3D({ at, lang }: { at: [number, number]; lang: Lang 
   }, [at[0], at[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl" style={{ background: "radial-gradient(120% 90% at 50% 0%, #2B5E6E 0%, #0E2A33 70%)" }}>
+    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl" style={{ background: "#173C46" }}>
       <div ref={box} className="absolute inset-0" role="img" aria-label={es ? "Modelo 3D del terreno alrededor de su punto, con el agua" : "3D model of the ground around your spot, with the water"} />
       {state === "ok" && (
         <span ref={pinLabel} className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-full bg-[#B7791F] px-2.5 py-0.5 text-[13px] font-bold text-white shadow">
@@ -231,7 +231,7 @@ export default function Spot3D({ at, lang }: { at: [number, number]; lang: Lang 
             </span>
           </span>
           <p className="absolute bottom-2 left-3 right-3 text-[12px] text-white/80">
-            {es ? "Unos 4 km de lado · relieve exagerado · arrastre para girar" : "About 4 km across · relief exaggerated · drag to turn"}
+            {es ? "Unos 4 km de lado, relieve exagerado. Arrastre para girar." : "About 4 km across, relief exaggerated. Drag to turn."}
           </p>
         </>
       )}

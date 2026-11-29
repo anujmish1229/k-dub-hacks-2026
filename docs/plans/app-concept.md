@@ -1,7 +1,7 @@
 # Town Lens: The App
 
 *K-Dub Hacks 2026 · Track 1: UN Sustainable Development Goal (First Sons Solutions)*
-*This file describes what the app is and how it works. It does not cover the build pipeline or the timeline. Older notes are in `townboard-track4-plan.md` (the Track 4 portal idea) and `town-lens-sentinel1-notes.md` (the first Sentinel-1 / Bracebridge version of Town Lens).*
+*This file describes what the app is and how it works. It does not cover the build pipeline or the timeline. Older notes are in `townboard-early-idea.md` (the Track 4 portal idea) and `town-lens-sentinel1-notes.md` (the first Sentinel-1 / Bracebridge version of Town Lens).*
 
 ---
 

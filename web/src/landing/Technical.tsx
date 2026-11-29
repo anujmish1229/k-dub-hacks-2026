@@ -1,13 +1,15 @@
 // "/tech": the technical page. One headline, the product working, the method shown with its own maps,
 // a sourced table of the proof, the SDG line, then into the map. Every number is read from the data.
 import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowRight, Download, FileText, Layers, MapPinned, TrendingDown } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { passes } from "../data";
 import { loadTurbidity, clearDayFor, type Turbidity } from "../lib/turbidity";
 import { LensMap } from "../map/LensMap";
 import { SITES, sitePath } from "../lib/site";
 import { fmtNum, initialLang, saveLang, type Lang } from "../i18n";
 import { Footer, TopBar } from "./chrome";
+import Tools from "./Tools";
+import Flow from "./Flow";
 import { LagoonPicture, Reveal, f1Range, useLive, type Live, type PictureShow } from "./shared";
 
 /** The live map needs WebGL; without it the page shows the radar picture instead of going blank. */
@@ -179,6 +181,21 @@ export default function Technical() {
           </section>
         )}
 
+        {live && (
+          <section id="flow" className="border-t border-border">
+            <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
+              <Reveal>
+                <h2 className="max-w-[24ch] text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.025em]">
+                  {es ? "De una pasada de radar a un aviso en el teléfono" : "From a radar pass to a phone in the village"}
+                </h2>
+              </Reveal>
+              <Reveal delay={80}>
+                <Flow lang={lang} live={live} f1={f1} flags={extra.flags} sites={SITES.length} />
+              </Reveal>
+            </div>
+          </section>
+        )}
+
         <section id="proof" className="border-t border-border">
           <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
             <Reveal>
@@ -233,7 +250,7 @@ export default function Technical() {
               </ul>
               <p className="mt-4 text-[15px] text-muted-foreground">
                 {es ? "El código del pipeline (Python) rehace cada archivo: " : "The pipeline (Python) rebuilds every file: "}
-                <span className="font-mono text-[14px]">run.py passes · history · jrc-history · flags · turbidity</span>
+                <span className="font-mono text-[14px]">run.py passes, history, jrc-history, flags, turbidity</span>
               </p>
             </Reveal>
           </div>
@@ -244,27 +261,7 @@ export default function Technical() {
             <Reveal>
               <h2 className="max-w-[26ch] text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.025em]">{es ? "Para municipalidades y autoridades" : "For municipalities and agencies"}</h2>
             </Reveal>
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              {(
-                [
-                  [FileText, es ? "Un informe fechado y con fuentes" : "A dated, sourced report", es ? "Elija qué incluir (cifras, mapas, ODS 6.6.1, soluciones) y guárdelo en PDF para SINAC o el concejo." : "Pick what goes in (numbers, maps, SDG 6.6.1, solutions) and save it as a PDF for SINAC or the council.", `${sitePath(flagship)}#v=result&report=1`, es ? "Armar el informe" : "Build the report"],
-                  [MapPinned, es ? "En riesgo, con soluciones" : "At risk, with solutions", es ? "Zonas que pierden su agua, cultivos lejos del agua y casas con riesgo para el agua potable, cada una con una primera solución en el mapa." : "Places losing their water, crops far from water and homes at drinking-water risk, each with a first-look solution on the map.", `${sitePath(flagship)}#v=result&t=risk`, es ? "Ver En riesgo" : "Open At risk"],
-                  [TrendingDown, es ? "El futuro, con escenarios" : "The future, with scenarios", es ? "Proyección mes a mes con año seco o lluvioso y uso del agua río arriba, y las zonas que podrían secarse." : "A month-by-month projection under dry or wet years and upstream use, with the zones that could dry out.", `${sitePath(flagship)}#v=result&t=future`, es ? "Abrir El futuro" : "Open The future"],
-                  [Layers, es ? "Cualquier humedal de las Américas" : "Any wetland in the Americas", es ? "Dibuje un área y mídala con NISAR, o abra uno de los 9 humedales vigilados." : "Draw an area and measure it with NISAR, or open one of the 9 watched wetlands.", "/americas", es ? "Elegir otro lugar" : "Choose another place"],
-                ] as const
-              ).map(([Icon, title, body, href, cta]) => (
-                <Reveal key={title}>
-                  <a href={href} className="group flex h-full flex-col rounded-2xl border border-border bg-panel p-6 transition-colors hover:border-foreground">
-                    <Icon className="size-7 text-action" strokeWidth={1.8} />
-                    <h3 className="mt-3 text-[22px] font-bold leading-tight">{title}</h3>
-                    <p className="mt-2 flex-1 text-[17px] leading-snug text-muted-foreground">{body}</p>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[16px] font-bold text-action">
-                      {cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={2.2} />
-                    </span>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
+            <Tools lang={lang} live={live} />
           </div>
         </section>
 
@@ -293,7 +290,7 @@ export default function Technical() {
         </section>
       </main>
 
-      <Footer lang={lang} setLang={setLang} />
+      <Footer lang={lang} setLang={setLang} waterPct={live?.pct} />
     </div>
   );
 }

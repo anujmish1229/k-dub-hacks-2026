@@ -1,0 +1,8 @@
+# never upload local secrets or build output
+.env
+.env.*
+!.env.example
+dist
+dist-lambda
+node_modules
+*.tsbuildinfo

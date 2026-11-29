@@ -45,12 +45,13 @@ const C = createContext<Ctx>(null!);
 export const useR = () => useContext(C);
 
 /** an in-app link: same page, no reload */
-export function Go({ to, children, className = "", label }: { to: string; children: ReactNode; className?: string; label?: string }) {
+export function Go({ to, children, className = "", label, style }: { to: string; children: ReactNode; className?: string; label?: string; style?: React.CSSProperties }) {
   const { go } = useR();
   return (
     <a
       href={to}
       aria-label={label}
+      style={style}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
@@ -105,7 +106,7 @@ export default function ResidentApp() {
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = lang === "es" ? "Town Lens · Caño Negro hoy" : "Town Lens · Caño Negro today";
+    document.title = lang === "es" ? "Caño Negro hoy, Town Lens" : "Caño Negro today, Town Lens";
   }, [lang]);
 
   const go = useCallback((to: string) => {
@@ -141,9 +142,8 @@ export default function ResidentApp() {
           <div className="mx-auto flex max-w-[1080px] items-center gap-3 px-4 py-2.5 md:px-6">
             <Go to="/hoy" className="flex min-w-0 items-center gap-2.5 text-foreground" label={es ? "Town Lens, hoy" : "Town Lens, today"}>
               <Logo size={30} />
-              <span className="min-w-0 leading-tight">
-                <span className="block text-[13px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Town Lens</span>
-                <span className="block truncate text-[18px] font-bold">Caño Negro</span>
+              <span className="min-w-0 truncate text-[19px] font-bold tracking-[-0.01em]">
+                Town Lens <span className="hidden font-normal text-muted-foreground sm:inline">Caño Negro</span>
               </span>
             </Go>
             <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label={es ? "Secciones" : "Sections"}>
@@ -151,7 +151,7 @@ export default function ResidentApp() {
                 <Go
                   key={t.id}
                   to={t.path}
-                  className={`rounded-full px-4 py-2 text-[16px] font-bold transition-colors ${tab === t.id ? "bg-action-wash text-action" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`rounded-full px-4 py-2 text-[16px] font-bold transition-colors ${tab === t.id ? "bg-foreground text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
                 >
                   {t[lang]}
                 </Go>
@@ -206,10 +206,9 @@ export default function ResidentApp() {
                 );
               const on = tab === t.id;
               return (
-                <Go key={t.id} to={t.path} className={`flex min-h-[64px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${on ? "text-action" : "text-muted-foreground"}`}>
-                  <span className={`grid h-8 w-12 place-items-center rounded-full ${on ? "bg-action-wash" : ""}`}>
-                    <Icon name={t.icon} size={22} stroke={on ? 2.3 : 1.9} />
-                  </span>
+                <Go key={t.id} to={t.path} className={`relative flex min-h-[64px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${on ? "text-foreground" : "text-muted-foreground"}`}>
+                  {on && <span className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-action" aria-hidden />}
+                  <Icon name={t.icon} size={23} stroke={on ? 2.3 : 1.8} className={on ? "text-action" : ""} />
                   {t[lang]}
                 </Go>
               );
@@ -274,18 +273,18 @@ function Menu({ lang, setLang, close, openWelcome }: { lang: Lang; setLang: (l: 
           </button>
         </div>
 
-        <p className="mt-6 text-[14px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{es ? "Idioma" : "Language"}</p>
+        <p className="mt-6 text-[16px] font-bold">{es ? "Idioma" : "Language"}</p>
         <div className="mt-2 flex gap-2">
           {(["es", "en"] as const).map((l) => (
-            <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-[48px] flex-1 rounded-full border text-[17px] font-bold ${lang === l ? "border-action bg-action text-white" : "border-border-strong bg-panel"}`}>
+            <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-[48px] flex-1 rounded-full border text-[17px] font-bold transition-colors ${lang === l ? "border-action bg-action text-white" : "border-border-strong bg-panel hover:bg-secondary"}`}>
               {l === "es" ? "Español" : "English"}
             </button>
           ))}
         </div>
 
-        <p className="mt-6 text-[14px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{es ? "Versión" : "Version"}</p>
+        <p className="mt-6 text-[16px] font-bold">{es ? "Versión" : "Version"}</p>
         <div className="mt-2">
-          <SideSwitch lang={lang} value="residents" />
+          <SideSwitch lang={lang} value="residents" wide />
         </div>
 
         <div className="mt-6 border-t border-border">
@@ -375,11 +374,11 @@ function Chip({ on, onClick, icon, children }: { on: boolean; onClick: () => voi
     <button
       onClick={onClick}
       aria-pressed={on}
-      className={`flex min-h-[56px] items-center gap-3 rounded-2xl border-2 px-4 text-left text-[17px] font-bold transition-colors ${on ? "border-action bg-action-wash text-action" : "border-border bg-panel text-foreground hover:border-border-strong"}`}
+      className={`flex min-h-[56px] items-center gap-3 rounded-2xl border-2 px-4 text-left text-[17px] font-bold transition-colors ${on ? "border-action bg-action text-white" : "border-border bg-panel text-foreground hover:border-border-strong"}`}
     >
       <Icon name={icon} size={26} />
       <span className="flex-1">{children}</span>
-      <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${on ? "border-action bg-action text-white" : "border-border-strong"}`} aria-hidden>
+      <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${on ? "border-white bg-white text-action" : "border-border-strong"}`} aria-hidden>
         {on && (
           <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4.5 10.5l3.5 3.5 7.5-8" />
@@ -408,10 +407,17 @@ function Welcome({ lang, prefs, done }: { lang: Lang; prefs: Prefs; done: (p: Pr
             {es ? "Saltar" : "Skip"}
           </button>
         </div>
+        {/* where you are in the welcome: two steps */}
+        <div className="mt-5 flex items-center gap-3" aria-label={es ? `Paso ${step} de 2` : `Step ${step} of 2`}>
+          <span className="flex flex-1 gap-1.5" aria-hidden>
+            <span className="h-1.5 flex-1 rounded-full bg-action" />
+            <span className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${step === 2 ? "bg-action" : "bg-border-strong"}`} />
+          </span>
+          <span className="text-[15px] font-bold text-muted-foreground">{es ? `Paso ${step} de 2` : `Step ${step} of 2`}</span>
+        </div>
         {step === 1 ? (
           <>
-            <p className="mt-8 text-[16px] font-bold text-action">{es ? "Bienvenido a Caño Negro hoy" : "Welcome to Caño Negro today"}</p>
-            <h1 className="mt-2 text-[30px] font-bold leading-tight">{es ? "¿Para qué usa el humedal?" : "What do you use the wetland for?"}</h1>
+            <h1 className="mt-6 text-[30px] font-bold leading-tight">{es ? "¿Para qué usa el humedal?" : "What do you use the wetland for?"}</h1>
             <p className="mt-2 text-[17px] text-muted-foreground">{es ? "Elija todas las que quiera. Así le mostramos primero lo que le sirve." : "Pick as many as you like. We'll show what matters to you first."}</p>
             <div className="mt-6 grid gap-2.5">
               {ACTS.map((a) => (
@@ -428,7 +434,7 @@ function Welcome({ lang, prefs, done }: { lang: Lang; prefs: Prefs; done: (p: Pr
           </>
         ) : (
           <>
-            <h1 className="mt-8 text-[30px] font-bold leading-tight">{es ? "¿Hay lugares que quiera seguir?" : "Are there places you want to keep an eye on?"}</h1>
+            <h1 className="mt-6 text-[30px] font-bold leading-tight">{es ? "¿Hay lugares que quiera seguir?" : "Are there places you want to keep an eye on?"}</h1>
             <p className="mt-2 text-[17px] text-muted-foreground">
               {es
                 ? "Puede marcar un punto aproximado en el mapa. No pedimos su dirección, y nada sale de este teléfono."

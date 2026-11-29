@@ -237,18 +237,18 @@ export default function MapPage() {
           <Timeline lang={lang} list={list} idx={idx} out={out} months={months.map((m) => m.month)} playing={playing} setIdx={(i) => (setOut(null), setIdx(i))} setOut={(k) => (setPlaying(false), setOut(k))} setPlaying={setPlaying} />
 
           <div className="rounded-2xl border border-border bg-panel p-4" aria-live="polite">
-            <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-water-ink">
+            <p className="text-[14px] font-bold text-water-ink">
               {om
                 ? es
                   ? "Perspectiva por temporadas pasadas"
                   : "Past-seasons outlook"
                 : mode === "colour"
                   ? es
-                    ? "Imagen óptica en día despejado (Sentinel-2)"
-                    : "Optical image on a clear day (Sentinel-2)"
+                    ? "Imagen óptica de un día despejado (Sentinel-2)"
+                    : "Optical image from a clear day (Sentinel-2)"
                   : es
-                    ? `Observación del satélite · ${dayMonth(lang, pass.date)}`
-                    : `Satellite observation · ${dayMonth(lang, pass.date)}`}
+                    ? `Vista del satélite del ${dayMonth(lang, pass.date)}`
+                    : `Satellite view from ${dayMonth(lang, pass.date)}`}
             </p>
             <p className="mt-1 text-[17px] leading-snug">{summary}</p>
             {mode === "colour" && !om && <SdgChips lang={lang} sdg={["6.3"]} className="mt-2" />}
@@ -344,7 +344,7 @@ function Timeline({
     <div className="rounded-2xl border border-border bg-panel p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{es ? "Vistas del satélite" : "Satellite views"}</p>
+          <p className="text-[14px] font-bold text-muted-foreground">{es ? "Vistas del satélite" : "Satellite views"}</p>
           <p className="text-[18px] font-bold">{out === null ? dayMonth(lang, sel.date) : es ? `${monthOf(lang, months[out])} (perspectiva)` : `${monthOf(lang, months[out])} (outlook)`}</p>
         </div>
         <button
@@ -449,7 +449,7 @@ function PlaceSheet({ b, lang, sheet, close }: { b: Briefing; lang: Lang; sheet:
   const at: [number, number] = sheet.kind === "tap" ? sheet.at : sheet.kind === "saved" ? sheet.place.at : sheet.place.at!;
   const kind: PlaceKind = sheet.kind === "saved" ? sheet.place.kind : sheet.kind === "spot" ? KIND_OF[sheet.guide] : "birding";
   const ctx = useContextAt(kind, at);
-  const title = sheet.kind === "saved" ? sheet.place.name : sheet.kind === "spot" ? `${sheet.place.id} · ${placeName(at)[lang]}` : placeName(at)[lang];
+  const title = sheet.kind === "saved" ? sheet.place.name : sheet.kind === "spot" ? `${sheet.place.id}: ${placeName(at)[lang]}` : placeName(at)[lang];
   const kicker: T = sheet.kind === "saved" ? { en: "Your place", es: "Su lugar" } : sheet.kind === "spot" ? ACT_NAME[sheet.guide] : { en: "This spot", es: "Este punto" };
   const status = sheet.kind === "spot" ? sheet.place.status : ctx?.status;
   const save = `/hoy/places?add=${kind}&at=${at[0].toFixed(5)},${at[1].toFixed(5)}`;
@@ -458,7 +458,7 @@ function PlaceSheet({ b, lang, sheet, close }: { b: Briefing; lang: Lang; sheet:
       <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-border-strong" aria-hidden />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{kicker[lang]}</p>
+          <p className="text-[14px] font-bold text-muted-foreground">{kicker[lang]}</p>
           <p className="text-[17px] font-bold leading-snug">{title}</p>
         </div>
         <button onClick={close} className="-mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-secondary" aria-label={es ? "Cerrar" : "Close"}>
@@ -555,7 +555,7 @@ function Compare({ b, lang }: { b: Briefing; lang: Lang }) {
             </div>
             <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1 text-[14px] font-bold text-white">{dayMonth(lang, before.date)}</span>
             <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-[14px] font-bold text-foreground">
-              {dayMonth(lang, after.date)} · {es ? "la más reciente" : "latest"}
+              {dayMonth(lang, after.date)} {es ? "(la más reciente)" : "(latest)"}
             </span>
             <input
               type="range"

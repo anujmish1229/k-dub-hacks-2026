@@ -43,8 +43,8 @@ function aiApi(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // make SPUR_* from .env.local visible to the dev middleware (never exposed to the client: no VITE_ prefix)
-  Object.assign(process.env, loadEnv(mode, process.cwd(), "SPUR_"));
+  // make the AI keys from .env.local visible to the dev middleware (never exposed to the client: no VITE_ prefix)
+  Object.assign(process.env, loadEnv(mode, process.cwd(), ["GEMINI_", "AI_", "SPUR_"]));
   // "Measure with NISAR": areas drawn anywhere are processed by the pipeline's own server (pipeline/serve.py)
   const measure = "http://127.0.0.1:8787";
   return {

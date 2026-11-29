@@ -27,6 +27,7 @@ const STATUS: Record<RStatus, { en: string; es: string; ink: string; wash: strin
 };
 export const statusWord = (lang: Lang, s: RStatus) => STATUS[s][lang];
 export const statusInk = (s: RStatus) => STATUS[s].ink;
+export const statusWash = (s: RStatus) => STATUS[s].wash;
 
 export function StatusPill({ lang, status, size = "md" }: { lang: Lang; status: RStatus; size?: "sm" | "md" }) {
   const s = STATUS[status];
@@ -567,7 +568,7 @@ export function Why({ lang, lines, children, sdg }: { lang: Lang; lines: T[]; ch
 }
 
 export function SectionTitle({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <h2 className={`text-[15px] font-bold uppercase tracking-[0.08em] text-muted-foreground ${className}`}>{children}</h2>;
+  return <h2 className={`text-[22px] font-bold leading-tight tracking-[-0.01em] text-foreground md:text-[24px] ${className}`}>{children}</h2>;
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {

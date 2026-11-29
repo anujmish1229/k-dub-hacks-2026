@@ -1,0 +1,15 @@
+name: An idea
+description: Something that would help residents, SINAC or another wetland
+labels: ["idea"]
+body:
+  - type: textarea
+    id: who
+    attributes:
+      label: Who it's for and what it lets them do
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Which data it would use
+      description: Town Lens only says what the data supports. Radar doesn't measure depth.
