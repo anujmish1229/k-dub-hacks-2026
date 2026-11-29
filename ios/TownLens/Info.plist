@@ -40,8 +40,12 @@
 	<string>Town Lens uses the camera for the table model and to photograph what you see during a field check.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Town Lens compares your field check with the radar at the spot where you are standing.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Town Lens listens when you ask it a question out loud.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick a photo for a field check.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Town Lens turns your spoken question into text so it can answer it.</string>
 	<key>NSSupportsLiveActivities</key>
 	<false/>
 	<key>UIAppFonts</key>

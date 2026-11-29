@@ -51,6 +51,8 @@ targets:
         UIRequiredDeviceCapabilities: [arm64]
         NSCameraUsageDescription: "Town Lens uses the camera for the table model and to photograph what you see during a field check."
         NSLocationWhenInUseUsageDescription: "Town Lens compares your field check with the radar at the spot where you are standing."
+        NSMicrophoneUsageDescription: "Town Lens listens when you ask it a question out loud."
+        NSSpeechRecognitionUsageDescription: "Town Lens turns your spoken question into text so it can answer it."
         NSPhotoLibraryUsageDescription: "Pick a photo for a field check."
         NSSupportsLiveActivities: false
         CFBundleURLTypes:

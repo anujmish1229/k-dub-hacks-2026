@@ -113,11 +113,34 @@ Without the AI, the residents' guide answers instead, so the button never comes 
 
 ### The iPhone app
 
-<img src="docs/media/ios-strip.png" alt="The iPhone app: first-launch choice, Today, Map, Report, 3D" />
+<table>
+<tr>
+<td width="34%" valign="top"><img src="docs/media/ios-today.gif" alt="The iPhone app's Today screen, scrolled top to bottom, then asking a question" /></td>
+<td valign="top">
 
-Native SwiftUI, Spanish first, offline. It opens on a choice between the everyday and the detailed view, then
-**Hoy** (one picture, one sentence, **Escuchar** reads it aloud), **Mapa**, **Reportar** (a photo and "Está seco" at
-the lagoon's edge, compared with the radar at that exact spot: "El satélite también vio esto"), and **En 3D** (the
+**The same daily guide, native on the phone.** Native SwiftUI, Spanish first, works offline. **Hoy** is the
+website's Today page: the sky hero in the wetland's own colour, the condition in a word ("Mucho más baja de lo
+normal"), today's water over the usual, and three readings; what to check before heading out, each on its piece of
+the satellite photo (the boat route drawn on it) with today's word stamped across it; the weather from Open-Meteo;
+the water outlook for the next months; today's word for every activity; how the water has changed; and local
+updates pinned like a noticeboard.
+
+**Pregunte.** Tap the microphone and ask out loud. Apple's speech recognition turns it into text on the phone, the
+website's Gemini route answers from today's data only, and the answer is read aloud. Offline, the guide answers.
+
+**Escuchar** reads the day aloud in a recorded neural voice that works offline.
+
+</td>
+</tr>
+</table>
+
+<img src="docs/media/ios-today-strip.png" alt="The iPhone app's Today: the sky hero, what to check, the weather and outlook, and an answer to a spoken question" />
+
+<img src="docs/media/ios-strip.png" alt="The iPhone app: the first-launch choice, the map, reporting what you see, and the lagoon in 3D" />
+
+It opens on a choice between the everyday and the detailed view (changeable in Settings), then **Mapa** (today,
+normal and change over the satellite photo, the boat route, the time machine), **Reportar** (a photo and "Está seco"
+at the lagoon's edge, compared with the radar at that exact spot: "El satélite también vio esto"), and **En 3D** (the
 lagoon filling and emptying across the year, on a table in AR). Home and Lock Screen widget, an alert when a new
 pass arrives, and a dated PDF report for SINAC with every field report in it. See [`ios/README.md`](ios/README.md).
 
@@ -262,7 +285,7 @@ environment variables. The `api/ai` function deploys with the site.
 | Website | React 18, TypeScript, Vite, Tailwind CSS 4, MapLibre GL, three.js, Vitest |
 | AI and voice | Google Gemini (free tier) through an OpenAI-compatible endpoint and Gemini TTS, on a Vercel Function; browser speech recognition |
 | Pipeline | Python 3.11, NumPy, SciPy, rasterio, h5py, Shapely, earthaccess, uv, pytest, ruff, mypy |
-| iPhone | SwiftUI, SwiftData, MapKit, RealityKit and ARKit, WidgetKit, App Intents, offline Piper voices |
+| iPhone | SwiftUI, Swift Charts, SwiftData, MapKit, RealityKit and ARKit, WidgetKit, App Intents, Speech, offline Piper voices |
 | Automation | GitHub Actions: CI on every push; a check for new NISAR passes every 6 hours |
 | Hosting | Vercel (static site and one function) |
 

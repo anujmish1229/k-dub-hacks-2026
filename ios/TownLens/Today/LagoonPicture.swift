@@ -12,10 +12,13 @@ struct LagoonPicture: View {
     let key: String
     /** the village label; off for small previews */
     var label = true
+    /** drawn over the residents' sky hero: cyan water on the usual extent in translucent white, white linework */
+    var onDark = false
 
     // the window on the pipeline grid: the lagoon, the village and the channels around them
     static let c0 = 175, c1 = 545, r0 = 255, r1 = 625
     static let step = 2
+    static let cyan = Color(hex: 0x8FE4F6)
 
     @State private var start = Date.distantPast
     @State private var cells: Cells?
@@ -29,7 +32,7 @@ struct LagoonPicture: View {
             }
         }
         .aspectRatio(aspect, contentMode: .fit)
-        .background(Pal.land)
+        .background(onDark ? Color.clear : Pal.land)
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .overlay(alignment: .topLeading) { if label { placeLabel.dynamicTypeSize(...DynamicTypeSize.xLarge) } }
         .task(id: key) {
@@ -51,13 +54,20 @@ struct LagoonPicture: View {
         GeometryReader { g in
             let p = point(Geo.village, g.size)
             // the village dot sits on the village; its name reads to the west, clear of the refuge line
-            RoundedRectangle(cornerRadius: 1.5).fill(Pal.ink).frame(width: 8, height: 8)
-                .overlay(RoundedRectangle(cornerRadius: 1.5).stroke(.white, lineWidth: 1.5))
-                .position(p)
-            Text("Caño Negro").font(.caption.weight(.bold)).foregroundStyle(Pal.ink)
-                .padding(.horizontal, 4).background(Pal.paper.opacity(0.9), in: RoundedRectangle(cornerRadius: 3))
-                .fixedSize()
-                .position(x: p.x - 50, y: p.y - 13)
+            if onDark {
+                Circle().fill(.white).frame(width: 7, height: 7).position(p)
+                Text("Caño Negro").font(.caption.weight(.bold)).foregroundStyle(.white)
+                    .fixedSize()
+                    .position(x: p.x - 46, y: p.y - 11)
+            } else {
+                RoundedRectangle(cornerRadius: 1.5).fill(Pal.ink).frame(width: 8, height: 8)
+                    .overlay(RoundedRectangle(cornerRadius: 1.5).stroke(.white, lineWidth: 1.5))
+                    .position(p)
+                Text("Caño Negro").font(.caption.weight(.bold)).foregroundStyle(Pal.ink)
+                    .padding(.horizontal, 4).background(Pal.paper.opacity(0.9), in: RoundedRectangle(cornerRadius: 3))
+                    .fixedSize()
+                    .position(x: p.x - 50, y: p.y - 13)
+            }
         }
         .accessibilityHidden(true)
     }
@@ -78,13 +88,13 @@ struct LagoonPicture: View {
             rivers.move(to: point(line[0], size))
             for p in line.dropFirst() { rivers.addLine(to: point(p, size)) }
         }
-        ctx.stroke(rivers, with: .color(Pal.riverLine), lineWidth: 1.6)
+        ctx.stroke(rivers, with: .color(onDark ? .white.opacity(0.28) : Pal.riverLine), lineWidth: 1.6)
         var refuge = Path()
         if let f = GeoData.refuge.first {
             refuge.move(to: point(f, size))
             for p in GeoData.refuge.dropFirst() { refuge.addLine(to: point(p, size)) }
         }
-        ctx.stroke(refuge, with: .color(Pal.cedar.opacity(0.7)), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+        ctx.stroke(refuge, with: .color(onDark ? .white.opacity(0.3) : Pal.cedar.opacity(0.7)), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
 
         guard let cells else { return }
         let s = CGFloat(Self.step)
@@ -94,7 +104,7 @@ struct LagoonPicture: View {
         }
         var normal = Path()
         for c in cells.normal { normal.addRect(rect(c)) }
-        ctx.fill(normal, with: .color(Pal.waterPale))
+        ctx.fill(normal, with: .color(onDark ? .white.opacity(0.22) : Pal.waterPale))
         let reach = Float(prog) * cells.maxDist
         var open = Path(), veg = Path()
         for c in cells.today where c.d <= reach {
@@ -105,8 +115,8 @@ struct LagoonPicture: View {
                 open.addRect(rect(c))
             }
         }
-        ctx.fill(open, with: .color(Pal.water))
-        ctx.fill(veg, with: .color(Pal.water))
+        ctx.fill(open, with: .color(onDark ? Self.cyan : Pal.water))
+        ctx.fill(veg, with: .color(onDark ? Self.cyan : Pal.water))
     }
 
     struct Cell { let c: Int16; let r: Int16; let d: Float; let veg: Bool }

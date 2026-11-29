@@ -16,9 +16,10 @@ enum Pal {
     static let sand = Color(hex: 0xF5F2EA)      // ground
     static let paper = Color(hex: 0xFFFFFF)     // cards, panels
     static let paperDim = Color(hex: 0xFAF8F3)
-    static let green = Color(hex: 0x1E5B45)     // the one action colour
-    static let greenDeep = Color(hex: 0x164634)
-    static let greenWash = Color(hex: 0xE4EEE8)
+    // the one action colour: the residents' lagoon teal, as on the website's /hoy
+    static let green = Color(hex: 0x0E5A6A)
+    static let greenDeep = Color(hex: 0x0A4552)
+    static let greenWash = Color(hex: 0xE0EEF0)
     static let cedar = Color(hex: 0xCFC7B6)     // card edges
     static let rule = Color(hex: 0xE3DDD0)
     static let ruleStrong = Color(hex: 0xCFC7B6)

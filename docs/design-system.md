@@ -17,7 +17,7 @@ Warm light, with lagoon accents. The ground is paper, surfaces are white, text i
 | Ink (text) | `#15201B` | `--foreground` | `Pal.ink` |
 | Ink, secondary | `#55605A` | `--muted-foreground` | `Pal.ink2` |
 | Ink, meta | `#66706A` | `--faint` | `Pal.ink3` |
-| Action (buttons, links, active) | `#1E5B45` | `--action` | `Pal.green` |
+| Action (buttons, links, active) | `#1E5B45` (technical side); `#0E5A6A` lagoon teal on the residents side and in the iPhone app | `--action` | `Pal.green` (teal) |
 | Action, pressed | `#164634` | `--action-deep` | `Pal.greenDeep` |
 | Action, wash (selected tile) | `#E4EEE8` | `--action-wash` | `Pal.greenWash` |
 | Water (data) | `#2B6CB0` | `--water` | `Pal.water` |
@@ -63,3 +63,10 @@ Plain words, Spanish first. Say what the data says and no more: radar never meas
 
 - Web: `/` entry (two halves: residents, technical; the choice is remembered), `/hoy` residents, `/tech` technical, `/map/…` the map app, all on these tokens. One footer for the landing pages: link columns, the wordmark large, the limits line next to the language.
 - iPhone: Hoy, Mapa, Reportar, En 3D, the intro, Settings (system form), the widget (paper, ink, the same sentence).
+
+## The residents' side and the iPhone app
+
+The residents' page (`/hoy`) and the iPhone app share one look, a weather app for the wetland: a sky hero whose
+gradient follows the water's condition (deeper blue with more water, toward the colour of exposed shore with less,
+grey without data), three readings across its foot, status words in their own colours (Se ve bien, Revise primero,
+Para saber), stamped map cards, activity pills, and local updates as pinned notes.

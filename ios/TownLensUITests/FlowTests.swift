@@ -48,7 +48,7 @@ final class FlowTests: XCTestCase {
         app.buttons["Start"].tap()
         let allow = springboard.buttons["Allow"]
         if allow.waitForExistence(timeout: 4) { allow.tap() }
-        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The wetland right now"].waitForExistence(timeout: 5))
     }
 
     func testFirstLoadMenuAndSwitch() {
@@ -68,19 +68,46 @@ final class FlowTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Record 25"].waitForExistence(timeout: 2), "the everyday view keeps the record closed")
     }
 
+    /// Scrolls Today and opens Ask, saving a screenshot at each step to $TEST_RUNNER_SHOTS_OUT (skipped otherwise).
+    func testTourForScreenshots() throws {
+        guard let out = ProcessInfo.processInfo.environment["SHOTS_OUT"] else { throw XCTSkip("set TEST_RUNNER_SHOTS_OUT to save the tour") }
+        app.launchArguments = ["-langOverride", ProcessInfo.processInfo.environment["SHOTS_LANG"] ?? "es", "-skipIntro", "-silent"]
+        app.launch()
+        func save(_ n: String) { try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: out).appendingPathComponent("\(n).png")) }
+        _ = app.staticTexts.firstMatch.waitForExistence(timeout: 5)
+        sleep(3)
+        save("t0")
+        for i in 1...9 {
+            app.swipeUp(velocity: .slow)
+            sleep(2)
+            save("t\(i)")
+        }
+        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
+        app.buttons["askButton"].tap()
+        sleep(2)
+        save("ask0")
+        let field = app.textFields.firstMatch
+        field.tap()
+        field.typeText(ProcessInfo.processInfo.environment["SHOTS_LANG"] == "en" ? "Can I take the boat out today?\n" : "¿Puedo salir en bote hoy?\n")
+        sleep(6)
+        save("ask1")
+    }
+
     func testTodayTab() {
         app.launch()
-        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The wetland right now"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Much lower than usual"].exists)
         XCTAssertTrue(app.staticTexts["The lagoon has almost half the water it usually has in November."].exists)
         XCTAssertTrue(app.staticTexts["Going down since November 12."].exists)
         shot("today")
         app.buttons["Listen"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 3))
         app.buttons["Stop"].tap()
-        // the four fixed answers
-        let boats = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Can you get there by boat?'")).firstMatch
-        XCTAssertTrue(boats.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS 'areas marked to check'")).firstMatch.exists)
+        // what to check, and today's word for each activity
+        XCTAssertTrue(text(containing: "Check before you head out").waitForExistence(timeout: 5))
+        let boats = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Going out by boat'")).firstMatch
+        scrollTo(boats)
+        XCTAssertTrue(boats.exists)
         let details = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'See details'")).firstMatch
         scrollTo(details)
         shot("today-answers")
@@ -96,7 +123,7 @@ final class FlowTests: XCTestCase {
 
     func testBoatAnswerOpensBoatRoute() {
         app.launch()
-        let boats = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Can you get there by boat?'")).firstMatch
+        let boats = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Going out by boat'")).firstMatch
         scrollTo(boats)
         boats.tap()
         XCTAssertTrue(app.staticTexts["Boat route"].waitForExistence(timeout: 8), "the boat sheet opens on the map")
@@ -104,16 +131,19 @@ final class FlowTests: XCTestCase {
 
     func testAnswerOpensMap() {
         app.launch()
-        let drain = app.buttons.containing(NSPredicate(format: "label CONTAINS 'drying in an unusual way'")).firstMatch
-        scrollTo(drain)
-        drain.tap()
+        let roads = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Roads'")).firstMatch
+        scrollTo(roads)
+        roads.tap()
         XCTAssertTrue(app.otherElements["wetlandMap"].waitForExistence(timeout: 5))
     }
 
     func testWellsSheet() {
         app.launch()
+        let home = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Checking on my home or well'")).firstMatch
+        scrollTo(home)
+        home.tap()
         let wells = app.buttons.containing(NSPredicate(format: "label CONTAINS 'my well water'")).firstMatch
-        scrollTo(wells)
+        XCTAssertTrue(wells.waitForExistence(timeout: 3))
         wells.tap()
         XCTAssertTrue(text(containing: "Only a lab test").waitForExistence(timeout: 3))
         shot("wells")
@@ -125,13 +155,13 @@ final class FlowTests: XCTestCase {
         app.buttons["Español"].tap()
         XCTAssertTrue(app.navigationBars["Ajustes"].waitForExistence(timeout: 3))
         app.buttons["Listo"].tap()
-        XCTAssertTrue(app.staticTexts["La laguna hoy"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["El humedal ahora"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["La laguna tiene casi la mitad del agua que suele tener en noviembre."].exists)
         XCTAssertTrue(app.tabBars.buttons["Mapa"].exists)
         app.buttons["Ajustes"].tap()
         app.buttons["English"].tap()
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["The wetland right now"].waitForExistence(timeout: 3))
     }
 
     func testMapLayersSpotAndTimeMachine() {
@@ -283,6 +313,6 @@ final class FlowTests: XCTestCase {
         banner.tap()
         if !app.wait(for: .runningForeground, timeout: 3), banner.exists { banner.tap() } // the first tap may only expand a stack
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
-        XCTAssertTrue(app.staticTexts["The lagoon today"].waitForExistence(timeout: 5), "the alert opens Today on the newest pass")
+        XCTAssertTrue(app.staticTexts["The wetland right now"].waitForExistence(timeout: 5), "the alert opens Today on the newest pass")
     }
 }
