@@ -17,9 +17,9 @@ on:
         type: boolean
         default: false
 
+# read-only by default; only the job that commits data and opens the issue gets write access
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: new-pass
@@ -55,27 +55,34 @@ jobs:
           print(f"dates={', '.join(new)}")
           PY
       - name: Summary
+        env:
+          DATES: ${{ steps.compare.outputs.dates }}
         run: |
           echo "### NISAR over Caño Negro" >> "$GITHUB_STEP_SUMMARY"
-          echo "New passes: ${{ steps.compare.outputs.dates || 'none' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "New passes: ${DATES:-none}" >> "$GITHUB_STEP_SUMMARY"
 
   measure:
     needs: check
     if: needs.check.outputs.new == 'true' || inputs.force
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
     env:
       EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       GH_TOKEN: ${{ github.token }}
+      # outputs reach the shell as variables, never pasted into the script text
+      DATES: ${{ needs.check.outputs.dates }}
     steps:
       - uses: actions/checkout@v4
       - name: No Earthdata token yet, so say so in an issue
         if: env.EARTHDATA_TOKEN == ''
         run: |
-          title="New NISAR pass over Caño Negro: ${{ needs.check.outputs.dates }}"
+          title="New NISAR pass over Caño Negro: $DATES"
           if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
-            gh issue create --title "$title" --label "data" --body "NASA's catalogue lists NISAR passes over Caño Negro that aren't measured yet (${{ needs.check.outputs.dates }}). Add the free \`EARTHDATA_TOKEN\` secret to measure them automatically, or run \`uv run python run.py passes\` locally." \
-              || gh issue create --title "$title" --body "NASA's catalogue lists NISAR passes over Caño Negro that aren't measured yet (${{ needs.check.outputs.dates }}). Add the free EARTHDATA_TOKEN secret to measure them automatically."
+            gh issue create --title "$title" --label "data" --body "NASA's catalogue lists NISAR passes over Caño Negro that aren't measured yet ($DATES). Add the free \`EARTHDATA_TOKEN\` secret to measure them automatically, or run \`uv run python run.py passes\` locally." \
+              || gh issue create --title "$title" --body "NASA's catalogue lists NISAR passes over Caño Negro that aren't measured yet ($DATES). Add the free EARTHDATA_TOKEN secret to measure them automatically."
           fi
       - uses: astral-sh/setup-uv@v6
         if: env.EARTHDATA_TOKEN != ''
@@ -108,7 +115,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/public/data web/src/data/passes.json
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -m "Data: NISAR pass ${{ needs.check.outputs.dates }} measured"
+          git commit -m "Data: NISAR pass $DATES measured"
           git pull --rebase origin main && git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
@@ -121,4 +128,4 @@ jobs:
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+        run: npx -y vercel@65.15.0 deploy --prod --yes --token "$VERCEL_TOKEN"
