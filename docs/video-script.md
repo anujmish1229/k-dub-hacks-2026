@@ -16,8 +16,8 @@ script; the live presentation has its own.
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00 to 0:11 | Caño Negro from above, zooming in | You check the weather before you leave the house. This is Caño Negro, a protected wetland in northern Costa Rica, and it's drying out. |
-| 0:11 to 0:17 | NASA's satellite view of the region, Caño Negro circled under clouds | And this is what a normal satellite sees here most of the year: clouds. |
+| 0:00 to 0:11 | Caño Negro from above, zooming in | Every morning, you check the weather. In Caño Negro, a protected wetland in Costa Rica, people need to check something else: their lagoon. And it's drying out. |
+| 0:11 to 0:17 | NASA's satellite view of the region, Caño Negro circled under clouds | But most of the year, a normal satellite sees only this: clouds. |
 | 0:17 to 0:34 | The radar lens moving over the clouds, water showing inside it | So residents have paid for aerial photos just to prove it. We asked: what if a wetland had a weather app? NASA and India's new NISAR radar sees through clouds and under plants. |
 | 0:34 to 0:39 | "Wetland water, measured through the clouds." | Town Lens turns every pass into a measurement, about every six days. |
 | 0:39 to 0:51 | The November 24 pass: 295 ha, 72 ha, −53% | On November 24, the lagoon held 295 hectares of open water, plus 72 under plants: 53 percent below normal for November. |
