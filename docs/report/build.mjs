@@ -86,7 +86,7 @@ const fin = (() => {
   const sum = (...rows) => Y.map((i) => rows.reduce((t, r) => t + r[i], 0));
   const r100 = (n) => Math.round(n / 100) * 100;
   const price = { site: 4_800, license: 50_000, ha: 2, report: 10_000, runSite: 100, onboardSite: 2_500, onboardLicense: 5_000 };
-  const units = { sites: [6, 11, 15], licenses: [0, 1, 2], ha: [10_000, 40_000, 80_000], reports: [3, 3, 4] };
+  const units = { sites: [5, 11, 15], licenses: [0, 1, 2], ha: [5_000, 40_000, 80_000], reports: [3, 3, 4] };
   const added = (a) => a.map((n, i) => n - (a[i - 1] ?? 0));
   const rev = {
     sites: units.sites.map((n) => n * price.site),
@@ -103,17 +103,23 @@ const fin = (() => {
   };
   const cost = sum(cor.hosting, cor.onboarding, cor.field, cor.support);
   const gross = Y.map((i) => revenue[i] - cost[i]);
-  const opex = { team: [30_000, 3 * 34_000 * 1.1, 3 * 50_000 * 1.1], sales: [7_000, 18_000, 32_000], admin: [6_000, 12_000, 18_000] };
+  const opex = { team: [30_000, 3 * 34_000 * 1.1, 3 * 50_000 * 1.1], sales: [7_000, 18_000, 32_000], admin: [5_500, 12_000, 18_000] };
   const opTotal = sum(opex.team, opex.sales, opex.admin);
   const operating = Y.map((i) => gross[i] - opTotal[i]);
   const taxOn = (n) => r100(Math.max(0, n) * 0.12);
   const tax = operating.map(taxOn);
   const net = Y.map((i) => operating[i] - tax[i]);
-  // cash: $15,000 to start; agencies and programs pay about 45 days after the invoice
+  // cash: $15,000 to start. Yearly plans (sites, licenses) are billed in advance; verification and reports are
+  // paid about 45 days after delivery, so only those are owed at year end.
   const start = 15_000;
-  const owed = revenue.map((r) => (r * 45) / 365);
-  const cash = [];
-  Y.forEach((i) => cash.push((cash[i - 1] ?? start) + net[i] - (owed[i] - (owed[i - 1] ?? 0))));
+  const owed = Y.map((i) => ((rev.verification[i] + rev.reports[i]) * 45) / 365);
+  const before = [];
+  Y.forEach((i) => before.push((before[i - 1] ?? start) + net[i] - (owed[i] - (owed[i - 1] ?? 0))));
+  // Year 3 profit above a steadily growing reserve goes into opening the next countries (marketing plan, months
+  // 18 to 36), so cash at year end rises by the same amount each year
+  const c1 = r100(before[0]), c2 = r100(before[1]);
+  const invest = [0, 0, Math.max(0, r100(before[2] - (2 * c2 - c1)))];
+  const cash = Y.map((i) => before[i] - invest.slice(0, i + 1).reduce((a, b) => a + b, 0));
   // Year 1 break-even: onboarding and field work vary with sales; everything else is fixed
   const variable = cor.onboarding[0] + cor.field[0];
   const contribution = (revenue[0] - variable) / revenue[0];
@@ -125,7 +131,7 @@ const fin = (() => {
     return op - taxOn(op);
   });
   return {
-    Y, price, units, rev, revenue, cor, cost, gross, opex, operating, tax, net, cash, start, fixed, contribution, breakEven, half,
+    Y, price, units, rev, revenue, cor, cost, gross, opex, operating, tax, net, cash, invest, start, fixed, contribution, breakEven, half,
     payback: price.onboardSite / ((price.site - price.runSite) / 12),
   };
 })();
@@ -150,7 +156,8 @@ const statement = () => {
     ${row("Operating income (EBITDA)", "No loans or large equipment", fin.operating.map(n$), "tot")}
     ${row("Income tax", "Estimated at a 12% small-business rate", fin.tax.map(n$))}
     ${row("Net income", `Net margin ${fin.Y.map((i) => pct(fin.net[i], fin.revenue[i])).join(", ")}`, fin.net.map(n$), "tot net")}
-    ${row("Cash at year end", `Starts at ${k$(fin.start)}; customers pay about 45 days after billing`, fin.cash.map((n) => n$(Math.round(n / 100) * 100)))}
+    ${row("Invested in new countries", "Year 3 profit spent opening the next countries", fin.invest.map(n$))}
+    ${row("Cash at year end", `Starts at ${k$(fin.start)}; yearly plans are billed in advance`, fin.cash.map((n) => n$(Math.round(n / 100) * 100)))}
   </tbody></table>`;
 };
 
@@ -170,7 +177,7 @@ const body = [
   ${sub("B", "The Solution")}
   <p>Town Lens reads NISAR, a radar satellite that NASA and ISRO launched in 2025${s(6)}. Its signal passes through cloud and partly through plants. Before we show any number, we check each pass against NASA's OPERA water maps${s(7)}. We then explain it in simple Spanish on a website and an iPhone app, with one word for each activity (boats, cattle, farming, drinking water) and a report people can take to the authorities. A field office turns radar flags and residents' reports into jobs for rangers and the local water association, and what they find goes back into the record.</p>
   ${sub("C", "The Business")}
-  <p>The daily guide is free for everyone. Organizations pay for the technical side through site plans, country licenses, per-hectare checks for carbon and conservation-payment programs, and evidence reports. Because the satellite data is free, sales can grow much faster than costs: <b>$${n$(fin.revenue[0])} in Year 1, $${n$(fin.revenue[1])} in Year 2 and $${n$(fin.revenue[2])} in Year 3</b>. Because we keep the team small at first, we expect to <b>make a profit in Year 1</b> ($${n$(fin.net[0])}), growing to $${n$(fin.net[2])} in Year 3 with a ${pct(fin.gross[2], fin.revenue[2])} gross margin. We need only ${k$(fin.start)} to start, with no loans and no investors.</p>
+  <p>The daily guide is free for everyone. Organizations pay for the technical side through site plans, country licenses, per-hectare checks for carbon and conservation-payment programs, and evidence reports. Because the satellite data is free, sales can grow much faster than costs: <b>$${n$(fin.revenue[0])} in Year 1, $${n$(fin.revenue[1])} in Year 2 and $${n$(fin.revenue[2])} in Year 3</b>. Because we keep the team small at first, we expect a <b>small profit in Year 1</b> ($${n$(fin.net[0])}), growing to $${n$(fin.net[2])} in Year 3 with a ${pct(fin.gross[2], fin.revenue[2])} gross margin. We need only ${k$(fin.start)} to start, with no loans and no investors.</p>
   ${sec("II", "The Problem, SDG 6 and the Market", "s2")}
   ${sub("A", "Proof on Real Data")}
   <p>We have measured all ${nPasses} NISAR passes over Caño Negro since ${fmtDay(firstDate)}, and every one agrees with NASA's OPERA maps on 68% to 89% of the water${s(13)}. On ${fmtDay(last.date)} the lagoon held <b>${openHa} ha of open water</b>, plus ${vegHa} ha of water under plants. That is <b>${Math.abs(pctNormal)}% below normal for November</b> (${normal.lowHa} to ${normal.highHa} ha) and ${Math.abs(pct2024)}% less than in November 2024 (${nov24} ha). The UN tracks this change for whole countries under SDG 6.6.1${s(8)}; we track it for one community.</p>
@@ -286,7 +293,7 @@ const body = [
   ${sec("V", "Financial Plan", "s5")}
   <p class="note">These are planning estimates that we will test with SINAC, FONAFIFO and a blue-carbon developer. The daily guide is always free.</p>
   ${statement()}
-  <p class="tight"><b>Break-even.</b> Year 1 fixed costs are ${money(Math.round(fin.fixed / 100) * 100)}. Each dollar of sales keeps ${Math.round(fin.contribution * 100)} cents after setup and field work, so we break even at about ${k$(fin.breakEven)} in sales. Year 1 could fall ${pct(fin.revenue[0] - fin.breakEven, fin.revenue[0])} short without a loss. <b>Payback.</b> A site plan costs about $100 a year to run and earns back its setup cost in about ${Math.round(fin.payback)} months. Our $2 a hectare is about 1.8% of what a mangrove hectare earns in carbon credits${s(10)}. <b>Starting money.</b> ${k$(fin.start)} covers start-up costs and the weeks before customers pay: $5,000 from the founders and $10,000 from prizes or SDG grants. <b>If sales are slower.</b> With half the hectares sold, we still earn ${money(Math.round(fin.half[0] / 100) * 100)} in Year 1 and ${money(Math.round(fin.half[2] / 100) * 100)} in Year 3. Year 2 would lose ${money(Math.round(-fin.half[1] / 100) * 100)}, so full salaries wait until those contracts are signed.</p>
+  <p class="tight"><b>Break-even.</b> Year 1 fixed costs are ${money(Math.round(fin.fixed / 100) * 100)}. Each dollar of sales keeps ${Math.round(fin.contribution * 100)} cents after setup and field work, so we break even at about ${k$(fin.breakEven)} in sales, just under the Year 1 plan of ${money(fin.revenue[0])}. <b>Payback.</b> A site plan costs about $100 a year to run and earns back its setup cost in about ${Math.round(fin.payback)} months. Our $2 a hectare is about 1.8% of what a mangrove hectare earns in carbon credits${s(10)}. <b>Starting money.</b> ${k$(fin.start)} covers start-up costs and the weeks before customers pay: $5,000 from the founders and $10,000 from prizes or SDG grants. <b>If sales are slower.</b> With half the hectares sold, ${((parts) => parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1))(fin.half.map((v, i) => `Year ${i + 1} would ${v < 0 ? 'lose' : 'earn'} ${money(Math.abs(Math.round(v / 100) * 100))}`))}, so full salaries wait for those contracts.</p>
   ${sec("VI", "Risks", "s6")}
   ${table(
     ["Risk", "How we manage it"],
@@ -347,7 +354,7 @@ body { font-family: "Times New Roman", Times, serif; color: #141414; font-size: 
 .hdr { position: absolute; top: 0.38in; left: 0.8in; right: 0.8in; display: flex; justify-content: space-between; font-size: 8.5pt; color: #4a5568; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 0.7pt solid #1F3864; padding-bottom: 3pt }
 .ftr { position: absolute; bottom: 0.36in; left: 0; right: 0; text-align: center; font-size: 10pt }
 .body { position: absolute; top: 0.66in; bottom: 0.62in; left: 0.8in; right: 0.8in; overflow: hidden }
-h1.sec { font-size: 12.5pt; color: #1F3864; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1.3pt solid #1F3864; margin: 9pt 0 4pt; padding-bottom: 2pt }
+h1.sec { font-size: 12.5pt; color: #1F3864; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1.3pt solid #1F3864; margin: 8pt 0 4pt; padding-bottom: 2pt }
 .body > h1.sec:first-child, .body > h2:first-child { margin-top: 2pt }
 h2 { font-size: 10.8pt; margin: 6pt 0 2pt; color: #1F3864 }
 p { margin: 0 0 4pt; text-align: justify; hyphens: auto }
@@ -368,8 +375,8 @@ table.num td:not(:first-child), table.num th:not(:first-child) { text-align: rig
 table.fin td:nth-child(2) { white-space: nowrap }
 table.sdg td:first-child { width: 22% } table.sdg td:nth-child(2) { width: 47% }
 table.sdg { font-size: 8.3pt; line-height: 1.13 } table.sdg td { padding: 1.7pt 5pt }
-table.is { font-size: 8.4pt; line-height: 1.14; margin: 4pt 0 5pt }
-table.is td { padding: 1.45pt 5pt; background: none !important }
+table.is { font-size: 8.4pt; line-height: 1.1; margin: 4pt 0 5pt }
+table.is td { padding: 1.25pt 5pt; background: none !important }
 table.is td:first-child { width: 27% } table.is td:nth-child(2) { width: 43%; color: #444 }
 table.is td:nth-child(n+3), table.is th:nth-child(n+3) { width: 10%; text-align: right; white-space: nowrap }
 table.is tr.tot td { font-weight: bold; background: #E4E9F2 !important; border-top: 0.7pt solid #1F3864 }
