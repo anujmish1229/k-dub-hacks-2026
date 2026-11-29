@@ -3,17 +3,10 @@ import type { ReactNode } from "react";
 import { Segmented } from "../App";
 import { SITES, sitePath } from "../lib/site";
 import type { Lang } from "../i18n";
-import { SideSwitch, type Side } from "./shared";
+import { Logo, SideSwitch, type Side } from "./shared";
 
-export function Logo({ size = 28 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className="shrink-0">
-      <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#2B6CB0" strokeWidth="2" />
-    </svg>
-  );
-}
+export { Logo };
+
 
 export function TopBar({ lang, setLang, side, cta }: { lang: Lang; setLang: (l: Lang) => void; side?: Side; cta?: ReactNode }) {
   const es = lang === "es";

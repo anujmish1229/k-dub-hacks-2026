@@ -1,7 +1,9 @@
 // "/tech": the technical page. One headline, the product working, the method shown with its own maps,
 // a sourced table of the proof, the SDG line, then into the map. Every number is read from the data.
-import { Component, useEffect, useState, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowRight, Download, FileText, Layers, MapPinned, TrendingDown } from "lucide-react";
+import { passes } from "../data";
+import { loadTurbidity, clearDayFor, type Turbidity } from "../lib/turbidity";
 import { LensMap } from "../map/LensMap";
 import { SITES, sitePath } from "../lib/site";
 import { fmtNum, initialLang, saveLang, type Lang } from "../i18n";
@@ -55,15 +57,47 @@ export default function Technical() {
   }, [lang, es]);
 
   const ind = live?.indicator;
+  // the record behind the extra rows: the drainage detector, the turbidity signal, the JRC year/month maps
+  const [extra, setExtra] = useState<{ flags: number | null; turb: Turbidity | null; jrc: { years: number; months: number } | null }>({ flags: null, turb: null, jrc: null });
+  useEffect(() => {
+    Promise.all([
+      fetch("/data/flags.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) as Promise<unknown[] | null>,
+      loadTurbidity(),
+      fetch("/data/jrc-history.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) as Promise<{ years: { seen: number }[]; months: { seen: number }[] } | null>,
+    ]).then(([fl, turb, jrc]) =>
+      setExtra({ flags: Array.isArray(fl) ? fl.length : null, turb, jrc: jrc ? { years: jrc.years.filter((y) => y.seen >= 0.05).length, months: jrc.months.filter((m) => m.seen >= 0.3).length } : null }),
+    );
+  }, []);
+  const clearDay = extra.turb && live ? clearDayFor(extra.turb, live.pass.date) : null;
+  // the pass record as a file (it ships inside the app, not as a public file)
+  const passesUrl = useMemo(() => URL.createObjectURL(new Blob([JSON.stringify(passes, null, 1)], { type: "application/json" })), []);
   const months = live?.history?.frames ?? [];
   const pictureFallback = live ? <LagoonPicture live={live} show="today" label={false} className="mx-auto !h-full !w-auto" /> : null;
 
   const proof: [string, string, string][] = live
     ? [
         [es ? "Pasadas de radar medidas" : "Radar passes measured", es ? `${live.passCount}, del ${live.firstDate} al ${live.pass.date}` : `${live.passCount}, ${live.firstDate} to ${live.pass.date}`, "NASA ASF DAAC, NISAR L2 GCOV"],
-        [es ? "Acuerdo con NASA OPERA (F1)" : "Agreement with NASA OPERA (F1)", f1 ? `${f1[0].toFixed(2)} a ${f1[1].toFixed(2)}` : "…", es ? "OPERA DSWx-S1, ±3 días" : "OPERA DSWx-S1, ±3 days"],
+        [es ? "Acuerdo con NASA OPERA (F1)" : "Agreement with NASA OPERA (F1)", f1 ? `${f1[0].toFixed(2)} ${es ? "a" : "to"} ${f1[1].toFixed(2)}` : "…", es ? "OPERA DSWx-S1, ±3 días" : "OPERA DSWx-S1, ±3 days"],
         [es ? "Mapas mensuales para lo normal" : "Monthly maps for normal", months.length ? `${months.length}, ${es ? "desde" : "since"} ${months[0].month}` : "…", "OPERA DSWx-S1"],
         [es ? "Hoy, contra lo normal" : "Today, against normal", `${live.pct > 0 ? "+" : ""}${live.pct}%, ${fmtNum(lang, live.openHa)} ha ${es ? "de agua abierta" : "open water"}`, `NISAR ${live.pass.date}`],
+        ...(ind
+          ? [[es ? "ODS 6.6.1, extensión del agua" : "SDG 6.6.1, water extent", `${ind.pct > 0 ? "+" : ""}${ind.pct}% ${es ? `contra ${ind.baseMonth}` : `vs ${ind.baseMonth}`} (${fmtNum(lang, ind.nowHa)} / ${fmtNum(lang, ind.baseHa)} ha)`, es ? "NISAR contra OPERA, mismo mes" : "NISAR vs OPERA, same month"] as [string, string, string]]
+          : []),
+        [
+          es ? "Detector de drenaje" : "Drainage detector",
+          extra.flags === null ? "…" : es ? `${extra.flags} zonas marcadas en las últimas pasadas` : `${extra.flags} areas flagged on the latest passes`,
+          es ? "usual mojado, seco ≥3 pasadas, más seco que su entorno" : "usually wet, dry ≥3 passes, drier than surroundings",
+        ],
+        [
+          es ? "Señal de turbidez (ODS 6.3)" : "Turbidity signal (SDG 6.3)",
+          clearDay && extra.turb ? `NDTI ${clearDay.ndti.toFixed(3)} (${clearDay.date}), ${clearDay.level}; p50 ${extra.turb.baseline.p50.toFixed(3)}, n=${extra.turb.baseline.n}` : "…",
+          "Sentinel-2 L2A, NDTI",
+        ],
+        [
+          es ? "Registro histórico" : "Historical record",
+          extra.jrc ? (es ? `${extra.jrc.years} años y ${extra.jrc.months} meses con vista (1984-2021)` : `${extra.jrc.years} years and ${extra.jrc.months} months with a view (1984-2021)`) : "…",
+          "JRC Global Surface Water v1.4",
+        ],
         [es ? "Humedales vigilados" : "Watched wetlands", es ? `${SITES.length}, y cualquier área dibujada en las Américas` : `${SITES.length}, plus any area drawn in the Americas`, "pipeline/sites.json"],
       ]
     : [];
@@ -163,6 +197,74 @@ export default function Technical() {
                 </tbody>
               </table>
             </Reveal>
+          </div>
+        </section>
+
+        <section id="data" className="border-t border-border bg-panel">
+          <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
+            <Reveal>
+              <h2 className="max-w-[24ch] text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.025em]">{es ? "Datos y descargas" : "Data and downloads"}</h2>
+              <p className="mt-3 max-w-[60ch] text-[18px] text-muted-foreground">
+                {es
+                  ? "Todo lo que la página muestra sale de estos archivos, en la cuadrícula del sitio (800 × 900 celdas de unos 22 m, WGS84). Libres para usar en estudios e informes, citando las fuentes."
+                  : "Everything the site shows comes from these files, on the site's grid (800 × 900 cells of about 22 m, WGS84). Free to use in studies and reports, citing the sources."}
+              </p>
+            </Reveal>
+            <Reveal delay={80}>
+              <ul className="mt-8 divide-y divide-border border-y border-border">
+                {(
+                  [
+                    [passesUrl, "passes.json", es ? "Las 25 pasadas NISAR medidas: agua abierta y bajo vegetación, normal, F1 contra OPERA, cobertura" : "The measured NISAR passes: open water and under vegetation, normal, F1 against OPERA, coverage"],
+                    ["/data/history.json", "history.json", es ? "Agua abierta mensual desde 2024 (OPERA DSWx-S1) y la normal de cada mes" : "Monthly open water since 2024 (OPERA DSWx-S1) and each month's normal"],
+                    ["/data/jrc-history.json", "jrc-history.json", es ? "Agua por año y por mes 1984-2021 (JRC), con la parte vista" : "Water by year and month 1984-2021 (JRC), with the share seen"],
+                    ["/data/flags.json", "flags.json", es ? "Salida del detector de posible drenaje (anillos, hectáreas, pasadas secas)" : "Possible-drainage detector output (rings, hectares, dry passes)"],
+                    ["/data/turbidity.json", "turbidity.json", es ? "Señal de turbidez NDTI por día despejado, con su línea base" : "NDTI turbidity signal per clear day, with its baseline"],
+                    ["/data/water-risk.geojson", "water-risk.geojson", es ? "Riesgo para el agua potable en cada casa mapeada (factores, no análisis)" : "Drinking-water risk at each mapped home (factors, not tests)"],
+                    ["/data/osm-refuge.geojson", "osm-refuge.geojson", es ? "El límite del refugio usado para contar hectáreas (OpenStreetMap)" : "The refuge outline used to count hectares (OpenStreetMap)"],
+                  ] as const
+                ).map(([href, name, what]) => (
+                  <li key={name} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-3.5">
+                    <a href={href} download={name} className="inline-flex min-w-[220px] items-center gap-2 font-mono text-[15px] font-bold text-action hover:underline">
+                      <Download className="size-4" strokeWidth={2} /> {name}
+                    </a>
+                    <span className="flex-1 text-[16.5px] text-muted-foreground">{what}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[15px] text-muted-foreground">
+                {es ? "El código del pipeline (Python) rehace cada archivo: " : "The pipeline (Python) rebuilds every file: "}
+                <span className="font-mono text-[14px]">run.py passes · history · jrc-history · flags · turbidity</span>
+              </p>
+            </Reveal>
+          </div>
+        </section>
+
+        <section id="agencies" className="border-t border-border">
+          <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
+            <Reveal>
+              <h2 className="max-w-[26ch] text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.025em]">{es ? "Para municipalidades y autoridades" : "For municipalities and agencies"}</h2>
+            </Reveal>
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {(
+                [
+                  [FileText, es ? "Un informe fechado y con fuentes" : "A dated, sourced report", es ? "Elija qué incluir (cifras, mapas, ODS 6.6.1, soluciones) y guárdelo en PDF para SINAC o el concejo." : "Pick what goes in (numbers, maps, SDG 6.6.1, solutions) and save it as a PDF for SINAC or the council.", `${sitePath(flagship)}#v=result&report=1`, es ? "Armar el informe" : "Build the report"],
+                  [MapPinned, es ? "En riesgo, con soluciones" : "At risk, with solutions", es ? "Zonas que pierden su agua, cultivos lejos del agua y casas con riesgo para el agua potable, cada una con una primera solución en el mapa." : "Places losing their water, crops far from water and homes at drinking-water risk, each with a first-look solution on the map.", `${sitePath(flagship)}#v=result&t=risk`, es ? "Ver En riesgo" : "Open At risk"],
+                  [TrendingDown, es ? "El futuro, con escenarios" : "The future, with scenarios", es ? "Proyección mes a mes con año seco o lluvioso y uso del agua río arriba, y las zonas que podrían secarse." : "A month-by-month projection under dry or wet years and upstream use, with the zones that could dry out.", `${sitePath(flagship)}#v=result&t=future`, es ? "Abrir El futuro" : "Open The future"],
+                  [Layers, es ? "Cualquier humedal de las Américas" : "Any wetland in the Americas", es ? "Dibuje un área y mídala con NISAR, o abra uno de los 9 humedales vigilados." : "Draw an area and measure it with NISAR, or open one of the 9 watched wetlands.", "/americas", es ? "Elegir otro lugar" : "Choose another place"],
+                ] as const
+              ).map(([Icon, title, body, href, cta]) => (
+                <Reveal key={title}>
+                  <a href={href} className="group flex h-full flex-col rounded-2xl border border-border bg-panel p-6 transition-colors hover:border-foreground">
+                    <Icon className="size-7 text-action" strokeWidth={1.8} />
+                    <h3 className="mt-3 text-[22px] font-bold leading-tight">{title}</h3>
+                    <p className="mt-2 flex-1 text-[17px] leading-snug text-muted-foreground">{body}</p>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-[16px] font-bold text-action">
+                      {cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={2.2} />
+                    </span>
+                  </a>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
 

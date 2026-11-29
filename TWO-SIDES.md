@@ -1,0 +1,287 @@
+# Town Lens: the two sides
+
+Town Lens has two front doors for two different audiences, on top of one shared map:
+
+| | Residents side | Technical side |
+|---|---|---|
+| Address | `/hoy` | `/tech` |
+| Who it's for | People who live by the wetland: fishers, boat guides, farmers, ranchers, families with wells | Scientists, municipalities, agencies (SINAC, the council, NGOs), journalists, judges |
+| What it answers | "What does today's water mean for my day, and where should I go?" | "How is this measured, how good is it, and can I get the data and a report?" |
+| Tone | A local daily guide: a status word first, places named from the village, what to do and who to ask, personal places and notes kept on the phone | Numbers with sources, methods, checks, indicators, downloads |
+| Code | `web/src/resident/` (`ResidentApp.tsx`, `guidance.ts`, …) | `web/src/landing/Technical.tsx` |
+
+Both sides read the same data as the full map (`/map/cano-negro`), so they never disagree: the residents' "almost half the water" and the technical "−53% against normal" are the same measurement said two ways.
+
+All numbers quoted below are from the latest radar pass at the time of writing (NISAR, **24 November 2026**). The pages recompute everything from the data files, so they change with every new pass.
+
+---
+
+## 1. The entry screen ("/")
+
+`web/src/landing/Entry.tsx`
+
+- Two halves side by side (stacked on a phone). Each is a large invitation over a live preview of what's behind it:
+  - **Left, residents:** the lagoon picture (today's water over a normal month) and the plain sentence. Heading "Live near a wetland?", subtitle "Your day by the wetland: fishing, boats, farming, cattle and well water, in plain words.", button **See my day** → `/hoy`.
+  - **Right, technical:** the same picture with the big number (−53%, open water vs normal, the NISAR date and hectares). Heading "Here for the data?", subtitle "For scientists, municipalities and agencies: measurements, checks, downloadable data and reports.", button **See how it works** → `/tech`.
+- **The choice is remembered** (in the browser's local storage, key `townlens-side`). Next time, `/` goes straight to that side. `/?choose` always shows the two halves again.
+- On either side, the top bar has a **Residents | Technical** switch, so nobody is stuck on the wrong one, and an **ES | EN** language switch (the choice is remembered too).
+
+---
+
+## 2. The residents side (`/hoy`)
+
+### 2.1 Purpose and rules
+
+The residents side is a **local daily guide**, not a smaller copy of the technical page. It was rebuilt on 28 November from the brief *Town Lens — Residents Experience Redesign* around four questions: *Can I do what I planned today? Where should I go, and where should I be careful? What should I prepare for? What do I do if I notice a problem?* Its rules:
+
+- **A status word first, always with an icon** (never colour alone):
+
+  | Status | Colour | When |
+  |---|---|---|
+  | **Looks okay** / Se ve bien | green | the data shows no notable concern |
+  | **Check first** / Revise primero | amber | something deserves a local check (uncertain channels, fields far from water…) |
+  | **Avoid for now** / Evite por ahora | red | only with a strong, reliable signal. Never for a boat route on radar alone (a narrow channel can look dry), so today nothing uses it |
+  | **Good to know** / Para saber | blue | useful context, not urgent |
+  | **No recent update** / Sin datos recientes | grey | the newest pass is more than 20 days old: the old status is not reused as if it were current |
+
+  "Safe" is never used.
+- **Every recommendation says where it comes from and when:** "Latest satellite view: 24 November", "Based on past seasons" (the outlook, never called a forecast), "Community report · not yet checked". Official notices are never invented: the page says none are connected yet.
+- **Plain words above the fold.** No hectares, percentages or model names until "Why are we saying this?". Distances in km from the village are fine, because that's how people give directions.
+- **Places named the way people give directions:** "South of Caño Negro, 3.8 km", from the village (−84.7865, 10.8923) and a compass direction (`placeName()` in `guidance.ts`).
+- **What to do, and who to ask:** SINAC for the refuge, INCOPESCA for fishing rules, ASADA or AyA for drinking water, IMN for the weather, 911 in an emergency.
+- **Never name anyone, never overclaim:** the satellite can't see depth, fish, soil, crops or water quality, and every page says what its data can't tell.
+- **Spanish and English for every string**, Spanish decimals with a comma. Atkinson Hyperlegible, phone first, tap targets of 44 px or more.
+
+### 2.2 How it's built
+
+All of it is in `web/src/resident/`:
+
+| File | What it does |
+|---|---|
+| `ResidentApp.tsx` | The shell: header (logo, "Caño Negro", today's date on desktop, ES/EN, ☰ menu), the four sections (a bottom bar on phones, a compact top bar on desktop), the optional welcome, and a small router for `/hoy/…` |
+| `guidance.ts` | **The only bridge to the science.** Reads the shared analyses (`lib/activities.ts`, `lib/risk.ts`, `outlook()` in `lib/frames.ts`, `dryMonths()` in `lib/meaning.ts`, the turbidity signal, `water-risk.json`) and turns them into a `Briefing`: per activity a status, the answer, places, what to do, what to watch for, what's ahead, the "why" lines (numbers and date), evidence type and a map. It changes no threshold and recomputes nothing; the map and `/tech` show the same results. Also `planFor()` (Plan) and `placeContext()` (My places) |
+| `Today.tsx`, `Activity.tsx`, `Places.tsx`, `Plan.tsx`, `Community.tsx` | The pages |
+| `ui.tsx` | Status pill, icons, the maps, the "Why" box, buttons |
+| `store.ts` | What a person keeps on their phone (see 2.8) |
+
+The maps are static images drawn with the report's canvas (`reportMap()` with a lighter photo and larger labels for phones), so they work on old phones without WebGL. The briefing is built once and carries both languages, so the language switch is instant. `/hoy` loads in its own chunk: about 100 kB gzipped, without the live map or the 3D model.
+
+### 2.3 Addresses
+
+| Address | Page |
+|---|---|
+| `/hoy` | Today |
+| `/hoy/places` (`?add=field` opens "Add a place") | My places |
+| `/hoy/plan` (`?a=boating`) | Plan |
+| `/hoy/community` (`?kind=channel_blocked`) | Community |
+| `/hoy/farming`, `/hoy/boating`, `/hoy/fishing`, `/hoy/livestock`, `/hoy/home-water`, `/hoy/tours` | Activity pages (roads are a section of `/hoy/home-water#roads`) |
+
+### 2.4 The welcome (first visit, skippable)
+
+1. **"What do you use the wetland for?"** (several): Farming, Fishing, Boats / guiding, Cattle / livestock, Living nearby, Birdwatching / tourism, Just exploring.
+2. **"Are there places you want to keep an eye on?"**: My farm or fields, My pasture, My usual boat route, A fishing area, My home / well, or Skip for now. Picking one goes straight to "Add a place".
+
+No address, no name. The choices only reorder Today. Someone who skips still gets the full overview. "Change my activities" in the menu reopens it.
+
+### 2.5 Today
+
+1. **Greeting and summary**, built from the data: "Good evening, Caño Negro." Then the lagoon line (from the ratio of open water to this month's normal: about half / less than usual / about usual / more than usual), then at most two tips for the person's activities that are "Check first". When none is flagged: "No new concern detected for your activities today." Under it: the trend since the previous pass on the same track, **Latest satellite view · 24 November**, and **Listen** (the browser reads the summary and the notices aloud).
+2. **A few things to know:** at most three. The flagged activities (most serious first, the person's own before others), then roads. Each has its status, one line and a link ("View boat conditions").
+3. **The wetland today / Your places:** the whole refuge with today's water, the village and the person's saved places; "Explore local places".
+4. **What are you doing today?** Six large tiles (Working on my farm, Going out by boat, Going fishing, Checking my cattle, Checking on my home or well, Taking visitors / watching birds), the person's first, each with its status.
+5. **Coming up:** the next three months from past seasons ("December usually has more water than November. This year it may be below the usual level.") and the dry months, labelled "Based on past seasons. Not a weather forecast."
+6. **Notices**, each labelled by source: "Town Lens data notice" (the drainage detector found no clear signal; the last clear day's water colour), the person's latest note ("Your note · not yet checked"), and "Official notices: none connected yet".
+
+**Today, 24 November pass:** about half the usual open water, going down since 12 November; Farming and Boats are Check first, Roads Looks okay, Fishing / Home / Tours Good to know, Cattle Looks okay.
+
+### 2.6 The activity pages
+
+Every page has the same order: **the answer** (a question, a headline, a status, two sentences, the data date), **where** (a map cropped to the places, a legend, named places), **your places** of that kind, **what to do** (a checklist), **what to watch for**, **looking ahead** (when useful), **Why are we saying this?** (numbers, method, date, a link to `/tech#proof`) and **Note what I see**. The analysis is the same code as the map's "Plan your day", so a resident and a scientist see the same places.
+
+#### Boats: "Can I take my boat out?"
+
+- **How:** a least-cost route on the radar map from where the Río Frío enters the refuge (−84.7393, 10.9459) to the lagoon (−84.7835, 10.885), ported from the iPhone app. A step costs 1 through open water and 4 through water under plants. An OSM channel the radar reads as dry costs 6 and counts as **uncertain**. Dry ground costs 80.
+- **Status:** Check first ("Possible dry section on the route") when more than 0.3 km looks dry. Check first ("Check your route before leaving") when the uncertain part is more than half the open part. Otherwise Looks okay. Never "Avoid".
+- **Map legend:** Looks open in the image / Uncertain: check locally / Possible dry section / On foot from the road (only the line types on the map).
+- **Another way in:** water still connected to the river (when part is dry), and land access from the nearest road ("Reaching water by land doesn't mean a boat can travel safely from there").
+- **Before you go:** ask someone who knows today's channels; check depth and submerged logs in person; don't assume wet means deep; tell someone your route. **Watch for:** "This is not a depth chart or a safety guarantee."
+- **Today:** Check first. About 1 km looks open, 9.9 km uncertain, almost none dry. Land access by the village, 0.4 km to open water.
+
+#### Fishing: "Where might it be worth checking?"
+
+- **How:** open-water areas of 5 ha or more, ranked by size × how often they've held water since 1984 (JRC). The top three (P1 to P3), with distance to the nearest road.
+- **Wording:** "Areas worth checking", never "where the fish are": the satellite can't show fish, depth or whether fishing is allowed. Check the rules with SINAC or INCOPESCA; with less water, keep to size limits and closed seasons.
+- **Today:** P1 south of Caño Negro, 3.8 km; P2 southeast, 1.2 km; P3 southwest, 3.2 km.
+
+#### Farming: "Where should I check my fields?"
+
+- **Fields to check:** crop blocks of 10 ha or more (ESA WorldCover) whose fields sit more than 1 km from water that lasts through the year (an OSM river, or water in 75%+ of years). Same rule as the map's At risk tool. **Today:** F1 to F3, 12, 6.8 and 9.2 km out, 3 to 3.7 km from year-round water.
+- **Water access looks better:** crop fields within about 300 m of that water (joined like the farm screening, 5 ha or more, nearest the village first). **Today:** W1 and W2, east of Caño Negro.
+- **Before the dry months:** check your well or pond, pumps and storage; a backup water plan; no new ditches toward the lagoon. **Looking ahead:** the dry months (March to May) and whether the next months may stay low.
+- **Watch for:** it doesn't measure soil, crops or harvests, or whether irrigation water is legally available.
+
+#### Cattle: "Is water within reach of my pasture?"
+
+Grassland blocks of 20 ha or more, flagged when more than 1 km from water today and at least 0.3 km further than usual. **Today:** none, Looks okay. Steps: check troughs, pumps and wells; keep cattle off soft wetland edges. Watch for: "a landscape-level screening, not the water available to each animal".
+
+#### Home and well water: "What should my household watch for?"
+
+Flooding context (high or low water now), the household checklist (cover stored water, check drainage before the rains, boil or treat well water after a flood until tested), and who to contact (ASADA / AyA, the municipality or SINAC, 911). **No household points are shown.** The 261-place drinking-water screening (6 high, 15 medium) appears only as counts in "Why". The **Roads** section lives here: OSM roads against open water in patches of 2 ha or more, runs of about 65 m or more, bridges left out. Today: no significant flooding, "That doesn't guarantee a road is safe. Never drive through moving or unknown-depth floodwater."
+
+#### Birds and tours: "Where might birds be feeding?"
+
+Freshly exposed mud (dry now, wet in half or more of years, within about 60 m of today's water, 3 ha or more), called **possible feeding areas**, not sightings. Watch from a distance; keep off soft mud.
+
+### 2.7 Plan
+
+"I'm planning to…" with one chip per activity (the person's first), then a short list **built only from today's conditions**. For example, "Check the fields that are farther from water" appears only when fields were flagged, and "Ask someone who knows the uncertain channel sections" only when the route is Check first. **What if I wait?** shows only with a supported reason ("If you can postpone this trip, check again after the next satellite update. Waiting doesn't make the route safer by itself."). Built by `planFor()` in `guidance.ts`.
+
+### 2.8 My places (private, on this phone)
+
+- **Add a place:** pick a kind (farm or field, pasture, boat launch or route, fishing area, home area, road crossing, birdwatching spot), **tap the map roughly where it is**, name it, add a note.
+- **Each place shows:** its status and one action ("Check your well or storage pond before relying on surface water"), then three distances measured with the same thresholds as the activities (`placeContext()`):
+  - nearest water on the latest view;
+  - usual water at this time of year (JRC 50%+, plus rivers);
+  - water that lasts most of the year (JRC 75%+, plus rivers).
+- **Then:** the data date, the note, See on map, Edit, Delete.
+- **Privacy:**
+  - no name or address;
+  - an approximate spot is enough (and is what's asked for home or well);
+  - nothing is sent anywhere;
+  - delete each place, or everything with "Clear my data" in the menu.
+- **Storage keys** (local storage, versioned):
+  - `townlens-resident-preferences-v1`
+  - `townlens-resident-places-v1`
+  - `townlens-resident-notes-v1`
+
+### 2.9 Community: "Tell us what you see"
+
+- **The note form:**
+  1. **What you noticed.** Water has gone down here; a channel is blocked or hard to pass; a road is flooded; dead fish or unusual water colour; a new ditch, canal or pump may be changing the water; wildlife or bird sighting; something else.
+  2. **Where, optionally.** An approximate tap on the map.
+  3. **A few words.**
+  4. **A photo, optionally.** It's shrunk to a small JPEG, so it fits on the phone.
+  5. **"I'd like this shared once sharing opens."**
+- **Private notes first.** Every note is labelled **"Community report · not yet checked"**.
+- **No public sharing yet.** It needs someone to check reports first, and the page says so ("Recently reported nearby" explains why it's empty).
+- **"New ditch" warning.** That choice adds: describe what you see, not people; don't name or confront anyone; report it officially to SINAC.
+- **If it's urgent:** 911; SINAC (Arenal Huetar Norte Conservation Area); ASADA / AyA.
+
+### 2.10 What the residents side deliberately leaves out
+
+The radar method, accuracy scores, SDG indicators, the detector's rule, the turbidity index, file downloads and the report builder (all on `/tech` or the full map). It also leaves out push alerts, public community reports and official notices, which need a backend, moderation and a verified source.
+
+---
+
+## 3. The technical side (`/tech`)
+
+### 3.1 Purpose
+
+The technical side is for people who need to **trust, reuse or act on** the numbers: researchers checking the method, municipalities and SINAC preparing decisions, NGOs and journalists, hackathon judges. Every number on it is read from the data and shown with its source.
+
+### 3.2 The page, top to bottom
+
+1. **Headline and the live product.** "Wetland water, measured through the clouds." The text explains that NASA-ISRO's NISAR radar sees Caño Negro every 6 days, and that Town Lens turns each pass into a checked measurement against normal. There are buttons for **Open the map** and **Measure another wetland** (`/americas`). A live map (the Lens view; the radar picture if the device has no WebGL) carries the big number: **−53%** open water vs the month's normal, NISAR 24 Nov 2026, 295 + 72 ha.
+2. **How it works**, four maps drawn from the real data:
+   - **The radar pass.** NISAR sees through cloud and under plants, and a dark echo means water.
+   - **The check.** NASA's OPERA map for the same time; if they disagree, there's no number.
+   - **Normal.** Where there's usually water this month, from the monthly maps since 2024.
+   - **The result.** The plain sentence.
+3. **What you can check**, a table with a source for every row:
+
+   | Row | Value today | Source |
+   |---|---|---|
+   | Radar passes measured | 25, 2026-06-21 to 2026-11-24 | NASA ASF DAAC, NISAR L2 GCOV |
+   | Agreement with NASA OPERA (F1) | 0.68 to 0.89 | OPERA DSWx-S1, ±3 days |
+   | Monthly maps for normal | 26, since 2024-08 | OPERA DSWx-S1 |
+   | Today, against normal | −53%, 295 ha open water | NISAR 2026-11-24 |
+   | SDG 6.6.1, water extent | −58% vs 2024-11 (295 / 700 ha) | NISAR vs OPERA, same month |
+   | Drainage detector | 0 areas flagged on the latest passes | rule in 3.3 |
+   | Turbidity signal (SDG 6.3) | NDTI −0.061 on 2026-10-26, usual; baseline median −0.024, n = 20 | Sentinel-2 L2A |
+   | Historical record | 31 years and 145 months with a view (1984-2021) | JRC Global Surface Water v1.4 |
+   | Watched wetlands | 9, plus any area drawn in the Americas | `pipeline/sites.json` |
+
+4. **Data and downloads.** Every file the site runs on, on the site grid (800 × 900 cells of about 22 m, WGS84), free to reuse with the sources cited (see 3.4).
+5. **For municipalities and agencies**, four cards, each opening the right tool:
+   - **A dated, sourced report.** Pick what goes in and save it as a PDF for SINAC or the council. The link (`/map/cano-negro#v=result&report=1`) opens the report builder directly.
+   - **At risk, with solutions.** Places losing their water, crops far from water and homes at drinking-water risk, each with a first-look solution drawn on the map.
+   - **The future, with scenarios.** A month-by-month projection under dry or wet years and upstream use, with the zones that could dry out.
+   - **Any wetland in the Americas.** Draw an area and measure it with NISAR, or open one of the 9 watched wetlands.
+6. **The SDG line.** "UN indicator 6.6.1, for one community, every 6 days": open water at Caño Negro against the same month of the 2024 baseline, and the supporting targets 6.4 (lack of water), 6.3 (turbidity), 6.1 (drinking-water risk) and 6.b (community participation).
+
+### 3.3 Methods, in short
+
+- **Water on a pass (NISAR).** NISAR L2 GCOV (HH and HV), read over HTTPS for the refuge only. Lee speckle filter. Open water by Otsu threshold, clamped to −24 to −14 dB. Water under vegetation from bright HH with a large HH − HV. Small blobs removed. Resampled to the 0.0002° site grid. Hectares counted inside the OSM refuge outline.
+- **Normal.** OPERA DSWx-S1 open water for the same calendar month (low, median and high from the monthly maps). The comparison is open water against open water, like with like.
+- **The check.** Each pass is scored against the nearest OPERA map within 3 days that sees most of the refuge (F1 over open water). Sites whose passes agree less than 0.6 show no number.
+- **SDG 6.6.1.** This pass's open water against the same calendar month in the first year of OPERA monthly maps (November 2024: 700 ha). A place whose maps only start this year has no baseline, and the line is hidden.
+- **Drainage detector** (`pipeline/townlens/flags.py`). Flags cells that meet all of these:
+  - inside the refuge;
+  - usually wet in the pass's month (wet in half or more of the earlier OPERA maps for that month; JRC 50%+ where there are none);
+  - dry on 3 or more passes in a row on one track (only passes that saw 98%+ of the outline extend a streak);
+  - in zones of 10 ha or more;
+  - at least 0.5 drier than ground within 500 m that is normally just as often wet. This last test is what tells local draining from a whole lagoon shrinking in a drought.
+
+  Today it flags nothing. Four zones went dry 3+ passes in a row, but all on the lagoon's retreating rim. Output goes to `flags.json`, in the iPhone app's format. Until a real flag appears, the map shows two labelled examples (PD-01, PD-02) with their fix plans, and they never count as findings.
+- **Turbidity** (`pipeline/townlens/turbidity.py`). Sentinel-2 L2A (Collection 1, Element84 Earth Search), red and green bands, NDTI = (red − green) / (red + green), on water pixels on days when at least 60% of the lagoon bed is cloud-free.
+  - Levels are set against the site's own clear days: above p75 is "higher", above p90 is "much higher".
+  - Clear days cluster in the dry season, when shallow water reads cloudier.
+  - It is a signal, not a chemical test.
+- **History by year and month** (`pipeline/townlens/jrc_history.py`). JRC Global Surface Water yearly classification and monthly history 1984-2021, read as small windows of JRC's open-data GeoTIFFs.
+  - "Seen" is measured over JRC's ever-wet zone inside the outline (1,058 ha), because JRC leaves cells that were never water blank on purpose.
+  - Years with no Landsat view (1985, 1988, 1992-1995) show an empty map. 2021 is not published. 2022-2023 have no maps in either source.
+- **The future** (`web/src/lib/future.ts`). Each calendar month's normal comes from the OPERA monthly maps.
+  - Today's difference from normal fades at the outlook's 70 / 45 / 25%, then eases off.
+  - Dry and wet years (−35% / +30%) and upstream use (+10% / −15%) are **illustrative scenarios**, round numbers inside the range this place has seen (−84% to +53% of normal since 2024).
+  - Each month's map fills the cells most often wet in that month first.
+- **Daily activities** (`web/src/lib/activities.ts`): the rules in 2.3.
+
+### 3.4 Data files
+
+| File | What it holds | Made by |
+|---|---|---|
+| `passes.json` | Every measured NISAR pass: date, track, open water, water under vegetation, coverage, the month's normal, % vs normal, F1 against OPERA, overlay image. It ships inside the app, so the page generates the download. | `run.py passes` |
+| `history.json` | Monthly open water since August 2024 (OPERA DSWx-S1), each month's map, and the normal range per calendar month | `run.py history` |
+| `jrc-history.json` (+ `jrc-years/`, `jrc-months/`) | Water by year (permanent and seasonal ha) and by month (water ha) 1984-2021, with the share seen and a map for each | `run.py jrc-history` |
+| `flags.json` | Possible-drainage detector output: id, hectares, first seen, passes dry, centroid, ring (the same format the iPhone app syncs) | `run.py flags` |
+| `turbidity.json` (+ `turbidity/`) | NDTI per clear day (median, p90, water pixels, clear share, level, map) and the baseline percentiles | `run.py turbidity` |
+| `water-risk.geojson` | Drinking-water risk at each mapped home or settlement, with its factors (flood zone, low ground, farm share) | `run.py water-risk` |
+| `osm-refuge.geojson` | The refuge outline used to count hectares | `run.py site-base` / OSM |
+
+### 3.5 Limits, stated on the page and in the report
+
+- Radar can't measure depth: "passable" is not "deep".
+- Possible drainage is a flag to check on the ground, never proof, and it names no one.
+- The turbidity signal works only on clear days and is not a water-quality test.
+- The outlook and the future are projections from past patterns, not weather forecasts.
+- Solutions on the map are first looks for SINAC and the community. Any work needs a site visit, a technical study and a permit.
+
+---
+
+## 4. How the two sides connect to the map
+
+The full map (`/map/cano-negro`) is shared. It opens on **Water now**, with the record card, the demo path (the pass → against normal → the future → the report) and the toolbar:
+
+- Create report
+- Future
+- Plan your day
+- At risk
+- Select area
+- Simulate
+- Possible drainage
+- Drinking water
+- How do we know?
+- For residents
+
+A Google Maps-style layer picker covers Water now / Lens, History (any year or month), Terrain, 3D and Satellite.
+
+- **Residents** reach it from "See it on the map". The residents page is the same analysis as **Plan your day** and **For residents**, written for the day instead of for the map.
+- **Technical visitors** reach it from "Open the map" and the agency cards, which deep-link into the report builder (`#report=1`), At risk (`#t=risk`) and the Future (`#t=future`).
+
+---
+
+## 5. Where it runs
+
+- **Live:** https://town-lens.vercel.app (Vercel project `town-lens`). It is **not connected to GitHub**: it updates only when someone runs `cd web && npm run deploy` (needs `npx vercel login` once).
+- **Measuring a new area anywhere** needs the measuring server (`pipeline/serve.py`) with an Earthdata login, so it works on the team's laptop. The hosted site explains this and offers a pre-measured area (Lake Istokpoga).
+- **Code:** the residents and technical pages sit on Anuj's `landing-overhaul` redesign (the entry screen, the light palette, the Atkinson Hyperlegible font), merged with `main`.

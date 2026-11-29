@@ -81,10 +81,11 @@ export type MapLayer = {
   polygons?: { ring: number[][]; tone: string; label?: string }[];
 };
 
-/** One report map, as a JPEG data URL about 1,200 pixels wide. */
-export async function reportMap(layers: MapLayer[]): Promise<string> {
+/** One report map, as a JPEG data URL about 1,200 pixels wide. `focus` ([w, s, e, n]) crops it to that box plus a
+ *  margin (the residents' cards zoom to the places they name); without it, the whole site. */
+export async function reportMap(layers: MapLayer[], focus?: [number, number, number, number], opts: { light?: boolean; width?: number; labelScale?: number } = {}): Promise<string> {
   const b = bounds();
-  const W = 1200;
+  const W = opts.width ?? 1200;
   const H = Math.round((W * (b.n - b.s)) / ((b.e - b.w) * Math.cos((((b.n + b.s) / 2) * Math.PI) / 180)));
   const c = document.createElement("canvas");
   c.width = W;
@@ -93,10 +94,31 @@ export async function reportMap(layers: MapLayer[]): Promise<string> {
   const X = (lon: number) => ((lon - b.w) / (b.e - b.w)) * W;
   const Y = (lat: number) => ((b.n - lat) / (b.n - b.s)) * H;
 
+  // the crop (for a focus box): the box plus a third on each side, at least a fifth of the site across, kept to the
+  // site's own shape. Worked out first, so labels can be kept inside it.
+  const crop: [number, number, number, number] | null = (() => {
+    if (!focus) return null;
+    const [fw, fs, fe, fn] = focus;
+    const mx = Math.max((fe - fw) / 3, (b.e - b.w) * 0.1), my = Math.max((fn - fs) / 3, (b.n - b.s) * 0.1);
+    let x0 = X(fw - mx), x1 = X(fe + mx), y0 = Y(fn + my), y1 = Y(fs - my);
+    // match the site's aspect so the crop isn't stretched
+    const want = W / H;
+    if ((x1 - x0) / (y1 - y0) > want) {
+      const h = (x1 - x0) / want, cy = (y0 + y1) / 2;
+      [y0, y1] = [cy - h / 2, cy + h / 2];
+    } else {
+      const w = (y1 - y0) * want, cx = (x0 + x1) / 2;
+      [x0, x1] = [cx - w / 2, cx + w / 2];
+    }
+    return [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1), Math.min(H, y1)];
+  })();
+  const [cx0, cy0, cx1, cy1] = crop ?? [0, 0, W, H];
+
   g.fillStyle = "#111";
   g.fillRect(0, 0, W, H);
   const ph = await sitePhoto();
-  g.filter = "grayscale(0.85) brightness(0.62)";
+  // the residents' maps use a lighter photo, easier to read outdoors on a phone
+  g.filter = opts.light ? "grayscale(0.55) brightness(0.86) contrast(0.92)" : "grayscale(0.85) brightness(0.62)";
   g.drawImage(ph, 0, 0, W, H);
   g.filter = "none";
 
@@ -207,9 +229,15 @@ export async function reportMap(layers: MapLayer[]): Promise<string> {
     const col = TONE[l.tone] ?? (l.tone.startsWith("#") ? l.tone : "#f2f0ea");
     const pad = 6, stepW = 22;
     const tw = g.measureText(l.text).width + pad * 2 + stepW;
-    let x = l.step !== null ? l.x + 12 : l.x - 12 - tw;
-    x = Math.max(4, Math.min(W - tw - 4, x));
-    const y = Math.max(14, Math.min(H - 14, l.y));
+    // the residents' phone maps draw labels larger (labelScale): the box is laid out at 1x, then scaled about its corner
+    const S = opts.labelScale ?? 1;
+    let x0 = l.step !== null ? l.x + 12 * S : l.x - (12 + tw) * S;
+    x0 = Math.max(cx0 + 4, Math.min(cx1 - tw * S - 4, x0));
+    const y0 = Math.max(cy0 + 14 * S, Math.min(cy1 - 14 * S, l.y));
+    g.save();
+    g.translate(x0, y0);
+    g.scale(S, S);
+    const x = 0, y = 0;
     g.fillStyle = "rgba(0,0,0,0.85)";
     g.fillRect(x, y - 12, tw, 24);
     g.strokeStyle = col;
@@ -245,6 +273,15 @@ export async function reportMap(layers: MapLayer[]): Promise<string> {
     }
     g.fillStyle = "#f2f0ea";
     g.fillText(l.text, x + pad + stepW, y + 0.5);
+    g.restore();
+  }
+  if (crop) {
+    const [x0, y0, x1, y1] = crop;
+    const out = document.createElement("canvas");
+    out.width = Math.round(x1 - x0);
+    out.height = Math.round(y1 - y0);
+    out.getContext("2d")!.drawImage(c, x0, y0, x1 - x0, y1 - y0, 0, 0, out.width, out.height);
+    return out.toDataURL("image/jpeg", 0.88);
   }
   return c.toDataURL("image/jpeg", 0.86);
 }

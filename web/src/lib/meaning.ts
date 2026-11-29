@@ -33,7 +33,7 @@ export function dryMonths(h: History | null): number[] {
   return med.map((v, i) => (v !== null && v < 0.3 * max ? i + 1 : 0)).filter(Boolean);
 }
 /** "marzo a mayo" / "March to May" for a run of months (wrapping the year) */
-function span(lang: Lang, ms: number[]): string | null {
+export function span(lang: Lang, ms: number[]): string | null {
   if (!ms.length) return null;
   const set = new Set(ms);
   let start = ms[0];

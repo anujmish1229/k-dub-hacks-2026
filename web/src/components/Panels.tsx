@@ -11,8 +11,9 @@ import { ForResidents } from "./ForResidents";
 import { hatchStyle } from "../lib/palette";
 import { clearDayFor, loadTurbidity, TURB_COLOR, type Turbidity, type TurbidityDate, type TurbidityLevel } from "../lib/turbidity";
 import { areaStats, loadGrids, type AreaStats, type Ring } from "../lib/area";
-import { dataUrl, isFlagship, site } from "../lib/site";
-import { fixFeatures, planFix, type FixPlan, type RiverLine } from "../lib/fix";
+import { isFlagship, site } from "../lib/site";
+import { fixFeatures, planFix, type FixPlan } from "../lib/fix";
+import { loadRivers } from "../lib/rivers";
 import type { CanalResult, FlowResult } from "../lib/sim";
 
 const panel = "border border-border bg-panel";
@@ -183,20 +184,8 @@ export function ResidentsPanel({ lang, pass, onClose }: { lang: Lang; pass: Pass
 
 /* ---------- Posible drenaje list ---------- */
 
-/** The rivers (OpenStreetMap) as plain lines with their names, for the drainage fix. */
-let riversP: Promise<RiverLine[]> | null = null;
-export const loadRivers = () =>
-  (riversP ??= fetch(dataUrl("osm-rivers.geojson"))
-    .then((r) => (r.ok ? r.json() : { features: [] }))
-    .then((fc: { features: { properties: { name?: string } | null; geometry: GeoJSON.Geometry }[] }) =>
-      fc.features.flatMap((f) => {
-        const name = f.properties?.name ?? null;
-        if (f.geometry.type === "LineString") return [{ name, coords: f.geometry.coordinates as [number, number][] }];
-        if (f.geometry.type === "MultiLineString") return f.geometry.coordinates.map((c) => ({ name, coords: c as [number, number][] }));
-        return [];
-      }),
-    )
-    .catch(() => []));
+/** The rivers (OpenStreetMap) as plain lines with their names, for the drainage fix: lib/rivers.ts. */
+export { loadRivers };
 
 /** How a drained area could be re-wetted: bring water back by gravity if a higher river or lake is in reach,
  *  and always the simpler fix of holding the water in where it drains out. */

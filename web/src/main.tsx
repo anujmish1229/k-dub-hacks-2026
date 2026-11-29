@@ -1,22 +1,17 @@
-import { StrictMode, type ReactNode } from "react";
+import { lazy, StrictMode, Suspense, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App";
-import Entry from "./landing/Entry";
-import Resident from "./landing/Resident";
-import Technical from "./landing/Technical";
 import { SIDE_PATH, savedSide } from "./landing/shared";
-import Explorer from "./Explorer";
 import { passes, setDetectedFlags, setPasses, type DetectedFlag, type Pass } from "./data";
 import { dataUrl, setSite, setSummary, site, SITES, type Site } from "./lib/site";
 import { bundledAreas, measureStatus } from "./lib/measure";
-import { MeasuringPage } from "./components/Measuring";
 import { initialLang } from "./i18n";
 import { agreement, agrees, MIN_AGREEMENT } from "./lib/agreement";
 
 // "/"            the entry screen: residents (left) or technical (right); a remembered choice goes straight there
 //                ("/?choose" always shows the entry screen)
-// "/hoy"         the residents' page: today's water in plain words
+// "/hoy"         the residents' guide: Today, then /hoy/places, /hoy/plan, /hoy/community and an activity page
+//                each (/hoy/farming, /hoy/boating, /hoy/fishing, /hoy/livestock, /hoy/home-water, /hoy/tours)
 // "/tech"        the technical page: how it's measured and checked
 // "/map"         Caño Negro, the flagship (it becomes "/map/cano-negro"): the demo opens on the real record
 // "/americas"    choose another place: the watched wetlands on one map, or anywhere in the Americas (the scale-up)
@@ -58,10 +53,27 @@ function NotReady({ name, why }: { name: string; why: Why }) {
   );
 }
 
+// each page is its own chunk, so the residents' guide (often opened on a phone on a slow connection) doesn't
+// download the live map, the 3D model or the explorer
+const App = lazyPage(() => import("./App"));
+const Entry = lazyPage(() => import("./landing/Entry"));
+const ResidentApp = lazyPage(() => import("./resident/ResidentApp"));
+const Technical = lazyPage(() => import("./landing/Technical"));
+const Explorer = lazyPage(() => import("./Explorer"));
+const MeasuringPage = lazy(() => import("./components/Measuring").then((m) => ({ default: m.MeasuringPage })));
+function lazyPage(load: () => Promise<{ default: ComponentType }>) {
+  const C = lazy(load);
+  return () => (
+    <Suspense fallback={<div className="min-h-dvh bg-background" />}>
+      <C />
+    </Suspense>
+  );
+}
+
 async function boot() {
   let page: ReactNode = <App />;
   if (path === "") page = <Entry />;
-  else if (path === "/hoy") page = <Resident />;
+  else if (path === "/hoy" || path.startsWith("/hoy/")) page = <ResidentApp />;
   else if (path === "/tech") page = <Technical />;
   else if (chooser) page = <Explorer />;
   else if (path.startsWith("/map/")) {
@@ -107,7 +119,11 @@ async function boot() {
   }
   // index.html says Caño Negro; a wetland page names its own site (the landing and the chooser set their own)
   if (path.startsWith("/map/")) document.title = `Town Lens, ${site.name}`;
-  createRoot(document.getElementById("root")!).render(<StrictMode>{page}</StrictMode>);
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Suspense fallback={<div className="min-h-dvh bg-background" />}>{page}</Suspense>
+    </StrictMode>,
+  );
 }
 boot();
 

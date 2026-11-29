@@ -29,13 +29,15 @@ export type Activity = {
   spots: Spot[];
   /** map features: route lines (kind path / fix / outlet), labelled points */
   features: GeoJSON.Feature[];
+  /** boats only: the usual route's length and how much of it looks open, uncertain or dry (km) */
+  route?: { km: number; passableKm: number; uncertainKm: number; dryKm: number };
 };
 export type Activities = { list: Activity[]; date: string };
 
 // ---------------------------------------------------------------- the water on this pass
 
 /** 0 no water, 1 open water, 2 water under vegetation */
-async function waterNow(g: Grids, url: string): Promise<Uint8Array | null> {
+export async function waterNow(g: Grids, url: string): Promise<Uint8Array | null> {
   const px = await pixels(url).catch(() => null);
   if (!px) return null;
   const m = new Uint8Array(g.w * g.h);
@@ -50,7 +52,7 @@ async function waterNow(g: Grids, url: string): Promise<Uint8Array | null> {
 }
 
 /** river lines on the grid, one cell either side */
-function channelMask(g: Grids, rivers: RiverLine[]): Uint8Array {
+export function channelMask(g: Grids, rivers: RiverLine[]): Uint8Array {
   const m = new Uint8Array(g.w * g.h);
   const mark = (i: number) => {
     if (i < 0) return;
@@ -179,9 +181,9 @@ const routeFeatures = (r: Route) => r.segs.map((s) => lineFeature(s.kind === "pa
 
 // ---------------------------------------------------------------- places on the map
 
-type Named = { name: string; at: LonLat };
+export type Named = { name: string; at: LonLat };
 let placesP: Promise<Named[]> | null = null;
-const loadPlaces = () =>
+export const loadPlaces = () =>
   (placesP ??= fetch(dataUrl("osm-places.geojson"))
     .then((r) => (r.ok ? r.json() : { features: [] }))
     .then((fc: { features: { properties: { name?: string } | null; geometry: GeoJSON.Geometry }[] }) =>
@@ -196,7 +198,7 @@ const loadRoads = () =>
       fc.features.flatMap((f) => (f.geometry.type === "LineString" ? [f.geometry.coordinates as LonLat[]] : f.geometry.type === "MultiLineString" ? (f.geometry.coordinates as LonLat[][]) : [])),
     )
     .catch(() => []));
-const kmBetween = (a: LonLat, b: LonLat) => Math.hypot((a[0] - b[0]) * 111.32 * Math.cos((a[1] * Math.PI) / 180), (a[1] - b[1]) * 110.57);
+export const kmBetween = (a: LonLat, b: LonLat) => Math.hypot((a[0] - b[0]) * 111.32 * Math.cos((a[1] * Math.PI) / 180), (a[1] - b[1]) * 110.57);
 const nearestPlace = (places: Named[], at: LonLat) => places.reduce<Named | null>((best, p) => (!best || kmBetween(p.at, at) < kmBetween(best.at, at) ? p : best), null);
 
 // ---------------------------------------------------------------- the activities
@@ -305,6 +307,7 @@ export async function findActivities(pass: Pass, g: Grids, rivers: RiverLine[], 
         instead,
         spots: [],
         features: feats,
+        route: { km: r.km, passableKm: r.passableKm, uncertainKm: r.uncertainKm, dryKm: r.dryKm },
       });
     }
   }

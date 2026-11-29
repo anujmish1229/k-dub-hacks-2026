@@ -43,9 +43,9 @@ export default function Entry() {
             <p className="px-1 pb-1 pt-3 text-[17px] font-bold leading-snug">{live?.plain.sentence ?? " "}</p>
           </div>
           <h2 className="mt-8 text-[clamp(32px,3.8vw,50px)] font-bold leading-[1.04] tracking-[-0.02em]">{es ? "¿Vive cerca de un humedal?" : "Live near a wetland?"}</h2>
-          <p className="mt-2 text-[18px] text-muted-foreground">{es ? "Cómo está el agua hoy, en palabras sencillas." : "How the water is today, in plain words."}</p>
+          <p className="mt-2 text-[18px] text-muted-foreground">{es ? "Su día junto al humedal: pesca, botes, cultivos, ganado y el agua del pozo, en palabras sencillas." : "Your day by the wetland: fishing, boats, farming, cattle and well water, in plain words."}</p>
           <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-action px-6 py-3.5 text-[17px] font-bold text-white transition-colors group-hover:bg-action-deep">
-            {es ? "Ver el agua de hoy" : "See today's water"}
+            {es ? "Ver mi día" : "See my day"}
             <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.2} />
           </span>
         </div>
@@ -70,7 +70,7 @@ export default function Entry() {
             <p className="px-1 pb-1 pt-3 font-mono text-[13px] text-muted-foreground">{es ? "Radar en banda L, comprobado con NASA OPERA" : "L-band radar, checked against NASA OPERA"}</p>
           </div>
           <h2 className="mt-8 text-[clamp(32px,3.8vw,50px)] font-bold leading-[1.04] tracking-[-0.02em]">{es ? "¿Busca los datos?" : "Here for the data?"}</h2>
-          <p className="mt-2 text-[18px] text-muted-foreground">{es ? "Cómo se mide, se comprueba y se compara." : "How it's measured, checked and compared."}</p>
+          <p className="mt-2 text-[18px] text-muted-foreground">{es ? "Para científicos, municipalidades y autoridades: mediciones, comprobaciones, datos descargables e informes." : "For scientists, municipalities and agencies: measurements, checks, downloadable data and reports."}</p>
           <span className="mt-6 inline-flex items-center gap-2 rounded-full border-2 border-foreground px-6 py-3 text-[17px] font-bold transition-colors group-hover:bg-foreground group-hover:text-white">
             {es ? "Ver cómo funciona" : "See how it works"}
             <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.2} />

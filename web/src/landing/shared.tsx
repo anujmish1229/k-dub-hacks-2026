@@ -27,6 +27,17 @@ export function saveSide(s: Side) {
   }
 }
 
+/** The Town Lens mark: a lens over a wave. */
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className="shrink-0">
+      <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M5 19.5c3.6-2.2 7.4-2.2 11 0s7.4 2.2 11 0" fill="none" stroke="#2B6CB0" strokeWidth="2" />
+    </svg>
+  );
+}
+
 /** The switch in the top bar: residents | technical. Flipping it remembers the new side. */
 export function SideSwitch({ lang, value }: { lang: Lang; value: Side }) {
   const es = lang === "es";

@@ -23,7 +23,7 @@ const FAR_KM = 1;
 const HOME_GROUP_KM = 0.5;
 const WELL_RADIUS_KM = 0.7;
 const WELL_HIGHER_M = 1.5;
-const CROP_RGB = [196, 160, 98];
+export const CROP_RGB = [196, 160, 98];
 
 export type DryZone = { kind: "drying"; id: string; cells: number[]; ha: number; at: LonLat; box: [number, number, number, number]; plan: FixPlan | null; /** its colour (lib/palette.ts) */ color: string };
 export type FarmBlock = {

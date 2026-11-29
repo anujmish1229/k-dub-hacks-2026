@@ -129,7 +129,8 @@ export default function App() {
   const [satellite, setSatellite] = useState(shared.base === "sat");
   const [tool, setTool] = useState<Tool>(() => (shared.tool as Tool | undefined) ?? null);
   const [focusFlag, setFocusFlag] = useState<string | null>(() => shared.drain ?? null);
-  const [report, setReport] = useState(false);
+  // a link with "report=1" (the technical page's "Build the report") opens the report builder
+  const [report, setReport] = useState(() => /(^|[#&])report=1/.test(window.location.hash));
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(new Set());
   const [tab, setTab] = useState<Tab>("status");
