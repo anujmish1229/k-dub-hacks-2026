@@ -3,14 +3,15 @@
 // things to check, the Water Outlook (now and the next months from past seasons, not a forecast), "What are you
 // doing today?", how the water has changed (every real satellite view), the map of their places, and local updates
 // labelled by source. A visitor who skipped the welcome still gets the general overview.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Lang } from "../i18n";
-import type { Briefing, Guide, GuideId, RStatus, T } from "./guidance";
-import { dayMonth, VILLAGE } from "./guidance";
+import type { Briefing, GuideId, MapSpec, RStatus, T } from "./guidance";
+import type { MapLayer } from "../lib/reportMap";
+import { dayMonth, localMap, VILLAGE } from "./guidance";
 import { ACT_NAME, ACT_SLUG, ACT_TASK, Go, GUIDE_OF, ORDER, useR } from "./ResidentApp";
 import { readLastSeen, usePlaces, useReports, writeLastSeen, type Prefs } from "./store";
 import { Hero, OutlookTimeline, QuickTiles, TrendChart, WeatherCard } from "./weather";
-import { Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill } from "./ui";
+import { Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill, statusInk, statusWash, statusWord, useMapImage } from "./ui";
 
 const RANK: Record<RStatus, number> = { avoid_for_now: 0, check_first: 1, no_recent_data: 2, good_to_know: 3, looks_okay: 4 };
 const VIEW: Record<GuideId, T> = {
@@ -68,26 +69,25 @@ export default function Today() {
   const order = relevant(prefs);
   const mine = picked(prefs);
   const look = mine.length ? mine : ORDER;
-  const notices: { g: Guide | null; status: RStatus; text: T; icon: string; name: T; to: string; link: T }[] = [];
+  const notices: Notice[] = [];
   for (const id of [...look].sort((a, z) => RANK[b.guides[a].status] - RANK[b.guides[z].status])) {
     const g = b.guides[id];
     if (g.status !== "check_first" && g.status !== "avoid_for_now") continue;
-    notices.push({ g, status: g.status, text: g.notice, icon: id, name: ACT_NAME[id], to: `/hoy/${ACT_SLUG[id]}`, link: VIEW[id] });
+    notices.push({ status: g.status, text: g.notice, icon: id, name: ACT_NAME[id], to: `/hoy/${ACT_SLUG[id]}`, link: VIEW[id], map: g.map });
   }
   notices.splice(2);
-  notices.push({ g: null, status: b.roads.status, text: b.roads.line, icon: "road", name: { en: "Roads", es: "Caminos" }, to: "/hoy/home-water#roads", link: { en: "View roads", es: "Ver caminos" } });
+  notices.push({ status: b.roads.status, text: b.roads.line, icon: "road", name: { en: "Roads", es: "Caminos" }, to: "/hoy/home-water#roads", link: { en: "View roads", es: "Ver caminos" }, map: b.roads.map });
 
   const focus: GuideId = mine[0] ?? "boating";
   const listen = `${b.conditionWord[lang]}. ${b.waterLine[lang]} ${dayTips(b, prefs)[lang]} ${notices.map((n) => `${n.name[lang]}: ${n.text[lang]}`).join(" ")}`;
 
   return (
     <div className="space-y-9 md:space-y-12">
-      <div className="space-y-3 md:space-y-4">
-        <Hero b={b} lang={lang}>
+      <div className="-mt-5 md:mt-0">
+        <Hero b={b} lang={lang} footer={<QuickTiles b={b} lang={lang} focus={focus} />}>
           {!b.fresh && <StatusPill lang={lang} status="no_recent_data" size="sm" />}
           <Listen lang={lang} text={listen} />
         </Hero>
-        <QuickTiles b={b} lang={lang} focus={focus} />
       </div>
 
       <section aria-labelledby="hello">
@@ -95,23 +95,10 @@ export default function Today() {
           {greeting(lang)}
         </h2>
         <p className="mt-2 max-w-[60ch] text-[18px] leading-relaxed">{dayTips(b, prefs)[lang]}</p>
-        <ul className="mt-4 grid gap-3 md:grid-cols-3">
-          {notices.map((n) => (
-            <li key={n.icon} className="flex flex-col rounded-2xl border border-border bg-panel p-4">
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-foreground">
-                  <Icon name={n.icon} size={22} />
-                </span>
-                <span className="text-[18px] font-bold">{n.name[lang]}</span>
-              </div>
-              <span className="mt-3">
-                <StatusPill lang={lang} status={n.status} size="sm" />
-              </span>
-              <p className="mt-2 flex-1 text-[16px] leading-snug">{n.text[lang]}</p>
-              <Go to={n.to} className="mt-2 inline-flex min-h-[40px] items-center gap-1 text-[16px] font-bold text-action underline-offset-4 hover:underline">
-                {n.link[lang]}
-                <Icon name="chevron" size={14} stroke={2.6} />
-              </Go>
+        <ul className="mt-5 grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+          {notices.map((n, i) => (
+            <li key={n.icon}>
+              <NoticeCard lang={lang} n={n} base={b.baseMap} tilt={i % 2 ? 3 : -4} />
             </li>
           ))}
         </ul>
@@ -125,7 +112,8 @@ export default function Today() {
         <h2 id="doing" className="text-[24px] font-bold md:text-[28px]">
           {es ? "¿Qué va a hacer hoy?" : "What are you doing today?"}
         </h2>
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        {/* answers you can tap, set like the end of the question: "I'm going fishing", each with today's word */}
+        <div className="mt-5 flex flex-wrap gap-2.5 md:gap-3">
           {order.map((id) => {
             const g = b.guides[id];
             const mineTile = mine.includes(id);
@@ -133,19 +121,11 @@ export default function Today() {
               <Go
                 key={id}
                 to={`/hoy/plan?a=${id}`}
-                className={`group flex min-h-[148px] flex-col justify-between rounded-2xl border-2 p-4 transition-colors md:min-h-[164px] md:p-5 ${mineTile ? "border-action/35 bg-panel" : "border-border bg-panel"} hover:border-action`}
+                className={`group inline-flex min-h-[60px] items-center gap-3 rounded-full border-2 bg-panel py-2 pl-5 pr-2 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-foreground ${mineTile ? "border-foreground" : "border-border"}`}
               >
-                <span className="flex items-start justify-between gap-2">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-action-wash text-action">
-                    <Icon name={id} size={30} />
-                  </span>
-                  <Icon name="chevron" size={18} className="mt-1 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </span>
-                <span>
-                  <span className="block text-[18px] font-bold leading-snug md:text-[20px]">{ACT_TASK[id][lang]}</span>
-                  <span className="mt-2 block">
-                    <StatusPill lang={lang} status={g.status} size="sm" />
-                  </span>
+                <span className="text-[18px] font-bold leading-tight md:text-[19px]">{ACT_TASK[id][lang]}</span>
+                <span className="rounded-full px-3.5 py-2 text-[14px] font-bold leading-none" style={{ background: statusWash(g.status), color: statusInk(g.status) }}>
+                  {statusWord(lang, g.status)}
                 </span>
               </Go>
             );
@@ -160,6 +140,36 @@ export default function Today() {
 
       <LocalUpdates b={b} lang={lang} />
     </div>
+  );
+}
+
+type Notice = { status: RStatus; text: T; icon: string; name: T; to: string; link: T; map: MapSpec | null };
+
+/** One thing to check: the place it's about (the activity's own map), stamped with the status like a field
+ *  inspector's stamp, then the line and where to go. The whole card is the link. */
+function NoticeCard({ lang, n, base, tilt }: { lang: Lang; n: Notice; base: MapLayer[]; tilt: number }) {
+  const src = useMapImage(n.map ? localMap(n.map, lang) : { layers: base }, n.map ? `guide-${n.icon === "road" ? "roads" : n.icon}-${lang}` : "site-base");
+  const ink = statusInk(n.status);
+  return (
+    <Go to={n.to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-[0_18px_40px_-32px_rgba(21,32,27,0.5)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(21,32,27,0.55)]">
+      <span className="relative block h-[160px] overflow-hidden bg-[#2a2f2b]">
+        {src && <img src={src} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
+        <span
+          className="absolute bottom-4 right-4 rounded-md border-[3px] bg-[#F5F2EA]/95 px-3 py-1 text-[19px] font-bold leading-tight shadow-sm transition-transform duration-300 group-hover:rotate-0"
+          style={{ color: ink, borderColor: ink, transform: `rotate(${tilt}deg)` }}
+        >
+          {statusWord(lang, n.status)}
+        </span>
+      </span>
+      <span className="flex flex-1 flex-col p-5">
+        <span className="text-[21px] font-bold leading-tight">{n.name[lang]}</span>
+        <span className="mt-1.5 block flex-1 text-[17px] leading-snug">{n.text[lang]}</span>
+        <span className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-secondary px-4 py-2 text-[15px] font-bold text-action transition-colors group-hover:bg-action group-hover:text-white">
+          {n.link[lang]}
+          <Icon name="chevron" size={14} stroke={2.6} className="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </span>
+    </Go>
   );
 }
 
@@ -215,45 +225,60 @@ function LocalUpdates({ b, lang }: { b: Briefing; lang: Lang }) {
       <h2 id="notices" className="text-[24px] font-bold md:text-[28px]">
         {es ? "Novedades locales" : "Local updates"}
       </h2>
-      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+      {/* a village noticeboard: each update a note pinned at its own slight angle, the source written on top */}
+      <ul className="mt-5 grid gap-5 md:grid-cols-2 md:gap-6">
         {visit && (
-          <li className="rounded-2xl border border-water-line bg-water-wash p-4 md:col-span-2">
-            <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-water-ink">{es ? "Desde su última visita" : "Since your last visit"}</span>
-            <p className="mt-1 text-[17px] leading-snug">{visit[lang]}</p>
-          </li>
+          <Note tone="water" tilt={-0.6} wide label={es ? "Desde su última visita" : "Since your last visit"}>
+            {visit[lang]}
+          </Note>
         )}
         {b.notices.map((n, i) => (
-          <li key={i} className="rounded-2xl border border-border bg-panel p-4">
-            <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-water-ink">{es ? "Aviso de datos de Town Lens" : "Town Lens data notice"}</span>
-            <p className="mt-1 text-[16px] leading-snug">{n[lang]}</p>
-          </li>
+          <Note key={i} tone="paper" tilt={i % 2 ? 0.8 : -0.5} label={es ? "De los datos de Town Lens" : "From Town Lens data"}>
+            {n[lang]}
+          </Note>
         ))}
         {last && (
-          <li className="rounded-2xl border border-dashed border-border-strong bg-panel p-4">
-            <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-[#8A5A12]">{es ? "Su nota · sin revisar" : "Your note · not yet checked"}</span>
-            <p className="mt-1 line-clamp-2 text-[16px] leading-snug">{last.text || (es ? "(sin texto)" : "(no text)")}</p>
-            <Go to="/hoy/community" className="mt-1 inline-block text-[15px] font-bold text-action underline-offset-4 hover:underline">
-              {es ? "Ver mis notas" : "See my notes"}
-            </Go>
-          </li>
+          <Note tone="draft" tilt={0.6} label={es ? "Su nota, sin revisar" : "Your note, not yet checked"} link={<Go to="/hoy/community" className="font-bold text-action underline underline-offset-4">{es ? "Ver mis notas" : "See my notes"}</Go>}>
+            <span className="line-clamp-2">{last.text || (es ? "(sin texto)" : "(no text)")}</span>
+          </Note>
         )}
-        <li className="flex flex-col rounded-2xl border border-border bg-panel p-4">
-          <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{es ? "Comunidad" : "Community"}</span>
-          <p className="mt-1 flex-1 text-[16px] leading-snug">{es ? "¿Vio algo que el satélite no muestra? Anótelo: queda en este teléfono." : "Seen something the satellite doesn't show? Note it: it stays on this phone."}</p>
-          <Go to="/hoy/community" className="mt-1 inline-block text-[15px] font-bold text-action underline-offset-4 hover:underline">
-            {es ? "Cuéntenos lo que ve" : "Tell us what you see"}
-          </Go>
-        </li>
-        <li className="rounded-2xl bg-secondary p-4">
-          <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{es ? "Avisos oficiales" : "Official notices"}</span>
-          <p className="mt-1 text-[16px] leading-snug">
-            {es
-              ? "Todavía no hay avisos oficiales conectados. Para reglas del refugio, consulte a SINAC. En una emergencia, llame al 911."
-              : "No official notices are connected yet. For refuge rules, ask SINAC. In an emergency, call 911."}
-          </p>
-        </li>
+        <Note tone="paper" tilt={-0.7} label={es ? "Comunidad" : "Community"} link={<Go to="/hoy/community" className="font-bold text-action underline underline-offset-4">{es ? "Cuéntenos lo que ve" : "Tell us what you see"}</Go>}>
+          {es ? "¿Vio algo que el satélite no muestra? Anótelo: queda en este teléfono." : "Seen something the satellite doesn't show? Note it: it stays on this phone."}
+        </Note>
+        <Note tone="official" tilt={0.4} label={es ? "Avisos oficiales" : "Official notices"}>
+          {es
+            ? "Todavía no hay avisos oficiales conectados. Para reglas del refugio, consulte a SINAC. En una emergencia, llame al 911."
+            : "No official notices are connected yet. For refuge rules, ask SINAC. In an emergency, call 911."}
+        </Note>
       </ul>
     </section>
+  );
+}
+
+const NOTE_TONE = {
+  water: { bg: "#E3ECF6", ink: "#1F5A99" },
+  paper: { bg: "#FFFFFF", ink: "#1F5A99" },
+  draft: { bg: "#FBF3DF", ink: "#8A5A12" },
+  official: { bg: "#EFEADF", ink: "#55605A" },
+} as const;
+
+/** one note on the board, held by a pin */
+function Note({ tone, tilt, label, link, wide, children }: { tone: keyof typeof NOTE_TONE; tilt: number; label: string; link?: ReactNode; wide?: boolean; children: ReactNode }) {
+  const t = NOTE_TONE[tone];
+  return (
+    <li className={`relative ${wide ? "md:col-span-2" : ""}`}>
+      <div
+        className="relative h-full rounded-[4px] px-5 pb-5 pt-6 shadow-[0_1px_0_rgba(21,32,27,0.06),0_14px_28px_-20px_rgba(21,32,27,0.45)] transition-transform duration-300 hover:rotate-0"
+        style={{ background: t.bg, transform: `rotate(${tilt}deg)` }}
+      >
+        <span className="absolute left-1/2 top-[-7px] size-3.5 -translate-x-1/2 rounded-full border-2 border-white shadow" style={{ background: t.ink }} aria-hidden />
+        <p className="text-[15px] font-bold" style={{ color: t.ink }}>
+          {label}
+        </p>
+        <p className="mt-1 text-[17px] leading-snug">{children}</p>
+        {link && <p className="mt-2 text-[15px]">{link}</p>}
+      </div>
+    </li>
   );
 }
 

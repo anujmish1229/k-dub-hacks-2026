@@ -129,18 +129,19 @@ export function LagoonArt({ now, usual, label, alt, className = "" }: { now: Cel
   return <canvas ref={ref} role="img" aria-label={alt} className={`block aspect-square w-full ${className}`} />;
 }
 
-/** the hero's colours: fuller and deeper with more water, warmer (more exposed shore) with less, grey without data */
+/** the hero's colour, one flat tone per condition: deeper blue with more water, toward the colour of exposed
+ *  shore with less, grey without data (the weather app's "sky", without the gradient) */
 const SKY: Record<Condition, string> = {
-  high: "linear-gradient(180deg,#0A3550 0%,#0F5577 55%,#1B7393 100%)",
-  usual: "linear-gradient(180deg,#0B3A47 0%,#125A63 55%,#257571 100%)",
-  low: "linear-gradient(180deg,#0E3A44 0%,#255A5B 58%,#5E7560 100%)",
-  very_low: "linear-gradient(180deg,#123B42 0%,#355A55 55%,#79775A 100%)",
-  stale: "linear-gradient(180deg,#2B363C 0%,#465258 60%,#626C71 100%)",
+  high: "#0F4F6E",
+  usual: "#12505A",
+  low: "#1F4A4A",
+  very_low: "#3B4A3C",
+  stale: "#3A454B",
 };
 
 // ---------------------------------------------------------------- the hero
 
-export function Hero({ b, lang, children }: { b: Briefing; lang: Lang; children?: ReactNode }) {
+export function Hero({ b, lang, children, footer }: { b: Briefing; lang: Lang; children?: ReactNode; footer?: ReactNode }) {
   const es = lang === "es";
   const [now, setNow] = useState<Cell[] | null>(null);
   const [usual, setUsual] = useState<Cell[] | null>(null);
@@ -158,12 +159,11 @@ export function Hero({ b, lang, children }: { b: Briefing; lang: Lang; children?
         : { en: `About the same as on ${dayMonth("en", b.trend.since)}, the previous view`, es: `Casi igual que el ${dayMonth("es", b.trend.since)}, la vista anterior` }
     : null;
   return (
-    <section aria-labelledby="now-word" className="relative overflow-hidden rounded-[28px] text-white shadow-[0_18px_40px_-24px_rgba(10,40,50,0.7)]" style={{ background: SKY[b.condition] }}>
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(110% 70% at 90% -10%, rgba(255,255,255,0.16), transparent 60%)" }} />
+    <section aria-labelledby="now-word" className="relative -mx-4 overflow-hidden text-white sm:mx-0 sm:rounded-[28px]" style={{ background: SKY[b.condition] }}>
       <div className="relative grid gap-4 p-5 pb-4 sm:p-7 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-8 md:p-9">
         <div>
-          <p className="text-[14px] font-bold uppercase tracking-[0.12em] text-white/75">
-            Caño Negro · {todayWord(lang)}
+          <p className="text-[16px] text-white/75">
+            Caño Negro, <b className="font-bold text-white">{todayWord(lang)}</b>
           </p>
           <p className="mt-6 text-[15px] font-bold text-white/80">{es ? "El humedal ahora" : "The wetland right now"}</p>
           <h1 id="now-word" className="mt-1 text-[40px] font-bold leading-[1.02] tracking-[-0.02em] sm:text-[52px] md:text-[60px]">
@@ -172,16 +172,16 @@ export function Hero({ b, lang, children }: { b: Briefing; lang: Lang; children?
           <p className="mt-3 max-w-[38ch] text-[18px] leading-snug text-white/90 md:text-[19px]">{b.waterLine[lang]}</p>
           {trendLine && (
             <p className="mt-3 flex items-center gap-2 text-[16px] font-bold text-white">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[17px]" aria-hidden>
+              <span className="text-[22px] leading-none" aria-hidden>
                 {arrow}
               </span>
               {trendLine[lang]}
             </p>
           )}
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[14px] font-bold backdrop-blur-sm">
-              <Icon name="today" size={15} stroke={2.2} />
-              {es ? `Observación del satélite · ${dayMonth(lang, b.date)}` : `Satellite observation · ${dayMonth(lang, b.date)}`}
+            <span className="text-[15px] text-white/75">
+              {es ? "Vista del satélite del " : "Satellite view from "}
+              <b className="font-bold text-white">{dayMonth(lang, b.date)}</b>
             </span>
             {children}
           </div>
@@ -205,6 +205,7 @@ export function Hero({ b, lang, children }: { b: Briefing; lang: Lang; children?
           </figcaption>
         </figure>
       </div>
+      {footer}
     </section>
   );
 }
@@ -247,42 +248,46 @@ const ACT_TILE: Record<GuideId, (b: Briefing) => { label: T; status: RStatus; su
   },
 };
 
+/** the status colours, lifted for the hero's dark ground */
+const ON_DARK: Record<RStatus, string> = { looks_okay: "#9FE0BC", check_first: "#F5C77E", avoid_for_now: "#F7A08E", good_to_know: "#A9D2F7", no_recent_data: "rgba(255,255,255,0.7)" };
+
 export function QuickTiles({ b, lang, focus }: { b: Briefing; lang: Lang; focus: GuideId }) {
   const es = lang === "es";
   const act = ACT_TILE[focus](b);
   const months = b.outlookMonths?.months ?? [];
   const below = months.some((m) => m.below);
   const span = months.length ? `${monthOf(lang, months[0].month).slice(0, 3)}–${monthOf(lang, months[months.length - 1].month).slice(0, 3)}` : "";
-  const tile = "flex min-h-[128px] flex-col justify-between rounded-2xl border border-border bg-panel p-3.5 transition-colors hover:border-action sm:p-4";
-  const head = "text-[12px] font-bold uppercase tracking-[0.08em] text-muted-foreground sm:text-[13px]";
+  // read like the instruments under a weather app's big number: three readings across the bottom of the hero
+  const tile = "flex min-h-[112px] flex-col justify-between gap-2 px-4 py-4 transition-colors hover:bg-white/[0.06] sm:px-6 sm:py-5 md:px-9";
+  const head = "text-[13px] font-bold text-white/60 sm:text-[14px]";
   return (
-    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+    <div className="grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 text-white">
       <a href="#trend" className={tile}>
         <span className={head}>{es ? "Tendencia" : "Water trend"}</span>
         <span>
           <span className="flex items-center gap-1.5 text-[19px] font-bold leading-tight sm:text-[22px]">
-            <span className="text-water" aria-hidden>
+            <span className="text-[#8FE4F6]" aria-hidden>
               {b.trend?.dir === "falling" ? "↓" : b.trend?.dir === "rising" ? "↑" : "→"}
             </span>
             {b.trend ? (b.trend.dir === "falling" ? (es ? "Bajando" : "Falling") : b.trend.dir === "rising" ? (es ? "Subiendo" : "Rising") : es ? "Estable" : "Steady") : "—"}
           </span>
-          {b.trend && <span className="mt-0.5 block text-[13px] text-muted-foreground sm:text-[14px]">{es ? `desde el ${dayMonth(lang, b.trend.since)}` : `since ${dayMonth(lang, b.trend.since)}`}</span>}
+          {b.trend && <span className="mt-0.5 block text-[13px] text-white/65 sm:text-[14px]">{es ? `desde el ${dayMonth(lang, b.trend.since)}` : `since ${dayMonth(lang, b.trend.since)}`}</span>}
         </span>
       </a>
       <Go to={`/hoy/${ACT_SLUG[focus]}`} className={tile}>
         <span className={head}>{act.label[lang]}</span>
         <span>
-          <span className="block text-[17px] font-bold leading-tight sm:text-[20px]" style={{ color: act.status === "check_first" ? "#8A5A12" : undefined }}>
+          <span className="block text-[17px] font-bold leading-tight sm:text-[20px]" style={{ color: ON_DARK[act.status] }}>
             {statusWord(lang, act.status)}
           </span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground sm:text-[14px]">{act.sub[lang]}</span>
+          <span className="mt-0.5 block text-[13px] leading-snug text-white/65 sm:text-[14px]">{act.sub[lang]}</span>
         </span>
       </Go>
       <a href="#outlook" className={tile}>
         <span className={head}>{es ? "Temporada" : "Season ahead"}</span>
         <span>
           <span className="block text-[17px] font-bold leading-tight sm:text-[20px]">{months.length ? (below ? (es ? "Bajo lo normal" : "Below usual") : es ? "Cerca de lo normal" : "Near usual") : "—"}</span>
-          {span && <span className="mt-0.5 block text-[13px] text-muted-foreground sm:text-[14px]">{es ? `${span} · temporadas pasadas` : `${span} · past seasons`}</span>}
+          {span && <span className="mt-0.5 block text-[13px] text-white/65 sm:text-[14px]">{es ? `${span}, por temporadas pasadas` : `${span}, from past seasons`}</span>}
         </span>
       </a>
     </div>
@@ -361,7 +366,7 @@ export function OutlookTimeline({ b, lang, focus }: { b: Briefing; lang: Lang; f
         <h2 id="outlook-h" className="text-[24px] font-bold md:text-[28px]">
           {es ? "Perspectiva del agua" : "Water outlook"}
         </h2>
-        <p className="text-[14px] text-muted-foreground">{es ? "Perspectiva de temporada · no es un pronóstico del tiempo" : "Seasonal water outlook · not a weather forecast"}</p>
+        <p className="text-[14px] text-muted-foreground">{es ? "Perspectiva de temporada, no es un pronóstico del tiempo" : "Seasonal water outlook, not a weather forecast"}</p>
       </div>
 
       <div className="mt-4 overflow-hidden rounded-[24px] text-white" style={{ background: SKY[sel === 0 ? b.condition : m?.below ? "low" : "usual"] }}>
@@ -396,7 +401,7 @@ export function OutlookTimeline({ b, lang, focus }: { b: Briefing; lang: Lang; f
                       {on && <span className="h-2.5 w-2.5 rounded-full bg-[#0F5577]" />}
                     </span>
                     <span className={`text-[15px] font-bold capitalize ${on ? "text-white" : "text-white/75"}`}>{n.label}</span>
-                    <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/60">{n.kind}</span>
+                    <span className="text-[13px] font-bold text-white/60">{n.kind}</span>
                   </button>
                 );
               })}
@@ -417,8 +422,8 @@ export function OutlookTimeline({ b, lang, focus }: { b: Briefing; lang: Lang; f
             </figcaption>
           </figure>
           <div aria-live="polite">
-            <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-white/70">
-              {m ? (es ? "Perspectiva por patrones históricos" : "Historical-pattern outlook") : es ? `Observado por satélite · ${dayMonth(lang, b.date)}` : `Observed from satellite · ${dayMonth(lang, b.date)}`}
+            <p className="text-[14px] font-bold text-white/70">
+              {m ? (es ? "Perspectiva por patrones históricos" : "Historical-pattern outlook") : es ? `Observado por satélite, ${dayMonth(lang, b.date)}` : `Observed from satellite, ${dayMonth(lang, b.date)}`}
             </p>
             <h3 className="mt-1 text-[24px] font-bold leading-tight">{title}</h3>
             {/* below / near / above: a word, not a number */}
@@ -613,8 +618,8 @@ export function TrendChart({ b, lang }: { b: Briefing; lang: Lang }) {
         </svg>
         {active && ap && (
           <div className="pointer-events-none absolute z-10 w-[220px] rounded-xl border border-border bg-panel p-3 shadow-lg" style={{ left: tipLeft, top: Math.max(4, ap.y - 118) }}>
-            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-              {active.kind === "obs" ? (es ? "Vista del satélite" : "Satellite view") : es ? "Perspectiva · temporadas pasadas" : "Outlook · past seasons"}
+            <p className="text-[14px] font-bold text-muted-foreground">
+              {active.kind === "obs" ? (es ? "Vista del satélite" : "Satellite view") : es ? "Perspectiva, temporadas pasadas" : "Outlook, past seasons"}
             </p>
             <p className="text-[16px] font-bold capitalize">{active.kind === "obs" ? dayMonth(lang, active.date) : monthOf(lang, active.date)}</p>
             <p className="text-[14px] leading-snug">
@@ -736,7 +741,7 @@ export function WeatherCard({ lang }: { lang: Lang }) {
   const head = (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h2 className="text-[24px] font-bold md:text-[28px]">{es ? "El tiempo" : "Weather"}</h2>
-      <p className="text-[14px] text-muted-foreground">{es ? "Pronóstico del tiempo · aparte del agua" : "Weather forecast · separate from the water"}</p>
+      <p className="text-[14px] text-muted-foreground">{es ? "Pronóstico del tiempo, aparte del agua" : "Weather forecast, separate from the water"}</p>
     </div>
   );
   if (f === undefined)
@@ -765,13 +770,13 @@ export function WeatherCard({ lang }: { lang: Lang }) {
   return (
     <section aria-label={es ? "El tiempo" : "Weather"}>
       {head}
-      <div className="mt-4 overflow-hidden rounded-[24px] border border-[#CFE0EA] text-foreground" style={{ background: "linear-gradient(180deg,#DCEBF4 0%,#F4F9FB 100%)" }}>
+      <div className="mt-4 overflow-hidden rounded-[24px] border border-[#CFE0EA] text-foreground" style={{ background: "#E8F1F7" }}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-5 pb-3 sm:p-6 sm:pb-3">
           <div className="flex items-center gap-3">
             <SkyIcon s={sky(f.now.code)} night={night(f.now.time)} size={52} />
             <div>
               <p className="text-[40px] font-bold leading-none">{Math.round(f.now.temp)}°</p>
-              <p className="text-[15px] font-bold text-muted-foreground">{SKY_WORD[sky(f.now.code)][lang]} · Caño Negro</p>
+              <p className="text-[15px] font-bold text-muted-foreground">{SKY_WORD[sky(f.now.code)][lang]}, Caño Negro</p>
             </div>
           </div>
           <p className="min-w-[220px] flex-1 text-[17px] leading-snug">

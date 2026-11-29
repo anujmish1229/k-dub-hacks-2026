@@ -1,4 +1,4 @@
-// Plan: "What are you planning today?" and then YOUR PLAN · FARMING: a short numbered list built only from today's
+// Plan: "What are you planning today?" and then YOUR PLAN, FARMING: a short numbered list built only from today's
 // conditions. The person's own saved places that need a look come first, by name; then the steps today's water calls
 // for (a fields step only when fields were flagged, and so on); then the weather when the forecast can be reached,
 // labelled as weather; and "What if I wait?" only with a supported reason. Ticks are kept on this phone for this
@@ -98,7 +98,7 @@ export default function Plan() {
             ? "El pronóstico no está disponible ahora: consulte al IMN."
             : "The forecast isn't available right now: check the IMN."
           : undefined,
-      tag: es ? "Pronóstico del tiempo · Open-Meteo" : "Weather forecast · Open-Meteo",
+      tag: es ? "Pronóstico del tiempo de Open-Meteo" : "Weather forecast from Open-Meteo",
     });
   }
 
@@ -108,7 +108,7 @@ export default function Plan() {
 
   const share = async () => {
     const text = [
-      `${es ? "Mi plan" : "My plan"} · ${ACT_NAME[id][lang]} · Caño Negro`,
+      `${es ? "Mi plan" : "My plan"}: ${ACT_NAME[id][lang]}, Caño Negro`,
       `${HEAD[id][lang]} (${es ? "vista del satélite del" : "satellite view of"} ${dayMonth(lang, b.date)})`,
       ...items.map((it, i) => `${i + 1}. ${it.title}${it.why ? ` ${it.why}` : ""}`),
       `${window.location.origin}/hoy/plan?a=${id}`,
@@ -143,8 +143,8 @@ export default function Plan() {
 
       <section className="mt-6 overflow-hidden rounded-[24px] border border-border bg-panel" aria-labelledby="plan-h">
         <div className="border-b border-border bg-action-wash px-5 py-4 sm:px-6">
-          <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-action">
-            {es ? "Su plan" : "Your plan"} · {ACT_NAME[id][lang]}
+          <p className="text-[14px] font-bold text-action">
+            {es ? "Su plan" : "Your plan"}: {ACT_NAME[id][lang]}
           </p>
           <h2 id="plan-h" className="mt-1 text-[24px] font-bold leading-tight">
             {HEAD[id][lang]}
@@ -168,7 +168,7 @@ export default function Plan() {
                     <span className="min-w-0 flex-1">
                       <span className={`block text-[17px] font-bold leading-snug ${on ? "text-muted-foreground line-through" : ""}`}>{it.title}</span>
                       {it.why && <span className="mt-0.5 block text-[16px] leading-snug text-muted-foreground">{it.why}</span>}
-                      <span className="mt-1 block text-[12px] font-bold uppercase tracking-[0.08em] text-water-ink">{it.tag}</span>
+                      <span className="mt-1 block text-[14px] font-bold text-water-ink">{it.tag}</span>
                     </span>
                     <input type="checkbox" checked={on} onChange={() => toggle(it.key)} className="mt-1 h-6 w-6 shrink-0 accent-[#0E5A6A]" aria-label={it.title} />
                   </span>
