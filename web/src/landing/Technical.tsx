@@ -9,6 +9,7 @@ import { SITES, sitePath } from "../lib/site";
 import { fmtNum, initialLang, saveLang, type Lang } from "../i18n";
 import { Footer, TopBar } from "./chrome";
 import Tools from "./Tools";
+import Flow from "./Flow";
 import { LagoonPicture, Reveal, f1Range, useLive, type Live, type PictureShow } from "./shared";
 
 /** The live map needs WebGL; without it the page shows the radar picture instead of going blank. */
@@ -176,6 +177,21 @@ export default function Technical() {
                 <Reveal delay={160}><MethodMap live={live} show="normal" title={es ? "Lo normal" : "Normal"} line={es ? "Donde suele haber agua en este mes, de los mapas mensuales desde 2024." : "Where there's usually water this month, from monthly maps since 2024."} /></Reveal>
                 <Reveal delay={240}><MethodMap live={live} show="both" title={es ? "El resultado" : "The result"} line={live.plain.sentence} /></Reveal>
               </div>
+            </div>
+          </section>
+        )}
+
+        {live && (
+          <section id="flow" className="border-t border-border">
+            <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
+              <Reveal>
+                <h2 className="max-w-[24ch] text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.025em]">
+                  {es ? "De una pasada de radar a un aviso en el teléfono" : "From a radar pass to a phone in the village"}
+                </h2>
+              </Reveal>
+              <Reveal delay={80}>
+                <Flow lang={lang} live={live} f1={f1} flags={extra.flags} sites={SITES.length} />
+              </Reveal>
             </div>
           </section>
         )}
