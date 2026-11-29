@@ -18,6 +18,7 @@ const KEYS = {
   reports: "townlens-resident-notes-v1",
   seen: "townlens-resident-lastseen-v1",
   plans: "townlens-resident-plans-v1",
+  checks: "townlens-resident-checks-v1",
 } as const;
 const EVENT = "townlens-resident-store";
 
@@ -67,6 +68,19 @@ export const useReports = () => useStored<Report[]>(KEYS.reports, []);
 /** a plan's ticks, per activity, for one satellite view (a new view starts a fresh list) */
 export type PlanTicks = Record<string, { pass: string; done: string[] }>;
 export const usePlans = () => useStored<PlanTicks>(KEYS.plans, {});
+/** a spot check: the photo (small), where, the answers and the result's headline, kept on this phone */
+export type SavedCheck = {
+  id: string;
+  createdAt: string;
+  photo: string | null;
+  at: [number, number];
+  photoDate: string | null;
+  colour: [number, number, number] | null;
+  answers: { subject: string | null; intent: string | null; when: string | null; level: string | null; flags: string[] };
+  status: string;
+  headline: { en: string; es: string };
+};
+export const useChecks = () => useStored<SavedCheck[]>(KEYS.checks, []);
 
 /** The newest satellite view this person has seen, for "What changed since your last visit?" (read before writing). */
 const SEEN = "townlens-resident-lastseen-v1";

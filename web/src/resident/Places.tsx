@@ -6,6 +6,7 @@ import type { Lang } from "../i18n";
 import { dayMonth, placeName, VILLAGE } from "./guidance";
 import { useR } from "./ResidentApp";
 import { usePlaceContext } from "./Activity";
+import { BackupWater } from "./backup";
 import { Loading } from "./Today";
 import { newId, usePlaces, type PlaceKind, type SavedPlace } from "./store";
 import { Button, Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill } from "./ui";
@@ -237,8 +238,17 @@ function PlaceCard({ lang, p, date, on, show, update, remove }: { lang: Lang; p:
   const [note, setNote] = useState(p.note);
   const [name, setName] = useState(p.name);
   const [sure, setSure] = useState(false);
+  const [backup, setBackup] = useState(false);
   return (
-    <li id={`place-${p.id}`} className={`rounded-2xl border-2 bg-panel p-4 ${on ? "border-[#B7791F]" : "border-border"}`}>
+    <li
+      id={`place-${p.id}`}
+      // a click anywhere on the card shows the place on the map; its own buttons and fields still do their job
+      onClick={(e) => {
+        if (edit || (e.target as HTMLElement).closest("button, a, input, textarea, label")) return;
+        show();
+      }}
+      className={`rounded-2xl border-2 bg-panel p-4 transition-colors ${edit ? "" : "cursor-pointer hover:border-action/50"} ${on ? "!border-[#B7791F] shadow-[0_6px_18px_-10px_rgba(183,121,31,0.6)]" : "border-border"}`}
+    >
       <div className="flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-action-wash text-action">
           <Icon name={PLACE_ICON[p.kind]} size={24} />
@@ -268,6 +278,20 @@ function PlaceCard({ lang, p, date, on, show, update, remove }: { lang: Lang; p:
         </div>
       ) : (
         <p className="mt-3 text-[15px] text-muted-foreground">{es ? "Midiendo el agua cerca…" : "Measuring the water nearby…"}</p>
+      )}
+
+      {!edit && ctx && ctx.status === "check_first" && (p.kind === "field" || p.kind === "pasture") && (
+        <div className="mt-3">
+          <button onClick={() => setBackup((v) => !v)} aria-expanded={backup} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-action-wash px-4 text-[15px] font-bold text-action">
+            <Icon name="map" size={16} />
+            {backup ? (es ? "Ocultar el agua de respaldo" : "Hide backup water") : es ? "Opciones de agua de respaldo" : "Backup water options"}
+          </button>
+          {backup && (
+            <div className="mt-4">
+              <BackupWater lang={lang} at={p.at} purpose={p.kind === "pasture" ? "cattle" : "crops"} label={{ en: p.name, es: p.name }} id={`backup-${p.id}`} />
+            </div>
+          )}
+        </div>
       )}
 
       {edit ? (

@@ -80,6 +80,21 @@ The user widened the scope from one wetland to North and South America, keeping 
     - **Nav and Plan:** the nav is Today · Map · My places · Plan (Community moved to the menu and local updates). Plan names saved places first and keeps ticks per view (`townlens-resident-plans-v1`); Share this plan.
     - **Weather:** a forecast card from **Open-Meteo** (`resident/forecast.ts`: village coordinates only, cached 30 min, labelled and kept apart from the water, nothing shown if unreachable; free for non-commercial use, CC BY 4.0, so a commercial launch needs its paid plan).
     - **Maps:** every residents' map zooms with the wheel or a pinch while the pointer is on it (not the page), drags to pan, and has +/−.
+  - **SDG 6 on the residents side (28 Nov evening):**
+    - **Drinking water and sanitation:** "Home and well water" became this page (6.1, 6.2): latrines and septic tanks, After a flood, Who to contact; the address is still `/hoy/home-water`.
+    - **Colour layer (6.3):** a water-colour layer on the Map tab from the turbidity images (`?layer=colour`, opens zoomed on the lagoon).
+    - **Your wetland · UN SDG 6:** a card on Today (`resident/sdg.tsx`) covering 6.6, 6.3, 6.1/6.2, 6.4 and 6.b, what residents can do, and the river path for 6.5 (explained, not measured).
+    - **SDG labels:** "SDG 6.x" labels in every "Why are we saying this?" and on Community (6.b).
+    - **Saving water (6.4):** farm water-saving tips when the lagoon is low, plus a trough-leak tip for cattle. These are general tips that still need review by a local expert (MAG). Guide gained `sdg` and `extra`.
+  - **Check a spot (`/hoy/check`, 28 Nov night; full write-up in `TWO-SIDES.md` 2.5c):**
+    - **The flow:** a photo-to-field-check wizard behind the raised camera button in the phone's bottom bar: photo (camera or gallery; tap the water for a rough colour family), place (photo EXIF GPS when present, or geolocation, or a map tap), five one-per-screen questions (subject, intent, when, water vs usual on a moving gauge, anything unusual).
+    - **The report:** an intention-specific status and plan (Before / At the spot / Afterwards), "You and the satellite" (agree / differ / not compared) from `spotFacts()`, a spot map with lines to the nearest water, a three.js 3D spot (`check/Spot3D.tsx`, separate chunk), the colour bar, who to tell, why, and SDG labels.
+    - **Privacy:** saved checks stay local (`townlens-resident-checks-v1`). Nothing is uploaded, and no AI vision is used (the project's AI route is text-only and isn't deployed on Vercel).
+  - **Backup water sources (28 Nov night):** wherever the site says to plan a backup water source, `resident/backup.tsx` now shows where it could come from.
+    - **Where it appears:** Farming and Cattle pages with a field or pasture picker, a My places toggle, the Plan step link, and a Check a spot report for crops or cattle.
+    - **The sources:** from `backupSources()` in `guidance.ts`: the nearest year-round water (named when it's a river), the nearest named OSM river, and water there now in patches of 1 ha or more.
+    - **How they're shown:** numbered by distance on a map, a ruler and cards with direction, reliability and "getting it there". Rain tanks, a pond or tank, a well and advice are listed with the wet and dry months; the MINAE permit note closes it.
+    - **Test photos:** in `test-photos/`, kept out of git through `.git/info/exclude`, made with a scratch script.
   - `/tech` (`landing/Technical.tsx`): adds SDG 6.6.1, the drainage detector, the turbidity signal and the JRC record to "What you can check"; a **Data and downloads** list (passes.json as a generated file, history.json, jrc-history.json, flags.json, turbidity.json, water-risk.geojson, osm-refuge.geojson, with the pipeline commands); and **For municipalities and agencies** cards (build the report: `#report=1` opens the report builder; At risk; The future; any wetland).
 - **28 Nov, judge-facing pass** (all checked in headless Chrome):
   - **Caño Negro is the default**: `/map` (and `/mapa`) becomes `/map/cano-negro`; the landing's main button is "Open Caño Negro"; "Choose another place" goes to `/americas` (the chooser, retitled as the scale-up, with a link back).

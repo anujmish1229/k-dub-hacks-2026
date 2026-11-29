@@ -8,7 +8,7 @@ import { useR } from "./ResidentApp";
 import { Loading } from "./Today";
 import { fromQuery } from "./Places";
 import { newId, shrinkPhoto, useReports, type Report, type ReportKind } from "./store";
-import { Button, Card, Icon, SectionTitle, SiteMap } from "./ui";
+import { Button, Card, Icon, SdgChips, SectionTitle, SiteMap } from "./ui";
 
 const KINDS: { id: ReportKind; icon: string; en: string; es: string }[] = [
   { id: "water_down", icon: "fishing", en: "Water has gone down here", es: "El agua bajó aquí" },
@@ -36,6 +36,7 @@ export default function Community() {
           ? "El satélite no lo ve todo, y usted muchas veces se da cuenta antes. Anote lo que nota: queda guardado en este teléfono."
           : "The satellite doesn't see everything, and you often notice first. Note what you see: it's kept on this phone."}
       </p>
+      <SdgChips lang={lang} sdg={["6.b"]} className="mt-3" />
 
       {open ? (
         <ReportForm

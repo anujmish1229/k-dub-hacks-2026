@@ -7,15 +7,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { figures, passes, previousSameTrack, type Pass } from "../data";
 import { changeUrl, loadHistory, usualUrl } from "../lib/frames";
+import { clearDayFor, loadTurbidity, type Turbidity } from "../lib/turbidity";
 import type { Lang } from "../i18n";
 import { dayMonth, monthOf, placeContext, placeName, VILLAGE, type Briefing, type GuideId, type GuidePlace, type PlaceContext, type T } from "./guidance";
 import { ACT_NAME, ACT_SLUG, Go, GUIDE_OF, ORDER, useR } from "./ResidentApp";
 import { Loading } from "./Today";
 import { usePlaces, type PlaceKind, type SavedPlace } from "./store";
-import { Icon, PLACE_ICON, SiteMap, StatusPill, useMapImage, type Marker } from "./ui";
+import { Icon, PLACE_ICON, SdgChips, SiteMap, StatusPill, useMapImage, type Marker } from "./ui";
 import { ratioWords } from "./weather";
 
-type Mode = "now" | "usual" | "changes";
+type Mode = "now" | "usual" | "changes" | "colour";
 type Sheet = { kind: "saved"; place: SavedPlace } | { kind: "spot"; guide: GuideId; place: GuidePlace } | { kind: "tap"; at: [number, number] };
 
 const KIND_OF: Record<GuideId, PlaceKind> = { farming: "field", boating: "launch", fishing: "fishing", livestock: "pasture", home: "home", tours: "birding" };
@@ -41,7 +42,12 @@ export default function MapPage() {
   const { lang, b, prefs } = useR();
   const es = lang === "es";
   const list = useMemo(views, []);
-  const [mode, setMode] = useState<Mode>("now");
+  // "?layer=colour" opens the water-colour layer (from Today's SDG card)
+  const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(window.location.search).get("layer") === "colour" ? "colour" : "now"));
+  const [turb, setTurb] = useState<Turbidity | null>(null);
+  useEffect(() => {
+    loadTurbidity().then(setTurb);
+  }, []);
   const [mine, setMine] = useState(true);
   const [spots, setSpots] = useState(false);
   const [idx, setIdx] = useState(list.length - 1);
@@ -63,6 +69,10 @@ export default function MapPage() {
       usualFor(om.month.slice(5, 7)).then((u) => live && setLayer(u ? { key: `u${om.month}`, src: u } : null));
     } else if (pass) {
       if (mode === "now") setLayer({ key: pass.id, src: figures(pass).overlay! });
+      else if (mode === "colour") {
+        const d = turb ? clearDayFor(turb, pass.date) : null;
+        setLayer(d ? { key: `t${d.date}`, src: d.png } : null);
+      }
       else if (mode === "usual") usualFor(pass.date.slice(5, 7)).then((u) => live && setLayer(u ? { key: `u${pass.date.slice(5, 7)}`, src: u } : null));
       else
         changeFor(pass).then((r) => {
@@ -74,7 +84,7 @@ export default function MapPage() {
     return () => {
       live = false;
     };
-  }, [mode, pass, om]);
+  }, [mode, pass, om, turb]);
 
   // play: one real observation after another, then stop
   useEffect(() => {
@@ -120,6 +130,15 @@ export default function MapPage() {
       ? es
         ? `Agua abierta: ${ratioWords(lang, f.compareHa / Math.max(1, f.normalHa))} para ${monthOf(lang, pass.date)}.`
         : `Open water: ${ratioWords(lang, f.compareHa / Math.max(1, f.normalHa))} for ${monthOf(lang, pass.date)}.`
+      : mode === "colour"
+        ? (() => {
+            const d = turb ? clearDayFor(turb, pass.date) : null;
+            if (!d) return es ? "No hay días despejados para ver el color del agua." : "There are no clear days to see the water's colour.";
+            const word = d.level === "usual" ? (es ? "se veía normal para esta laguna" : "looked usual for this lagoon") : d.level === "higher" ? (es ? "se veía más turbia de lo normal" : "looked cloudier than usual") : es ? "se veía mucho más turbia de lo normal" : "looked much cloudier than usual";
+            return es
+              ? `El último día despejado antes de esta vista (${dayMonth(lang, d.date)}), el color del agua ${word}. Es una señal de color, no un análisis de calidad del agua.`
+              : `On the last clear day before this view (${dayMonth(lang, d.date)}), the water's colour ${word}. A colour signal, not a water-quality test.`;
+          })()
       : mode === "usual"
         ? es
           ? `Dónde suele haber agua en ${monthOf(lang, pass.date)}: con agua en la mitad o más de los mapas de ese mes en años pasados.`
@@ -138,6 +157,13 @@ export default function MapPage() {
           { color: "#2F8AD6", text: es ? "Agua abierta" : "Open water" },
           { color: "#7FB0FF", text: es ? "Agua bajo plantas" : "Water under plants" },
         ]
+      : mode === "colour"
+        ? [
+            { color: "#165470", text: es ? "Agua más clara" : "Clearer water" },
+            { color: "#288080", text: es ? "Lo usual aquí" : "Usual here" },
+            { color: "#be9446", text: es ? "Más turbia" : "Cloudier" },
+            { color: "#805228", text: es ? "Mucho más turbia" : "Much cloudier" },
+          ]
       : mode === "usual"
         ? [{ color: "#6FA3D9", text: es ? "Donde suele haber agua" : "Where water usually is" }]
         : [
@@ -163,6 +189,8 @@ export default function MapPage() {
             photo
             base={b.baseMap}
             layers={layer ? [layer] : []}
+            // the water's colour only shows on the lagoon's open water, so that layer opens zoomed in on it
+            zoom={mode === "colour" && out === null ? { at: [-84.783, 10.884], scale: 2.6 } : null}
             markers={markers}
             onMarker={onMarker}
             onPick={(at) => setSheet({ kind: "tap", at })}
@@ -172,7 +200,7 @@ export default function MapPage() {
                 {/* the floating controls */}
                 <div data-map-control className="absolute left-3 top-3 z-20 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
                   <div role="radiogroup" aria-label={es ? "Capa" : "Layer"} className="flex overflow-hidden rounded-full bg-white p-0.5 shadow">
-                    {(["now", "usual", "changes"] as const).map((k) => (
+                    {(["now", "usual", "changes", "colour"] as const).map((k) => (
                       <button
                         key={k}
                         role="radio"
@@ -183,7 +211,7 @@ export default function MapPage() {
                         }}
                         className={`min-h-[36px] rounded-full px-3 text-[14px] font-bold ${mode === k && out === null ? "bg-action text-white" : "text-foreground"}`}
                       >
-                        {k === "now" ? (es ? "Ahora" : "Now") : k === "usual" ? (es ? "Lo usual" : "Usual") : es ? "Cambios" : "Changes"}
+                        {k === "now" ? (es ? "Ahora" : "Now") : k === "usual" ? (es ? "Lo usual" : "Usual") : k === "changes" ? (es ? "Cambios" : "Changes") : es ? "Color" : "Colour"}
                       </button>
                     ))}
                   </div>
@@ -210,9 +238,20 @@ export default function MapPage() {
 
           <div className="rounded-2xl border border-border bg-panel p-4" aria-live="polite">
             <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-water-ink">
-              {om ? (es ? "Perspectiva por temporadas pasadas" : "Past-seasons outlook") : es ? `Observación del satélite · ${dayMonth(lang, pass.date)}` : `Satellite observation · ${dayMonth(lang, pass.date)}`}
+              {om
+                ? es
+                  ? "Perspectiva por temporadas pasadas"
+                  : "Past-seasons outlook"
+                : mode === "colour"
+                  ? es
+                    ? "Imagen óptica en día despejado (Sentinel-2)"
+                    : "Optical image on a clear day (Sentinel-2)"
+                  : es
+                    ? `Observación del satélite · ${dayMonth(lang, pass.date)}`
+                    : `Satellite observation · ${dayMonth(lang, pass.date)}`}
             </p>
             <p className="mt-1 text-[17px] leading-snug">{summary}</p>
+            {mode === "colour" && !om && <SdgChips lang={lang} sdg={["6.3"]} className="mt-2" />}
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[14px] text-muted-foreground">
               {legend.map((l) => (
                 <li key={l.text} className="inline-flex items-center gap-2">

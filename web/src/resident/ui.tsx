@@ -5,8 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { reportMap, type MapLayer } from "../lib/reportMap";
 import { bounds } from "../lib/site";
 import type { Lang } from "../i18n";
-import type { Evidence, MapSpec, RStatus, T } from "./guidance";
-import { dayMonth, localMap } from "./guidance";
+import type { Evidence, MapSpec, RStatus, Sdg, T } from "./guidance";
+import { dayMonth, localMap, SDG_NAME } from "./guidance";
 import type { ActivityKey, PlaceKind } from "./store";
 
 export const tx = (lang: Lang, t: T) => t[lang];
@@ -484,8 +484,8 @@ export function SiteMap({
 }
 
 /** an activity's own map (cropped to its places), with a legend under it */
-export function GuideMap({ lang, spec, id, alt, legend }: { lang: Lang; spec: MapSpec; id: string; alt: string; legend?: { color: string; dashed?: boolean; text: T }[] }) {
-  const src = useMapImage(localMap(spec, lang), `guide-${id}-${lang}`);
+export function GuideMap({ lang, spec, id, alt, legend, width = 760 }: { lang: Lang; spec: MapSpec; id: string; alt: string; legend?: { color: string; dashed?: boolean; text: T }[]; /** draw wider for tight crops, so labels stay their size */ width?: number }) {
+  const src = useMapImage(localMap(spec, lang), `guide-${id}-${lang}-${width}`, width);
   const { ref, view, glide, zoomBy, reset } = usePanZoom(null);
   return (
     <figure>
@@ -525,7 +525,21 @@ export function GuideMap({ lang, spec, id, alt, legend }: { lang: Lang; spec: Ma
 
 // ---------------------------------------------------------------- blocks
 
-export function Why({ lang, lines, children }: { lang: Lang; lines: T[]; children?: ReactNode }) {
+/** "UN SDG 6.4 · Using water wisely": the targets a page serves, in plain words */
+export function SdgChips({ lang, sdg, className = "" }: { lang: Lang; sdg: Sdg[]; className?: string }) {
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`} aria-label={lang === "es" ? "Metas del ODS 6 de la ONU" : "UN SDG 6 targets"}>
+      {sdg.map((k) => (
+        <li key={k} className="inline-flex items-center gap-1.5 rounded-full border border-[#26BDE2]/50 bg-[#26BDE2]/10 px-2.5 py-1 text-[13px] font-bold text-[#0B6E8A]">
+          <span className="rounded bg-[#26BDE2] px-1 text-[11px] text-white">{lang === "es" ? "ODS" : "SDG"} {k}</span>
+          {SDG_NAME[k][lang]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Why({ lang, lines, children, sdg }: { lang: Lang; lines: T[]; children?: ReactNode; sdg?: Sdg[] }) {
   const es = lang === "es";
   return (
     <details className="group rounded-2xl border border-border bg-panel">
@@ -538,6 +552,12 @@ export function Why({ lang, lines, children }: { lang: Lang; lines: T[]; childre
           <p key={i}>{l[lang]}</p>
         ))}
         {children}
+        {sdg && sdg.length > 0 && (
+          <div className="pt-1">
+            <p className="text-[14px] font-bold text-foreground">{lang === "es" ? "Esto aporta a las metas del agua de la ONU (ODS 6):" : "This serves the UN water goals (SDG 6):"}</p>
+            <SdgChips lang={lang} sdg={sdg} className="mt-2" />
+          </div>
+        )}
         <a href="/tech#proof" className="inline-block font-bold text-action underline underline-offset-4">
           {es ? "Cómo se mide y se comprueba" : "How it's measured and checked"}
         </a>

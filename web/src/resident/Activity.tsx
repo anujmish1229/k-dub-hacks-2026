@@ -7,6 +7,7 @@ import { placeContext, type Guide, type GuideId, type GuidePlace, type PlaceCont
 import { ACT_NAME, Go, useR } from "./ResidentApp";
 import { Loading } from "./Today";
 import { usePlaces, type PlaceKind, type ReportKind, type SavedPlace } from "./store";
+import { BackupWater } from "./backup";
 import { Card, evidenceLine, GuideMap, Icon, SectionTitle, StatusPill, Why } from "./ui";
 
 const KIND_FOR: Record<GuideId, PlaceKind> = { farming: "field", boating: "launch", fishing: "fishing", livestock: "pasture", home: "home", tours: "birding" };
@@ -16,7 +17,7 @@ const QUESTION: Record<GuideId, { en: string; es: string }> = {
   boating: { en: "Can I take my boat out?", es: "¿Puedo salir en bote?" },
   fishing: { en: "Where might it be worth checking?", es: "¿Dónde vale la pena revisar?" },
   livestock: { en: "Is water within reach of my pasture?", es: "¿Hay agua al alcance de mi potrero?" },
-  home: { en: "What should my household watch for?", es: "¿Qué debe vigilar mi casa?" },
+  home: { en: "Is my drinking water at risk?", es: "¿Está en riesgo mi agua para tomar?" },
   tours: { en: "Where might birds be feeding?", es: "¿Dónde podrían estar comiendo las aves?" },
 };
 
@@ -86,6 +87,23 @@ export default function ActivityPage({ id }: { id: GuideId }) {
         <Checklist lang={lang} items={g.todo} id={id} />
       </section>
 
+      {g.extra?.map((x) => (
+        <section key={x.id} id={x.id} className="mt-10 scroll-mt-24">
+          <SectionTitle>{x.title[lang]}</SectionTitle>
+          <ul className="mt-3 space-y-2">
+            {x.items.map((t) => (
+              <li key={t.en} className="flex gap-3 rounded-2xl border border-border bg-panel p-4 text-[17px] leading-snug">
+                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-action" aria-hidden />
+                {t[lang]}
+              </li>
+            ))}
+          </ul>
+          {x.note && <p className="mt-2 text-[15px] text-muted-foreground">{x.note[lang]}</p>}
+        </section>
+      ))}
+
+      {(id === "farming" || id === "livestock") && <BackupFor lang={lang} id={id} g={g} />}
+
       {/* roads live on the home page */}
       {id === "home" && (
         <section id="roads" className="mt-10 scroll-mt-24">
@@ -126,7 +144,7 @@ export default function ActivityPage({ id }: { id: GuideId }) {
 
       {/* 6. why */}
       <section className="mt-10">
-        <Why lang={lang} lines={g.why} />
+        <Why lang={lang} lines={g.why} sdg={g.sdg} />
       </section>
 
       {/* 7. report */}
@@ -143,6 +161,42 @@ export default function ActivityPage({ id }: { id: GuideId }) {
         </Card>
       </section>
     </article>
+  );
+}
+
+/** "Where backup water could come from", for a field or pasture the person picks: their own first, then the flagged ones */
+function BackupFor({ lang, id, g }: { lang: Lang; id: GuideId; g: Guide }) {
+  const es = lang === "es";
+  const [places] = usePlaces();
+  const kind: PlaceKind = id === "farming" ? "field" : "pasture";
+  const options = [
+    ...places.filter((p) => p.kind === kind).map((p) => ({ key: `s-${p.id}`, label: p.name, at: p.at })),
+    ...g.places.filter((p) => p.at).map((p) => ({ key: `g-${p.id}`, label: `${p.id} · ${p.name[lang]}`, at: p.at! })),
+  ];
+  const [sel, setSel] = useState(0);
+  if (!options.length) return null;
+  const o = options[Math.min(sel, options.length - 1)];
+  return (
+    <section className="mt-10 rounded-[24px] border border-border bg-background p-4 sm:p-5">
+      {options.length > 1 && (
+        <div className="mb-4">
+          <p className="text-[14px] font-bold text-muted-foreground">{es ? (id === "farming" ? "Elija un campo" : "Elija un potrero") : id === "farming" ? "Choose a field" : "Choose a pasture"}</p>
+          <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
+            {options.map((x, k) => (
+              <button
+                key={x.key}
+                onClick={() => setSel(k)}
+                aria-pressed={k === sel}
+                className={`min-h-[40px] shrink-0 rounded-full border-2 px-3 text-[14px] font-bold ${k === sel ? "border-action bg-action text-white" : "border-border bg-panel"}`}
+              >
+                {x.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <BackupWater lang={lang} at={o.at} purpose={id === "farming" ? "crops" : "cattle"} label={{ en: o.label, es: o.label }} />
+    </section>
   );
 }
 

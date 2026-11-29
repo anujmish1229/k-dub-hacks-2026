@@ -14,6 +14,7 @@ import Places from "./Places";
 import Plan from "./Plan";
 import Community from "./Community";
 import MapPage from "./MapPage";
+import CheckPage from "./check/CheckPage";
 
 export const ACT_SLUG: Record<GuideId, string> = { farming: "farming", boating: "boating", fishing: "fishing", livestock: "livestock", home: "home-water", tours: "tours" };
 const SLUG_ACT = Object.fromEntries(Object.entries(ACT_SLUG).map(([k, v]) => [v, k])) as Record<string, GuideId>;
@@ -22,7 +23,7 @@ export const ACT_NAME: Record<GuideId, { en: string; es: string }> = {
   boating: { en: "Boats", es: "Botes" },
   fishing: { en: "Fishing", es: "Pesca" },
   livestock: { en: "Cattle", es: "Ganado" },
-  home: { en: "Home and well water", es: "Casa y agua del pozo" },
+  home: { en: "Drinking water and sanitation", es: "Agua potable y saneamiento" },
   tours: { en: "Birds and tours", es: "Aves y tours" },
 };
 export const ACT_TASK: Record<GuideId, { en: string; es: string }> = {
@@ -30,7 +31,7 @@ export const ACT_TASK: Record<GuideId, { en: string; es: string }> = {
   boating: { en: "Going out by boat", es: "Salir en bote" },
   fishing: { en: "Going fishing", es: "Ir a pescar" },
   livestock: { en: "Checking my cattle", es: "Revisar mi ganado" },
-  home: { en: "Checking on my home or well", es: "Revisar mi casa o pozo" },
+  home: { en: "Checking my drinking water", es: "Revisar mi agua para tomar" },
   tours: { en: "Taking visitors / watching birds", es: "Llevar visitantes / ver aves" },
 };
 export const GUIDE_OF: Partial<Record<ActivityKey, GuideId>> = { farming: "farming", fishing: "fishing", boating: "boating", livestock: "livestock", home: "home", tours: "tours" };
@@ -72,6 +73,7 @@ const TABS = [
 ] as const;
 
 function tabOf(path: string) {
+  if (path.startsWith("/hoy/check")) return "check";
   if (path.startsWith("/hoy/map")) return "map";
   if (path.startsWith("/hoy/places")) return "places";
   if (path.startsWith("/hoy/plan")) return "plan";
@@ -120,6 +122,7 @@ export default function ResidentApp() {
   let page: ReactNode;
   if (SLUG_ACT[slug]) page = <ActivityPage id={SLUG_ACT[slug]} />;
   else if (tab === "map") page = <MapPage />;
+  else if (tab === "check") page = <CheckPage />;
   else if (tab === "places") page = <Places />;
   else if (tab === "plan") page = <Plan />;
   else if (tab === "community") page = <Community />;
@@ -153,6 +156,10 @@ export default function ResidentApp() {
                   {t[lang]}
                 </Go>
               ))}
+              <Go to="/hoy/check" className={`ml-1 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[16px] font-bold ${tab === "check" ? "bg-action-deep text-white" : "bg-action text-white hover:bg-action-deep"}`}>
+                <Icon name="camera" size={18} stroke={2.2} />
+                {es ? "Revisar un lugar" : "Check a spot"}
+              </Go>
             </nav>
             <div className="ml-auto flex items-center gap-1.5">
               <span className="mr-2 hidden text-right text-[14px] leading-tight text-muted-foreground lg:block">
@@ -186,13 +193,22 @@ export default function ResidentApp() {
           className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-panel/97 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
           aria-label={es ? "Secciones" : "Sections"}
         >
-          <div className="mx-auto grid max-w-[520px] grid-cols-4">
-            {TABS.map((t) => {
+          <div className="mx-auto grid max-w-[560px] grid-cols-5">
+            {[...TABS.slice(0, 2), null, ...TABS.slice(2)].map((t) => {
+              if (!t)
+                return (
+                  <Go key="check" to="/hoy/check" className="flex min-h-[64px] flex-col items-center justify-end gap-0.5 pb-1.5 text-[12px] font-bold text-action" label={es ? "Revisar un lugar con una foto" : "Check a spot with a photo"}>
+                    <span className={`-mt-6 grid h-14 w-14 place-items-center rounded-full border-4 border-background text-white shadow-lg ${tab === "check" ? "bg-action-deep" : "bg-action"}`}>
+                      <Icon name="camera" size={26} stroke={2.1} />
+                    </span>
+                    {es ? "Revisar" : "Check"}
+                  </Go>
+                );
               const on = tab === t.id;
               return (
-                <Go key={t.id} to={t.path} className={`flex min-h-[64px] flex-col items-center justify-center gap-1 text-[13px] font-bold ${on ? "text-action" : "text-muted-foreground"}`}>
-                  <span className={`grid h-8 w-14 place-items-center rounded-full ${on ? "bg-action-wash" : ""}`}>
-                    <Icon name={t.icon} size={23} stroke={on ? 2.3 : 1.9} />
+                <Go key={t.id} to={t.path} className={`flex min-h-[64px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${on ? "text-action" : "text-muted-foreground"}`}>
+                  <span className={`grid h-8 w-12 place-items-center rounded-full ${on ? "bg-action-wash" : ""}`}>
+                    <Icon name={t.icon} size={22} stroke={on ? 2.3 : 1.9} />
                   </span>
                   {t[lang]}
                 </Go>

@@ -20,6 +20,17 @@ import risk from "../../public/data/water-risk.json";
 export type T = { es: string; en: string };
 export type RStatus = "looks_okay" | "check_first" | "avoid_for_now" | "good_to_know" | "no_recent_data";
 export type Evidence = "latest_satellite_observation" | "historical_pattern" | "outlook" | "community_report" | "official_notice";
+export type Sdg = "6.1" | "6.2" | "6.3" | "6.4" | "6.5" | "6.6" | "6.b";
+/** each SDG 6 target in a few plain words */
+export const SDG_NAME: Record<Sdg, T> = {
+  "6.1": { en: "Safe drinking water", es: "Agua potable segura" },
+  "6.2": { en: "Sanitation and hygiene", es: "Saneamiento e higiene" },
+  "6.3": { en: "Water quality", es: "Calidad del agua" },
+  "6.4": { en: "Using water wisely", es: "Uso eficiente del agua" },
+  "6.5": { en: "Managing the river basin together", es: "Manejar la cuenca juntos" },
+  "6.6": { en: "Protecting wetlands", es: "Proteger los humedales" },
+  "6.b": { en: "Communities taking part", es: "Participación de la comunidad" },
+};
 export type GuideId = "farming" | "boating" | "fishing" | "livestock" | "home" | "tours";
 export type MapSpec = { layers: MapLayer[]; focus?: [number, number, number, number] };
 export type GuidePlace = { id: string; name: T; detail: T; status: RStatus; color: string; /** where it is, for the map */ at?: [number, number] };
@@ -46,6 +57,10 @@ export type Guide = {
   evidence: Evidence;
   map: MapSpec | null;
   legend?: { color: string; dashed?: boolean; text: T }[];
+  /** the UN SDG 6 targets this page serves ("6.4"), shown in "Why are we saying this?" */
+  sdg: Sdg[];
+  /** further short lists ("After a flood", "Who to contact", "Save water while the lagoon is low") */
+  extra?: { id: string; title: T; items: T[]; note?: T }[];
 };
 /** the hero's state: how today's open water compares with the month's usual */
 export type Condition = "high" | "usual" | "low" | "very_low" | "stale";
@@ -62,6 +77,8 @@ export type Briefing = {
   trend: { dir: "rising" | "falling" | "steady"; since: string; pct: number; prevId: string } | null;
   /** every observation so far, oldest first: the trend graph's points */
   series: SeriesPoint[];
+  /** the water's colour on the last clear day (SDG 6.3), when there is one */
+  colour: { date: string; level: "usual" | "higher" | "much-higher" } | null;
   /** the next three months from past seasons (null without a monthly record) */
   outlookMonths: { basis: string; months: OutlookPoint[] } | null;
   /** the lagoon today, said for the day */
@@ -249,6 +266,7 @@ async function build(): Promise<Briefing | null> {
         seen,
       ],
       evidence: "latest_satellite_observation",
+      sdg: ["6.6"],
       map: boat ? mapOf([{ features: { type: "FeatureCollection", features: boat.features } }]) : null,
       legend: (
         [
@@ -293,6 +311,7 @@ async function build(): Promise<Briefing | null> {
       seen,
     ],
     evidence: "latest_satellite_observation",
+    sdg: ["6.6"],
     map: fish?.spots.length ? mapOf([{ image: activityImage(g, fish), features: { type: "FeatureCollection", features: fish.features } }], fish.spots.map((s) => s.box)) : null,
   };
 
@@ -356,6 +375,22 @@ async function build(): Promise<Briefing | null> {
         { en: "Don't dig new ditches toward the lagoon: they drain the wetland everyone uses, and they need a permit.", es: "No abra zanjas nuevas hacia la laguna: secan el humedal que todos usamos y necesitan permiso." },
       ],
       todoTitle: { en: "Before the dry months", es: "Antes de los meses secos" },
+      extra:
+        low || nextLow
+          ? [
+              {
+                id: "save",
+                title: { en: "Save water while the lagoon is low", es: "Ahorre agua mientras la laguna está baja" },
+                items: [
+                  { en: "Store water early, while there's still water to collect.", es: "Guarde agua temprano, mientras todavía hay de dónde sacar." },
+                  { en: "Fix leaking pipes, hoses, tanks and troughs.", es: "Arregle fugas en tubos, mangueras, tanques y bebederos." },
+                  { en: "Water early in the morning or in the evening, when less is lost to the sun and wind.", es: "Riegue temprano en la mañana o al atardecer, cuando se pierde menos por el sol y el viento." },
+                ],
+                note: { en: "General water-saving tips, not crop advice: for your crops, ask your local MAG office.", es: "Consejos generales para ahorrar agua, no recomendaciones de cultivo: para sus cultivos, consulte a la agencia del MAG." },
+              },
+            ]
+          : undefined,
+      sdg: ["6.4", "6.6"],
       watch: [{ en: "This doesn't measure soil, crops or harvests, and it doesn't say whether irrigation water is legally available.", es: "Esto no mide el suelo, los cultivos ni la cosecha, y no dice si hay permiso para usar el agua de riego." }],
       ahead: dryT ? { en: `The dry months here are usually ${dryT.en}.${nextLow ? " The next months may stay below the usual level." : ""}`, es: `Aquí los meses secos suelen ser de ${dryT.es}.${nextLow ? " Los próximos meses podrían seguir por debajo de lo normal." : ""}` } : undefined,
       why: [
@@ -388,6 +423,7 @@ async function build(): Promise<Briefing | null> {
     todo: [
       { en: "Check troughs, pumps, wells and other water supplies.", es: "Revise bebederos, bombas, pozos y otras fuentes de agua." },
       { en: "Avoid pushing cattle into the wetland's soft edges.", es: "Evite llevar el ganado a las orillas blandas del humedal." },
+      ...(low ? [{ en: "Fix leaking troughs and float valves: every litre counts while the lagoon is low.", es: "Arregle fugas en bebederos y flotadores: cada litro cuenta mientras la laguna está baja." }] : []),
     ],
     watch: [{ en: "A landscape-level screening of distance to mapped water, not the water available to each animal.", es: "Una revisión general de la distancia al agua del mapa, no del agua disponible para cada animal." }],
     why: [
@@ -395,6 +431,7 @@ async function build(): Promise<Briefing | null> {
       seen,
     ],
     evidence: "latest_satellite_observation",
+    sdg: ["6.4", "6.6"],
     map: cattle?.spots.length ? mapOf([{ image: activityImage(g, cattle), features: { type: "FeatureCollection", features: cattle.features } }], cattle.spots.map((s) => s.box)) : null,
   };
 
@@ -402,22 +439,51 @@ async function build(): Promise<Briefing | null> {
   const homeGuide: Guide = {
     id: "home",
     status: stale(high ? "check_first" : "good_to_know"),
-    headline: high ? { en: "Water is high: watch for flooding around your home", es: "El agua está alta: esté atento a inundaciones cerca de su casa" } : { en: "Water is low: flooding is less likely right now", es: "El agua está baja: ahora es menos probable que se inunde" },
-    summary: { en: `When the lagoon rises, wells and latrines near it can mix. ${risk.counts.high} mapped places near the lagoon are in higher-risk spots.`, es: `Cuando la laguna sube, los pozos y las letrinas cercanos se pueden mezclar. ${risk.counts.high} lugares mapeados cerca de la laguna están en zonas de más riesgo.` },
-    notice: high ? { en: "Water is high: check around your home and well.", es: "El agua está alta: revise su casa y su pozo." } : { en: "Water is low; no flood concern right now.", es: "El agua está baja; ahora no hay riesgo de inundación." },
+    headline: high
+      ? { en: "Water is high: protect your well and latrine", es: "El agua está alta: proteja su pozo y su letrina" }
+      : { en: "Water is low: a good time to check your well and latrine", es: "El agua está baja: buen momento para revisar su pozo y su letrina" },
+    summary: {
+      en: `When the lagoon rises, floodwater can reach wells, latrines and septic tanks and mix them, which can make well water unsafe. ${risk.counts.high} mapped places near the lagoon are in higher-risk spots.`,
+      es: `Cuando la laguna sube, el agua puede llegar a pozos, letrinas y tanques sépticos y mezclarlos, y el agua del pozo puede dejar de ser segura. ${risk.counts.high} lugares mapeados cerca de la laguna están en zonas de más riesgo.`,
+    },
+    notice: high ? { en: "Water is high: protect your well and latrine.", es: "El agua está alta: proteja su pozo y su letrina." } : { en: "Water is low; no flood concern right now.", es: "El agua está baja; ahora no hay riesgo de inundación." },
     places: [],
     todo: [
       { en: "Keep stored drinking water covered and off the floor.", es: "Mantenga el agua para tomar tapada y en alto." },
-      { en: "Check the drainage around your home before the rains.", es: "Revise el desagüe alrededor de su casa antes de las lluvias." },
-      { en: "After a flood, boil or treat well water until it has been tested.", es: "Después de una inundación, hierva o trate el agua del pozo hasta que la analicen." },
+      { en: "Keep latrines and septic tanks well away from your well, and downhill from it (a common guide is at least 30 m).", es: "Mantenga las letrinas y los tanques sépticos lejos del pozo y más abajo que él (una guía común es al menos 30 m)." },
+      { en: "Check that the well is capped and that rain runs away from it, before the rains.", es: "Antes de las lluvias, revise que el pozo esté tapado y que el agua de lluvia corra lejos de él." },
+      { en: "Wash hands with soap and clean water, above all after a flood.", es: "Lávese las manos con jabón y agua limpia, sobre todo después de una inundación." },
     ],
     todoTitle: { en: "Household checklist", es: "Lista para la casa" },
+    extra: [
+      {
+        id: "flood",
+        title: { en: "After a flood", es: "Después de una inundación" },
+        items: [
+          { en: "Don't drink well water until it has been tested; until then, boil it or treat it.", es: "No tome agua del pozo hasta que la analicen; mientras tanto, hiérvala o trátela." },
+          { en: "Clean and disinfect the well head and your storage tanks.", es: "Limpie y desinfecte la boca del pozo y los tanques." },
+          { en: "Throw away food and stored water that touched floodwater.", es: "Bote la comida y el agua guardada que tocaron el agua de la inundación." },
+          { en: "Ask your ASADA or AyA to test your water.", es: "Pida a su ASADA o al AyA que analicen su agua." },
+        ],
+      },
+      {
+        id: "contacts",
+        title: { en: "Who to contact", es: "A quién contactar" },
+        items: [
+          { en: "Your water system: your ASADA (the community water association).", es: "Su acueducto: su ASADA (la asociación comunal del agua)." },
+          { en: "Drinking-water guidance and testing: AyA.", es: "Orientación y análisis del agua potable: el AyA." },
+          { en: "Health concerns after drinking the water: the Ministry of Health (Ministerio de Salud).", es: "Problemas de salud por el agua: el Ministerio de Salud." },
+          { en: "Flooding or the refuge: the municipality or SINAC. Emergencies: 911.", es: "Inundaciones o el refugio: la municipalidad o SINAC. Emergencias: 911." },
+        ],
+      },
+    ],
+    sdg: ["6.1", "6.2"],
     watch: [
-      { en: "Only a lab test can say whether your water is safe to drink: ask your ASADA or AyA.", es: "Solo un análisis de laboratorio dice si el agua es segura para tomar: pregunte a su ASADA o al AyA." },
-      { en: "For flooding or refuge concerns, contact the municipality or SINAC. In an emergency, call 911.", es: "Por inundaciones o temas del refugio, contacte a la municipalidad o a SINAC. En una emergencia, llame al 911." },
+      { en: "Only a lab test can say whether your water is safe to drink. This page never says it is.", es: "Solo un análisis de laboratorio dice si el agua es segura para tomar. Esta página nunca lo afirma." },
+      { en: "The satellite sees where the water is, not what's in it.", es: "El satélite ve dónde está el agua, no lo que tiene." },
     ],
     why: [lagoonWhy, { en: `A screening of ${risk.places} mapped homes and settlements (flood zones, low ground, nearby farms): ${risk.counts.high} high, ${risk.counts.medium} medium. It's a list of risk factors, not a water test, and individual homes aren't shown here.`, es: `Una revisión de ${risk.places} casas y poblados mapeados (zonas que se inundan, terreno bajo, fincas cerca): ${risk.counts.high} riesgo alto, ${risk.counts.medium} medio. Es una lista de factores de riesgo, no un análisis del agua, y aquí no se muestran casas individuales.` }],
-    evidence: "historical_pattern",
+    evidence: "latest_satellite_observation",
     map: null,
   };
 
@@ -438,6 +504,7 @@ async function build(): Promise<Briefing | null> {
     watch: [{ en: "These are possible feeding areas from the satellite, not bird sightings.", es: "Son posibles lugares para comer vistos desde el satélite, no avistamientos de aves." }],
     why: [{ en: "Cells dry on the latest radar view, wet in half or more of years since 1984, and within about 60 m of today's water; areas of 3 ha or more.", es: "Celdas secas en la última vista de radar, con agua en la mitad o más de los años desde 1984, y a menos de unos 60 m del agua de hoy; zonas de 3 ha o más." }, seen],
     evidence: "latest_satellite_observation",
+    sdg: ["6.6"],
     map: birds?.spots.length ? mapOf([{ image: activityImage(g, birds), features: { type: "FeatureCollection", features: birds.features } }], birds.spots.map((s) => s.box)) : null,
   };
 
@@ -509,6 +576,7 @@ async function build(): Promise<Briefing | null> {
     trend: prev ? { dir: change < -0.05 ? "falling" : change > 0.05 ? "rising" : "steady", since: prev.date, pct: Math.round(change * 100), prevId: prev.id } : null,
     series,
     outlookMonths,
+    colour: day ? { date: day.date, level: day.level } : null,
     waterLine,
     trendLine,
     ratio,
@@ -588,9 +656,11 @@ export function planFor(b: Briefing, id: GuideId): { sections: PlanSection[]; wa
         sections: [
           S(today, [
             { en: "Keep stored drinking water covered and off the floor.", es: "Mantenga el agua para tomar tapada y en alto." },
+            { en: "Wash hands with soap and clean water before cooking and eating.", es: "Lávese las manos con jabón y agua limpia antes de cocinar y de comer." },
             b.roads.status === "check_first" && { en: "Check the road before driving: water may be over some sections.", es: "Revise el camino antes de manejar: podría haber agua sobre algunos tramos." },
           ]),
           S(week, [
+            { en: "Check that your well is capped and your latrine or septic tank is well away from it.", es: "Revise que el pozo esté tapado y que la letrina o el tanque séptico estén lejos de él." },
             { en: "Check the drainage around your home before the rains.", es: "Revise el desagüe alrededor de su casa antes de las lluvias." },
             { en: "After any flood, boil or treat well water until it has been tested.", es: "Después de cualquier inundación, hierva o trate el agua del pozo hasta que la analicen." },
           ]),
@@ -612,7 +682,21 @@ export function planFor(b: Briefing, id: GuideId): { sections: PlanSection[]; wa
 // ---------------------------------------------------------------- a saved place's context
 
 export type PlaceContext = { status: RStatus; lines: T[]; action: T };
-let fields: Promise<{ g: Grids; now: Float32Array; usual: Float32Array; persist: Float32Array; nowMask: Uint8Array } | null> | null = null;
+type Fields = {
+  g: Grids;
+  /** today's water class per cell: 0 none, 1 open water, 2 water under plants */
+  cls: Uint8Array;
+  nowMask: Uint8Array;
+  usualMask: Uint8Array;
+  persistMask: Uint8Array;
+  now: Float32Array;
+  usual: Float32Array;
+  persist: Float32Array;
+  /** today's water in patches of 1 ha or more (a source worth walking to, not a speck of radar noise) */
+  nowBigMask: Uint8Array;
+  nowBig: Float32Array;
+};
+let fields: Promise<Fields | null> | null = null;
 function loadFields() {
   fields ??= (async () => {
     const pass = passes[passes.length - 1];
@@ -627,9 +711,187 @@ function loadFields() {
     const ch = channelMask(g, rivers);
     // rivers and channels hold water every year, so they count as usual water too
     for (let i = 0; i < persist.length; i++) if (ch[i]) persist[i] = usual[i] = 1;
-    return { g, nowMask, now: distanceTo(nowMask, g.w, g.h), usual: distanceTo(usual, g.w, g.h), persist: distanceTo(persist, g.w, g.h) };
+    const nowBigMask = new Uint8Array(nowMask.length);
+    const minCells = Math.ceil(1 / cellHa(g));
+    for (const c of components(nowMask, g.w, g.h)) if (c.length >= minCells) for (const j of c) nowBigMask[j] = 1;
+    return {
+      g,
+      cls,
+      nowMask,
+      usualMask: usual,
+      persistMask: persist,
+      now: distanceTo(nowMask, g.w, g.h),
+      usual: distanceTo(usual, g.w, g.h),
+      persist: distanceTo(persist, g.w, g.h),
+      nowBigMask,
+      nowBig: distanceTo(nowBigMask, g.w, g.h),
+    };
   })();
   return fields;
+}
+
+/** the nearest cell of a mask to cell i, knowing roughly how far it is (from the distance transform) */
+function nearestCell(F: Fields, mask: Uint8Array, i: number, d: number): number {
+  const { w, h } = F.g;
+  if (mask[i]) return i;
+  const x0 = i % w, y0 = Math.floor(i / w), R = Math.min(500, Math.ceil(d) + 2);
+  let best = -1, bd = Infinity;
+  for (let y = Math.max(0, y0 - R); y <= Math.min(h - 1, y0 + R); y++)
+    for (let x = Math.max(0, x0 - R); x <= Math.min(w - 1, x0 + R); x++) {
+      const j = y * w + x;
+      if (!mask[j]) continue;
+      const dd = (x - x0) ** 2 + (y - y0) ** 2;
+      if (dd < bd) [bd, best] = [dd, j];
+    }
+  return best;
+}
+
+/** What the satellite says about one spot: the water there on the latest view (open, under plants or none), whether
+ *  water is usually there (wet in half or more of years, or a river), and where the nearest water is now, usually
+ *  and through the year (each with its distance and position, for drawing). Same masks as the activities. */
+export type SpotFacts = {
+  inside: boolean;
+  here: 0 | 1 | 2;
+  usuallyWet: boolean;
+  nearest: { now: { km: number; at: [number, number] } | null; usual: { km: number; at: [number, number] } | null; persist: { km: number; at: [number, number] } | null };
+  date: string;
+};
+export async function spotFacts(at: [number, number]): Promise<SpotFacts | null> {
+  const F = await loadFields();
+  if (!F) return null;
+  const date = passes[passes.length - 1].date;
+  const i = toCell(F.g, at);
+  if (i < 0) return { inside: false, here: 0, usuallyWet: false, nearest: { now: null, usual: null, persist: null }, date };
+  const k = cellKm(F.g);
+  const near = (mask: Uint8Array, d: Float32Array) => {
+    const j = nearestCell(F, mask, i, d[i]);
+    return j < 0 ? null : { km: d[i] * k, at: toLonLat(F.g, j) as [number, number] };
+  };
+  return {
+    inside: true,
+    here: F.cls[i] as 0 | 1 | 2,
+    usuallyWet: F.usualMask[i] === 1,
+    nearest: { now: near(F.nowMask, F.now), usual: near(F.usualMask, F.usual), persist: near(F.persistMask, F.persist) },
+    date,
+  };
+}
+
+// ---------------------------------------------------------------- backup water: where it could come from
+
+export type BackupSource = {
+  n: number;
+  kind: "yearround" | "river" | "now";
+  name: T;
+  at: [number, number];
+  km: number;
+  /** "northeast" */
+  dir: T;
+  reliability: T;
+  /** how the water could get there, roughly, by distance */
+  move: T;
+};
+export type BackupPlan = { sources: BackupSource[]; wet: T | null; dry: T | null };
+
+const bearing = (from: [number, number], to: [number, number]): T => {
+  const ang = (Math.atan2((to[0] - from[0]) * Math.cos((from[1] * Math.PI) / 180), to[1] - from[1]) * 180) / Math.PI;
+  const k = Math.round(((ang + 360) % 360) / 45) % 8;
+  return { en: DIRS.en[k], es: DIRS.es[k] };
+};
+
+/** the nearest point on a named river (OpenStreetMap), within reach */
+function nearestRiver(rivers: { name: string | null; coords: [number, number][] }[], at: [number, number]) {
+  const kx = 111.32 * Math.cos((at[1] * Math.PI) / 180), ky = 110.57;
+  let best: { name: string; at: [number, number]; km: number } | null = null;
+  for (const r of rivers) {
+    if (!r.name) continue;
+    for (let k = 1; k < r.coords.length; k++) {
+      const [ax, ay] = [(r.coords[k - 1][0] - at[0]) * kx, (r.coords[k - 1][1] - at[1]) * ky];
+      const [bx, by] = [(r.coords[k][0] - at[0]) * kx, (r.coords[k][1] - at[1]) * ky];
+      const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+      const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0;
+      const px = ax + t * dx, py = ay + t * dy, d = Math.hypot(px, py);
+      if (!best || d < best.km) best = { name: r.name, at: [at[0] + px / kx, at[1] + py / ky], km: d };
+    }
+  }
+  return best;
+}
+
+/**
+ * Where backup water could come from for a field or a pasture: the nearest water that lasts through the year (wet in
+ * 75% or more of years since 1984, or a river: the farm screening's rule), the nearest named river, and, when it's
+ * clearly closer, water that's there on the latest view but may dry up. Numbered by distance, with direction and a
+ * rough idea of how the water could get there. Also the site's wet and dry months, for rain tanks and ponds.
+ */
+export async function backupSources(at: [number, number], purpose: "crops" | "cattle"): Promise<BackupPlan | null> {
+  const [F, rivers, hist] = await Promise.all([loadFields(), loadRivers(), loadHistory()]);
+  if (!F) return null;
+  const i = toCell(F.g, at);
+  if (i < 0) return null;
+  const k = cellKm(F.g);
+  const named = (pos: [number, number]) => {
+    const r = nearestRiver(rivers as { name: string | null; coords: [number, number][] }[], pos);
+    return r && r.km < 0.12 ? r.name : null;
+  };
+  const move = (km: number): T =>
+    purpose === "cattle"
+      ? km <= 0.5
+        ? { en: "Close: cattle can walk to it on firm ground. Keep them off soft edges.", es: "Cerca: el ganado puede llegar caminando por terreno firme. Manténgalo lejos de las orillas blandas." }
+        : { en: "Pipe it or carry it to a trough, rather than walking cattle far.", es: "Llévela por tubo o en recipientes a un bebedero, en vez de hacer caminar lejos al ganado." }
+      : km <= 0.3
+        ? { en: "Close: a hose or a short pipe and a small pump.", es: "Cerca: una manguera o un tubo corto y una bomba pequeña." }
+        : km <= 1.5
+          ? { en: "A pump and a long pipe, or carry it in drums.", es: "Una bomba y un tubo largo, o llevarla en estañones." }
+          : { en: "Far: a tank on a trailer, or fill a storage pond during the wet months.", es: "Lejos: un tanque en una carreta, o llenar un reservorio en los meses lluviosos." };
+  const out: Omit<BackupSource, "n">[] = [];
+  const jYear = nearestCell(F, F.persistMask, i, F.persist[i]);
+  if (jYear >= 0) {
+    const pos = toLonLat(F.g, jYear) as [number, number], km = F.persist[i] * k, river = named(pos);
+    out.push({
+      kind: "yearround",
+      name: river ? { en: `${river}, water all year`, es: `${river}, agua todo el año` } : { en: "Water that lasts through the year", es: "Agua que dura todo el año" },
+      at: pos,
+      km,
+      dir: bearing(at, pos),
+      reliability: { en: "The most reliable: held water in 75% or more of years since 1984, or a river.", es: "La más confiable: con agua en el 75 % o más de los años desde 1984, o un río." },
+      move: move(km),
+    });
+  }
+  const river = nearestRiver(rivers as { name: string | null; coords: [number, number][] }[], at);
+  if (river && river.km < 8 && !out.some((o) => kmBetween(o.at, river.at) < 0.25))
+    out.push({
+      kind: "river",
+      name: { en: river.name, es: river.name },
+      at: river.at,
+      km: river.km,
+      dir: bearing(at, river.at),
+      reliability: { en: "A river: it usually flows all year, but it can run low in the dry months.", es: "Un río: suele correr todo el año, pero puede bajar mucho en los meses secos." },
+      move: move(river.km),
+    });
+  const jNow = nearestCell(F, F.nowBigMask, i, F.nowBig[i]);
+  if (jNow >= 0) {
+    const pos = toLonLat(F.g, jNow) as [number, number], km = F.nowBig[i] * k;
+    if (km + 0.2 < Math.min(...out.map((o) => o.km), Infinity) && !out.some((o) => kmBetween(o.at, pos) < 0.25))
+      out.push({
+        kind: "now",
+        name: { en: "Water there now (1 ha or more)", es: "Agua que hay ahora (1 ha o más)" },
+        at: pos,
+        km,
+        dir: bearing(at, pos),
+        reliability: { en: "On the latest view, but it isn't there every year: it may dry up. Use it first, then switch.", es: "Está en la última vista, pero no todos los años: puede secarse. Úsela primero y luego cambie." },
+        move: move(km),
+      });
+  }
+  out.sort((a, z) => a.km - z.km);
+  // the wet months (the wettest third of the year in the monthly record) and the dry ones
+  let wet: T | null = null;
+  const dry = dryMonths(hist);
+  if (hist?.normal) {
+    const med = Array.from({ length: 12 }, (_, m) => hist.normal[String(m + 1)]?.medianHa ?? 0);
+    const cut = [...med].sort((a, z) => z - a)[3];
+    const ms = med.map((v, m) => (v >= cut && v > 0 ? m + 1 : 0)).filter(Boolean);
+    if (ms.length) wet = { en: span("en", ms) ?? "", es: span("es", ms) ?? "" };
+  }
+  return { sources: out.map((o, n) => ({ ...o, n: n + 1 })), wet, dry: dry.length ? { en: span("en", dry) ?? "", es: span("es", dry) ?? "" } : null };
 }
 
 /** Water-access context for a saved place, with the same thresholds the activities use. */

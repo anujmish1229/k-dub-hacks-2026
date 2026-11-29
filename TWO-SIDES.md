@@ -58,11 +58,14 @@ All of it is in `web/src/resident/`:
 
 | File | What it does |
 |---|---|
-| `ResidentApp.tsx` | The shell: header (logo, "Caño Negro", today's date on desktop, ES/EN, ☰ menu), the four tabs **Today · Map · My places · Plan** (a bottom bar on phones, a compact top bar on desktop; Community is in the menu, Today's local updates and every activity page), the optional welcome, a small router for `/hoy/…`, and the lagoon-teal accent the brief asks for (residents side only) |
+| `ResidentApp.tsx` | The shell: header (logo, "Caño Negro", today's date on desktop, ES/EN, ☰ menu), the tabs **Today · Map · [camera: Check a spot] · My places · Plan** (a bottom bar on phones with the camera raised in the middle, a compact top bar on desktop; Community is in the menu, Today's local updates and every activity page), the optional welcome, a small router for `/hoy/…`, and the lagoon-teal accent the brief asks for (residents side only) |
 | `guidance.ts` | **The only bridge to the science.** Reads the shared analyses (`lib/activities.ts`, `lib/risk.ts`, `outlook()` in `lib/frames.ts`, `dryMonths()` in `lib/meaning.ts`, the turbidity signal, `water-risk.json`) and turns them into a `Briefing`: per activity a status, the answer, places, what to do, what to watch for, what's ahead, the "why" lines (numbers and date), evidence type and a map. It changes no threshold and recomputes nothing; the map and `/tech` show the same results. Also `planFor()` (Plan) and `placeContext()` (My places) |
 | `Today.tsx`, `MapPage.tsx`, `Activity.tsx`, `Places.tsx`, `Plan.tsx`, `Community.tsx` | The pages |
 | `weather.tsx` | The weather-app parts of Today: the hero (`LagoonArt` draws the real lagoon as a smooth shape from the radar cells), the quick tiles, the Water Outlook timeline, the trend graph, the weather card |
 | `forecast.ts` | The weather forecast (Open-Meteo), see 2.10 |
+| `sdg.tsx` | "Your wetland · UN SDG 6" on Today (2.5, item 9) |
+| `backup.tsx` | **Where backup water could come from** (2.6, farming): real sources by distance, with a map, a ruler and cards; `backupSources()` in `guidance.ts` |
+| `check/` | **Check a spot** (2.5c): `CheckPage.tsx` (the flow and the report), `engine.ts` (questions, colour reading, verdict and plan), `exif.ts` (the photo's own location and time), `Spot3D.tsx` (the 3D spot, three.js loaded only here) |
 | `ui.tsx` | Status pill, icons, the maps, the "Why" box, buttons |
 | `store.ts` | What a person keeps on their phone (see 2.8) |
 
@@ -80,6 +83,7 @@ The briefing also carries what the weather-app parts need, all read from the sha
 |---|---|
 | `/hoy` | Today |
 | `/hoy/map` | The water map |
+| `/hoy/check` | Check a spot (photo → place → questions → your check) |
 | `/hoy/places` (`?add=field` opens "Add a place") | My places |
 | `/hoy/plan` (`?a=boating`) | Plan |
 | `/hoy/community` (`?kind=channel_blocked`) | Community |
@@ -120,7 +124,15 @@ Top to bottom:
    - A switch shows **water area** (ha) or **compared with usual** (% of the month's median, with a 100% line).
    - Tapping a dot gives its date, a plain reading ("about half of usual (363 ha)") and a link to that view on the full map. The same numbers are in a hidden table for screen readers.
 8. **The wetland today / Your places**: the map with today's water, the village and saved places.
-9. **Local updates**, each labelled by source:
+9. **Your wetland · UN SDG 6**: what each water target means at Caño Negro, in residents' words. Each target is a card with its plain name and a link:
+   - **6.6** the lagoon, in the plain water line, with a link to how indicator 6.6.1 is measured on the technical side;
+   - **6.3** the water's colour on the last clear day, with a link to the map's Colour layer;
+   - **6.1 and 6.2** drinking water and sanitation;
+   - **6.4** using water wisely, linking to the farm water-saving tips when the lagoon is low;
+   - **6.b** your part, linking to Community.
+
+   Then **what you can do for the wetland** (no new drains toward the lagoon, keep waste and chemicals out, keep cattle off soft edges, report a new ditch, pump or dead fish to SINAC without confronting anyone). And **where the water comes from and goes** (6.5, explained, not measured): Río Frío → Caño Negro lagoon → Los Chiles → the Río San Juan basin, shared with Nicaragua, with "Town Lens doesn't measure upstream yet".
+10. **Local updates**, each labelled by source:
    - **Since your last visit:** "There's a new satellite view since your last visit", or "Nothing new has been observed".
    - Town Lens data notices (drainage, water colour).
    - The person's latest note.
@@ -137,15 +149,44 @@ Like a weather radar, for water.
   - **Now:** the water on an observation (open water, and water under plants).
   - **Usual:** where water usually is that month (`usualUrl()` in `lib/frames.ts`).
   - **Changes:** against the previous view on the same orbit, water that appeared in blue and water that went in hatched ochre (`changeUrl()`, the same function the full map uses).
+  - **Colour (SDG 6.3):** the water's colour on the last clear day before the chosen view. It uses the turbidity images on the site grid (Sentinel-2, 20 clear days), opens zoomed on the lagoon, has a clearer-to-cloudier legend and says "a colour signal, not a water-quality test". `/hoy/map?layer=colour` opens it.
 - **Markers:** **My places** toggles the saved places. "More map details" adds the activity places (F1–F3, W1–W2, P1–P3, the boat route's other ways in…) and links to the full technical map.
 - **Timeline:** a dot per real observation, placed by date, with **Play** stepping through them one by one. Nothing is filled in between. The outlook months sit apart at the end as dashed chips and show the usual-water layer for that month.
 - **Under the timeline:** a summary of what the image is, its evidence label and a legend.
 - **Tapping:** tap a marker or any spot and a sheet slides up. It shows the status, the distances to water now, usual and year-round (or the activity's own line), the date, and **Save place** / **See details** / **Note what I see** (the spot is carried over).
 - **Water is changing here:** the previous view and the latest around the lagoon, with a divider to drag. Each date is shown on its image, with "these are satellite images from those days, not live".
 
+### 2.5c Check a spot (`/hoy/check`): your photo, next to what the satellite saw
+
+The camera button in the middle of the phone's bottom bar (and "Check a spot" in the desktop bar, and a card on Today) turns a photo into a field check. It borrows from:
+- **Camera-first apps that turn a photo into an answer:** Google Lens, PictureThis, Plantix.
+- **Water citizen science:** EyeOnWater's colour scale and CrowdWater's virtual water-level gauge.
+- **One-question-per-screen interviews:** TurboTax, Merlin Bird ID.
+
+What's new here is that the person's photo is set against the satellite at that exact spot. **Everything runs on the phone; the photo is never uploaded.**
+
+1. **Photo.** Take one (camera) or choose one (gallery), or skip ("just check a place"). Tapping the water gives a rough **colour reading**: the average colour in a small circle, sorted into Clear or blue / Green / Yellow-green / Brown or tea / Milky or grey, each with a plain meaning. It's labelled "light, shade and the phone change colours: not a water test". The photo's own EXIF location and time are read when present (`exif.ts`); many phones strip the location, so this often finds nothing.
+2. **Place.** From the photo, "I'm there: use my location" (the browser asks), or a tap on the zoomable map. An approximate spot is enough.
+3. **Questions, one per screen.** A choice moves on by itself, and Back undoes it.
+   - **What's in your photo?** A channel, the lagoon or its shore, a field, a pasture, a well, a road, wildlife, or something unusual.
+   - **What do you want to do there?** Only the options that fit: boat, fish, water crops, water cattle, use the water at home, cross, watch birds, or just report.
+   - **When?** Today, this week, later this season.
+   - **The water compared with usual.** Five levels or "I don't know", shown on a post-in-the-water gauge that moves.
+   - **Anything unusual?** Colour, smell, dead fish, foam or oil, plants blocking, a new ditch or pump, trash, or nothing.
+4. **Your check** (`engine.ts`, read through `spotFacts()` in `guidance.ts`):
+   - **The answer:** a status in the usual words and a headline for the intention. "Avoid for now" only when the person's own eyes and the satellite both point to too little water for a boat, or water is over a road. For "use this water at home" it's always Check first ("No photo or satellite can tell if water is safe to drink").
+   - **You and the satellite**, side by side. What you see against what the satellite saw on its last pass at that spot (open water / under plants / none, and whether water is usually there), with = (agree), ≠ (different: "the satellite sees in 20 m squares and can miss narrow channels… what you see on the ground counts") or ? (not compared).
+   - **Your spot on the map:** today's water, the spot, and lines to the nearest water now, the usual water and year-round water, with the distances in the legend.
+   - **Your spot in 3D** (`Spot3D.tsx`): the Copernicus elevation around the spot (about 4 km, relief exaggerated) coloured with today's water or the usual water, a pin with a pulsing ring, the camera slowly circling (still with reduced motion; drag to turn) and a north arrow. No water depth or level is shown.
+   - **The water in your photo:** the colour bar with a pin, its meaning, and the satellite's lagoon-wide colour on the last clear day (SDG 6.3).
+   - **Your plan in three phases:** Before you go / At the spot / Afterwards, built from the intention, the timing and what was found.
+   - **Who to tell:** SINAC, the municipality, the ASADA or AyA, 911, depending on the flags.
+   - **What to keep in mind**, and **Why are we saying this?** with the SDG 6 labels.
+   - **Actions:** save the check (on the phone, `townlens-resident-checks-v1`, up to 20, reopened from the start screen), save the place, add it to Community notes, share it as text, change the answers, or start a new check.
+
 ### 2.6 The activity pages
 
-Every page has the same order: **the answer** (a question, a headline, a status, two sentences, the data date), **where** (a map cropped to the places, a legend, named places), **your places** of that kind, **what to do** (a checklist), **what to watch for**, **looking ahead** (when useful), **Why are we saying this?** (numbers, method, date, a link to `/tech#proof`) and **Note what I see**. The analysis is the same code as the map's "Plan your day", so a resident and a scientist see the same places.
+Every page has the same order: **the answer** (a question, a headline, a status, two sentences, the data date), **where** (a map cropped to the places, a legend, named places), **your places** of that kind, **what to do** (a checklist), any extra short lists ("After a flood", "Who to contact", "Save water while the lagoon is low"), **what to watch for**, **looking ahead** (when useful), **Why are we saying this?** (numbers, method, date, a link to `/tech#proof`, and the **UN SDG 6 targets** the page serves as labels: farming 6.4 and 6.6, boats, fishing and birds 6.6, cattle 6.4 and 6.6, drinking water 6.1 and 6.2) and **Note what I see**. The analysis is the same code as the map's "Plan your day", so a resident and a scientist see the same places.
 
 #### Boats: "Can I take my boat out?"
 
@@ -167,15 +208,44 @@ Every page has the same order: **the answer** (a question, a headline, a status,
 - **Fields to check:** crop blocks of 10 ha or more (ESA WorldCover) whose fields sit more than 1 km from water that lasts through the year (an OSM river, or water in 75%+ of years). Same rule as the map's At risk tool. **Today:** F1 to F3, 12, 6.8 and 9.2 km out, 3 to 3.7 km from year-round water.
 - **Water access looks better:** crop fields within about 300 m of that water (joined like the farm screening, 5 ha or more, nearest the village first). **Today:** W1 and W2, east of Caño Negro.
 - **Before the dry months:** check your well or pond, pumps and storage; a backup water plan; no new ditches toward the lagoon. **Looking ahead:** the dry months (March to May) and whether the next months may stay low.
+- **Save water while the lagoon is low (SDG 6.4)**, only when the lagoon is low or the next months may be:
+  - store water early;
+  - fix leaking pipes, hoses, tanks and troughs;
+  - water early or late, when less is lost to sun and wind.
+
+  It's marked "General water-saving tips, not crop advice: for your crops, ask your local MAG office". It still needs a local expert's review before it's presented as advice.
+- **Where backup water could come from (SDG 6.4)**, everywhere the site says to plan a backup water source. That's this page (pick a saved field or F1–F3), the Cattle page (saved or flagged pastures), a saved field or pasture that needs a check in My places ("Backup water options"), the Plan step "Make a backup water plan" (it links here), and a Check a spot report for watering crops or cattle. `backupSources()` in `guidance.ts` uses the same masks as the farm screening.
+  - **Real places**, numbered by distance:
+    - the nearest **water that lasts through the year** (JRC 75%+ or a river), named when it's a river (OSM names such as Río Frío or Caño Los Patos);
+    - the nearest **named river**;
+    - when it's clearly closer, **water there now** in patches of 1 ha or more, marked "may dry up".
+  - **Each place shows:**
+    - a line on a map (solid blue all year, dashed blue river, dashed ochre may dry up);
+    - a marker on a distance ruler;
+    - a card with distance and direction ("3.2 km southwest") and how reliable it is;
+    - "Getting it there" by distance: a hose or short pipe (≤0.3 km), a pump and long pipe or drums (≤1.5 km), or a trailer tank or a pond filled in the wet months (further). For cattle: walk on firm ground when ≤0.5 km, otherwise pipe or carry it to a trough.
+  - **Other ways to have water ready:** rain tanks (the site's wet months, November to January), a storage pond filled before the dry months (March to May) or a tank and trough for cattle, a well, and MAG or neighbours.
+  - **The note:** taking water from a river, the lagoon or a new well usually needs a permit (a concession) from MINAE's Dirección de Agua; distances are in a straight line.
 - **Watch for:** it doesn't measure soil, crops or harvests, or whether irrigation water is legally available.
 
 #### Cattle: "Is water within reach of my pasture?"
 
-Grassland blocks of 20 ha or more, flagged when more than 1 km from water today and at least 0.3 km further than usual. **Today:** none, Looks okay. Steps: check troughs, pumps and wells; keep cattle off soft wetland edges. Watch for: "a landscape-level screening, not the water available to each animal".
+Grassland blocks of 20 ha or more, flagged when more than 1 km from water today and at least 0.3 km further than usual. **Today:** none, Looks okay. Steps: check troughs, pumps and wells; keep cattle off soft wetland edges; when the lagoon is low, fix leaking troughs and float valves (6.4). Watch for: "a landscape-level screening, not the water available to each animal".
 
-#### Home and well water: "What should my household watch for?"
+#### Drinking water and sanitation: "Is my drinking water at risk?" (SDG 6.1, 6.2)
 
-Flooding context (high or low water now), the household checklist (cover stored water, check drainage before the rains, boil or treat well water after a flood until tested), and who to contact (ASADA / AyA, the municipality or SINAC, 911). **No household points are shown.** The 261-place drinking-water screening (6 high, 15 medium) appears only as counts in "Why". The **Roads** section lives here: OSM roads against open water in patches of 2 ha or more, runs of about 65 m or more, bridges left out. Today: no significant flooding, "That doesn't guarantee a road is safe. Never drive through moving or unknown-depth floodwater."
+Address `/hoy/home-water` (unchanged).
+- **The answer:** when water is high, "protect your well and latrine"; when low, "a good time to check your well and latrine". When the lagoon rises, floodwater can reach wells, latrines and septic tanks and mix them.
+- **Household checklist:**
+  - stored water covered and off the floor;
+  - latrines and septic tanks well away from the well and downhill from it ("a common guide is at least 30 m");
+  - the well capped, with rain running away from it;
+  - handwashing with soap.
+- **After a flood:** don't drink well water until it's tested (boil or treat it meanwhile); clean and disinfect the well head and tanks; throw away food and water that touched floodwater; ask your ASADA or AyA to test.
+- **Who to contact:** your ASADA (the community water association), AyA for drinking-water guidance and testing, the Ministry of Health for health concerns, the municipality or SINAC for flooding or the refuge, 911.
+- **Watch for:** "Only a lab test can say whether your water is safe to drink. This page never says it is."
+- **No household points are shown.** The 261-place drinking-water screening (6 high, 15 medium) appears only as counts in "Why".
+- **Roads** live here: OSM roads against open water in patches of 2 ha or more, runs of about 65 m or more, bridges left out. Today: no significant flooding, "That doesn't guarantee a road is safe. Never drive through moving or unknown-depth floodwater."
 
 #### Birds and tours: "Where might birds be feeding?"
 

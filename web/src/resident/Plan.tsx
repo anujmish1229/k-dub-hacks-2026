@@ -18,7 +18,7 @@ const HEAD: Record<GuideId, T> = {
   boating: { en: "Check before heading out", es: "Revise antes de salir" },
   fishing: { en: "Before you go fishing", es: "Antes de ir a pescar" },
   livestock: { en: "For your cattle today", es: "Para su ganado hoy" },
-  home: { en: "For your home today", es: "Para su casa hoy" },
+  home: { en: "For your drinking water today", es: "Para su agua potable hoy" },
   tours: { en: "Before taking visitors out", es: "Antes de salir con visitantes" },
 };
 type Item = { key: string; title: string; why?: string; tag: string; to?: string };
@@ -83,7 +83,13 @@ export default function Plan() {
   for (const s of plan.sections)
     for (const t of s.items) {
       if (t.en.startsWith("Check the weather")) continue; // the weather step below says it with the forecast
-      items.push({ key: t.en, title: t[lang], tag: s.when[lang] });
+      const backup = t.en.startsWith("Make a backup water plan") || t.en.startsWith("Line up another water");
+      items.push({
+        key: t.en,
+        title: t[lang],
+        tag: s.when[lang],
+        ...(backup ? { why: es ? "Vea de dónde podría venir: ríos, agua de todo el año, tanques, pozos." : "See where it could come from: rivers, year-round water, tanks, wells.", to: `/hoy/${id === "livestock" ? "livestock" : "farming"}#backup` } : {}),
+      });
     }
   if (id !== "home") {
     const spell = wx ? rainSpell(wx) : null;

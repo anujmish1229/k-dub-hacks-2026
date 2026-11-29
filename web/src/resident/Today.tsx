@@ -10,6 +10,7 @@ import { dayMonth, VILLAGE } from "./guidance";
 import { ACT_NAME, ACT_SLUG, ACT_TASK, Go, GUIDE_OF, ORDER, useR } from "./ResidentApp";
 import { readLastSeen, usePlaces, useReports, writeLastSeen, type Prefs } from "./store";
 import { Hero, OutlookTimeline, QuickTiles, TrendChart, WeatherCard } from "./weather";
+import { YourWetland } from "./sdg";
 import { Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill } from "./ui";
 
 const RANK: Record<RStatus, number> = { avoid_for_now: 0, check_first: 1, no_recent_data: 2, good_to_know: 3, looks_okay: 4 };
@@ -88,6 +89,18 @@ export default function Today() {
           <Listen lang={lang} text={listen} />
         </Hero>
         <QuickTiles b={b} lang={lang} focus={focus} />
+        <Go to="/hoy/check" className="group flex items-center gap-4 rounded-2xl border border-action/30 bg-action-wash p-4 transition-colors hover:border-action">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-action text-white transition-transform group-hover:scale-105">
+            <Icon name="camera" size={24} stroke={2.1} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] font-bold">{es ? "¿Está en el lugar? Revíselo con una foto" : "At the spot? Check it with a photo"}</span>
+            <span className="block text-[15px] leading-snug text-muted-foreground">
+              {es ? "Compare lo que ve con lo que vio el satélite y reciba un plan." : "Compare what you see with what the satellite saw, and get a plan."}
+            </span>
+          </span>
+          <Icon name="chevron" size={18} className="text-action" />
+        </Go>
       </div>
 
       <section aria-labelledby="hello">
@@ -157,6 +170,8 @@ export default function Today() {
         <TrendChart b={b} lang={lang} />
         <MapPreview />
       </div>
+
+      <YourWetland b={b} lang={lang} />
 
       <LocalUpdates b={b} lang={lang} />
     </div>
