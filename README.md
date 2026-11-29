@@ -45,6 +45,7 @@ one community, every 6 days.
 - [How it fits the UN goals](#how-it-fits-the-un-goals)
 - [What it won't claim](#what-it-wont-claim)
 - [Run it](#run-it)
+- [Security](#security)
 - [Repository layout](#repository-layout)
 - [Tech stack](#tech-stack)
 - [Data and credits](#data-and-credits)
@@ -318,6 +319,18 @@ environment variables. The `api/ai` function deploys with the site.
 | `DATABASE_URL` | Vercel (Neon, from the Storage tab), docker compose | the field office's Postgres; without it, an in-memory one on Vercel | yes |
 | `EARTHDATA_TOKEN` | shell, GitHub secret | downloading NISAR and OPERA | yes, [NASA Earthdata](https://urs.earthdata.nasa.gov) |
 | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | GitHub secrets | redeploying after a new pass | yes |
+| `ALLOWED_ORIGINS` | Vercel (optional) | other sites of yours that may call `/api/ai` from a browser | n/a |
+
+**Before you deploy your own copy**, set two limits the code can't enforce by itself: a Vercel Firewall rate-limit
+rule on `/api/ai/*`, and a free-tier key (or a budget) for Gemini. See [`SECURITY.md`](SECURITY.md).
+
+## Security
+
+Town Lens has no accounts, and residents' places and notes stay on their own phone. The AI keys stay on the server.
+The AI route accepts only the numbers the app sends plus a short question. It refuses calls from other websites and
+withholds any answer that calls the water safe or gives a depth, because radar can't tell either. The site ships with
+a strict Content-Security-Policy. What's in place, and what to set in the dashboards, is in
+[`SECURITY.md`](SECURITY.md). Report a vulnerability privately through the repository's Security tab.
 
 ## Repository layout
 

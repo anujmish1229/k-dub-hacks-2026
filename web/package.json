@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "build:lambda": "esbuild server/lambda.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist-lambda/index.mjs",
-    "deploy": "npx -y vercel@latest deploy --prod --yes",
+    "deploy": "npx -y vercel@65.15.0 deploy --prod --yes",
     "test": "vitest run",
     "lint": "eslint . --max-warnings 0",
     "check": "npm run lint && npm run typecheck && npm test"
@@ -44,6 +44,6 @@
     "typescript": "5.9",
     "typescript-eslint": "^8.74.0",
     "vite": "^6.4.6",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }
