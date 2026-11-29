@@ -142,7 +142,7 @@ const statement = () => {
     ${row("Verification", `${list(u.ha)} ha × $2 a year`, fin.rev.verification.map(n$))}
     ${row("Evidence reports", `${list(u.reports)} reports × $10,000`, fin.rev.reports.map(n$))}
     ${row("Total revenue", "", fin.revenue.map(n$), "tot")}
-    ${row("Cost of revenue", "Hosting, AI, setting up sites, field work, local support", fin.cost.map(n$))}
+    ${row("Cost of revenue", "Hosting, AI, site setup, field work, local support", fin.cost.map(n$))}
     ${row("Gross profit", `Gross margin ${fin.Y.map((i) => pct(fin.gross[i], fin.revenue[i])).join(", ")}`, fin.gross.map(n$), "tot")}
     ${row("Salaries and benefits", "3 founders: part-time, then $34k and $50k each + 10%", fin.opex.team.map(n$))}
     ${row("Sales and marketing", "Promotion, events, travel to Costa Rica", fin.opex.sales.map(n$))}
@@ -162,16 +162,16 @@ const body = [
     <div><b>${minus(pct2024)}%</b><span>open water in Caño Negro compared with November 2024</span></div>
     <div><b>${nPasses}</b><span>radar passes measured, each checked against NASA</span></div>
     <div><b>9</b><span>wetlands we watch across the Americas</span></div>
-    <div><b>Year 1</b><span>when we expect a profit; free for communities</span></div>
+    <div><b>Year 1</b><span>when we expect a profit; the daily guide is free</span></div>
   </div>
-  <p><b>Town Lens uses free satellite radar from NASA and India's space agency to tell wetland communities, in simple words, what is happening to their water. We sell the same monitoring to the agencies and programs that already have to track wetlands.</b> Every six days, even through cloud, it tells the people of Caño Negro, Costa Rica, how much water their wetland holds compared with a normal year. It also flags land that may be draining, sends rangers to check, and gives SINAC, Costa Rica's protected-areas agency, a dated report with sources.</p>
+  <p><b>Town Lens uses free satellite radar from NASA and India's space agency to tell wetland communities, in simple words, what is happening to their water. We sell the detailed data to the agencies and programs that already have to track wetlands.</b> Every six days, even through cloud, it tells the people of Caño Negro, Costa Rica, how much water their wetland holds compared with a normal year. It also flags land that may be draining, sends rangers to check, and gives SINAC, Costa Rica's protected-areas agency, a dated report with sources.</p>
   ${sub("A", "The Problem")}
   <p>About 22% of the world's wetlands have disappeared since 1970${s(1)}, and 74% of the 2,535 wetlands listed as internationally important (Ramsar sites) have out-of-date records${s(2)}. Caño Negro, a Ramsar wetland in northern Costa Rica, is a good example. Its 800-hectare lagoon almost empties every dry season${s(3)}, canals drain the land around it for pineapple and cattle${s(4)}, and the environmental court has looked into 19 cases${s(5)}. Clouds hide the ground from ordinary satellites for most of the year, so a local group had to pay for aerial photos just to show the lagoon was shrinking${s(5)}.</p>
   ${sub("B", "The Solution")}
   <p>Town Lens reads NISAR, a radar satellite that NASA and ISRO launched in 2025${s(6)}. Its signal passes through cloud and partly through plants. Before we show any number, we check each pass against NASA's OPERA water maps${s(7)}. We then explain it in simple Spanish on a website and an iPhone app, with one word for each activity (boats, cattle, farming, drinking water) and a report people can take to the authorities. A field office turns radar flags and residents' reports into jobs for rangers and the local water association, and what they find goes back into the record.</p>
   ${sub("C", "The Business")}
-  <p>Communities use Town Lens for free. We earn money from site plans, country licenses, per-hectare checks for carbon and conservation-payment programs, and evidence reports. The satellite data costs nothing and already covers every hectare, so sales can grow much faster than costs: <b>$${n$(fin.revenue[0])} in Year 1, $${n$(fin.revenue[1])} in Year 2 and $${n$(fin.revenue[2])} in Year 3</b>. Because we keep the team small at first, we expect to <b>make a profit in Year 1</b> ($${n$(fin.net[0])}), growing to $${n$(fin.net[2])} in Year 3 with a ${pct(fin.gross[2], fin.revenue[2])} gross margin. We need only ${k$(fin.start)} to start, with no loans and no investors.</p>
-  ${sec("II", "The Problem and the Market", "s2")}
+  <p>The daily guide is free for everyone. Organizations pay for the technical side through site plans, country licenses, per-hectare checks for carbon and conservation-payment programs, and evidence reports. Because the satellite data is free, sales can grow much faster than costs: <b>$${n$(fin.revenue[0])} in Year 1, $${n$(fin.revenue[1])} in Year 2 and $${n$(fin.revenue[2])} in Year 3</b>. Because we keep the team small at first, we expect to <b>make a profit in Year 1</b> ($${n$(fin.net[0])}), growing to $${n$(fin.net[2])} in Year 3 with a ${pct(fin.gross[2], fin.revenue[2])} gross margin. We need only ${k$(fin.start)} to start, with no loans and no investors.</p>
+  ${sec("II", "The Problem, SDG 6 and the Market", "s2")}
   ${sub("A", "Proof on Real Data")}
   <p>We have measured all ${nPasses} NISAR passes over Caño Negro since ${fmtDay(firstDate)}, and every one agrees with NASA's OPERA maps on 68% to 89% of the water${s(13)}. On ${fmtDay(last.date)} the lagoon held <b>${openHa} ha of open water</b>, plus ${vegHa} ha of water under plants. That is <b>${Math.abs(pctNormal)}% below normal for November</b> (${normal.lowHa} to ${normal.highHa} ha) and ${Math.abs(pct2024)}% less than in November 2024 (${nov24} ha). The UN tracks this change for whole countries under SDG 6.6.1${s(8)}; we track it for one community.</p>
   <figure class="fig">${monthChart()}
@@ -179,15 +179,32 @@ const body = [
   </figure>`,
 
   // ---------------------------------------------------------------- page 2
-  `${sub("B", "Industry and Trends")}
-  <p>Town Lens is part of the Earth observation analytics industry, worth US$5.1 billion in 2024 and growing about 6.2% a year. Environmental monitoring is its biggest use${s(9)}. Three trends help us. First, <b>radar data is better and free</b>: NISAR and NASA's OPERA water maps cost nothing${s(6, 7)}. Second, <b>countries have to report on their wetlands</b> for SDG 6.6.1${s(8)}, yet most Ramsar records are out of date${s(2)}. Third, <b>carbon markets pay more for wetlands</b>. Mangrove credits average about US$26 a tonne, compared with US$6.63 for voluntary credits overall${s(10)}, and these projects have to keep proving the wetland is still there.</p>
-  ${sub("C", "Market Size and Customers")}
+  `${sub("B", "How Town Lens Targets SDG 6")}
+  <p>SDG 6 calls for clean water and sanitation for everyone. Town Lens works on all eight targets, six directly. The main one is 6.6, protecting wetlands: we measure what indicator 6.6.1 measures${s(8)}, for one town every six days.</p>
+  ${table(
+    ["SDG 6 target", "What Town Lens does", "How we will measure it"],
+    [
+      ["<b>6.1</b> Safe drinking water", `Maps drinking-water risk at 261 places, sends crews to sample, and checks results against legal limits${s(14)}`, "Water tests logged and unsafe results followed up"],
+      ["<b>6.2</b> Sanitation (indirect)", "Flags homes that flood or sit on low ground, where latrines and septic tanks can leak into wells", "Flood-prone homes checked after high water"],
+      ["<b>6.3</b> Better water quality", "Measures how muddy the lagoon is on clear days; crews log turbidity and chlorine", "Turbidity over time at each site"],
+      ["<b>6.4</b> Deal with water scarcity", "Shows when the wetland is drier than normal and where backup water is, so farms and homes can plan", "Dry-season outlooks shared with farmers"],
+      ["<b>6.5</b> Manage water together, across borders", "One record for SINAC, the water association and farmers; the same method for shared wetlands like Lake Titicaca", "Agencies and countries using the same record"],
+      ["<b>6.6</b> Protect and restore wetlands (main target)", "Measures open water and water under plants every six days against normal, and flags land that may be draining", "Hectares watched, flags confirmed on the ground, cases sent to SINAC"],
+      ["<b>6.a</b> Support for developing countries (indirect)", "Turns free NASA and ISRO radar into a tool Latin American agencies can run, with training in Spanish", "Local staff trained, sites in developing countries"],
+      ["<b>6.b</b> Local people take part in water decisions", "Residents report what they see by voice or photo. Each report becomes a job, and they hear what the crew found", "Reports received, acted on and answered"],
+    ],
+    "sdg",
+  )}
+  <p class="tight">Each number is checked against a second satellite source and by crews on the ground, so SINAC can act on it. Organizations pay for the technical side, which keeps the daily guide free for the communities that live with the water.</p>
+  ${sub("C", "Industry and Trends")}
+  <p>Earth observation analytics was worth US$5.1 billion in 2024 and grows about 6.2% a year, led by environmental monitoring${s(9)}. <b>Radar data is now better and free</b> (NISAR and OPERA${s(6, 7)}), and <b>carbon markets pay more for wetlands</b>: about US$26 a tonne for mangrove credits against US$6.63 overall${s(10)}, as long as the wetland is still there.</p>
+  ${sub("D", "Market Size and Customers")}
   ${table(
     ["Market", "What it includes", "Size"],
     [
       ["<b>TAM</b> (total)", "Every Ramsar site in the world", `2,535 sites covering 257.9 million ha${s(2)}`],
-      ["<b>SAM</b> (we can serve)", "Wetland monitoring in the Americas, starting with Costa Rica", `Costa Rica alone has 12 Ramsar sites (569,742 ha)${s(11)}, and its conservation-payment fund, FONAFIFO, signed about ₡13.5 billion (US$26 million) of contracts in 2024${s(12)}`],
-      ["<b>SOM</b> (we aim to win in 3 years)", "15 paying sites, 2 country licenses, 80,000 ha being checked and 4 reports a year", "$372,000 a year by Year 3 (our planning estimate)"],
+      ["<b>SAM</b> (we can serve)", "Wetland monitoring in the Americas, starting with Costa Rica", `Costa Rica: 12 Ramsar sites (569,742 ha)${s(11)}; US$26M in FONAFIFO contracts, 2024${s(12)}`],
+      ["<b>SOM</b> (we aim to win in 3 years)", "15 paying sites, 2 country licenses, 80,000 ha being checked and 4 reports a year", `${k$(fin.revenue[2])} a year by Year 3 (our planning estimate)`],
     ],
     "w3",
   )}
@@ -195,44 +212,43 @@ const body = [
   ${table(
     ["Segment", "What they need", "How they pay"],
     [
-      ["<b>Communities</b>: associations, residents, fishers, guides", "“Is it drier than normal? Is someone draining it?” Proof the authorities will accept", "Free. They use it daily and help check things on the ground"],
+      ["<b>Communities</b>: associations, residents, fishers, guides", "“Is it drier than normal? Is someone draining it?” Proof the authorities will accept", "The daily guide is free; they help check things on the ground"],
       ["<b>Agencies</b>: SINAC and similar agencies", "Dated numbers with sources for many sites, and crews sent where they are needed", "Country license"],
-      ["<b>Conservation-payment programs</b>: FONAFIFO, the marine PSA pilot", "Proof that the land they pay to protect stays wet", "Per-hectare checks"],
-      ["<b>Blue-carbon and restoration projects</b>", "Regular, independent checks of wetland size between expensive field audits", "Per-hectare checks"],
-      ["<b>Researchers, consultants, lawyers</b>", "A dated water record that others can repeat", "Evidence reports, site plans"],
+      ["<b>Payment and carbon programs</b>: FONAFIFO, blue carbon", "Proof that the wetland they pay for is still there, between costly field audits", "Per-hectare checks"],
+      ["<b>Researchers and lawyers</b>", "A dated water record that others can repeat", "Evidence reports, site plans"],
     ],
     "w3",
   )}
-  ${sub("D", "Competition")}
+  ${sub("E", "Competition")}
   ${table(
     ["Competitor", "What they offer", "How Town Lens is different"],
     [
-      ["Global Wetland Watch (UNEP-DHI)", "World wetland maps for countries' SDG 6.6.1 reports", "We serve one town at a time, with alerts, field checks and evidence in Spanish"],
-      ["SEI WetSAT-ML", "Free flood-mapping code for researchers", "Made for residents, with a radar that sees under plants"],
-      ["ICEYE, Floodbase", "Paid flood data for insurers and governments", "Built for slow wetland loss, at a price agencies can pay"],
-      ["Doing nothing new", "Field visits, aerial photos, surveys every few years", "Updates every six days, through cloud, with a date on every number"],
+      ["UNEP Global Wetland Watch", "World wetland maps for SDG reporting", "Local alerts and field checks, in Spanish"],
+      ["SEI WetSAT-ML", "Free flood-mapping code for researchers", "Made for residents; sees under plants"],
+      ["ICEYE, Floodbase", "Paid flood data for insurers", "For slow wetland loss, at agency prices"],
+      ["Doing nothing new", "Field visits and aerial photos", "Every six days, through cloud, dated"],
     ],
     "w3",
-  )}
-  ${sec("III", "Product and Operations", "s3")}
+  )}`,
+
+  // ---------------------------------------------------------------- page 3
+  `${sec("III", "Product and Operations", "s3")}
   ${sub("A", "How It Works")}
   <div class="flow">
-    <div><b>1. Satellites</b>NISAR radar about every 6 days, NASA's OPERA water maps, water history since 1984 and land cover</div>
-    <div><b>2. Pipeline</b>Looks for new passes every 6 hours, maps open water and water under plants, compares it with the monthly normal and flags possible draining</div>
+    <div><b>1. Satellites</b>NISAR radar about every 6 days, NASA's OPERA maps, water history since 1984, land cover</div>
+    <div><b>2. Pipeline</b>Checks for new passes every 6 hours, maps open water and water under plants, compares with normal, flags draining</div>
     <div><b>3. Check</b>Every NISAR pass is compared with OPERA. If the two disagree, we show no number</div>
     <div><b>4. Products</b>The residents' guide, the iPhone app, the technical map and report, and the field office</div>
     <div><b>5. People</b>Residents plan their day, crews check on the ground, and SINAC and paying programs get dated reports</div>
-  </div>`,
-
-  // ---------------------------------------------------------------- page 3
-  `${sub("B", "Features and Status")}
+  </div>
+  ${sub("B", "Features and Status")}
   ${table(
     ["Part", "What it does", "Status"],
     [
-      ["<b>Data pipeline</b> (Python)", "Processes NISAR and OPERA data, the water record from 1984 to 2021 and land cover. Spots possible draining, measures how muddy the water is and maps drinking-water risk at 261 places", "Working; checks for new passes every 6 hours"],
-      ["<b>Residents' guide</b> (web)", "Like a weather app for the wetland: the condition in one word, a word for each activity today, the forecast and season ahead, a photo check of any spot, backup water sources, and questions you can ask out loud", "Live"],
-      ["<b>Technical side and map</b>", "The latest pass and how it was measured and checked, SDG 6.6.1, history since 1984, projections, places at risk, a report builder for SINAC, and any wetland in the Americas", "Live"],
-      ["<b>Field office</b>", "Turns requests and radar flags into jobs with cost estimates. Crews accept jobs on their phones and report by tapping, with a photo or by voice. It plans the week around skills, shifts, storms and where the radar sees water, reads lab sheets, and has logins for the office, crews and residents", "Live, with a Postgres database"],
+      ["<b>Data pipeline</b> (Python)", "Processes NISAR, OPERA, water history since 1984 and land cover. Spots possible draining, measures muddy water and maps drinking-water risk at 261 places", "Working; checks for new passes every 6 hours"],
+      ["<b>Residents' guide</b> (web)", "A weather app for the wetland: today's condition, a word for each activity, the season ahead, photo checks, backup water sources and spoken questions", "Live; free for everyone"],
+      ["<b>Technical side and map</b>", "Each pass and how it was checked, SDG 6.6.1, history since 1984, projections, places at risk, a report builder for SINAC, any wetland in the Americas", "Live; paid plans for organizations"],
+      ["<b>Field office</b>", "Turns requests and radar flags into costed jobs. Crews accept them by phone and report by tapping, photo or voice. It plans the week around skills, shifts, storms and the radar, reads lab sheets, and has logins for each role", "Live; paid, with a Postgres database"],
       ["<b>iPhone app</b> (SwiftUI)", "Today, map, field checks, 3D and AR, widgets, Siri, voices that work offline, and a tab for field crews", "Working in the simulator"],
     ],
     "w3 feat",
@@ -252,7 +268,7 @@ const body = [
     </div>
   </div>
   ${sec("IV", "Marketing Plan", "s4")}
-  <p class="quote">“Satellite evidence for wetland communities, every six days, even through the clouds.” For agencies and programs, Town Lens is an independent record of a wetland's water. For residents, it shows whether their wetland is drying out. Each group trusts it more because the other uses it.</p>
+  <p class="quote">For agencies and programs, Town Lens is an independent record of a wetland's water. For residents, it shows whether their wetland is drying out. Each group trusts it more because the other uses it.</p>
   ${table(
     ["Pilot, months 0 to 6", "Costa Rica, months 6 to 18", "The Americas, months 18 to 36"],
     [
@@ -263,18 +279,19 @@ const body = [
       ],
     ],
     "w3",
-  )}
-  <p class="tight"><b>Price.</b> Communities never pay, and paying customers are charged by the value they get (section V). <b>Place.</b> Residents use the website and the App Store. We sell directly to agencies and programs, and through conservation groups and carbon developers. <b>Promotion.</b> We will share the Caño Negro case study, run workshops in Spanish, attend Ramsar and SDG 6 events, and partner with CATIE and the University of Costa Rica, on a Year 1 budget of $${n$(fin.opex.sales[0])} including travel. <b>Sales.</b> We find likely buyers in the Ramsar list and carbon registries, give them a free 90-day dashboard for their own wetland, check it in the field with their staff, and then sign an annual plan or a per-hectare contract.</p>`,
+  )}`,
 
   // ---------------------------------------------------------------- page 4
-  `${sec("V", "Financial Plan", "s5")}
-  <p class="note">These are planning estimates that we will test with SINAC, FONAFIFO and a blue-carbon developer. Communities never pay.</p>
+  `<p class="tight"><b>Price.</b> The daily guide (the weather-app part) and sending reports are free for everyone. The technical side (data, maps, downloads, reports) and the field office are paid plans for organizations (section V). <b>Place.</b> The website and App Store, plus direct sales to organizations. <b>Promotion.</b> We will share the Caño Negro case study, run Spanish workshops, attend Ramsar and SDG 6 events and partner with CATIE and the University of Costa Rica. <b>Sales.</b> We find buyers in the Ramsar list and carbon registries, offer a free 90-day trial, check it in the field with them and sign a contract.</p>
+  ${sec("V", "Financial Plan", "s5")}
+  <p class="note">These are planning estimates that we will test with SINAC, FONAFIFO and a blue-carbon developer. The daily guide is always free.</p>
   ${statement()}
   <p class="tight"><b>Break-even.</b> Year 1 fixed costs are ${money(Math.round(fin.fixed / 100) * 100)}. Each dollar of sales keeps ${Math.round(fin.contribution * 100)} cents after setup and field work, so we break even at about ${k$(fin.breakEven)} in sales. Year 1 could fall ${pct(fin.revenue[0] - fin.breakEven, fin.revenue[0])} short without a loss. <b>Payback.</b> A site plan costs about $100 a year to run and earns back its setup cost in about ${Math.round(fin.payback)} months. Our $2 a hectare is about 1.8% of what a mangrove hectare earns in carbon credits${s(10)}. <b>Starting money.</b> ${k$(fin.start)} covers start-up costs and the weeks before customers pay: $5,000 from the founders and $10,000 from prizes or SDG grants. <b>If sales are slower.</b> With half the hectares sold, we still earn ${money(Math.round(fin.half[0] / 100) * 100)} in Year 1 and ${money(Math.round(fin.half[2] / 100) * 100)} in Year 3. Year 2 would lose ${money(Math.round(-fin.half[1] / 100) * 100)}, so full salaries wait until those contracts are signed.</p>
-  ${sec("VI", "Risks and Impact", "s6")}
+  ${sec("VI", "Risks", "s6")}
   ${table(
     ["Risk", "How we manage it"],
     [
+      ["Organizations use the free guide", "The free guide has plain words, not data; data, reports and downloads need a paid plan"],
       ["Customers won't pay our prices", "Test prices with three buyers first, start with grant-funded pilots, sell licenses for many sites"],
       ["A wrong drainage flag hurts someone", "Flags say “needs checking on the ground”, crews check them, and no one is named"],
       ["People doubt our accuracy", "Two data sources, ground checks, clear limits on each report, an accuracy study in 2028"],
@@ -282,9 +299,8 @@ const body = [
     ],
     "w2",
   )}
-  <p class="tight"><b>Impact on UN SDG 6.</b> We measure wetland size against normal every six days (6.6.1) and drying through the season (6.4), map drinking-water risk at 261 places and check lab results against Costa Rica's limits${s(14)} (6.1), measure muddy water on clear days (6.3), and pass residents' reports to the authorities (6.b). We will report hectares monitored, reports acted on, flags confirmed and communities served.</p>
   ${sec("VII", "Conclusion", "s7")}
-  <p class="tight">Wetlands are disappearing faster than anyone is measuring them, and the people who live beside them pay the price without proof. Town Lens already works on real radar data for Caño Negro and eight other wetlands. It is free for communities and paid for by the groups that already have to measure wetlands. Next, we will run a dry-season pilot in Caño Negro from January to April 2027 and confirm our prices with buyers.</p>
+  <p class="tight">Wetlands are vanishing faster than anyone measures them, and the people beside them pay the price without proof. Town Lens already works on real radar for Caño Negro and eight other wetlands. The daily guide is free for residents, and organizations pay for the technical side. Next is a dry-season pilot in Caño Negro, January to April 2027.</p>
   ${sec("VIII", "Bibliography", "s8")}
   <ol class="bib">
     <li>Ramsar Convention (2025). <i>Global Wetland Outlook 2025.</i> ramsar.org</li>
@@ -307,18 +323,18 @@ const body = [
 // the table of contents reads where each section landed
 const SECTIONS = [
   ["s1", "I", "Executive Summary"],
-  ["s2", "II", "The Problem and the Market"],
+  ["s2", "II", "The Problem, SDG 6 and the Market"],
   ["s3", "III", "Product and Operations"],
   ["s4", "IV", "Marketing Plan"],
   ["s5", "V", "Financial Plan"],
-  ["s6", "VI", "Risks and Impact"],
+  ["s6", "VI", "Risks"],
   ["s7", "VII", "Conclusion"],
   ["s8", "VIII", "Bibliography"],
 ];
 const pageOf = (id) => body.findIndex((p) => p.includes(`id="${id}"`)) + 1;
 const FIGS = [
   ["Figure 1", "The Caño Negro lagoon, month by month", pageOf("s2")],
-  ["Figure 2", "The working product", pageOf("s3") + 1],
+  ["Figure 2", "The working product", pageOf("s3")],
 ];
 
 const CSS = `
@@ -350,6 +366,8 @@ table.feat td:first-child { width: 19% } table.feat td:nth-child(2) { width: 61%
 table.w2 td:first-child { width: 30%; font-weight: bold }
 table.num td:not(:first-child), table.num th:not(:first-child) { text-align: right; white-space: nowrap }
 table.fin td:nth-child(2) { white-space: nowrap }
+table.sdg td:first-child { width: 22% } table.sdg td:nth-child(2) { width: 47% }
+table.sdg { font-size: 8.3pt; line-height: 1.13 } table.sdg td { padding: 1.7pt 5pt }
 table.is { font-size: 8.4pt; line-height: 1.14; margin: 4pt 0 5pt }
 table.is td { padding: 1.45pt 5pt; background: none !important }
 table.is td:first-child { width: 27% } table.is td:nth-child(2) { width: 43%; color: #444 }
@@ -372,7 +390,7 @@ figcaption { font-size: 8.4pt; line-height: 1.22; color: #333; margin-top: 3pt; 
 .two { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 10pt; align-items: start }
 .figrow { display: grid; grid-template-columns: 1.35fr 1fr; gap: 11pt; align-items: start; margin-top: 3pt }
 .figrow .fig { margin-top: 2pt } .figrow h2 { margin-top: 0 } .figrow li { font-size: 9.6pt; line-height: 1.22 }
-ol.bib { columns: 2; column-gap: 14pt; font-size: 7.7pt; line-height: 1.2; margin: 2pt 0 0; padding-left: 13pt } ol.bib li { margin-bottom: 1.5pt; break-inside: avoid; text-align: left }
+ol.bib { columns: 2; column-gap: 14pt; font-size: 7.7pt; line-height: 1.2; margin: 2pt 0 0; padding-left: 13pt } ol.bib li { margin-bottom: 0.3pt; break-inside: avoid; text-align: left }
 /* title page and contents */
 .title { text-align: center; padding: 0.9in 0.9in 0 }
 .title .event { font-size: 11pt; letter-spacing: 0.12em; text-transform: uppercase; color: #1F3864 }
@@ -410,9 +428,15 @@ const tocPage = `<section class="page"><div class="toc">
   <h1>Table of Contents</h1>
   ${SECTIONS.map(([id, n, t]) => `<div class="row"><span class="n">${n}.</span><span>${t}</span><span class="dots"></span><span>${pageOf(id)}</span></div>`).join("")}
   <h2>Figures and Tables</h2>
-  ${FIGS.map(([f, t, p]) => `<div class="row fig-row"><span>${f}. ${t}</span><span class="dots"></span><span>${p}</span></div>`).join("")}
-  <div class="row fig-row"><span>Market size, customers and competition</span><span class="dots"></span><span>${pageOf("s2") + 1}</span></div>
-  <div class="row fig-row"><span>Projected income statement, Years 1 to 3</span><span class="dots"></span><span>${pageOf("s5")}</span></div>
+  ${[
+    ...FIGS.map(([f, t, p]) => [`${f}. ${t}`, p]),
+    ["SDG 6 targets, what Town Lens does and how we measure it", pageOf("s2") + 1],
+    ["Market size, customers and competition", pageOf("s2") + 1],
+    ["Projected income statement, Years 1 to 3", pageOf("s5")],
+  ]
+    .sort((a, b) => a[1] - b[1])
+    .map(([t, p]) => `<div class="row fig-row"><span>${t}</span><span class="dots"></span><span>${p}</span></div>`)
+    .join("")}
   <div class="note">The title page and this table of contents are not numbered. The numbered body begins with Section I.</div>
 </div></section>`;
 
