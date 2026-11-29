@@ -69,6 +69,8 @@ export default function Places() {
             <div>
               <SiteMap
                 base={b.baseMap}
+                zoom
+                lang={lang}
                 alt={es ? "Mapa con sus lugares guardados" : "Map with your saved places"}
                 markers={[
                   { id: "village", at: VILLAGE, label: "Caño Negro", tone: "village" },
@@ -151,10 +153,12 @@ function AddPlace({ lang, kind: k0, base, others, cancel, save }: { lang: Lang; 
       </div>
 
       <p className="mt-6 text-[16px] font-bold">{es ? "2. Toque el mapa donde queda, más o menos" : "2. Tap the map where it is, roughly"}</p>
+      <p className="mt-0.5 text-[15px] text-muted-foreground">{es ? "Acerque con dos dedos, la rueda del ratón o el botón +. Arrastre para moverse." : "Zoom with two fingers, the mouse wheel or the + button. Drag to move around."}</p>
       <SiteMap
         className="mt-2"
         base={base}
         onPick={setAt}
+        lang={lang}
         alt={es ? "Mapa para marcar el lugar" : "Map to mark the place"}
         markers={[
           { id: "village", at: VILLAGE, label: "Caño Negro", tone: "village" },
@@ -204,9 +208,7 @@ function PlaceCard({ lang, p, date, on, show, update, remove }: { lang: Lang; p:
   return (
     <li id={`place-${p.id}`} className={`rounded-2xl border-2 bg-panel p-4 ${on ? "border-[#B7791F]" : "border-border"}`}>
       <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-action-wash text-action">
-          <Icon name={PLACE_ICON[p.kind]} size={24} />
-        </span>
+        <Icon name={PLACE_ICON[p.kind]} size={30} className="mt-0.5 text-action" />
         <div className="min-w-0 flex-1">
           {edit ? (
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="min-h-[44px] w-full rounded-xl border border-border-strong px-3 text-[17px] font-bold" aria-label={es ? "Nombre" : "Name"} />
@@ -214,7 +216,7 @@ function PlaceCard({ lang, p, date, on, show, update, remove }: { lang: Lang; p:
             <p className="text-[19px] font-bold leading-snug">{p.name}</p>
           )}
           <p className="text-[15px] text-muted-foreground">
-            {kindOf(p.kind)[lang]} · {placeName(p.at)[lang]}
+            {kindOf(p.kind)[lang]}, {placeName(p.at)[lang]}
           </p>
         </div>
       </div>

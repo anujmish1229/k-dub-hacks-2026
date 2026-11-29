@@ -164,10 +164,10 @@ export function HistoryPanel({ lang, onImage, onClose }: { lang: Lang; onImage: 
                   </div>
                   <p className="mt-1 text-[14.5px] leading-snug text-muted-foreground">
                     <span className="mr-1 inline-block size-2.5 bg-water" /> {L(`${n0(yr.permanentHa)} ha all year`, `${n0(yr.permanentHa)} ha todo el año`)} <span className="ml-2 mr-1 inline-block size-2.5 bg-water-soft" /> {L(`${n0(yr.seasonalHa)} ha part of the year`, `${n0(yr.seasonalHa)} ha parte del año`)}
-                    {avgYear ? L(` · an average year: ${n0(avgYear)} ha`, ` · un año promedio: ${n0(avgYear)} ha`) : ""}
+                    {avgYear ? L(`, an average year: ${n0(avgYear)} ha`, `, un año promedio: ${n0(avgYear)} ha`) : ""}
                   </p>
                   <p className="mt-0.5 font-mono text-[11.5px] text-faint">
-                    {L(`${Math.round(yr.seen * 100)}% of the refuge's ever-wet ground seen · JRC, Landsat (grey checker: not seen)`, `${Math.round(yr.seen * 100)} % del terreno que alguna vez tuvo agua visto · JRC, Landsat (cuadros grises: no visto)`)}
+                    {L(`${Math.round(yr.seen * 100)}% of the refuge's ever-wet ground seen, JRC, Landsat (grey checker: not seen)`, `${Math.round(yr.seen * 100)} % del terreno que alguna vez tuvo agua visto, JRC, Landsat (cuadros grises: no visto)`)}
                   </p>
                 </div>
               )}
@@ -246,7 +246,7 @@ export function HistoryPanel({ lang, onImage, onClose }: { lang: Lang; onImage: 
                   )}
                   <p className="mt-0.5 font-mono text-[11.5px] text-faint">
                     {mo.source === "jrc"
-                      ? L(`${Math.round((mo.seen ?? 0) * 100)}% seen · JRC, Landsat (optical: nothing under cloud)`, `${Math.round((mo.seen ?? 0) * 100)} % visto · JRC, Landsat (óptico: nada bajo nubes)`)
+                      ? L(`${Math.round((mo.seen ?? 0) * 100)}% seen, JRC, Landsat (optical: nothing under cloud)`, `${Math.round((mo.seen ?? 0) * 100)} % visto, JRC, Landsat (óptico: nada bajo nubes)`)
                       : L("NASA OPERA DSWx-S1 (radar)", "NASA OPERA DSWx-S1 (radar)")}
                   </p>
                 </div>

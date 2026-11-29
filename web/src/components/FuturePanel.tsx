@@ -148,7 +148,7 @@ export function FuturePanel({
       type: "Feature",
       properties: {
         kind: "label",
-        label: `${z.id} · ${L(`dry by ${monthLabel(lang, proj.months[z.firstK]?.month ?? proj.now.month)}`, `seca para ${monthLabel(lang, proj.months[z.firstK]?.month ?? proj.now.month)}`)}`,
+        label: `${z.id}: ${L(`dry by ${monthLabel(lang, proj.months[z.firstK]?.month ?? proj.now.month)}`, `seca para ${monthLabel(lang, proj.months[z.firstK]?.month ?? proj.now.month)}`)}`,
         tone: z.color,
         step: null,
       },

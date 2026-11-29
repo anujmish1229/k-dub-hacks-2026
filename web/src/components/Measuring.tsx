@@ -103,7 +103,7 @@ export function MeasureProgressView({ lang, job, compact }: { lang: Lang; job: R
           return (
             <li key={s.id} className={`flex gap-2 ${done ? "" : cur ? "text-foreground" : "text-faint"}`}>
               <span className={`w-4 shrink-0 font-mono ${done ? "text-water-ink" : ""}`} aria-hidden>
-                {done ? "✓" : cur ? "›" : "·"}
+                {done ? "✓" : cur ? "›" : "○"}
               </span>
               <span className={cur ? "italic" : ""}>
                 {s.label}
@@ -124,8 +124,8 @@ export function MeasureProgressView({ lang, job, compact }: { lang: Lang; job: R
               : "Queued"
           : since !== null
             ? es
-              ? `${mmss(since)} hasta ahora · suele tardar de 3 a 5 minutos`
-              : `${mmss(since)} so far · usually 3 to 5 minutes`
+              ? `${mmss(since)} hasta ahora, suele tardar de 3 a 5 minutos`
+              : `${mmss(since)} so far, usually 3 to 5 minutes`
             : ""}
       </p>
     </div>

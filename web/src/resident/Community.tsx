@@ -193,20 +193,18 @@ function ReportCard({ lang, r, remove }: { lang: Lang; r: Report; remove: () => 
         {r.photo ? (
           <img src={r.photo} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
         ) : (
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-secondary">
-            <Icon name={k.icon} size={24} />
-          </span>
+          <Icon name={k.icon} size={30} className="mt-1" />
         )}
         <div className="min-w-0 flex-1">
           <span className="inline-flex rounded-full bg-[#F6EBD6] px-2.5 py-0.5 text-[13px] font-bold text-[#8A5A12]">
-            {es ? "Reporte de la comunidad · sin revisar" : "Community report · not yet checked"}
+            {es ? "Reporte de la comunidad, sin revisar" : "Community report, not yet checked"}
           </span>
           <p className="mt-1 text-[17px] font-bold leading-snug">{k[lang]}</p>
           {r.text && <p className="mt-0.5 text-[16px] leading-snug">{r.text}</p>}
           <p className="mt-1 text-[14px] text-muted-foreground">
             {es ? `Anotado el ${dayMonth(lang, day)}` : `Noted ${dayMonth(lang, day)}`}
-            {r.at ? ` · ${placeName(r.at)[lang]}` : ""}
-            {r.shareWish ? (es ? " · quiere compartirlo" : " · you'd like it shared") : ""}
+            {r.at ? `, ${placeName(r.at)[lang]}` : ""}
+            {r.shareWish ? (es ? ". Quiere compartirlo." : ". You'd like it shared.") : ""}
           </p>
         </div>
       </div>

@@ -46,7 +46,7 @@ export default function Plan() {
         </div>
         {plan.sections.map((s) => (
           <div key={s.when.en} className="mt-6">
-            <p className="text-[15px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{s.when[lang]}</p>
+            <p className="text-[18px] font-bold">{s.when[lang]}</p>
             <ul className="mt-2 space-y-2">
               {s.items.map((t) => (
                 <li key={t.en}>

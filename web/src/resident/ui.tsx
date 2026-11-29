@@ -27,6 +27,7 @@ const STATUS: Record<RStatus, { en: string; es: string; ink: string; wash: strin
 };
 export const statusWord = (lang: Lang, s: RStatus) => STATUS[s][lang];
 export const statusInk = (s: RStatus) => STATUS[s].ink;
+export const statusWash = (s: RStatus) => STATUS[s].wash;
 
 export function StatusPill({ lang, status, size = "md" }: { lang: Lang; status: RStatus; size?: "sm" | "md" }) {
   const s = STATUS[status];
@@ -176,12 +177,12 @@ export const PLACE_ICON: Record<PlaceKind, string> = { field: "farming", pasture
 
 const mapCache = new Map<string, Promise<string>>();
 /** a static map image, drawn once per spec */
-export function useMapImage(spec: MapSpec | { layers: MapLayer[]; focus?: MapSpec["focus"] } | null, key: string) {
+export function useMapImage(spec: MapSpec | { layers: MapLayer[]; focus?: MapSpec["focus"] } | null, key: string, width = 760) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (!spec) return;
     let live = true;
-    if (!mapCache.has(key)) mapCache.set(key, reportMap(spec.layers, spec.focus, { light: true, width: 760, labelScale: 1.45 }).catch(() => ""));
+    if (!mapCache.has(key)) mapCache.set(key, reportMap(spec.layers, spec.focus, { light: true, width, labelScale: (1.45 * width) / 760 }).catch(() => ""));
     mapCache.get(key)!.then((s) => live && setSrc(s || null));
     return () => {
       live = false;
@@ -208,52 +209,161 @@ export function siteAspect() {
 
 export type Marker = { id: string; at: [number, number]; label: string; icon?: string; tone?: "village" | "place" | "draft" };
 
-/** The whole site with today's water, saved places and the village as markers on top. Tap to pick a point (optional). */
+/** The whole site with today's water, saved places and the village as markers on top. Tap to pick a point (optional).
+ *  With `zoom` (always on when picking), it zooms and pans: wheel or pinch, drag, and the + / − buttons. */
 export function SiteMap({
   base,
   markers,
   onPick,
   alt,
   className = "",
+  zoom = !!onPick,
+  lang = "es",
 }: {
   base: MapLayer[];
   markers: Marker[];
   onPick?: (at: [number, number]) => void;
   alt: string;
   className?: string;
+  zoom?: boolean;
+  lang?: Lang;
 }) {
-  const src = useMapImage({ layers: base }, "site-base");
-  const ref = useRef<HTMLDivElement>(null);
-  const pick = (e: React.MouseEvent) => {
-    if (!onPick || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    onPick(siteAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height));
+  // the zoomable map is drawn larger, so it stays sharp up close
+  const src = useMapImage({ layers: base }, zoom ? "site-base-hi" : "site-base", zoom ? 1800 : 760);
+  const frame = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [v, setV] = useState({ k: 1, x: 0, y: 0 }); // scale, and the inner map's offset in px
+  const vr = useRef(v);
+  vr.current = v;
+  const MAX = 6;
+
+  /** zoom by factor f around the point (cx, cy) in the frame's px, keeping the map covering the frame */
+  const zoomAt = (f: number, cx: number, cy: number) => {
+    const el = frame.current;
+    if (!el) return;
+    const { width: W, height: H } = el.getBoundingClientRect();
+    const o = vr.current;
+    const k = Math.min(MAX, Math.max(1, o.k * f));
+    const r = k / o.k;
+    setV(clamp({ k, x: cx - (cx - o.x) * r, y: cy - (cy - o.y) * r }, W, H));
   };
+  const clamp = (n: { k: number; x: number; y: number }, W: number, H: number) => ({
+    k: n.k,
+    x: Math.min(0, Math.max(W - W * n.k, n.x)),
+    y: Math.min(0, Math.max(H - H * n.k, n.y)),
+  });
+
+  // wheel zoom needs a non-passive listener, so the page doesn't scroll while zooming the map
+  useEffect(() => {
+    const el = frame.current;
+    if (!zoom || !el) return;
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const b = el.getBoundingClientRect();
+      zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), e.clientX - b.left, e.clientY - b.top);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // drag to pan, two fingers to pinch, a still tap to pick
+  const ptrs = useRef(new Map<number, { x: number; y: number }>());
+  const gesture = useRef<{ moved: number; dist?: number }>({ moved: 0 });
+  const down = (e: React.PointerEvent) => {
+    if (!zoom) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.current.size === 1) gesture.current = { moved: 0 };
+    if (ptrs.current.size === 2) {
+      const [a, b] = [...ptrs.current.values()];
+      gesture.current.dist = Math.hypot(a.x - b.x, a.y - b.y);
+      gesture.current.moved = 99; // a pinch is never a tap
+    }
+  };
+  const move = (e: React.PointerEvent) => {
+    const p = ptrs.current.get(e.pointerId);
+    const el = frame.current;
+    if (!zoom || !p || !el) return;
+    const b = el.getBoundingClientRect();
+    if (ptrs.current.size === 1) {
+      const dx = e.clientX - p.x;
+      const dy = e.clientY - p.y;
+      gesture.current.moved += Math.abs(dx) + Math.abs(dy);
+      const o = vr.current;
+      setV(clamp({ k: o.k, x: o.x + dx, y: o.y + dy }, b.width, b.height));
+    }
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.current.size === 2 && gesture.current.dist) {
+      const [a, c] = [...ptrs.current.values()];
+      const d = Math.hypot(a.x - c.x, a.y - c.y);
+      zoomAt(d / gesture.current.dist, (a.x + c.x) / 2 - b.left, (a.y + c.y) / 2 - b.top);
+      gesture.current.dist = d;
+    }
+  };
+  const up = (e: React.PointerEvent) => {
+    const wasTap = ptrs.current.size === 1 && gesture.current.moved < 8;
+    ptrs.current.delete(e.pointerId);
+    if (zoom && wasTap) pickAt(e.clientX, e.clientY);
+  };
+  const pickAt = (x: number, y: number) => {
+    if (!onPick || !inner.current) return;
+    const r = inner.current.getBoundingClientRect();
+    onPick(siteAt((x - r.left) / r.width, (y - r.top) / r.height));
+  };
+  const es = lang === "es";
+  const btn = "grid h-11 w-11 place-items-center bg-panel text-[24px] font-bold leading-none text-foreground hover:bg-secondary disabled:text-faint";
+  const center = (f: number) => {
+    const b = frame.current?.getBoundingClientRect();
+    if (b) zoomAt(f, b.width / 2, b.height / 2);
+  };
+
   return (
     <div
-      ref={ref}
-      onClick={pick}
-      className={`relative overflow-hidden rounded-2xl bg-[#2a2f2b] ${onPick ? "cursor-crosshair" : ""} ${className}`}
-      style={{ aspectRatio: String(siteAspect()) }}
+      ref={frame}
+      onClick={zoom ? undefined : (e) => pickAt(e.clientX, e.clientY)}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={(e) => ptrs.current.delete(e.pointerId)}
+      className={`relative mx-auto overflow-hidden rounded-2xl bg-[#2a2f2b] ${onPick ? "cursor-crosshair" : zoom ? "cursor-grab" : ""} ${zoom ? "touch-none select-none" : ""} ${className}`}
+      // never taller than most of the screen, so the whole map and its buttons are in view
+      style={{ aspectRatio: String(siteAspect()), width: `min(100%, calc(70dvh * ${siteAspect()}))` }}
     >
-      {src ? <img src={src} alt={alt} className="absolute inset-0 h-full w-full select-none object-cover" draggable={false} /> : <div className="absolute inset-0 animate-pulse bg-[#3a403b]" />}
-      {markers.map((m) => {
-        const p = sitePos(m.at);
-        if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return null;
-        return (
-          <span key={m.id} className="pointer-events-none absolute -translate-x-1/2 -translate-y-full" style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
+      <div ref={inner} className="absolute inset-0 origin-top-left" style={{ transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})` }}>
+        {src ? <img src={src} alt={alt} className="absolute inset-0 h-full w-full select-none object-cover" draggable={false} /> : <div className="absolute inset-0 animate-pulse bg-[#3a403b]" />}
+        {markers.map((m) => {
+          const p = sitePos(m.at);
+          if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return null;
+          return (
             <span
-              className={`flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-bold shadow ${
-                m.tone === "village" ? "bg-white text-foreground" : m.tone === "draft" ? "bg-[#B7791F] text-white" : "bg-action text-white"
-              }`}
+              key={m.id}
+              className="pointer-events-none absolute"
+              style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, transform: `translate(-50%, -100%) scale(${1 / v.k})`, transformOrigin: "50% 100%" }}
             >
-              {m.icon && <Icon name={m.icon} size={14} stroke={2.4} />}
-              {m.label}
+              <span
+                className={`flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-bold shadow ${
+                  m.tone === "village" ? "bg-white text-foreground" : m.tone === "draft" ? "bg-[#B7791F] text-white" : "bg-action text-white"
+                }`}
+              >
+                {m.icon && <Icon name={m.icon} size={14} stroke={2.4} />}
+                {m.label}
+              </span>
+              <span className={`mx-auto block h-2 w-0.5 ${m.tone === "village" ? "bg-white" : m.tone === "draft" ? "bg-[#B7791F]" : "bg-action"}`} />
             </span>
-            <span className={`mx-auto block h-2 w-0.5 ${m.tone === "village" ? "bg-white" : m.tone === "draft" ? "bg-[#B7791F]" : "bg-action"}`} />
-          </span>
-        );
-      })}
+          );
+        })}
+      </div>
+      {zoom && (
+        <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-xl border border-border shadow-md" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <button type="button" className={btn} onClick={() => center(1.6)} disabled={v.k >= MAX} aria-label={es ? "Acercar" : "Zoom in"}>
+            +
+          </button>
+          <span className="h-px bg-border" />
+          <button type="button" className={btn} onClick={() => center(1 / 1.6)} disabled={v.k <= 1} aria-label={es ? "Alejar" : "Zoom out"}>
+            −
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -306,7 +416,7 @@ export function Why({ lang, lines, children }: { lang: Lang; lines: T[]; childre
 }
 
 export function SectionTitle({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <h2 className={`text-[15px] font-bold uppercase tracking-[0.08em] text-muted-foreground ${className}`}>{children}</h2>;
+  return <h2 className={`text-[22px] font-bold leading-tight tracking-[-0.01em] text-foreground md:text-[24px] ${className}`}>{children}</h2>;
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {

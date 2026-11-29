@@ -118,7 +118,7 @@ const cellsImage = (g: Grids, groups: { cells: number[]; rgb: [number, number, n
  *  shared analysis labels its points once, in English. */
 export function localMap(spec: MapSpec, lang: Lang): MapSpec {
   const fix = (t: string) => {
-    let u = t.replace(/ · [\d.,]+ ha(, [\d.,]+ km)?/, "");
+    let u = t.replace(/(:| ·) [\d.,]+ ha(, [\d.,]+ km)?$/, "");
     if (lang === "es")
       u = esNum(u.replace(/^Lagoon$/, "Laguna").replace(": go in from the road", ": entrar desde el camino").replace(/^Go in from the road$/, "Entrar desde el camino"));
     return u;

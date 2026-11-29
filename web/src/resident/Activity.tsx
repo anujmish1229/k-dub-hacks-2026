@@ -7,7 +7,7 @@ import { placeContext, type Guide, type GuideId, type GuidePlace, type PlaceCont
 import { ACT_NAME, Go, useR } from "./ResidentApp";
 import { Loading } from "./Today";
 import { usePlaces, type PlaceKind, type ReportKind, type SavedPlace } from "./store";
-import { Card, evidenceLine, GuideMap, Icon, SectionTitle, StatusPill, Why } from "./ui";
+import { Card, evidenceLine, GuideMap, Icon, SectionTitle, StatusPill, Why, statusInk, statusWash, statusWord } from "./ui";
 
 const KIND_FOR: Record<GuideId, PlaceKind> = { farming: "field", boating: "launch", fishing: "fishing", livestock: "pasture", home: "home", tours: "birding" };
 const REPORT_FOR: Record<GuideId, ReportKind> = { farming: "water_down", boating: "channel_blocked", fishing: "dead_fish", livestock: "water_down", home: "road_flooded", tours: "wildlife" };
@@ -44,18 +44,21 @@ export default function ActivityPage({ id }: { id: GuideId }) {
       </Go>
 
       {/* 1. the answer */}
-      <header className="mt-3">
-        <p className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-[0.08em] text-action">
-          <Icon name={id} size={22} />
-          {ACT_NAME[id][lang]}
-        </p>
-        <p className="mt-3 text-[17px] text-muted-foreground">{QUESTION[id][lang]}</p>
-        <h1 className="mt-1 text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[38px]">{g.headline[lang]}</h1>
-        <div className="mt-3">
-          <StatusPill lang={lang} status={g.status} />
+      {/* the answer, in its status colour: the first thing the eye lands on */}
+      <header className="mt-3 overflow-hidden rounded-[22px] border-2 bg-panel" style={{ borderColor: statusInk(g.status) }}>
+        <div className="px-5 pb-6 pt-5 md:px-8 md:pb-8 md:pt-7">
+          <p className="flex items-center gap-2.5 text-[19px] font-bold">
+            <Icon name={id} size={30} />
+            {ACT_NAME[id][lang]}
+          </p>
+          <p className="mt-4 text-[17px] text-muted-foreground">{QUESTION[id][lang]}</p>
+          <h1 className="mt-1 text-[30px] font-bold leading-[1.12] tracking-[-0.015em] md:text-[40px]">{g.headline[lang]}</h1>
+          <p className="mt-4 text-[19px] leading-relaxed">{g.summary[lang]}</p>
         </div>
-        <p className="mt-4 text-[19px] leading-relaxed">{g.summary[lang]}</p>
-        <p className="mt-3 text-[15px] font-bold text-water-ink">{evidenceLine(lang, g.evidence, b.date)}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 md:px-8" style={{ background: statusWash(g.status), color: statusInk(g.status) }}>
+          <span className="text-[18px] font-bold">{statusWord(lang, g.status)}</span>
+          <span className="text-[15px] font-bold">{evidenceLine(lang, g.evidence, b.date)}</span>
+        </div>
       </header>
 
       {/* 2. where */}

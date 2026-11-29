@@ -424,12 +424,12 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
           <ul className="mt-3 space-y-2 text-[15px]">
             {data.hs.drying.map((z) => (
               <li key={z.id}>
-                <b>{z.id}</b> · {L(`${n0(z.ha)} ha losing its water: wet in this month in past years, dry on this pass and the one before.`, `${n0(z.ha)} ha perdiendo su agua: con agua en este mes en años anteriores, seca en esta pasada y en la anterior.`)} {fixSentence(z.plan)}
+                <b>{z.id}</b>: {L(`${n0(z.ha)} ha losing its water: wet in this month in past years, dry on this pass and the one before.`, `${n0(z.ha)} ha perdiendo su agua: con agua en este mes en años anteriores, seca en esta pasada y en la anterior.`)} {fixSentence(z.plan)}
               </li>
             ))}
             {data.hs.farms.map((x) => (
               <li key={x.id}>
-                <b>{x.id}</b> · {L(`${n0(x.ha)} ha of crops, ${n1(x.km)} km from year-round water.`, `${n0(x.ha)} ha de cultivos, a ${n1(x.km)} km del agua permanente.`)}{" "}
+                <b>{x.id}</b>: {L(`${n0(x.ha)} ha of crops, ${n1(x.km)} km from year-round water.`, `${n0(x.ha)} ha de cultivos, a ${n1(x.km)} km del agua permanente.`)}{" "}
                 {x.canal
                   ? L(`1. Gravity canal from the ${x.canal.sourceName ?? "nearest higher water"} (${n1(x.canal.km)} km, ≤ ${n1(x.canal.maxCutM)} m deep).`, `1. Canal por gravedad desde ${x.canal.sourceName ?? "el agua más alta cercana"} (${n1(x.canal.km)} km, hasta ${n1(x.canal.maxCutM)} m).`)
                   : L(`1. A pond at the block's lowest point (${x.pond[1].toFixed(4)}, ${x.pond[0].toFixed(4)}) to store wet-season water; drip irrigation.`, `1. Un estanque en el punto más bajo (${x.pond[1].toFixed(4)}, ${x.pond[0].toFixed(4)}) para guardar el agua de lluvia; riego por goteo.`)}
@@ -439,7 +439,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
               const names = [...new Set(h.homes.map((x) => x.name).filter(Boolean))].join(", ");
               return (
                 <li key={h.id}>
-                  <b>{h.id}</b> · {names || L(`${h.homes.length} homes`, `${h.homes.length} casas`)}, {h.worst === "high" ? L("high", "alto") : L("medium", "medio")} {L("drinking-water risk.", "riesgo para el agua potable.")}{" "}
+                  <b>{h.id}</b>: {names || L(`${h.homes.length} homes`, `${h.homes.length} casas`)}, {h.worst === "high" ? L("high", "alto") : L("medium", "medio")} {L("drinking-water risk.", "riesgo para el agua potable.")}{" "}
                   {h.well ? L(`1. A safer well ${n0(h.well.km * 1000)} m away, ${n1(h.well.higherM)} m higher, never flooded since 1984.`, `1. Un pozo más seguro a ${n0(h.well.km * 1000)} m, ${n1(h.well.higherM)} m más alto, nunca inundado desde 1984.`) : ""}{" "}
                   {L("Seal and raise wellheads; test after floods.", "Sellar y elevar las bocas de pozo; analizar después de las crecidas.")}
                 </li>
@@ -460,7 +460,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
           <ul className="mt-3 space-y-2 text-[15px]">
             {data.drains.map((d) => (
               <li key={d.id}>
-                <b>{d.id}</b> · {d.ha} ha, {L("since", "desde el")} {fmtDate(lang, d.since)}. {fixSentence(d.plan)}
+                <b>{d.id}</b>: {d.ha} ha, {L("since", "desde el")} {fmtDate(lang, d.since)}. {fixSentence(d.plan)}
               </li>
             ))}
           </ul>
@@ -494,7 +494,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
           <p className="mt-2 text-[15px]">
             {(["high", "medium", "low"] as const)
               .map((r) => `${data.g.risk.filter((x) => x.risk === r).length} ${r === "high" ? L("high", "alto") : r === "medium" ? L("medium", "medio") : L("low", "bajo")}`)
-              .join(" · ")}
+              .join(", ")}
           </p>
           <Means>{meansRisk(lang, "homes")}</Means>
         </>

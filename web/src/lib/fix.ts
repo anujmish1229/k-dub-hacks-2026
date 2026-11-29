@@ -259,7 +259,7 @@ export function fixFeatures(plan: FixPlan, lang: "es" | "en" = "en"): GeoJSON.Fe
   if (r?.plausible) {
     f.push(line("fix", r.path));
     const name = r.sourceName ?? (es ? "agua permanente" : "year-round water");
-    if (r.kind === "breach") f.push(pt("source", r.sourceAt, { text: es ? `Abrir el borde aquí (~${n1(r.maxCutM)} m) · ${name}` : `Open the bank here (~${n1(r.maxCutM)} m) · ${name}`, step, tone: "blue" }));
+    if (r.kind === "breach") f.push(pt("source", r.sourceAt, { text: es ? `Abrir el borde aquí (~${n1(r.maxCutM)} m), ${name}` : `Open the bank here (~${n1(r.maxCutM)} m), ${name}`, step, tone: "blue" }));
     else {
       f.push(pt("source", r.sourceAt, { text: es ? `Toma: ${name} (+${n1(r.headM)} m)` : `Intake: ${name} (+${n1(r.headM)} m)`, step, tone: "blue" }));
       f.push(pt("label", r.path[Math.floor(r.path.length / 2)], { text: es ? `Canal de ${n1(r.km)} km, hasta ${n1(r.maxCutM)} m de hondo →` : `Channel ${n1(r.km)} km, ≤ ${n1(r.maxCutM)} m deep →`, tone: "blue" }));

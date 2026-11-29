@@ -1,12 +1,13 @@
 // "/": the door. Two halves in one palette, each a large invitation over a live preview of what's behind it:
-// residents on the left (today's water, said plainly), technical visitors on the right (the measured record).
-// The choice is remembered; next time "/" goes straight to that side.
-import { useEffect, useState } from "react";
+// residents first (left on wide screens, top on phones), technical visitors second. The page is exactly one screen
+// tall at every size. Choosing a side grows a circle of that side's colour from the click, then opens it; the page
+// on the other side finishes the wipe (see finishWipe in shared.tsx). The choice is remembered.
+import { useEffect, useState, type MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { fmtNum, initialLang, saveLang, type Lang } from "../i18n";
 import { Logo } from "./chrome";
 import { Segmented } from "../App";
-import { LagoonPicture, SIDE_PATH, saveSide, useLive, type Side } from "./shared";
+import { LagoonPicture, SIDE_PATH, saveSide, startWipe, useLive, type Side } from "./shared";
 
 export default function Entry() {
   const [lang, setLang] = useState<Lang>(initialLang);
@@ -18,15 +19,20 @@ export default function Entry() {
     saveLang(lang);
   }, [lang]);
 
-  const half = (s: Side) =>
-    `group relative flex min-w-0 flex-1 flex-col justify-center px-6 pb-12 pt-24 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:min-h-dvh lg:px-12 lg:hover:grow-[1.2] ${
-      s === "residents" ? "bg-background" : "border-t border-border bg-panel lg:border-l lg:border-t-0"
-    }`;
-  const card = "w-full overflow-hidden rounded-2xl border border-border bg-panel p-3 shadow-[0_20px_50px_-30px_rgba(21,32,27,0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1";
+  const choose = (s: Side) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    saveSide(s);
+    startWipe(s, e.clientX, e.clientY, SIDE_PATH[s]);
+  };
+
+  const pct = live ? `${live.pct > 0 ? "+" : live.pct < 0 ? "−" : ""}${Math.abs(live.pct)}%` : "";
+  // the preview's size follows the screen's height, so the button is always on screen
+  const pic = "aspect-square w-[clamp(84px,calc(50dvh-300px),112px)] lg:w-[clamp(220px,calc(100dvh-470px),440px)]";
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-background text-foreground lg:flex-row">
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-5 lg:px-12">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-background text-foreground lg:flex-row">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-5 lg:h-20 lg:px-12">
         <div className="pointer-events-auto flex items-center gap-2.5">
           <Logo />
           <span className="text-[20px] font-bold tracking-[-0.01em]">Town Lens</span>
@@ -36,42 +42,44 @@ export default function Entry() {
         </div>
       </div>
 
-      <a href={SIDE_PATH.residents} onClick={() => saveSide("residents")} className={half("residents")}>
-        <div className="mx-auto w-full min-w-0 max-w-[min(500px,50dvh)]">
-          <div className={card}>
-            {live ? <LagoonPicture live={live} className="rounded-lg" /> : <div className="aspect-square w-full rounded-lg bg-[#E9ECDF]" />}
-            <p className="px-1 pb-1 pt-3 text-[17px] font-bold leading-snug">{live?.plain.sentence ?? " "}</p>
+      {/* residents */}
+      <a href={SIDE_PATH.residents} onClick={choose("residents")} className="group relative flex min-h-0 flex-1 flex-col justify-center bg-background px-5 pb-5 pt-16 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:px-12 lg:pb-10 lg:pt-20 lg:hover:grow-[1.2]">
+        <div className="mx-auto w-full max-w-[480px]">
+          <div className="flex items-center gap-4 rounded-2xl border border-border bg-panel p-2.5 shadow-[0_20px_50px_-30px_rgba(21,32,27,0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 lg:block lg:w-fit lg:p-3">
+            <div className={`${pic} shrink-0 overflow-hidden rounded-lg bg-[#E9ECDF]`}>{live && <LagoonPicture live={live} label={false} className="h-full w-full" />}</div>
+            <p className="min-w-0 text-[16px] font-bold leading-snug lg:max-w-[clamp(220px,calc(100dvh-470px),440px)] lg:px-1 lg:pb-1 lg:pt-3 lg:text-[17px]">{live?.plain.sentence ?? " "}</p>
           </div>
-          <h2 className="mt-8 text-[clamp(32px,3.8vw,50px)] font-bold leading-[1.04] tracking-[-0.02em]">{es ? "¿Vive cerca de un humedal?" : "Live near a wetland?"}</h2>
-          <p className="mt-2 text-[18px] text-muted-foreground">{es ? "Su día junto al humedal: pesca, botes, cultivos, ganado y el agua del pozo, en palabras sencillas." : "Your day by the wetland: fishing, boats, farming, cattle and well water, in plain words."}</p>
-          <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-action px-6 py-3.5 text-[17px] font-bold text-white transition-colors group-hover:bg-action-deep">
+          <h2 className="mt-4 text-[clamp(28px,3.4vw,46px)] font-bold leading-[1.04] tracking-[-0.02em] lg:mt-7">{es ? "¿Vive cerca de un humedal?" : "Live near a wetland?"}</h2>
+          <p className="mt-1.5 hidden text-[17px] text-muted-foreground [@media(min-height:760px)]:block lg:text-[18px]">
+            {es ? "Pesca, botes, cultivos, ganado y el agua del pozo, en palabras sencillas." : "Fishing, boats, farming, cattle and well water, in plain words."}
+          </p>
+          <span className="mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-action px-6 text-[17px] font-bold text-white transition-colors group-hover:bg-action-deep lg:mt-6">
             {es ? "Ver mi día" : "See my day"}
             <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.2} />
           </span>
         </div>
       </a>
 
-      <a href={SIDE_PATH.technical} onClick={() => saveSide("technical")} className={half("technical")}>
-        <div className="mx-auto w-full min-w-0 max-w-[min(500px,50dvh)]">
-          <div className={`${card} relative`}>
-            {live ? <LagoonPicture live={live} show="today" label={false} className="rounded-lg" /> : <div className="aspect-square w-full rounded-lg bg-[#E9ECDF]" />}
+      {/* technical */}
+      <a href={SIDE_PATH.technical} onClick={choose("technical")} className="group relative flex min-h-0 flex-1 flex-col justify-center border-t border-border bg-panel px-5 py-5 transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:border-l lg:border-t-0 lg:px-12 lg:pb-10 lg:pt-20 lg:hover:grow-[1.2]">
+        <div className="mx-auto w-full max-w-[480px]">
+          <div className="flex items-center gap-4 rounded-2xl border border-border bg-panel p-2.5 shadow-[0_20px_50px_-30px_rgba(21,32,27,0.45)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 lg:relative lg:block lg:w-fit lg:p-3">
+            <div className={`${pic} shrink-0 overflow-hidden rounded-lg bg-[#E9ECDF]`}>{live && <LagoonPicture live={live} show="today" label={false} className="h-full w-full" />}</div>
             {live && (
-              <div className="absolute left-6 top-6 rounded-xl border border-border bg-panel/95 px-4 py-3 backdrop-blur-sm">
-                <div className={`font-mono text-[44px] leading-none tracking-[-0.04em] ${live.pct < 0 ? "text-dry" : "text-water-ink"}`}>
-                  {live.pct > 0 ? "+" : live.pct < 0 ? "−" : ""}
-                  {Math.abs(live.pct)}%
-                </div>
+              <div className="min-w-0 lg:absolute lg:left-6 lg:top-6 lg:rounded-xl lg:border lg:border-border lg:bg-panel/95 lg:px-4 lg:py-3 lg:backdrop-blur-sm">
+                <div className={`font-mono text-[36px] leading-none tracking-[-0.04em] lg:text-[44px] ${live.pct < 0 ? "text-dry" : "text-water-ink"}`}>{pct}</div>
                 <div className="mt-1.5 text-[14px] text-muted-foreground">{es ? "agua abierta vs. lo normal" : "open water vs normal"}</div>
                 <div className="font-mono text-[12px] text-faint">
                   NISAR {live.pass.date}, {fmtNum(lang, live.openHa)} ha
                 </div>
               </div>
             )}
-            <p className="px-1 pb-1 pt-3 font-mono text-[13px] text-muted-foreground">{es ? "Radar en banda L, comprobado con NASA OPERA" : "L-band radar, checked against NASA OPERA"}</p>
           </div>
-          <h2 className="mt-8 text-[clamp(32px,3.8vw,50px)] font-bold leading-[1.04] tracking-[-0.02em]">{es ? "¿Busca los datos?" : "Here for the data?"}</h2>
-          <p className="mt-2 text-[18px] text-muted-foreground">{es ? "Para científicos, municipalidades y autoridades: mediciones, comprobaciones, datos descargables e informes." : "For scientists, municipalities and agencies: measurements, checks, downloadable data and reports."}</p>
-          <span className="mt-6 inline-flex items-center gap-2 rounded-full border-2 border-foreground px-6 py-3 text-[17px] font-bold transition-colors group-hover:bg-foreground group-hover:text-white">
+          <h2 className="mt-4 text-[clamp(28px,3.4vw,46px)] font-bold leading-[1.04] tracking-[-0.02em] lg:mt-7">{es ? "¿Busca los datos?" : "Here for the data?"}</h2>
+          <p className="mt-1.5 hidden text-[17px] text-muted-foreground [@media(min-height:760px)]:block lg:text-[18px]">
+            {es ? "Mediciones, comprobaciones, datos descargables e informes." : "Measurements, checks, downloadable data and reports."}
+          </p>
+          <span className="mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-full border-2 border-foreground px-6 text-[17px] font-bold transition-colors group-hover:bg-foreground group-hover:text-white lg:mt-6">
             {es ? "Ver cómo funciona" : "See how it works"}
             <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.2} />
           </span>

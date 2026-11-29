@@ -67,7 +67,7 @@ export function RiskPanel({
         ...ahead.zones.map((z): GeoJSON.Feature => {
           const m = ahead.months[z.firstK] ?? ahead.months[0];
           const lbl = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 15).toLocaleDateString(es ? "es-CR" : "en-US", { month: "short", year: "numeric" });
-          return { type: "Feature", properties: { kind: "label", tone: z.color, step: null, label: es ? `${z.id} · podría secarse en ${lbl}` : `${z.id} · could dry by ${lbl}` }, geometry: { type: "Point", coordinates: z.at } };
+          return { type: "Feature", properties: { kind: "label", tone: z.color, step: null, label: es ? `${z.id}: podría secarse en ${lbl}` : `${z.id}: could dry by ${lbl}` }, geometry: { type: "Point", coordinates: z.at } };
         }),
       );
     onLayer({ image: hotspotImage(data.g, data.hs, sel), lines });

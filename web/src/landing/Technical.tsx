@@ -233,7 +233,7 @@ export default function Technical() {
               </ul>
               <p className="mt-4 text-[15px] text-muted-foreground">
                 {es ? "El código del pipeline (Python) rehace cada archivo: " : "The pipeline (Python) rebuilds every file: "}
-                <span className="font-mono text-[14px]">run.py passes · history · jrc-history · flags · turbidity</span>
+                <span className="font-mono text-[14px]">run.py passes, history, jrc-history, flags, turbidity</span>
               </p>
             </Reveal>
           </div>

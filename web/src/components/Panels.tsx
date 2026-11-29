@@ -302,7 +302,7 @@ export function TurbiditySignal({ lang, pass, onImage }: { lang: Lang; pass: Pas
         .
       </p>
       <p className="mt-0.5 font-mono text-[12px] text-faint tnum">
-        NDTI {day.ndti.toFixed(3)} · {es ? "mediana" : "median"} {b.p50.toFixed(3)} · p90 {b.p90.toFixed(3)} · {b.n} {es ? "días despejados" : "clear days"}
+        NDTI {day.ndti.toFixed(3)}, {es ? "mediana" : "median"} {b.p50.toFixed(3)}, p90 {b.p90.toFixed(3)}, {b.n} {es ? "días despejados" : "clear days"}
       </p>
       {recent.length > 1 && (
         <div className="mt-2 flex items-end gap-[3px]" role="list" aria-label={es ? "Días despejados recientes" : "Recent clear days"}>
