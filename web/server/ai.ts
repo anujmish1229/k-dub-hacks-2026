@@ -37,13 +37,37 @@ type Status = (typeof STATUSES)[number];
 
 type Msg = { role: "system" | "user" | "assistant"; content: string };
 
+// The app sends each activity's status as a code (validated against STATUSES, so nothing else gets in); the model
+// reads plain words in the reader's language, so a code like "check_first" never reaches a resident.
+const STATUS_WORD: Record<"es" | "en", Record<Status, string>> = {
+  es: { looks_okay: "Se ve bien", check_first: "Revise primero", avoid_for_now: "Evite por ahora", good_to_know: "Para saber", no_recent_data: "Sin datos recientes" },
+  en: { looks_okay: "Looks okay", check_first: "Check first", avoid_for_now: "Avoid for now", good_to_know: "Good to know", no_recent_data: "No recent update" },
+};
+const ACTIVITY_WORD: Record<"es" | "en", Record<Activity, string>> = {
+  es: { farming: "cultivos", boating: "botes", fishing: "pesca", livestock: "ganado", home: "agua potable de la casa", tours: "aves y turismo" },
+  en: { farming: "farming", boating: "boats", fishing: "fishing", livestock: "cattle", home: "drinking water at home", tours: "birds and tours" },
+};
+
+/** What the model reads: the validated numbers, with the activities' statuses as plain words. */
+export function forModel(n: Numbers): Omit<Numbers, "activities"> & { activities?: Record<string, string> } {
+  const { activities, ...rest } = n;
+  if (!activities) return rest;
+  const L = n.lang;
+  return { ...rest, activities: Object.fromEntries(Object.entries(activities).map(([k, v]) => [ACTIVITY_WORD[L][k as Activity], STATUS_WORD[L][v as Status]])) };
+}
+
+/** A last guard: any status code that still slips into an answer becomes its plain word. */
+export function plainStatuses(text: string, lang: "es" | "en"): string {
+  return text.replace(/\b(looks_okay|check_first|avoid_for_now|good_to_know|no_recent_data)\b/g, (m) => STATUS_WORD[lang][m as Status]);
+}
+
 const RULES_ES = `Escribes para los vecinos de Caño Negro, Costa Rica, sobre el agua del humedal.
 Reglas:
 - Usa solo los números del JSON. No inventes cifras, causas, nombres, lugares ni fechas.
 - Español sencillo, frases cortas, sin jerga técnica. Sin listas, sin títulos, sin emojis.
 - Nunca digas cuánta profundidad tiene el agua ni que un lugar es "seguro": el radar no mide eso.
 - Las zonas de posible drenaje no son una prueba: di que requieren verificación en campo. Nunca culpes a nadie.
-- "activities" da la palabra de hoy para cada actividad (looks_okay = se ve bien, check_first = revise primero, avoid_for_now = evite por ahora, good_to_know = para saber). Úsala tal cual, sin hacerla más segura.
+- "activities" da la palabra de hoy para cada actividad, ya en palabras sencillas. Úsala tal cual, sin hacerla más segura.
 - "forecast" es el pronóstico del tiempo (lluvia, viento, temperatura): habla del tiempo, nunca de la profundidad del agua.
 - Si "sample" es true, termina con: "Estas cifras son de ejemplo."`;
 
@@ -53,7 +77,7 @@ Rules:
 - Plain English, short sentences, no jargon. No lists, headings or emojis.
 - Never state water depth or call a place "safe": radar does not measure that.
 - Possible drainage areas are not proof: say they need checking on the ground. Never blame anyone.
-- "activities" gives today's word for each activity (looks_okay, check_first, avoid_for_now, good_to_know). Use it as given; never make it sound safer.
+- "activities" gives today's word for each activity, already in plain words. Use it as given; never make it sound safer.
 - "forecast" is the weather forecast (rain, wind, temperature): it's about the weather, never about water depth.
 - If "sample" is true, end with: "These figures are sample values."`;
 
@@ -96,7 +120,7 @@ export function summarize(n: Numbers) {
   return chat(
     [
       { role: "system", content: rules },
-      { role: "user", content: `${ask}\n\n${JSON.stringify(n)}` },
+      { role: "user", content: `${ask}\n\n${JSON.stringify(forModel(n))}` },
     ],
     220,
   );
@@ -111,7 +135,7 @@ export function answer(n: Numbers, question: string) {
   return chat(
     [
       { role: "system", content: `${rules}\n${extra}` },
-      { role: "user", content: `JSON: ${JSON.stringify(n)}\n\n${n.lang === "es" ? "Pregunta" : "Question"}: ${question}` },
+      { role: "user", content: `JSON: ${JSON.stringify(forModel(n))}\n\n${n.lang === "es" ? "Pregunta" : "Question"}: ${question}` },
     ],
     260,
   );
@@ -253,7 +277,7 @@ export async function handle(path: string, body: unknown, opts: { clientId?: str
   // count only well-formed requests, after the cheap checks
   if (!(opts.limiter ?? defaultLimiter).allow(opts.clientId ?? "unknown")) return { status: 429, json: { error: "rate_limited" } };
   try {
-    const text = route === "summary" ? await summarize(numbers) : await answer(numbers, question!);
+    const text = plainStatuses(route === "summary" ? await summarize(numbers) : await answer(numbers, question!), numbers.lang);
     return { status: 200, json: { text } };
   } catch (e) {
     // the provider's message stays in the server log; the browser only learns that it failed
