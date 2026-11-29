@@ -1,10 +1,11 @@
-// Server-side AI writer for Town Lens. Talks to Spur's AI API through an OpenAI-compatible
-// /chat/completions endpoint, so the key never reaches the browser.
+// Server-side AI writer for Town Lens. Talks to any OpenAI-compatible /chat/completions endpoint, so the key
+// never reaches the browser. By default that's Google Gemini's free tier.
 //
-// Env (web/.env.local in dev, function env vars in production):
-//   SPUR_API_BASE   e.g. https://<spur endpoint>/v1   (from the event's provider settings)
-//   SPUR_API_KEY    your Spur API key
-//   SPUR_MODEL      e.g. the GLM 5.3 or DeepSeek V4 Flash model id shown in the provider settings
+// Env (web/.env.local in dev, Vercel project env vars in production):
+//   GEMINI_API_KEY   a free key from https://aistudio.google.com/apikey   (the default provider)
+//   GEMINI_MODEL     optional, default "gemini-flash-latest"
+// or, for another OpenAI-compatible provider:
+//   AI_API_BASE, AI_API_KEY, AI_MODEL      (SPUR_API_BASE / SPUR_API_KEY / SPUR_MODEL still work)
 
 import { defaultLimiter, type RateLimiter } from "./ratelimit";
 
@@ -23,7 +24,16 @@ export type Numbers = {
   possibleDrainage: { id: string; hectares: number; since: string }[];
   validationF1?: number | null;
   sample: boolean;
+  /** today's word for each activity (the residents' guide), when the page has it */
+  activities?: Partial<Record<Activity, Status>>;
+  /** the weather forecast for the next day (Open-Meteo): weather, not water */
+  forecast?: { hours: number; rainChanceMax: number; windMaxKmh: number; tempMinC: number; tempMaxC: number };
 };
+
+export const ACTIVITIES = ["farming", "boating", "fishing", "livestock", "home", "tours"] as const;
+export const STATUSES = ["looks_okay", "check_first", "avoid_for_now", "good_to_know", "no_recent_data"] as const;
+type Activity = (typeof ACTIVITIES)[number];
+type Status = (typeof STATUSES)[number];
 
 type Msg = { role: "system" | "user" | "assistant"; content: string };
 
@@ -33,6 +43,8 @@ Reglas:
 - Español sencillo, frases cortas, sin jerga técnica. Sin listas, sin títulos, sin emojis.
 - Nunca digas cuánta profundidad tiene el agua ni que un lugar es "seguro": el radar no mide eso.
 - Las zonas de posible drenaje no son una prueba: di que requieren verificación en campo. Nunca culpes a nadie.
+- "activities" da la palabra de hoy para cada actividad (looks_okay = se ve bien, check_first = revise primero, avoid_for_now = evite por ahora, good_to_know = para saber). Úsala tal cual, sin hacerla más segura.
+- "forecast" es el pronóstico del tiempo (lluvia, viento, temperatura): habla del tiempo, nunca de la profundidad del agua.
 - Si "sample" es true, termina con: "Estas cifras son de ejemplo."`;
 
 const RULES_EN = `You write for residents of Caño Negro, Costa Rica, about the wetland's water.
@@ -41,22 +53,30 @@ Rules:
 - Plain English, short sentences, no jargon. No lists, headings or emojis.
 - Never state water depth or call a place "safe": radar does not measure that.
 - Possible drainage areas are not proof: say they need checking on the ground. Never blame anyone.
+- "activities" gives today's word for each activity (looks_okay, check_first, avoid_for_now, good_to_know). Use it as given; never make it sound safer.
+- "forecast" is the weather forecast (rain, wind, temperature): it's about the weather, never about water depth.
 - If "sample" is true, end with: "These figures are sample values."`;
 
-function config() {
-  const base = process.env.SPUR_API_BASE?.replace(/\/+$/, "");
-  const key = process.env.SPUR_API_KEY;
-  const model = process.env.SPUR_MODEL;
-  return base && key && model ? { base, key, model } : null;
+export const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
+
+export function config() {
+  const e = process.env;
+  const base = (e.AI_API_BASE ?? e.SPUR_API_BASE)?.replace(/\/+$/, "");
+  const key = e.AI_API_KEY ?? e.SPUR_API_KEY;
+  const model = e.AI_MODEL ?? e.SPUR_MODEL;
+  if (base && key && model) return { base, key, model };
+  // the default: Gemini's free tier, through its OpenAI-compatible endpoint
+  if (e.GEMINI_API_KEY) return { base: GEMINI_BASE, key: e.GEMINI_API_KEY, model: e.GEMINI_MODEL || "gemini-flash-latest" };
+  return null;
 }
 
 async function chat(messages: Msg[], maxTokens: number): Promise<string> {
   const cfg = config();
-  if (!cfg) throw new Error("SPUR_API_BASE, SPUR_API_KEY and SPUR_MODEL are not set");
+  if (!cfg) throw new Error("No AI provider: set GEMINI_API_KEY (or AI_API_BASE, AI_API_KEY and AI_MODEL)");
   const res = await fetch(`${cfg.base}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.key}` },
-    body: JSON.stringify({ model: cfg.model, messages, temperature: 0.2, max_tokens: maxTokens }),
+    body: JSON.stringify({ model: cfg.model, messages, temperature: 0.2, max_tokens: maxTokens + 1500 }),
     signal: AbortSignal.timeout(25_000),
   });
   if (!res.ok) throw new Error(`AI provider returned ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -97,7 +117,7 @@ export function answer(n: Numbers, question: string) {
   );
 }
 
-export const MAX_BODY_BYTES = 8 * 1024;
+export const MAX_BODY_BYTES = 12 * 1024;
 const MAX_QUESTION = 500;
 const MAX_FLAGS = 50; // the detector has no cap; the 8 KB body limit bounds the rest
 
@@ -132,7 +152,24 @@ export function validateNumbers(v: unknown): Numbers | null {
     if (!isObj(d) || typeof d.id !== "string" || !FLAG_ID.test(d.id) || !isNum(d.hectares, 0, HA) || !isDate(d.since)) return null;
     drainage.push({ id: d.id, hectares: d.hectares, since: d.since });
   }
+  let activities: Numbers["activities"];
+  if (v.activities !== undefined) {
+    if (!isObj(v.activities)) return null;
+    activities = {};
+    for (const [k, st] of Object.entries(v.activities)) {
+      if (!(ACTIVITIES as readonly string[]).includes(k) || !(STATUSES as readonly unknown[]).includes(st)) return null;
+      activities[k as Activity] = st as Status;
+    }
+  }
+  let forecast: Numbers["forecast"];
+  if (v.forecast !== undefined) {
+    const f = v.forecast;
+    if (!isObj(f) || !isNum(f.hours, 1, 72) || !isNum(f.rainChanceMax, 0, 100) || !isNum(f.windMaxKmh, 0, 300) || !isNum(f.tempMinC, -20, 60) || !isNum(f.tempMaxC, -20, 60)) return null;
+    forecast = { hours: f.hours, rainChanceMax: f.rainChanceMax, windMaxKmh: f.windMaxKmh, tempMinC: f.tempMinC, tempMaxC: f.tempMaxC };
+  }
   return {
+    ...(activities ? { activities } : {}),
+    ...(forecast ? { forecast } : {}),
     lang: v.lang,
     passDate: v.passDate,
     previousPassDate: v.previousPassDate as string | undefined,
@@ -159,13 +196,55 @@ export function cleanQuestion(q: unknown): string | null {
   return t;
 }
 
+/**
+ * Read a short text aloud with Gemini's text-to-speech (free tier). Returns 16-bit mono PCM at 24 kHz, base64;
+ * the browser wraps it in a WAV header. Only with GEMINI_API_KEY: other providers fall back to the device voice.
+ */
+export async function speak(text: string, lang: "es" | "en"): Promise<{ audio: string; rate: number }> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new Error("GEMINI_API_KEY is not set");
+  const model = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts";
+  const voice = process.env.GEMINI_TTS_VOICE || "Kore";
+  const how = lang === "es" ? "Lee con calma y claridad, en español de Costa Rica:" : "Read calmly and clearly:";
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: `${how} ${text}` }] }],
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+    }),
+    signal: AbortSignal.timeout(25_000),
+  });
+  if (!res.ok) throw new Error(`TTS provider returned ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = (await res.json()) as { candidates?: { content?: { parts?: { inlineData?: { data?: string; mimeType?: string } }[] } }[] };
+  const part = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
+  if (!part?.data) throw new Error("TTS provider returned no audio");
+  const rate = Number(/rate=(\d+)/.exec(part.mimeType ?? "")?.[1] ?? 24000);
+  return { audio: part.data, rate };
+}
+
+const MAX_SPEAK = 900;
+
 type Out = { status: number; json: unknown };
 
 /** Framework-free request handler: used by the Vite dev middleware and by the production function. */
 export async function handle(path: string, body: unknown, opts: { clientId?: string; limiter?: RateLimiter } = {}): Promise<Out> {
-  const route = path.endsWith("/summary") ? "summary" : path.endsWith("/ask") ? "ask" : null;
+  const route = path.endsWith("/summary") ? "summary" : path.endsWith("/ask") ? "ask" : path.endsWith("/speak") ? "speak" : null;
   if (!route) return { status: 404, json: { error: "not found" } };
   const b = isObj(body) ? body : {};
+  if (route === "speak") {
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+    const text = typeof b.text === "string" ? b.text.replace(/[\u0000-\u001f\u007f]+/g, " ").trim() : "";
+    if (!text || text.length > MAX_SPEAK) return { status: 400, json: { error: `text required (1-${MAX_SPEAK} characters)` } };
+    if (!process.env.GEMINI_API_KEY) return { status: 501, json: { error: "tts_not_configured" } };
+    if (!(opts.limiter ?? defaultLimiter).allow(opts.clientId ?? "unknown")) return { status: 429, json: { error: "rate_limited" } };
+    try {
+      return { status: 200, json: await speak(text, b.lang === "en" ? "en" : "es") };
+    } catch (e) {
+      console.error("[ai] speech failed:", e instanceof Error ? e.message : e);
+      return { status: 502, json: { error: "tts_failed" } };
+    }
+  }
   const numbers = validateNumbers(b.numbers);
   if (!numbers) return { status: 400, json: { error: "invalid numbers" } };
   const question = route === "ask" ? cleanQuestion(b.question) : null;

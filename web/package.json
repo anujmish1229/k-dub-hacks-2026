@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "build:lambda": "esbuild server/lambda.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist-lambda/index.mjs",
-    "deploy": "npm run build && cp vercel.json dist/ && cd dist && npx -y vercel@68.0.0 link --yes --project town-lens && npx -y vercel@68.0.0 deploy --prod --yes",
+    "deploy": "npx -y vercel@latest deploy --prod --yes",
     "test": "vitest run",
     "lint": "eslint . --max-warnings 0",
     "check": "npm run lint && npm run typecheck && npm test"

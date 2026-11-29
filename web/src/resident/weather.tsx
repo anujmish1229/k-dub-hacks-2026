@@ -129,14 +129,13 @@ export function LagoonArt({ now, usual, label, alt, className = "" }: { now: Cel
   return <canvas ref={ref} role="img" aria-label={alt} className={`block aspect-square w-full ${className}`} />;
 }
 
-/** the hero's colour, one flat tone per condition: deeper blue with more water, toward the colour of exposed
- *  shore with less, grey without data (the weather app's "sky", without the gradient) */
+/** the hero's colours: fuller and deeper with more water, warmer (more exposed shore) with less, grey without data */
 const SKY: Record<Condition, string> = {
-  high: "#0F4F6E",
-  usual: "#12505A",
-  low: "#1F4A4A",
-  very_low: "#3B4A3C",
-  stale: "#3A454B",
+  high: "linear-gradient(180deg,#0A3550 0%,#0F5577 55%,#1B7393 100%)",
+  usual: "linear-gradient(180deg,#0B3A47 0%,#125A63 55%,#257571 100%)",
+  low: "linear-gradient(180deg,#0E3A44 0%,#255A5B 58%,#5E7560 100%)",
+  very_low: "linear-gradient(180deg,#123B42 0%,#355A55 55%,#79775A 100%)",
+  stale: "linear-gradient(180deg,#2B363C 0%,#465258 60%,#626C71 100%)",
 };
 
 // ---------------------------------------------------------------- the hero
@@ -159,7 +158,8 @@ export function Hero({ b, lang, children, footer }: { b: Briefing; lang: Lang; c
         : { en: `About the same as on ${dayMonth("en", b.trend.since)}, the previous view`, es: `Casi igual que el ${dayMonth("es", b.trend.since)}, la vista anterior` }
     : null;
   return (
-    <section aria-labelledby="now-word" className="relative -mx-4 overflow-hidden text-white sm:mx-0 sm:rounded-[28px]" style={{ background: SKY[b.condition] }}>
+    <section aria-labelledby="now-word" className="relative -mx-4 overflow-hidden text-white shadow-[0_18px_40px_-24px_rgba(10,40,50,0.7)] sm:mx-0 sm:rounded-[28px]" style={{ background: SKY[b.condition] }}>
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(110% 70% at 90% -10%, rgba(255,255,255,0.16), transparent 60%)" }} />
       <div className="relative grid gap-4 p-5 pb-4 sm:p-7 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-8 md:p-9">
         <div>
           <p className="text-[16px] text-white/75">
@@ -770,7 +770,7 @@ export function WeatherCard({ lang }: { lang: Lang }) {
   return (
     <section aria-label={es ? "El tiempo" : "Weather"}>
       {head}
-      <div className="mt-4 overflow-hidden rounded-[24px] border border-[#CFE0EA] text-foreground" style={{ background: "#E8F1F7" }}>
+      <div className="mt-4 overflow-hidden rounded-[24px] border border-[#CFE0EA] text-foreground" style={{ background: "linear-gradient(180deg,#DCEBF4 0%,#F4F9FB 100%)" }}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-5 pb-3 sm:p-6 sm:pb-3">
           <div className="flex items-center gap-3">
             <SkyIcon s={sky(f.now.code)} night={night(f.now.time)} size={52} />
