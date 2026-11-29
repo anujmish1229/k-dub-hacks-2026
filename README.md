@@ -382,6 +382,8 @@ a strict Content-Security-Policy. What's in place, and what to set in the dashbo
 | iPhone offline basemap | EOX Sentinel-2 cloudless 2023 | CC BY-NC-SA 4.0 |
 | Globe land mask | NASA Blue Marble, via three-globe | public domain / MIT |
 | Typefaces | Atkinson Hyperlegible (Braille Institute), IBM Plex Mono | OFL |
+| Demo video: the cloudy satellite view | NASA VIIRS (Suomi NPP), October 26, 2026, via NASA GIBS | public domain (NASA) |
+| Demo video: background music | "Ciliegi in fiore" | rights belong to its owner |
 
 Pre-existing work, disclosed as the rules ask: open-source libraries above; SAR-Pulse was inspiration only, no code
 reused. Code started on Friday 27 November 2026 at about 5:40 PM.
