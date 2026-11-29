@@ -20,7 +20,8 @@ issue.
 
 **The site** (`web/vercel.json`)
 - A Content-Security-Policy that allows scripts only from the site itself and data only from the map tile hosts,
-  Nominatim and Open-Meteo. No inline scripts and no `eval`. The site can't be framed.
+  Nominatim, Open-Meteo and the page's own `data:`/`blob:` URLs (the map draws its cloud layer from one). No inline
+  scripts and no `eval`. The site can't be framed.
 - HSTS, `nosniff`, a strict referrer policy and a Permissions-Policy (camera off; microphone for voice questions only).
 - Text from data (site and area names) is set as text, never as HTML.
 
