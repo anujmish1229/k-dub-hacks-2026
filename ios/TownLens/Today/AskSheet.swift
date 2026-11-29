@@ -250,6 +250,7 @@ final class Ear {
 }
 
 /// reads an answer aloud: Gemini's natural voice from the website's server, else the device's own voice
+@MainActor
 @Observable
 final class AnswerVoice: NSObject, AVAudioPlayerDelegate {
     var speaking = false
@@ -280,9 +281,11 @@ final class AnswerVoice: NSObject, AVAudioPlayerDelegate {
         speaking = false
     }
 
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { speaking = false }
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in self.speaking = false }
+    }
 
-    static func neural(_ text: String, lang: Lang, server: URL) async -> Data? {
+    nonisolated static func neural(_ text: String, lang: Lang, server: URL) async -> Data? {
         var r = URLRequest(url: server.appendingPathComponent("api/ai/speak"), timeoutInterval: 25)
         r.httpMethod = "POST"
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -295,7 +298,7 @@ final class AnswerVoice: NSObject, AVAudioPlayerDelegate {
     }
 
     /** 16-bit mono PCM -> a WAV file in memory */
-    static func wav(_ pcm: Data, rate: Int) -> Data {
+    nonisolated static func wav(_ pcm: Data, rate: Int) -> Data {
         var d = Data()
         func u32(_ v: Int) { var x = UInt32(v).littleEndian; d.append(Data(bytes: &x, count: 4)) }
         func u16(_ v: Int) { var x = UInt16(v).littleEndian; d.append(Data(bytes: &x, count: 2)) }
