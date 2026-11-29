@@ -139,33 +139,40 @@ export default function ResidentApp() {
           {es ? "Saltar al contenido" : "Skip to content"}
         </a>
         <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-          <div className="mx-auto flex max-w-[1080px] items-center gap-3 px-4 py-2.5 md:px-6">
-            <Go to="/hoy" className="flex min-w-0 items-center gap-2.5 text-foreground" label={es ? "Town Lens, hoy" : "Town Lens, today"}>
+          {/* one line at every width: items step down (shorter labels, the place name, the date, then the language
+              switch, which is also in the menu) rather than wrap onto two lines */}
+          <div className="mx-auto flex max-w-[1080px] items-center gap-3 px-4 py-2.5 md:px-6 xl:max-w-[1240px]">
+            <Go to="/hoy" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-foreground md:shrink-0" label={es ? "Town Lens, hoy" : "Town Lens, today"}>
               <Logo size={30} />
               <span className="min-w-0 truncate text-[19px] font-bold tracking-[-0.01em]">
-                Town Lens <span className="hidden font-normal text-muted-foreground sm:inline">Caño Negro</span>
+                Town Lens <span className="hidden font-normal text-muted-foreground sm:inline md:hidden xl:inline">Caño Negro</span>
               </span>
             </Go>
-            <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label={es ? "Secciones" : "Sections"}>
+            <nav className="ml-3 hidden shrink-0 items-center gap-0.5 md:flex lg:ml-5 lg:gap-1" aria-label={es ? "Secciones" : "Sections"}>
               {TABS.map((t) => (
                 <Go
                   key={t.id}
                   to={t.path}
-                  className={`rounded-full px-4 py-2 text-[16px] font-bold transition-colors ${tab === t.id ? "bg-foreground text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+                  className={`whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-bold transition-colors lg:px-4 lg:text-[16px] ${tab === t.id ? "bg-foreground text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
                 >
                   {t[lang]}
                 </Go>
               ))}
-              <Go to="/hoy/check" className={`ml-1 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[16px] font-bold ${tab === "check" ? "bg-action-deep text-white" : "bg-action text-white hover:bg-action-deep"}`}>
+              <Go
+                to="/hoy/check"
+                label={es ? "Revisar un lugar con una foto" : "Check a spot with a photo"}
+                className={`ml-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-bold lg:px-4 lg:text-[16px] ${tab === "check" ? "bg-action-deep text-white" : "bg-action text-white hover:bg-action-deep"}`}
+              >
                 <Icon name="camera" size={18} stroke={2.2} />
-                {es ? "Revisar un lugar" : "Check a spot"}
+                <span className="xl:hidden">{es ? "Revisar" : "Check"}</span>
+                <span className="hidden xl:inline">{es ? "Revisar un lugar" : "Check a spot"}</span>
               </Go>
             </nav>
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="mr-2 hidden text-right text-[14px] leading-tight text-muted-foreground lg:block">
-                <span className="block">{dateWord}</span>
-              </span>
-              <LangSwitch lang={lang} setLang={setLang} />
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <span className="mr-2 hidden whitespace-nowrap text-right text-[14px] leading-tight text-muted-foreground xl:block">{dateWord}</span>
+              <div className="md:hidden lg:block">
+                <LangSwitch lang={lang} setLang={setLang} />
+              </div>
               <button
                 onClick={() => setMenu(true)}
                 className="grid h-11 w-11 place-items-center rounded-full text-foreground hover:bg-secondary"
