@@ -43,7 +43,7 @@ function useNarrow() {
 
 export function Mark({ lang, sub }: { lang: Lang; sub?: string }) {
   return (
-    <a href="/" className="flex items-center gap-2.5" aria-label={lang === "es" ? "Town Lens, inicio" : "Town Lens, home"}>
+    <a href="/?choose" className="flex items-center gap-2.5" aria-label={lang === "es" ? "Town Lens: elegir residentes o datos" : "Town Lens: choose residents or data"}>
       <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
         <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
         <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.3" />

@@ -142,12 +142,13 @@ export default function ResidentApp() {
           {/* one line at every width: items step down (shorter labels, the place name, the date, then the language
               switch, which is also in the menu) rather than wrap onto two lines */}
           <div className="mx-auto flex max-w-[1080px] items-center gap-3 px-4 py-2.5 md:px-6 xl:max-w-[1240px]">
-            <Go to="/hoy" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-foreground md:shrink-0" label={es ? "Town Lens, hoy" : "Town Lens, today"}>
+            {/* the brand goes back to the start: the two doors, residents or data */}
+            <a href="/?choose" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-foreground md:shrink-0" aria-label={es ? "Town Lens: elegir residentes o datos" : "Town Lens: choose residents or data"}>
               <Logo size={30} />
               <span className="min-w-0 truncate text-[19px] font-bold tracking-[-0.01em]">
                 Town Lens <span className="hidden font-normal text-muted-foreground sm:inline md:hidden xl:inline">Caño Negro</span>
               </span>
-            </Go>
+            </a>
             <nav className="ml-3 hidden shrink-0 items-center gap-0.5 md:flex lg:ml-5 lg:gap-1" aria-label={es ? "Secciones" : "Sections"}>
               {TABS.map((t) => (
                 <Go
