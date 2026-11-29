@@ -11,16 +11,16 @@ cloud and under trees. Town Lens turns every pass into a checked measurement, sa
 people who live there, and gives the agency that protects it a dated, sourced record: UN SDG indicator 6.6.1, for
 one community, every 6 days.
 
-[![Live site](https://img.shields.io/badge/live-town--lens.vercel.app-1E5B45?style=flat-square)](https://town-lens.vercel.app)
+[![Live site](https://img.shields.io/badge/live-town--lens--kappa.vercel.app-1E5B45?style=flat-square)](https://town-lens-kappa.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/anujmish1229/k-dub-hacks-2026/ci.yml?branch=main&label=CI&style=flat-square)](.github/workflows/ci.yml)
 [![New NISAR pass](https://img.shields.io/github/actions/workflow/status/anujmish1229/k-dub-hacks-2026/new-pass.yml?label=watching%20for%20new%20passes&style=flat-square)](.github/workflows/new-pass.yml)
 [![UN SDG 6.6.1](https://img.shields.io/badge/UN%20SDG-6.6.1-2B6CB0?style=flat-square)](https://unstats.un.org/sdgs/metadata/?Text=&Goal=6&Target=6.6)
 [![License: MIT](https://img.shields.io/badge/license-MIT-55605A?style=flat-square)](LICENSE)
 
-[**Live site**](https://town-lens.vercel.app) ·
-[Residents](https://town-lens.vercel.app/hoy) ·
-[Technical](https://town-lens.vercel.app/tech) ·
-[The map](https://town-lens.vercel.app/map/cano-negro) ·
+[**Live site**](https://town-lens-kappa.vercel.app) ·
+[Residents](https://town-lens-kappa.vercel.app/hoy) ·
+[Technical](https://town-lens-kappa.vercel.app/tech) ·
+[The map](https://town-lens-kappa.vercel.app/map/cano-negro) ·
 [Pitch and demo script](docs/pitch.md) ·
 [Business plan (PDF)](report/Town-Lens-Business-Plan.pdf)
 

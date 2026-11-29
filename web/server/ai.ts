@@ -7,7 +7,7 @@
 // or, for another OpenAI-compatible provider:
 //   AI_API_BASE, AI_API_KEY, AI_MODEL      (SPUR_API_BASE / SPUR_API_KEY / SPUR_MODEL still work)
 
-import { defaultLimiter, type RateLimiter } from "./ratelimit";
+import { defaultLimiter, type RateLimiter } from "./ratelimit.js";
 
 export type Numbers = {
   lang: "es" | "en";

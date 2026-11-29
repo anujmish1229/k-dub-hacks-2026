@@ -1,7 +1,7 @@
 // Vercel Function for /api/ai/summary, /api/ai/ask and /api/ai/speak. The work happens in server/ai.ts, shared
 // with the Vite dev server and the AWS Lambda build; this file only adapts the request.
 // Set GEMINI_API_KEY in the Vercel project's environment variables (a free key from aistudio.google.com).
-import { handle, MAX_BODY_BYTES } from "../../server/ai";
+import { handle, MAX_BODY_BYTES } from "../../server/ai.js";
 
 export const config = { maxDuration: 30 };
 
