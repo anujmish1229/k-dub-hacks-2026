@@ -24,8 +24,14 @@ npm run build:lambda         # AI route as an AWS Lambda in dist-lambda/index.mj
 
 The route has no login (residents don't sign in), so anyone who finds it can call it. The code limits what a call can do:
 it accepts only the exact numbers the app sends (no free text besides a 500-character question), refuses bodies over
-8 KB, rate-limits each client (10 a minute) and each instance (300 an hour), and never returns the provider's error text.
-Those counters live in memory, so also set the hard limits on AWS and the provider:
+12 KB, rate-limits each client (10 a minute) and each instance (300 an hour), and never returns the provider's error text.
+Answers that call the water safe, give a depth, or contain a link or phone number are withheld (`unsafeAnswer` in
+`server/ai.ts`). On Vercel, other websites' pages are refused by their `Origin`; set `ALLOWED_ORIGINS`
+(comma-separated) only if another site of yours must call it.
+
+Those counters live in memory, so also set hard limits outside the code. On Vercel: a Firewall rate-limit rule on
+`/api/ai/*` (Project > Firewall > Add rule, rate limit by IP), and keep the Gemini key on the free tier or put a budget
+on its Google Cloud project. On AWS:
 
 - **Reserved concurrency** on the Lambda (for example 2), so a flood of calls can't fan out.
 - **A spending cap** on the Spur key.
@@ -38,7 +44,7 @@ Those counters live in memory, so also set the hard limits on AWS and the provid
 ```bash
 npm run lint        # ESLint (typescript-eslint + react-hooks), zero warnings allowed
 npm run typecheck   # tsc, strict
-npm test            # Vitest: AI route validation, rate limiting, the Lambda entry, share links
+npm test            # Vitest: AI route validation and output guard, rate limiting, the Vercel and Lambda entries, share links
 npm run check       # all three (what CI runs, plus the builds)
 ```
 

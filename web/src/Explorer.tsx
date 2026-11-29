@@ -257,7 +257,16 @@ export default function Explorer() {
       const dot = st?.pct !== null && st?.pct !== undefined ? (st.pct < 0 ? "#B4532A" : "#2B6CB0") : "#f2f0ea";
       // zoomed out, only the flagship is named: Costa Rica's three sites would sit on top of each other
       const named = s.flagship || !zoomedOut;
-      el.innerHTML = `<span style="width:11px;height:11px;background:${dot};outline:1.5px solid #000;display:block"></span>${named ? `<span style="font-family:'EB Garamond',Georgia,serif;font-size:16px;color:#fff;text-shadow:0 1px 3px rgb(0 0 0 / .95);white-space:nowrap">${s.name}</span>` : ""}`;
+      // built node by node, never as an HTML string: a site's name is text, wherever it comes from
+      const pin = document.createElement("span");
+      pin.style.cssText = `width:11px;height:11px;background:${dot};outline:1.5px solid #000;display:block`;
+      el.append(pin);
+      if (named) {
+        const label = document.createElement("span");
+        label.style.cssText = "font-family:'EB Garamond',Georgia,serif;font-size:16px;color:#fff;text-shadow:0 1px 3px rgb(0 0 0 / .95);white-space:nowrap";
+        label.textContent = s.name;
+        el.append(label);
+      }
       el.title = s.name;
       el.onclick = (ev) => {
         ev.stopPropagation();

@@ -8,7 +8,7 @@ services:
     working_dir: /app/web
     command: sh -c "npm ci --no-audit --no-fund && npx vite --host 0.0.0.0 --port 5173"
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"   # this machine only: the dev server spends your AI key
     volumes:
       - ./web:/app/web
       - web_modules:/app/web/node_modules
