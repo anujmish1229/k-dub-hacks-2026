@@ -32,7 +32,7 @@ All numbers quoted below are from the latest radar pass at the time of writing (
 
 ### 2.1 Purpose and rules
 
-The residents side is a **local daily guide**, not a smaller copy of the technical page. It was rebuilt on 28 November from the brief *Town Lens — Residents Experience Redesign* around four questions: *Can I do what I planned today? Where should I go, and where should I be careful? What should I prepare for? What do I do if I notice a problem?* Its rules:
+The residents side is a **local daily guide**, not a smaller copy of the technical page. It was rebuilt on 28 November from the brief *Town Lens — Residents Experience Redesign* around four questions: *Can I do what I planned today? Where should I go, and where should I be careful? What should I prepare for? What do I do if I notice a problem?* The brief's second version asked for **a weather app for the wetland**: a current-conditions hero, quick-glance tiles, a Water Outlook timeline, a trend graph, a "water radar" map, a real weather forecast kept apart from the water, and plans that name the person's own places. All of that is in. Its rules:
 
 - **A status word first, always with an icon** (never colour alone):
 
@@ -58,19 +58,28 @@ All of it is in `web/src/resident/`:
 
 | File | What it does |
 |---|---|
-| `ResidentApp.tsx` | The shell: header (logo, "Caño Negro", today's date on desktop, ES/EN, ☰ menu), the four sections (a bottom bar on phones, a compact top bar on desktop), the optional welcome, and a small router for `/hoy/…` |
+| `ResidentApp.tsx` | The shell: header (logo, "Caño Negro", today's date on desktop, ES/EN, ☰ menu), the four tabs **Today · Map · My places · Plan** (a bottom bar on phones, a compact top bar on desktop; Community is in the menu, Today's local updates and every activity page), the optional welcome, a small router for `/hoy/…`, and the lagoon-teal accent the brief asks for (residents side only) |
 | `guidance.ts` | **The only bridge to the science.** Reads the shared analyses (`lib/activities.ts`, `lib/risk.ts`, `outlook()` in `lib/frames.ts`, `dryMonths()` in `lib/meaning.ts`, the turbidity signal, `water-risk.json`) and turns them into a `Briefing`: per activity a status, the answer, places, what to do, what to watch for, what's ahead, the "why" lines (numbers and date), evidence type and a map. It changes no threshold and recomputes nothing; the map and `/tech` show the same results. Also `planFor()` (Plan) and `placeContext()` (My places) |
-| `Today.tsx`, `Activity.tsx`, `Places.tsx`, `Plan.tsx`, `Community.tsx` | The pages |
+| `Today.tsx`, `MapPage.tsx`, `Activity.tsx`, `Places.tsx`, `Plan.tsx`, `Community.tsx` | The pages |
+| `weather.tsx` | The weather-app parts of Today: the hero (`LagoonArt` draws the real lagoon as a smooth shape from the radar cells), the quick tiles, the Water Outlook timeline, the trend graph, the weather card |
+| `forecast.ts` | The weather forecast (Open-Meteo), see 2.10 |
 | `ui.tsx` | Status pill, icons, the maps, the "Why" box, buttons |
 | `store.ts` | What a person keeps on their phone (see 2.8) |
 
-The maps are static images drawn with the report's canvas (`reportMap()` with a lighter photo and larger labels for phones), so they work on old phones without WebGL. The briefing is built once and carries both languages, so the language switch is instant. `/hoy` loads in its own chunk: about 100 kB gzipped, without the live map or the 3D model.
+The maps are static images drawn with the report's canvas (`reportMap()` with a lighter photo and larger labels for phones), so they work on old phones without WebGL. While the pointer is on a map, the wheel or a pinch zooms the map (not the page), dragging pans, and +/− buttons do the same; phones pinch with two fingers. The briefing is built once and carries both languages, so the language switch is instant. `/hoy` loads in its own chunk (about 52 kB gzipped plus the shared code), without the live map or the 3D model.
+
+The briefing also carries what the weather-app parts need, all read from the shared data:
+- `condition`: from open water ÷ the month's usual. More than 1.15 is high, 0.85 to 1.15 usual, 0.6 to 0.85 low, under 0.6 very low. A pass older than 20 days is "stale".
+- `trend`: against the previous view on the same orbit.
+- `series`: every observation with its month's usual range.
+- `outlookMonths`: the three-month outlook with each month's usual range.
 
 ### 2.3 Addresses
 
 | Address | Page |
 |---|---|
 | `/hoy` | Today |
+| `/hoy/map` | The water map |
 | `/hoy/places` (`?add=field` opens "Add a place") | My places |
 | `/hoy/plan` (`?a=boating`) | Plan |
 | `/hoy/community` (`?kind=channel_blocked`) | Community |
@@ -83,16 +92,56 @@ The maps are static images drawn with the report's canvas (`reportMap()` with a 
 
 No address, no name. The choices only reorder Today. Someone who skips still gets the full overview. "Change my activities" in the menu reopens it.
 
-### 2.5 Today
+### 2.5 Today: a weather app for the wetland
 
-1. **Greeting and summary**, built from the data: "Good evening, Caño Negro." Then the lagoon line (from the ratio of open water to this month's normal: about half / less than usual / about usual / more than usual), then at most two tips for the person's activities that are "Check first". When none is flagged: "No new concern detected for your activities today." Under it: the trend since the previous pass on the same track, **Latest satellite view · 24 November**, and **Listen** (the browser reads the summary and the notices aloud).
-2. **A few things to know:** at most three. The flagged activities (most serious first, the person's own before others), then roads. Each has its status, one line and a link ("View boat conditions").
-3. **The wetland today / Your places:** the whole refuge with today's water, the village and the person's saved places; "Explore local places".
-4. **What are you doing today?** Six large tiles (Working on my farm, Going out by boat, Going fishing, Checking my cattle, Checking on my home or well, Taking visitors / watching birds), the person's first, each with its status.
-5. **Coming up:** the next three months from past seasons ("December usually has more water than November. This year it may be below the usual level.") and the dry months, labelled "Based on past seasons. Not a weather forecast."
-6. **Notices**, each labelled by source: "Town Lens data notice" (the drainage detector found no clear signal; the last clear day's water colour), the person's latest note ("Your note · not yet checked"), and "Official notices: none connected yet".
+Top to bottom:
 
-**Today, 24 November pass:** about half the usual open water, going down since 12 November; Farming and Boats are Check first, Roads Looks okay, Fishing / Home / Tours Good to know, Cattle Looks okay.
+1. **The wetland right now (the hero).**
+   - "Caño Negro · Saturday 28 November", then the condition in large type: *Much lower than usual*.
+   - Under it, the lagoon line ("about half the open water it usually has at this time of year") and the trend ("↓ Less water than on 12 November, the previous view").
+   - A **Satellite observation · 24 November** label and **Listen**.
+   - The picture is the real lagoon: today's water in bright aqua over its usual extent for the month in pale white, with the rivers, the refuge line and the village. It's drawn from the radar cells as a smooth shape, not a stock image.
+   - The panel's colours follow the data: deeper blue with more water, warmer and sandier (more exposed shore) with less, grey when there's no recent view. No water level in centimetres is ever shown: Town Lens measures extent, not depth.
+2. **Three quick-glance tiles.**
+   - **Water trend:** Falling / Rising / Steady, since the previous view.
+   - **The person's first activity:** for example "Field water · Check first · 3 fields to check"; "Boat access" when none is chosen.
+   - **Season ahead:** Below usual / Near usual, December to February, past seasons.
+3. **Good evening, Caño Negro.** What today means for the person's activities, then at most three things to check (flagged activities, then roads), each with its status and a link.
+4. **Weather**, from Open-Meteo, in its own sky-blue card (see 2.10).
+5. **Water outlook.**
+   - A timeline you can tap or drag: **Now (observed) · Dec · Jan · Feb (outlook)**.
+   - **Now** shows the latest view over the usual. A month shows *what that month usually looks like* (cells wet in half or more of that month's past maps), Below / Near / Above usual as words, and a conditional planning prompt for the person's activities ("If your farm depends on nearby surface water, check your backup supply early").
+   - Labelled "Seasonal water outlook · not a weather forecast" and "A planning prompt, not a guaranteed prediction".
+6. **What are you doing today?** Six tiles, the person's first. Each opens **its plan** (2.7).
+7. **How the water has changed.** A graph of every real satellite view (25 so far, June to November):
+   - a dot per view, joined by lines;
+   - the month's usual range shaded;
+   - the outlook as a separate dashed section after an "Observed | Outlook" line.
+   - A switch shows **water area** (ha) or **compared with usual** (% of the month's median, with a 100% line).
+   - Tapping a dot gives its date, a plain reading ("about half of usual (363 ha)") and a link to that view on the full map. The same numbers are in a hidden table for screen readers.
+8. **The wetland today / Your places**: the map with today's water, the village and saved places.
+9. **Local updates**, each labelled by source:
+   - **Since your last visit:** "There's a new satellite view since your last visit", or "Nothing new has been observed".
+   - Town Lens data notices (drainage, water colour).
+   - The person's latest note.
+   - A Community prompt.
+   - "Official notices: none connected yet".
+
+**Today, 24 November pass:** much lower than usual (about half), going down since 12 November; Farming and Boats are Check first, Roads Looks okay, Fishing / Home / Tours Good to know, Cattle Looks okay; the outlook is below usual for December and January.
+
+### 2.5b The water map (`/hoy/map`)
+
+Like a weather radar, for water.
+
+- **Picture and layers:** the satellite photo with one water layer at a time, chosen from a small floating control.
+  - **Now:** the water on an observation (open water, and water under plants).
+  - **Usual:** where water usually is that month (`usualUrl()` in `lib/frames.ts`).
+  - **Changes:** against the previous view on the same orbit, water that appeared in blue and water that went in hatched ochre (`changeUrl()`, the same function the full map uses).
+- **Markers:** **My places** toggles the saved places. "More map details" adds the activity places (F1–F3, W1–W2, P1–P3, the boat route's other ways in…) and links to the full technical map.
+- **Timeline:** a dot per real observation, placed by date, with **Play** stepping through them one by one. Nothing is filled in between. The outlook months sit apart at the end as dashed chips and show the usual-water layer for that month.
+- **Under the timeline:** a summary of what the image is, its evidence label and a legend.
+- **Tapping:** tap a marker or any spot and a sheet slides up. It shows the status, the distances to water now, usual and year-round (or the activity's own line), the date, and **Save place** / **See details** / **Note what I see** (the spot is carried over).
+- **Water is changing here:** the previous view and the latest around the lagoon, with a divider to drag. Each date is shown on its image, with "these are satellite images from those days, not live".
 
 ### 2.6 The activity pages
 
@@ -134,7 +183,12 @@ Freshly exposed mud (dry now, wet in half or more of years, within about 60 m of
 
 ### 2.7 Plan
 
-"I'm planning to…" with one chip per activity (the person's first), then a short list **built only from today's conditions**. For example, "Check the fields that are farther from water" appears only when fields were flagged, and "Ask someone who knows the uncertain channel sections" only when the route is Check first. **What if I wait?** shows only with a supported reason ("If you can postpone this trip, check again after the next satellite update. Waiting doesn't make the route safer by itself."). Built by `planFor()` in `guidance.ts`.
+"What are you planning today?", with one chip per activity (the person's first), then **YOUR PLAN · FARMING** with a heading ("A few things to check today", "Check before heading out"…). Then a short numbered list **built only from today's conditions**:
+- **The person's own places first, by name**, when their water context says Check first. For example "Check Hill field's water access. Water that lasts through the year is far from here…". A saved field uses the farm screening's rule (more than 1 km from year-round water); other places use "farther from water than usual".
+- **Then today's steps** from `planFor()`. "Check the fields that are farther from water" only appears when fields were flagged; "Ask someone who knows the uncertain channel sections" only when the route is Check first.
+- **Then the weather:** "Rain likely from 7 AM to 3 PM (up to 92%). Wind up to 12 km/h", tagged *Weather forecast · Open-Meteo*. If the forecast can't be reached it says so.
+
+Each step is tagged Today / This week / Your place. **What if I wait?** shows only with a supported reason. Ticks are kept on the phone for the current satellite view (`townlens-resident-plans-v1`), and a new view starts a fresh list. **Share this plan** sends it as plain text (the phone's share sheet, or copied).
 
 ### 2.8 My places (private, on this phone)
 
@@ -153,6 +207,8 @@ Freshly exposed mud (dry now, wet in half or more of years, within about 60 m of
   - `townlens-resident-preferences-v1`
   - `townlens-resident-places-v1`
   - `townlens-resident-notes-v1`
+  - `townlens-resident-plans-v1` (plan ticks)
+  - `townlens-resident-lastseen-v1` (the newest view seen, for "since your last visit")
 
 ### 2.9 Community: "Tell us what you see"
 
@@ -167,9 +223,19 @@ Freshly exposed mud (dry now, wet in half or more of years, within about 60 m of
 - **"New ditch" warning.** That choice adds: describe what you see, not people; don't name or confront anyone; report it officially to SINAC.
 - **If it's urgent:** 911; SINAC (Arenal Huetar Norte Conservation Area); ASADA / AyA.
 
-### 2.10 What the residents side deliberately leaves out
+### 2.10 The weather forecast (a separate source)
 
-The radar method, accuracy scores, SDG indicators, the detector's rule, the turbidity index, file downloads and the report builder (all on `/tech` or the full map). It also leaves out push alerts, public community reports and official notices, which need a backend, moderation and a verified source.
+`resident/forecast.ts` fetches the next 24 hours for Caño Negro village from **Open-Meteo**: temperature, chance of rain, rain, sky (WMO codes) and wind.
+- **What's sent:** only the village's public coordinates; nothing about the person. It's cached for 30 minutes in the tab.
+- **The card:** the sky now, a one-line summary (when rain is likely, the strongest wind), and a sideways strip of the next 24 hours.
+- **Labels on every view:** "Weather forecast · separate from the water", the provider, the time it was fetched, "It's the weather, not the water: it doesn't say how deep a channel is", and a link to the **IMN** for official warnings.
+- **Kept apart from the water:** the forecast never changes a water status, and it never merges with the outlook.
+- **When it fails:** the card says it's unavailable and shows no values.
+- **Terms:** Open-Meteo is free for non-commercial use with attribution (CC BY 4.0). A commercial launch would need its paid plan or another provider.
+
+### 2.11 What the residents side deliberately leaves out
+
+The radar method, accuracy scores, SDG indicators, the detector's rule, the turbidity index, file downloads and the report builder (all on `/tech` or the full map). It also leaves out push alerts, public community reports and official notices, which need a backend, moderation and a verified source. From the brief's weather-app ideas, not built yet: the header's place selector (switching the hero to a saved place), "Ask Town Lens", a seasonal calendar, community knowledge markers and saved-place alerts.
 
 ---
 

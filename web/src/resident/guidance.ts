@@ -22,7 +22,7 @@ export type RStatus = "looks_okay" | "check_first" | "avoid_for_now" | "good_to_
 export type Evidence = "latest_satellite_observation" | "historical_pattern" | "outlook" | "community_report" | "official_notice";
 export type GuideId = "farming" | "boating" | "fishing" | "livestock" | "home" | "tours";
 export type MapSpec = { layers: MapLayer[]; focus?: [number, number, number, number] };
-export type GuidePlace = { id: string; name: T; detail: T; status: RStatus; color: string };
+export type GuidePlace = { id: string; name: T; detail: T; status: RStatus; color: string; /** where it is, for the map */ at?: [number, number] };
 export type Guide = {
   id: GuideId;
   status: RStatus;
@@ -47,10 +47,23 @@ export type Guide = {
   map: MapSpec | null;
   legend?: { color: string; dashed?: boolean; text: T }[];
 };
+/** the hero's state: how today's open water compares with the month's usual */
+export type Condition = "high" | "usual" | "low" | "very_low" | "stale";
+export type SeriesPoint = { id: string; date: string; track: number; openHa: number; lowHa: number; medianHa: number; highHa: number };
+export type OutlookPoint = { month: string; expectedHa: number; lowHa: number; highHa: number; normalHa: number; usualLowHa: number; usualHighHa: number; below: boolean; moreThanNow: boolean };
 export type Briefing = {
   pass: Pass;
   date: string;
   fresh: boolean;
+  condition: Condition;
+  /** "Much lower than usual" */
+  conditionWord: T;
+  /** the change since the previous view on the same orbit (only same-orbit views are compared) */
+  trend: { dir: "rising" | "falling" | "steady"; since: string; pct: number; prevId: string } | null;
+  /** every observation so far, oldest first: the trend graph's points */
+  series: SeriesPoint[];
+  /** the next three months from past seasons (null without a monthly record) */
+  outlookMonths: { basis: string; months: OutlookPoint[] } | null;
   /** the lagoon today, said for the day */
   waterLine: T;
   trendLine: T | null;
@@ -200,6 +213,7 @@ async function build(): Promise<Briefing | null> {
         detail: { en: "Open water you can reach from the Río Frío without crossing the part that looks dry.", es: "Agua abierta a la que se llega desde el Río Frío sin cruzar la parte que se ve seca." },
         status: "good_to_know",
         color: "#1F5A99",
+        at: (pond.geometry as GeoJSON.Point).coordinates as [number, number],
       });
     if (land && status !== "looks_okay") {
       const c = (land.geometry as GeoJSON.LineString).coordinates as [number, number][];
@@ -210,6 +224,7 @@ async function build(): Promise<Briefing | null> {
         detail: { en: `From the road it's about ${km1(walk)} km to open water in the lagoon. Reaching water by land doesn't mean a boat can travel safely from there.`, es: `Desde el camino hay unos ${km1(walk).replace(".", ",")} km hasta agua abierta en la laguna. Llegar al agua por tierra no quiere decir que un bote pueda andar seguro desde ahí.` },
         status: "good_to_know",
         color: "#15201B",
+        at: c[0],
       });
     }
     return {
@@ -264,6 +279,7 @@ async function build(): Promise<Briefing | null> {
       detail: { en: `A larger area that tends to hold water in many years.${s.reach ? ` ${s.reach.en}` : ""}`, es: `Una zona grande que suele tener agua casi todos los años.${s.reach ? ` ${esNum(s.reach.es)}` : ""}` },
       status: "good_to_know",
       color: s.color,
+      at: s.at as [number, number],
     })),
     placesTitle: { en: "Where", es: "Dónde" },
     todo: [
@@ -321,6 +337,7 @@ async function build(): Promise<Briefing | null> {
         detail: { en: `Check water access: water that lasts through the year is about ${km1(b.km)} km away. Check your well or storage pond before relying on surface water.`, es: `Revise el acceso al agua: el agua que dura todo el año está a unos ${km1(b.km).replace(".", ",")} km. Revise su pozo o estanque antes de contar con agua superficial.` },
         status: "check_first" as RStatus,
         color: "#4E8A3A",
+        at: b.at as [number, number],
       })),
       placesTitle: { en: "Fields to check", es: "Campos para revisar" },
       places2: nearBlocks.map((cells, k) => ({
@@ -329,6 +346,7 @@ async function build(): Promise<Briefing | null> {
         detail: { en: "Water nearby: fields here are within about 300 m of water that lasts most years.", es: "Agua cerca: los campos aquí están a menos de unos 300 m de agua que dura casi todos los años." },
         status: "looks_okay" as RStatus,
         color: "#1F5A99",
+        at: at(cells),
       })),
       places2Title: { en: "Water access looks better", es: "El acceso al agua se ve mejor" },
       todo: [
@@ -365,7 +383,7 @@ async function build(): Promise<Briefing | null> {
       ? { en: "Cattle in these pastures may have to walk further to drink. The blue lines lead to the nearest mapped water today.", es: "El ganado de estos potreros quizá tenga que caminar más para beber. Las líneas azules llevan al agua más cercana hoy." }
       : { en: "No large pasture is unusually far from mapped water on the latest view.", es: "Ningún potrero grande quedó lejos del agua en la última vista." },
     notice: cattle?.spots.length ? { en: "Some pastures are farther from water than usual.", es: "Algunos potreros quedaron más lejos del agua." } : { en: "No new concern for pastures.", es: "Nada nuevo para los potreros." },
-    places: (cattle?.spots ?? []).map((s) => ({ id: s.id, name: placeName(s.at), detail: { en: s.note.en, es: esNum(s.note.es) }, status: "check_first" as RStatus, color: "#4E8A3A" })),
+    places: (cattle?.spots ?? []).map((s) => ({ id: s.id, name: placeName(s.at), detail: { en: s.note.en, es: esNum(s.note.es) }, status: "check_first" as RStatus, color: "#4E8A3A", at: s.at as [number, number] })),
     placesTitle: { en: "Pastures to check", es: "Potreros para revisar" },
     todo: [
       { en: "Check troughs, pumps, wells and other water supplies.", es: "Revise bebederos, bombas, pozos y otras fuentes de agua." },
@@ -411,7 +429,7 @@ async function build(): Promise<Briefing | null> {
     headline: birds?.spots.length ? { en: "Possible bird feeding areas", es: "Posibles lugares donde comen las aves" } : { en: "No large fresh mudflats today", es: "Hoy no hay barriales frescos grandes" },
     summary: birds?.spots.length ? { en: "Herons, storks and other waders often feed on mud the water has just left. These shores may be worth a look.", es: "Garzas, cigüeñas y otras aves zancudas suelen comer en el barro que el agua acaba de dejar. Puede valer la pena mirar estas orillas." } : { en: "No large freshly exposed shores on the latest view.", es: "No hay orillas recién descubiertas grandes en la última vista." },
     notice: { en: "Fresh mud along the shore may draw wading birds.", es: "El barro fresco en la orilla puede atraer aves zancudas." },
-    places: (birds?.spots ?? []).map((s) => ({ id: s.id, name: placeName(s.at), detail: { en: "Freshly exposed mud next to the water.", es: "Barro recién descubierto junto al agua." }, status: "good_to_know" as RStatus, color: s.color })),
+    places: (birds?.spots ?? []).map((s) => ({ id: s.id, name: placeName(s.at), detail: { en: "Freshly exposed mud next to the water.", es: "Barro recién descubierto junto al agua." }, status: "good_to_know" as RStatus, color: s.color, at: s.at as [number, number] })),
     placesTitle: { en: "Where", es: "Dónde" },
     todo: [
       { en: "Watch from the shore or the boat, from a distance.", es: "Observe desde la orilla o el bote, a distancia." },
@@ -460,10 +478,37 @@ async function build(): Promise<Briefing | null> {
       : []),
   ];
 
+  const condition: Condition = !fresh ? "stale" : ratio > 1.15 ? "high" : ratio >= 0.85 ? "usual" : ratio >= 0.6 ? "low" : "very_low";
+  const CW: Record<Condition, T> = {
+    high: { en: "Higher than usual", es: "Más alta de lo normal" },
+    usual: { en: "About usual", es: "Como de costumbre" },
+    low: { en: "Lower than usual", es: "Más baja de lo normal" },
+    very_low: { en: "Much lower than usual", es: "Mucho más baja de lo normal" },
+    stale: { en: "No recent observation", es: "Sin observación reciente" },
+  };
+  const series: SeriesPoint[] = passes.map((p) => {
+    const q = figures(p);
+    return { id: p.id, date: p.date, track: p.track, openHa: q.compareHa, lowHa: q.normalLowHa, medianHa: q.normalHa, highHa: q.normalHighHa };
+  });
+  const outlookMonths = ol?.months.length
+    ? {
+        basis: ol.basis.month,
+        months: ol.months.map((m) => {
+          const u = hist?.normal[String(m.label)];
+          return { month: m.month, expectedHa: m.expectedHa, lowHa: m.lowHa, highHa: m.highHa, normalHa: m.normalHa, usualLowHa: u?.lowHa ?? m.normalHa, usualHighHa: u?.highHa ?? m.normalHa, below: m.expectedHa < m.normalHa * 0.85, moreThanNow: m.normalHa >= ol.basis.normalHa };
+        }),
+      }
+    : null;
+
   return {
     pass,
     date,
     fresh,
+    condition,
+    conditionWord: CW[condition],
+    trend: prev ? { dir: change < -0.05 ? "falling" : change > 0.05 ? "rising" : "steady", since: prev.date, pct: Math.round(change * 100), prevId: prev.id } : null,
+    series,
+    outlookMonths,
     waterLine,
     trendLine,
     ratio,
@@ -603,11 +648,14 @@ export async function placeContext(kind: PlaceKind, at: [number, number]): Promi
     { en: `Water that lasts most of the year: ${fmt(persist, "en")}.`, es: `Agua que dura casi todo el año: ${fmt(persist, "es")}.` },
   ];
   const roadWet = kind === "road" && now * 1000 < 70;
-  const status: RStatus = roadWet || farther ? "check_first" : kind === "home" || kind === "birding" || kind === "fishing" ? "good_to_know" : "looks_okay";
+  // the same rules as the activities: a field more than 1 km from water that lasts through the year (the farm
+  // screening), a pasture or anything else that is now farther from water than usual (the cattle screening)
+  const fieldFar = kind === "field" && persist > 1;
+  const status: RStatus = roadWet || farther || fieldFar ? "check_first" : kind === "home" || kind === "birding" || kind === "fishing" ? "good_to_know" : "looks_okay";
   const action: T =
     kind === "field"
-      ? farther || persist > 1
-        ? { en: "Check your well or storage pond before relying on surface water.", es: "Revise su pozo o estanque antes de contar con agua superficial." }
+      ? farther || fieldFar
+        ? { en: "Water that lasts through the year is far from here: check your well or storage pond before relying on surface water.", es: "El agua que dura todo el año está lejos de aquí: revise su pozo o estanque antes de contar con agua superficial." }
         : { en: "Water access looks usual here.", es: "El acceso al agua se ve normal aquí." }
       : kind === "pasture"
         ? farther

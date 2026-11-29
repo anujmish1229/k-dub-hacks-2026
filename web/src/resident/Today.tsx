@@ -1,15 +1,16 @@
-// Today: a local daily briefing. A greeting and two or three sentences about the lagoon, at most three things to
-// know (only the ones the data supports), "What are you doing today?" as large tiles, a map of the village and the
-// person's places, the next months from past seasons (not a forecast), and the notices, labelled by where they come
-// from. A visitor who skipped the welcome still gets the general overview.
+// Today, laid out like a weather app: the wetland right now (a hero with the real lagoon, its condition, the trend and
+// the date of the observation), three quick-glance tiles, a short briefing for the person's day with at most three
+// things to check, the Water Outlook (now and the next months from past seasons, not a forecast), "What are you
+// doing today?", how the water has changed (every real satellite view), the map of their places, and local updates
+// labelled by source. A visitor who skipped the welcome still gets the general overview.
 import { useEffect, useState } from "react";
 import type { Lang } from "../i18n";
-import type { Briefing, GuideId, MapSpec, RStatus, T } from "./guidance";
-import type { MapLayer } from "../lib/reportMap";
-import { dayMonth, localMap, VILLAGE } from "./guidance";
+import type { Briefing, Guide, GuideId, RStatus, T } from "./guidance";
+import { dayMonth, VILLAGE } from "./guidance";
 import { ACT_NAME, ACT_SLUG, ACT_TASK, Go, GUIDE_OF, ORDER, useR } from "./ResidentApp";
-import { usePlaces, useReports, type Prefs } from "./store";
-import { Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill, statusInk, statusWash, statusWord, todayWord, useMapImage } from "./ui";
+import { readLastSeen, usePlaces, useReports, writeLastSeen, type Prefs } from "./store";
+import { Hero, OutlookTimeline, QuickTiles, TrendChart, WeatherCard } from "./weather";
+import { Card, Icon, PLACE_ICON, SectionTitle, SiteMap, StatusPill } from "./ui";
 
 const RANK: Record<RStatus, number> = { avoid_for_now: 0, check_first: 1, no_recent_data: 2, good_to_know: 3, looks_okay: 4 };
 const VIEW: Record<GuideId, T> = {
@@ -34,18 +35,20 @@ function greeting(lang: Lang) {
   return h < 12 ? "Good morning, Caño Negro." : h < 18 ? "Good afternoon, Caño Negro." : "Good evening, Caño Negro.";
 }
 
-const TIP: Partial<Record<GuideId, T>> = {
-  boating: { en: "If you're taking a boat out, check your route first.", es: "Si va a salir en bote, revise su ruta primero." },
-  farming: { en: "Farmers may want to check water access around their fields.", es: "Quienes tienen cultivos quizá quieran revisar el acceso al agua de sus campos." },
-  livestock: { en: "Some pastures are farther from water than usual.", es: "Algunos potreros quedaron más lejos del agua de lo normal." },
-  home: { en: "Keep an eye on water around your home.", es: "Esté atento al agua cerca de su casa." },
-};
-/** what today's water means for this person's activities: at most two tips, only where the data flags something */
-function tipsFor(b: Briefing, prefs: Prefs): T[] {
+/** the summary under the greeting: the water, then what it means for this person's activities */
+/** what today means for this person's activities, in a sentence or two */
+function dayTips(b: Briefing, prefs: Prefs): T {
   const mine = picked(prefs);
   const look = mine.length ? mine : ORDER;
   const flagged = look.filter((g) => b.guides[g].status === "check_first" || b.guides[g].status === "avoid_for_now");
-  return flagged.map((g) => TIP[g]).filter(Boolean).slice(0, 2) as T[];
+  const TIP: Partial<Record<GuideId, T>> = {
+    boating: { en: "If you're taking a boat out, check your route first.", es: "Si va a salir en bote, revise su ruta primero." },
+    farming: { en: "Farmers may want to check water access around their fields.", es: "Quienes tienen cultivos quizá quieran revisar el acceso al agua de sus campos." },
+    livestock: { en: "Some pastures are farther from water than usual.", es: "Algunos potreros quedaron más lejos del agua de lo normal." },
+    home: { en: "Keep an eye on water around your home.", es: "Esté atento al agua cerca de su casa." },
+  };
+  const tips = flagged.map((g) => TIP[g]).filter(Boolean).slice(0, 2) as T[];
+  return tips.length ? { en: tips.map((t) => t.en).join(" "), es: tips.map((t) => t.es).join(" ") } : { en: "No new concern detected for your activities today.", es: "Hoy no se detectó nada nuevo que preocupe para sus actividades." };
 }
 
 export default function Today() {
@@ -65,96 +68,84 @@ export default function Today() {
   const order = relevant(prefs);
   const mine = picked(prefs);
   const look = mine.length ? mine : ORDER;
-  const tips = tipsFor(b, prefs);
-  const notices: { status: RStatus; text: T; icon: string; name: T; to: string; link: T; map: MapSpec | null }[] = [];
+  const notices: { g: Guide | null; status: RStatus; text: T; icon: string; name: T; to: string; link: T }[] = [];
   for (const id of [...look].sort((a, z) => RANK[b.guides[a].status] - RANK[b.guides[z].status])) {
     const g = b.guides[id];
     if (g.status !== "check_first" && g.status !== "avoid_for_now") continue;
-    notices.push({ status: g.status, text: g.notice, icon: id, name: ACT_NAME[id], to: `/hoy/${ACT_SLUG[id]}`, link: VIEW[id], map: g.map });
+    notices.push({ g, status: g.status, text: g.notice, icon: id, name: ACT_NAME[id], to: `/hoy/${ACT_SLUG[id]}`, link: VIEW[id] });
   }
   notices.splice(2);
-  notices.push({ status: b.roads.status, text: b.roads.line, icon: "road", name: { en: "Roads", es: "Caminos" }, to: "/hoy/home-water#roads", link: { en: "View roads", es: "Ver caminos" }, map: b.roads.map });
-  const spoken = `${greeting(lang)} ${b.waterLine[lang]} ${tips.map((t) => t[lang]).join(" ")} ${notices.map((n) => `${n.name[lang]}: ${n.text[lang]}`).join(" ")}`;
+  notices.push({ g: null, status: b.roads.status, text: b.roads.line, icon: "road", name: { en: "Roads", es: "Caminos" }, to: "/hoy/home-water#roads", link: { en: "View roads", es: "Ver caminos" } });
+
+  const focus: GuideId = mine[0] ?? "boating";
+  const listen = `${b.conditionWord[lang]}. ${b.waterLine[lang]} ${dayTips(b, prefs)[lang]} ${notices.map((n) => `${n.name[lang]}: ${n.text[lang]}`).join(" ")}`;
 
   return (
-    <div className="space-y-10 md:space-y-14">
-      {/* the lead: today's answer on dark, the one place the eye goes first */}
-      <section aria-labelledby="hello" className="-mx-4 -mt-5 overflow-hidden bg-foreground text-[#F5F2EA] md:mx-0 md:mt-0 md:rounded-[22px]">
-        <div className="grid lg:grid-cols-[1.2fr_1fr]">
-          <div className="px-5 pb-7 pt-6 md:px-9 md:pb-9 md:pt-8">
-            <p className="text-[16px] text-[#F5F2EA]/70">
-              {greeting(lang)} <span className="whitespace-nowrap">{todayWord(lang)}.</span>
-            </p>
-            <h1 id="hello" className="mt-3 text-[30px] font-bold leading-[1.12] tracking-[-0.015em] md:text-[40px]">
-              {b.waterLine[lang]}
-            </h1>
-            {b.trendLine && (
-              <p className="mt-3 flex items-center gap-2 text-[18px] font-bold text-[#F0A27E]">
-                <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M4 6l12 9M16 9v6h-6" />
-                </svg>
-                {b.trendLine[lang]}
-              </p>
-            )}
-            <div className={`mt-6 rounded-2xl p-4 md:p-5 ${tips.length ? "bg-[#F6EBD6] text-[#3D2A08]" : "bg-[#E4EEE8] text-[#123A2C]"}`}>
-              <p className="text-[15px] font-bold">{tips.length ? (es ? "Antes de salir" : "Before you go out") : es ? "Para sus actividades" : "For your activities"}</p>
-              {(tips.length ? tips : [{ en: "No new concern detected for your activities today.", es: "Hoy no se detectó nada nuevo que preocupe para sus actividades." }]).map((t) => (
-                <p key={t.en} className="mt-1 text-[18px] font-bold leading-snug">
-                  {t[lang]}
-                </p>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-              <Listen lang={lang} text={spoken} />
-              <span className="text-[15px] text-[#F5F2EA]/70">
-                {es ? "Vista del satélite del " : "Satellite view from "}
-                <b className="font-bold text-[#F5F2EA]">{dayMonth(lang, b.date)}</b>
-              </span>
-              {!b.fresh && <StatusPill lang={lang} status="no_recent_data" size="sm" />}
-            </div>
-          </div>
-          <MapPreview />
-        </div>
-      </section>
+    <div className="space-y-9 md:space-y-12">
+      <div className="space-y-3 md:space-y-4">
+        <Hero b={b} lang={lang}>
+          {!b.fresh && <StatusPill lang={lang} status="no_recent_data" size="sm" />}
+          <Listen lang={lang} text={listen} />
+        </Hero>
+        <QuickTiles b={b} lang={lang} focus={focus} />
+      </div>
 
-      <section aria-labelledby="know">
-        <SectionTitle>
-          <span id="know">{es ? "Revise antes de salir" : "Check before you head out"}</span>
-        </SectionTitle>
-        <ul className="mt-4 grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
-          {notices.map((n, i) => (
-            <li key={n.icon}>
-              <NoticeCard lang={lang} n={n} base={b.baseMap} tilt={i % 2 ? 3 : -4} />
+      <section aria-labelledby="hello">
+        <h2 id="hello" className="text-[24px] font-bold leading-tight md:text-[28px]">
+          {greeting(lang)}
+        </h2>
+        <p className="mt-2 max-w-[60ch] text-[18px] leading-relaxed">{dayTips(b, prefs)[lang]}</p>
+        <ul className="mt-4 grid gap-3 md:grid-cols-3">
+          {notices.map((n) => (
+            <li key={n.icon} className="flex flex-col rounded-2xl border border-border bg-panel p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-foreground">
+                  <Icon name={n.icon} size={22} />
+                </span>
+                <span className="text-[18px] font-bold">{n.name[lang]}</span>
+              </div>
+              <span className="mt-3">
+                <StatusPill lang={lang} status={n.status} size="sm" />
+              </span>
+              <p className="mt-2 flex-1 text-[16px] leading-snug">{n.text[lang]}</p>
+              <Go to={n.to} className="mt-2 inline-flex min-h-[40px] items-center gap-1 text-[16px] font-bold text-action underline-offset-4 hover:underline">
+                {n.link[lang]}
+                <Icon name="chevron" size={14} stroke={2.6} />
+              </Go>
             </li>
           ))}
         </ul>
       </section>
 
+      <WeatherCard lang={lang} />
+
+      <OutlookTimeline b={b} lang={lang} focus={look} />
+
       <section aria-labelledby="doing">
-        <SectionTitle>
-          <span id="doing">{es ? "¿Qué va a hacer hoy?" : "What are you doing today?"}</span>
-        </SectionTitle>
+        <h2 id="doing" className="text-[24px] font-bold md:text-[28px]">
+          {es ? "¿Qué va a hacer hoy?" : "What are you doing today?"}
+        </h2>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           {order.map((id) => {
             const g = b.guides[id];
-            const flagged = g.status === "check_first" || g.status === "avoid_for_now";
+            const mineTile = mine.includes(id);
             return (
               <Go
                 key={id}
-                to={`/hoy/${ACT_SLUG[id]}`}
-                className="group flex min-h-[156px] flex-col overflow-hidden rounded-2xl border-2 bg-panel transition-[transform,border-color] duration-200 hover:-translate-y-0.5 md:min-h-[176px]"
-                // the activities with something to check carry their status colour on the edge too
-                style={{ borderColor: flagged ? statusInk(g.status) : mine.includes(id) ? "#CFC7B6" : "#E3DDD0" }}
+                to={`/hoy/plan?a=${id}`}
+                className={`group flex min-h-[148px] flex-col justify-between rounded-2xl border-2 p-4 transition-colors md:min-h-[164px] md:p-5 ${mineTile ? "border-action/35 bg-panel" : "border-border bg-panel"} hover:border-action`}
               >
-                <span className="flex flex-1 flex-col justify-between gap-3 p-4 md:p-5">
-                  <span className="flex items-start justify-between">
-                    <Icon name={id} size={36} stroke={1.8} className="text-foreground" />
-                    <Icon name="chevron" size={18} className="mt-1 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                <span className="flex items-start justify-between gap-2">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-action-wash text-action">
+                    <Icon name={id} size={30} />
                   </span>
-                  <span className="block text-[18px] font-bold leading-snug md:text-[20px]">{ACT_TASK[id][lang]}</span>
+                  <Icon name="chevron" size={18} className="mt-1 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                 </span>
-                <span className="flex items-center gap-1.5 px-4 py-2 text-[15px] font-bold md:px-5" style={{ background: statusWash(g.status), color: statusInk(g.status) }}>
-                  {statusWord(lang, g.status)}
+                <span>
+                  <span className="block text-[18px] font-bold leading-snug md:text-[20px]">{ACT_TASK[id][lang]}</span>
+                  <span className="mt-2 block">
+                    <StatusPill lang={lang} status={g.status} size="sm" />
+                  </span>
                 </span>
               </Go>
             );
@@ -162,39 +153,13 @@ export default function Today() {
         </div>
       </section>
 
-      <div className="grid gap-10 md:grid-cols-2 md:gap-8">
-        <ComingUp b={b} lang={lang} />
-        <Notices b={b} lang={lang} />
+      <div className="grid gap-9 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
+        <TrendChart b={b} lang={lang} />
+        <MapPreview />
       </div>
-    </div>
-  );
-}
 
-/** One thing to check: the place it's about (the activity's own map), stamped with the status like a field
- *  inspector's stamp, then the line and where to go. The whole card is the link. */
-function NoticeCard({ lang, n, base, tilt }: { lang: Lang; n: { status: RStatus; text: T; icon: string; name: T; to: string; link: T; map: MapSpec | null }; base: MapLayer[]; tilt: number }) {
-  const src = useMapImage(n.map ? localMap(n.map, lang) : { layers: base }, n.map ? `guide-${n.icon === "road" ? "roads" : n.icon}-${lang}` : "site-base");
-  const ink = statusInk(n.status);
-  return (
-    <Go to={n.to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-[0_18px_40px_-32px_rgba(21,32,27,0.5)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(21,32,27,0.55)]">
-      <span className="relative block h-[170px] overflow-hidden bg-[#2a2f2b]">
-        {src && <img src={src} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
-        <span
-          className="absolute bottom-4 right-4 rounded-md border-[3px] bg-[#F5F2EA]/95 px-3 py-1 text-[19px] font-bold leading-tight shadow-sm transition-transform duration-300 group-hover:rotate-0"
-          style={{ color: ink, borderColor: ink, transform: `rotate(${tilt}deg)` }}
-        >
-          {statusWord(lang, n.status)}
-        </span>
-      </span>
-      <span className="flex flex-1 flex-col p-5">
-        <span className="text-[21px] font-bold leading-tight">{n.name[lang]}</span>
-        <span className="mt-1.5 block flex-1 text-[17px] leading-snug">{n.text[lang]}</span>
-        <span className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-secondary px-4 py-2 text-[15px] font-bold text-action transition-colors group-hover:bg-action group-hover:text-white">
-          {n.link[lang]}
-          <Icon name="chevron" size={14} stroke={2.6} className="transition-transform group-hover:translate-x-0.5" />
-        </span>
-      </span>
-    </Go>
+      <LocalUpdates b={b} lang={lang} />
+    </div>
   );
 }
 
@@ -204,88 +169,83 @@ function MapPreview() {
   const es = lang === "es";
   if (!b) return null;
   return (
-    <div className="flex flex-col gap-3 px-5 pb-6 md:px-9 md:pb-9 lg:pl-0 lg:pt-8">
+    <section aria-labelledby="places-prev" className="min-w-0 lg:pt-2">
+      <SectionTitle>
+        <span id="places-prev">{places.length ? (es ? "Sus lugares" : "Your places") : es ? "El humedal hoy" : "The wetland today"}</span>
+      </SectionTitle>
       <SiteMap
-        base={b.baseMap}
         lang={lang}
+        className="mt-3"
+        base={b.baseMap}
         alt={es ? "Mapa del humedal con el agua de la última vista del satélite" : "Map of the wetland with water from the latest satellite view"}
         markers={[
           { id: "village", at: VILLAGE, label: "Caño Negro", tone: "village" },
           ...places.slice(0, 6).map((p) => ({ id: p.id, at: p.at, label: p.name, icon: PLACE_ICON[p.kind] })),
         ]}
       />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[15px] text-[#F5F2EA]/75">
-          <span className="inline-block h-3 w-3 rounded-sm bg-[#4a90d9]" aria-hidden />
-          {es ? "Agua en la última vista" : "Water in the latest view"}
-        </p>
-        <Go to="/hoy/places" className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#F5F2EA]/80 px-4 text-[16px] font-bold text-[#F5F2EA] transition-colors hover:bg-[#F5F2EA] hover:text-foreground">
-          <Icon name="places" size={19} />
-          {places.length ? (es ? "Mis lugares" : "My places") : es ? "Marcar mis lugares" : "Mark my places"}
-        </Go>
-      </div>
-    </div>
-  );
-}
-
-function ComingUp({ b, lang }: { b: Briefing; lang: Lang }) {
-  const es = lang === "es";
-  if (!b.outlook) return null;
-  return (
-    <section aria-labelledby="coming">
-      <h2 id="coming" className="text-[22px] font-bold md:text-[24px]">
-        {es ? "Lo que viene" : "Coming up"}
-      </h2>
-      <p className="mt-1 text-[15px] text-muted-foreground">{es ? "Con base en temporadas pasadas. No es un pronóstico del tiempo." : "Based on past seasons. Not a weather forecast."}</p>
-      <ul className="mt-4 space-y-3">
-        {b.outlook.lines.slice(0, 3).map((l, i) => (
-          <li key={i} className="flex gap-3 text-[17px] leading-snug">
-            <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${l.below ? "bg-warn" : "bg-water"}`} aria-hidden />
-            {l.text[lang]}
-          </li>
-        ))}
-        {b.outlook.dry && (
-          <li className="flex gap-3 text-[17px] leading-snug">
-            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-dry" aria-hidden />
-            {b.outlook.dry[lang]}
-          </li>
-        )}
-      </ul>
-      <a href="/map/cano-negro#t=future" className="mt-4 inline-flex min-h-[44px] items-center gap-1 text-[16px] font-bold text-action underline-offset-4 hover:underline">
-        {es ? "Ver la perspectiva de la temporada" : "See the seasonal outlook"}
-        <Icon name="chevron" size={14} stroke={2.6} />
-      </a>
+      <p className="mt-2 flex items-center gap-2 text-[15px] text-muted-foreground">
+        <span className="inline-block h-3 w-3 rounded-sm bg-[#4a90d9]" aria-hidden />
+        {es ? "Agua en la última vista del satélite" : "Water in the latest satellite view"}
+      </p>
+      <Go to="/hoy/places" className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-full border border-border-strong bg-panel px-5 text-[17px] font-bold hover:bg-secondary">
+        <Icon name="places" size={20} />
+        {places.length ? (es ? "Ver mis lugares" : "See my places") : es ? "Explorar lugares" : "Explore local places"}
+      </Go>
     </section>
   );
 }
 
-function Notices({ b, lang }: { b: Briefing; lang: Lang }) {
+function LocalUpdates({ b, lang }: { b: Briefing; lang: Lang }) {
   const es = lang === "es";
   const [reports] = useReports();
   const last = reports[0];
+  // what this person saw last time, read once before this visit is recorded
+  const [seen] = useState(readLastSeen);
+  useEffect(() => writeLastSeen(b.pass.id), [b.pass.id]);
+  const visit: T | null = !seen
+    ? null
+    : seen.passId !== b.pass.id
+      ? {
+          en: `There's a new satellite view since your last visit (${dayMonth("en", b.date)}).${b.trend ? ` ${b.trend.dir === "falling" ? "Water has decreased" : b.trend.dir === "rising" ? "Water has increased" : "Water is about the same"} since the previous view on ${dayMonth("en", b.trend.since)}.` : ""}`,
+          es: `Hay una vista nueva del satélite desde su última visita (${dayMonth("es", b.date)}).${b.trend ? ` ${b.trend.dir === "falling" ? "El agua bajó" : b.trend.dir === "rising" ? "El agua subió" : "El agua está casi igual"} desde la vista anterior del ${dayMonth("es", b.trend.since)}.` : ""}`,
+        }
+      : { en: "Nothing new has been observed since your last visit.", es: "No hay nada nuevo observado desde su última visita." };
   return (
     <section aria-labelledby="notices">
-      <h2 id="notices" className="text-[22px] font-bold md:text-[24px]">
-        {es ? "Avisos" : "Notices"}
+      <h2 id="notices" className="text-[24px] font-bold md:text-[28px]">
+        {es ? "Novedades locales" : "Local updates"}
       </h2>
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        {visit && (
+          <li className="rounded-2xl border border-water-line bg-water-wash p-4 md:col-span-2">
+            <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-water-ink">{es ? "Desde su última visita" : "Since your last visit"}</span>
+            <p className="mt-1 text-[17px] leading-snug">{visit[lang]}</p>
+          </li>
+        )}
         {b.notices.map((n, i) => (
-          <li key={i} className="rounded-r-2xl border-l-4 border-water bg-panel p-4">
-            <span className="text-[15px] font-bold text-water-ink">{es ? "De los datos de Town Lens" : "From Town Lens data"}</span>
+          <li key={i} className="rounded-2xl border border-border bg-panel p-4">
+            <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-water-ink">{es ? "Aviso de datos de Town Lens" : "Town Lens data notice"}</span>
             <p className="mt-1 text-[16px] leading-snug">{n[lang]}</p>
           </li>
         ))}
         {last && (
-          <li className="rounded-r-2xl border-l-4 border-dashed border-warn bg-panel p-4">
-            <span className="text-[15px] font-bold text-[#8A5A12]">{es ? "Su nota (sin revisar)" : "Your note (not yet checked)"}</span>
+          <li className="rounded-2xl border border-dashed border-border-strong bg-panel p-4">
+            <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-[#8A5A12]">{es ? "Su nota · sin revisar" : "Your note · not yet checked"}</span>
             <p className="mt-1 line-clamp-2 text-[16px] leading-snug">{last.text || (es ? "(sin texto)" : "(no text)")}</p>
             <Go to="/hoy/community" className="mt-1 inline-block text-[15px] font-bold text-action underline-offset-4 hover:underline">
               {es ? "Ver mis notas" : "See my notes"}
             </Go>
           </li>
         )}
-        <li className="rounded-r-2xl border-l-4 border-border-strong bg-secondary p-4">
-          <span className="text-[15px] font-bold text-muted-foreground">{es ? "Avisos oficiales" : "Official notices"}</span>
+        <li className="flex flex-col rounded-2xl border border-border bg-panel p-4">
+          <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{es ? "Comunidad" : "Community"}</span>
+          <p className="mt-1 flex-1 text-[16px] leading-snug">{es ? "¿Vio algo que el satélite no muestra? Anótelo: queda en este teléfono." : "Seen something the satellite doesn't show? Note it: it stays on this phone."}</p>
+          <Go to="/hoy/community" className="mt-1 inline-block text-[15px] font-bold text-action underline-offset-4 hover:underline">
+            {es ? "Cuéntenos lo que ve" : "Tell us what you see"}
+          </Go>
+        </li>
+        <li className="rounded-2xl bg-secondary p-4">
+          <span className="text-[14px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{es ? "Avisos oficiales" : "Official notices"}</span>
           <p className="mt-1 text-[16px] leading-snug">
             {es
               ? "Todavía no hay avisos oficiales conectados. Para reglas del refugio, consulte a SINAC. En una emergencia, llame al 911."
@@ -316,7 +276,7 @@ function Listen({ lang, text }: { lang: Lang; text: string }) {
     setOn(true);
   };
   return (
-    <button onClick={toggle} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5F2EA] px-5 text-[17px] font-bold text-foreground transition-colors hover:bg-white" aria-pressed={on}>
+    <button onClick={toggle} className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-4 text-[15px] font-bold text-[#0F3F4B] hover:bg-white/90" aria-pressed={on}>
       <Icon name={on ? "stop" : "listen"} size={18} />
       {on ? (es ? "Detener" : "Stop") : es ? "Escuchar" : "Listen"}
     </button>
