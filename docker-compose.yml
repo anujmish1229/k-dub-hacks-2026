@@ -1,0 +1,33 @@
+# One command to run Town Lens locally:  docker compose up   ->  http://localhost:5173
+# The site ships with every measured pass bundled, so no keys are needed to look around.
+# Optional: put GEMINI_API_KEY in web/.env.local for Ask Town Lens and the natural voice.
+# The data pipeline is a separate profile (it downloads NASA data):  docker compose --profile pipeline run pipeline discover
+services:
+  web:
+    image: node:22-bookworm-slim
+    working_dir: /app/web
+    command: sh -c "npm ci --no-audit --no-fund && npx vite --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web:/app/web
+      - web_modules:/app/web/node_modules
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+
+  pipeline:
+    profiles: ["pipeline"]
+    image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    working_dir: /app/pipeline
+    entrypoint: ["sh", "-c", "uv sync --locked && uv run python run.py \"$@\"", "--"]
+    volumes:
+      - ./pipeline:/app/pipeline
+      - ./web:/app/web
+      - pipeline_venv:/app/pipeline/.venv
+    environment:
+      - EARTHDATA_TOKEN=${EARTHDATA_TOKEN:-}
+      - TOWNLENS_SITE=${TOWNLENS_SITE:-cano-negro}
+
+volumes:
+  web_modules:
+  pipeline_venv:

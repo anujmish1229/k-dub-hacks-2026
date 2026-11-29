@@ -1,6 +1,6 @@
 # Town Lens: showcase guide
 
-For the K-Dub Hacks 2026 Track 1 (UN SDG, First Sons Solutions) submission: what to highlight, the 2–3 minute video, the live demo, and answers to likely questions. Every number below comes from the project's own data or sources (`plan.md`, `HANDOFF.md`); keep it that way on stage.
+For the K-Dub Hacks 2026 Track 1 (UN SDG, First Sons Solutions) submission: what to highlight, the 2–3 minute video, the live demo, and answers to likely questions. Every number below comes from the project's own data or sources (`plans/plan.md`, `handoff.md`); keep it that way on stage.
 
 ---
 

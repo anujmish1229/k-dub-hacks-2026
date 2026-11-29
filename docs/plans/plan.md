@@ -2,7 +2,7 @@
 
 *K-Dub Hacks 2026 · Track 1: UN Sustainable Development Goal (First Sons Solutions)*
 *This file describes what the app is, why it matters and how it works. It does not cover the build pipeline or the timeline.*
-*Older notes: `town-lens-atchafalaya-plan.md` (the Louisiana version), `town-lens-sentinel1-notes.md` (the first Sentinel-1 / Bracebridge version), `townboard-track4-plan.md` (the Track 4 portal idea).*
+*Older notes: `app-concept.md` (the Louisiana version), `satellite-notes.md` (the first Sentinel-1 / Bracebridge version), `townboard-early-idea.md` (the Track 4 portal idea).*
 
 ---
 

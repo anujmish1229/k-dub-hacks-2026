@@ -6,17 +6,17 @@ Where the project stands, how to run it, and what to do next. Written 27 Nov 202
 
 K-Dub Hacks 2026, **Track 1 (UN SDG, sponsor First Sons Solutions)**. Town Lens monitors the **Caño Negro wetland** (Los Chiles, Costa Rica, a SINAC-managed Ramsar refuge). It uses NASA-ISRO **NISAR L-band radar** (sees through cloud and partly under vegetation, every ~6 days) to measure how much water the wetland has vs normal, flags possible drainage, maps drinking-water risk, and turns it into plain-Spanish status, alerts and a report for SINAC. Headline SDG: **6.6 / indicator 6.6.1** (change in extent of water-related ecosystems). Supporting: 6.4, 6.3, 6.b, and 6.1 (drinking-water risk map). Pitch: "Caño Negro is running out of water. Locals send aerial photos to SINAC to prove drainage. Town Lens gives them satellite evidence every 6 days, through clouds and under trees."
 
-Full product definition, sources and demo script: `plan.md`. Product context for design work: `PRODUCT.md`. Design system: `DESIGN.md`.
+Full product definition, sources and demo script: `plans/plan.md`. Product context for design work: `product.md`. Design system: `design-system.md`.
 
 ## Repo map
 
 | Path | What |
 |---|---|
-| `plan.md` | Current product plan (Caño Negro). Researched problem with sources, SDG fit, competitors, features, limits, demo story |
-| `PRODUCT.md`, `DESIGN.md` | Product truth and the design system |
+| `plans/plan.md` | Current product plan (Caño Negro). Researched problem with sources, SDG fit, competitors, features, limits, demo story |
+| `product.md`, `design-system.md` | Product truth and the design system |
 | `web/` | The app (React 18 + TypeScript + Vite 6 + Tailwind v4 + MapLibre 6 + three.js 0.187) |
 | `pipeline/` | Python data pipeline (uv, Python 3.11) that writes the app's data files |
-| `town-lens-atchafalaya-plan.md`, `town-lens-sentinel1-notes.md`, `townboard-track4-plan.md` | Earlier, superseded plans (kept for reference) |
+| `plans/app-concept.md`, `plans/satellite-notes.md`, `plans/townboard-early-idea.md` | Earlier, superseded plans (kept for reference) |
 
 ## Running it
 
@@ -73,8 +73,8 @@ The user widened the scope from one wetland to North and South America, keeping 
 
 ## The app (web/)
 - **Two sides, two audiences** (28 Nov, on Anuj's landing-overhaul entry screen "/"): **residents ("/hoy")** is a plain daily guide; **technical ("/tech")** is for scientists, municipalities and agencies.
-  - `/hoy` was **rebuilt on 28 Nov from the residents brief** as a local daily guide in `web/src/resident/` (full write-up in `TWO-SIDES.md` section 2): Today / My places / Plan / Community (bottom bar on phones, top bar on desktop), an optional two-question welcome, and activity pages `/hoy/{farming,boating,fishing,livestock,home-water,tours}`, each answer → where (map + named places) → what to do → watch for → ahead → "Why are we saying this?" → note what I see. Status vocabulary Looks okay / Check first / Avoid for now (unused: never on radar alone) / Good to know / No recent update (pass older than 20 days), always word + icon, never "Safe". `resident/guidance.ts` is the only adapter over the shared analyses (activities, risk, outlook, dry months, turbidity, water-risk) and changes no threshold; the shared modules only gained exports plus `Activity.route` (boat km) and `reportMap(..., focus, {light, width, labelScale})` (lighter photo, bigger labels, labels kept inside the crop). My places, notes and choices are local storage only (`townlens-resident-{preferences,places,notes}-v1`), with "Clear my data"; Community notes are private, labelled "not yet checked", with no public sharing until there is moderation. `main.tsx` now lazy-loads each page, so `/hoy` is about 100 kB gzipped without MapLibre/three.js; `loadRivers` moved to `lib/rivers.ts` and `Logo` to `landing/shared.tsx` for that. The old `landing/Resident.tsx` and `lib/daily.ts` are gone.
-  - **Weather-app pass (28 Nov, brief v2)** on `/hoy`, all from the shared data (full write-up in `TWO-SIDES.md` 2.5, 2.5b, 2.7, 2.10):
+  - `/hoy` was **rebuilt on 28 Nov from the residents brief** as a local daily guide in `web/src/resident/` (full write-up in `two-sides.md` section 2): Today / My places / Plan / Community (bottom bar on phones, top bar on desktop), an optional two-question welcome, and activity pages `/hoy/{farming,boating,fishing,livestock,home-water,tours}`, each answer → where (map + named places) → what to do → watch for → ahead → "Why are we saying this?" → note what I see. Status vocabulary Looks okay / Check first / Avoid for now (unused: never on radar alone) / Good to know / No recent update (pass older than 20 days), always word + icon, never "Safe". `resident/guidance.ts` is the only adapter over the shared analyses (activities, risk, outlook, dry months, turbidity, water-risk) and changes no threshold; the shared modules only gained exports plus `Activity.route` (boat km) and `reportMap(..., focus, {light, width, labelScale})` (lighter photo, bigger labels, labels kept inside the crop). My places, notes and choices are local storage only (`townlens-resident-{preferences,places,notes}-v1`), with "Clear my data"; Community notes are private, labelled "not yet checked", with no public sharing until there is moderation. `main.tsx` now lazy-loads each page, so `/hoy` is about 100 kB gzipped without MapLibre/three.js; `loadRivers` moved to `lib/rivers.ts` and `Logo` to `landing/shared.tsx` for that. The old `landing/Resident.tsx` and `lib/daily.ts` are gone.
+  - **Weather-app pass (28 Nov, brief v2)** on `/hoy`, all from the shared data (full write-up in `two-sides.md` 2.5, 2.5b, 2.7, 2.10):
     - **Today:** a current-conditions hero (`resident/weather.tsx`: condition word, trend, observation date, the real lagoon drawn from radar cells over its usual extent, colours by condition); quick tiles; a scrubbable Water Outlook (Now · Dec · Jan · Feb, each month's usual picture, Below/Near/Above, planning prompts); a trend graph of all observations with usual bands and the outlook dashed; "since your last visit".
     - **The Map tab** (`resident/MapPage.tsx`): Now / Usual / Changes over the photo (`usualUrl()` new in `lib/frames.ts`, `changeUrl()` reused); My places; activity places; a timeline of real dates with Play; a bottom sheet on tap; a before/after divider.
     - **Nav and Plan:** the nav is Today · Map · My places · Plan (Community moved to the menu and local updates). Plan names saved places first and keeps ticks per view (`townlens-resident-plans-v1`); Share this plan.
@@ -146,7 +146,7 @@ The user widened the scope from one wetland to North and South America, keeping 
 
 The user's full idea list (SDG 6, lasso, area water info, prediction, water-level slider, compare areas, shareable report, carve/reroute simulation, heat maps, drinking-water map, time machine) is now all in the app; the prediction is the labelled outlook and the carve tool shows impact rather than planning drainage.
 
-## Design rules to keep (see DESIGN.md)
+## Design rules to keep (see design-system.md)
 
 - Pathfinder-inspired dark world (user-pinned reference: pathfinder-sigma-six.vercel.app) with Inklit's hairline discipline: pure black ground, `#0c0c0c` panels with 1px hairlines, no shadows or decorative blur, EB Garamond (italic titles) + IBM Plex Mono for data, one bone primary button per region.
 - **Colour is evidence only:** water blue `#2f8ad6`, under-vegetation `#7fb0ff`, drier/drainage ochre `#d29a4e`, alerts amber `#f5a524` / red `#ef5a5f`. Sample labels are neutral grey, never an evidence colour.

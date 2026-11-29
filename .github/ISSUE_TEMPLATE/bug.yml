@@ -1,0 +1,23 @@
+name: Something's wrong
+description: A number, a map or a screen that looks off
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: ["Residents site (/hoy)", "Technical site (/tech)", "Map (/map)", "iPhone app", "Pipeline", "Other"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: A screenshot helps. If it's a number, say which pass (date) it was.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How to see it again
+      placeholder: "1. Open /hoy on a phone  2. Tap Ask  3. ..."

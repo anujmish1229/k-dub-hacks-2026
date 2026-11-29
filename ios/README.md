@@ -1,6 +1,6 @@
 # Town Lens for iPhone
 
-Native SwiftUI app built from `ios-plan.md`. It reads the same data files as the website (synced into the bundle), so it works fully offline.
+Native SwiftUI app built from [`docs/plans/ios-plan.md`](../docs/plans/ios-plan.md). It reads the same data files as the website (synced into the bundle), so it works fully offline.
 
 ## Build and run
 

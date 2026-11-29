@@ -32,7 +32,7 @@ Town-scale, Spanish-first wetland monitoring with alerts and evidence reports, b
 - Data: NISAR L2 GCOV (ascending track 105, descending track 170; June 2026 onward here), OPERA DSWx-S1 and DSWx-HLS (2023 onward; tiles 16PGS/16PGT), JRC Global Surface Water, ESA WorldCover, HAND, OpenStreetMap.
 - Results are per radar pass and compared with "normal for this month" built from OPERA history.
 - Demo happens in late November 2026 (end of the rainy season). The 2024 El Niño dry season (from OPERA) is the drying example.
-- Full product definition, features, limits and sources: `plan.md`.
+- Full product definition, features, limits and sources: `plans/plan.md`.
 
 ## Capabilities and Constraints
 
@@ -48,7 +48,7 @@ Name: **Town Lens** (working name). Spanish first, English second. No other bind
 
 ## Evidence on Hand
 
-- Researched problem facts with sources in `plan.md` (SINAC, Ramsar sheet, Tico Times, UCR Kioscos Ambientales, Mongabay, Diario Extra, La República).
+- Researched problem facts with sources in `plans/plan.md` (SINAC, Ramsar sheet, Tico Times, UCR Kioscos Ambientales, Mongabay, Diario Extra, La República).
 - Verified data coverage: NISAR passes over Caño Negro on Oct 24, Oct 31, Nov 5, Nov 12, Nov 17, Nov 24 2026 (and earlier back to June); OPERA DSWx granules since 2023.
 - No processed results yet. No users, testimonials, partners or quotes. Never fabricate numbers, quotes, partners or validation scores; placeholder figures must be visibly marked as examples until real outputs exist.
 
