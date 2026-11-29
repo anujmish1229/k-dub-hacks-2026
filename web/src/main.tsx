@@ -1,15 +1,14 @@
 import { lazy, StrictMode, Suspense, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { SIDE_PATH, savedSide } from "./landing/shared";
 import { passes, setDetectedFlags, setPasses, type DetectedFlag, type Pass } from "./data";
 import { dataUrl, setSite, setSummary, site, SITES, type Site } from "./lib/site";
 import { bundledAreas, measureStatus } from "./lib/measure";
 import { initialLang } from "./i18n";
 import { agreement, agrees, MIN_AGREEMENT } from "./lib/agreement";
 
-// "/"            the entry screen: residents (left) or technical (right); a remembered choice goes straight there
-//                ("/?choose" always shows the entry screen)
+// "/"            the entry screen, always: residents (left) or technical (right), and the field office
+//                ("/?choose" still works for old links)
 // "/hoy"         the residents' guide: Today, then /hoy/places, /hoy/plan, /hoy/community and an activity page
 //                each (/hoy/farming, /hoy/boating, /hoy/fishing, /hoy/livestock, /hoy/home-water, /hoy/tours)
 // "/tech"        the technical page: how it's measured and checked
@@ -28,13 +27,6 @@ if ((path === "/map" || path === "/mapa") && !window.location.hash.slice(1)) {
   window.history.replaceState(null, "", path + window.location.search);
 }
 const chooser = path === "/americas";
-if (path === "" && !new URLSearchParams(window.location.search).has("choose")) {
-  const side = savedSide();
-  if (side) {
-    path = SIDE_PATH[side];
-    window.history.replaceState(null, "", path);
-  }
-}
 
 // why a watched wetland opens without a number: still processing, no monthly normal, or a failed check
 type Why = { kind: "processing" } | { kind: "noNormal" } | { kind: "disagree"; f1: number };
