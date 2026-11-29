@@ -2,3 +2,4 @@ build/
 *.xcuserstate
 xcuserdata/
 TownLensKit/.build/
+build-device/
