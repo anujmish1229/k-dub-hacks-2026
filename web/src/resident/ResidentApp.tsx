@@ -96,7 +96,9 @@ export default function ResidentApp() {
   const [b, setB] = useState<Briefing | null>(null);
   const [failed, setFailed] = useState(false);
   const [prefs, setPrefs] = usePrefs();
-  const [welcome, setWelcome] = useState(() => !prefs.onboarded);
+  // the first-visit questions open on Today only: someone following a link straight to a page (/hoy/check, /hoy/map,
+  // an activity) gets that page. They still come up the next time Today opens, and from the menu.
+  const [welcome, setWelcome] = useState(() => !prefs.onboarded && (window.location.pathname.replace(/\/+$/, "") || "/hoy") === "/hoy");
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {

@@ -217,7 +217,7 @@ export default function Board({ lang, board, reload }: { lang: Lang; board: Boar
                     )}
                   </span>
                   {boatsOut && <span className="shrink-0 rounded-full bg-danger-wash px-2 text-[13px] font-bold text-danger">{L(lang, "sin lanchas", "no boats")}</span>}
-                  <Mono className="w-14 shrink-0 text-right">{n ? L(lang, `${n} trab.`, `${n} jobs`) : ""}</Mono>
+                  <Mono className="w-14 shrink-0 text-right">{n ? L(lang, `${n} trab.`, n === 1 ? "1 job" : `${n} jobs`) : ""}</Mono>
                 </li>
               );
             })}

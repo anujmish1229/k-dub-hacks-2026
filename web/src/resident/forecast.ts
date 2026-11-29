@@ -82,10 +82,15 @@ export function sky(code: number): Sky {
   return "rain";
 }
 
-/** "Rain likely from 13:00 to 17:00 (up to 90%)", from the hours where the chance is 50% or more */
+/** "Rain likely from 13:00 to 17:00 (up to 90%)": the first unbroken run of hours where the chance is 50% or more.
+ *  Only the first run, so a dry evening between today's rain and tomorrow morning's isn't reported as one spell. */
 export function rainSpell(f: Forecast): { from: string; to: string; max: number } | null {
-  const wet = f.hours.filter((h) => (h.pop ?? 0) >= 50);
-  if (!wet.length) return null;
+  const isWet = (h: Hour) => (h.pop ?? 0) >= 50;
+  const first = f.hours.findIndex(isWet);
+  if (first < 0) return null;
+  let last = first;
+  while (last + 1 < f.hours.length && isWet(f.hours[last + 1])) last++;
+  const wet = f.hours.slice(first, last + 1);
   return { from: wet[0].time, to: wet[wet.length - 1].time, max: Math.max(...wet.map((h) => h.pop ?? 0)) };
 }
 export const maxWind = (f: Forecast) => Math.max(...f.hours.map((h) => h.wind));

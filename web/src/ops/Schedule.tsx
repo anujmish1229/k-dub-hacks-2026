@@ -101,7 +101,9 @@ export default function Schedule({ lang, board, reload }: { lang: Lang; board: B
         )}
       </div>
 
-      {done !== null && <p className="rounded-xl bg-action-wash px-4 py-3">{L(lang, `Listo: ${done} trabajos programados u ofrecidos.`, `Done: ${done} jobs scheduled or offered.`)}</p>}
+      {done !== null && <p className="rounded-xl bg-action-wash px-4 py-3">{done === 1
+            ? L(lang, "Listo: 1 trabajo programado u ofrecido.", "Done: 1 job scheduled or offered.")
+            : L(lang, `Listo: ${done} trabajos programados u ofrecidos.`, `Done: ${done} jobs scheduled or offered.`)}</p>}
 
       {plan && (
         <Panel title={L(lang, "Lo que propone el plan", "What the plan proposes")}>
