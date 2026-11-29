@@ -30,6 +30,9 @@ export function TopBar({ lang, setLang, side, cta }: { lang: Lang; setLang: (l: 
         </a>
         <div className="flex items-center gap-2.5">
           {side && <SideSwitch lang={lang} value={side} />}
+          <a href="/login" className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-[15px] font-bold text-muted-foreground hover:bg-secondary hover:text-foreground lg:inline">
+            {es ? "Oficina de campo" : "Field office"}
+          </a>
           <div className="hidden md:block">
             <Segmented items={[{ id: "es" as const, label: "ES" }, { id: "en" as const, label: "EN" }]} value={lang} onChange={setLang} label={es ? "Idioma" : "Language"} />
           </div>

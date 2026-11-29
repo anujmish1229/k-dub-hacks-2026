@@ -4,15 +4,17 @@ import TownLensKit
 
 struct RootView: View {
     @Environment(AppModel.self) var model
+    @Environment(OpsModel.self) var ops
     @Environment(\.lang) var lang
     @Environment(\.modelContext) var context
 
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            ForEach(Tab.allCases, id: \.self) { t in
+            ForEach(Tab.allCases.filter { $0 != .work || ops.isCrew }, id: \.self) { t in
                 Group {
                     switch t {
+                    case .work: WorkScreen()
                     case .status: TodayScreen()
                     case .map: MapScreen()
                     case .check: CheckScreen()
@@ -40,6 +42,8 @@ struct RootView: View {
             if a.contains("-seedCheck") { seedDemoCheck() }
             if a.contains("-showReport") { model.showReport = true }
             if a.contains("-showSettings") { model.showSettings = true }
+            // -opsDemo crew|resident: sign in to the field office as a demo person (with -opsBaseURL for a local server)
+            if let who = LaunchArgs.value("-opsDemo"), await ops.login(as: who), who == "crew" { model.tab = .work }
         }
     }
 }

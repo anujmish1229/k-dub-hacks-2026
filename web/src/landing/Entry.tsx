@@ -45,7 +45,11 @@ export default function Entry() {
           <Logo />
           <span className="text-[20px] font-bold tracking-[-0.01em]">Town Lens</span>
         </div>
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto flex items-center gap-3">
+          {/* the third door, for the people who do the work: the refuge office, its crews, residents sending reports */}
+          <a href="/login" className="whitespace-nowrap rounded-full border border-border-strong bg-panel px-3.5 py-1.5 text-[15px] font-bold hover:border-foreground">
+            {es ? "Oficina de campo" : "Field office"}
+          </a>
           <Segmented items={[{ id: "es" as const, label: "ES" }, { id: "en" as const, label: "EN" }]} value={lang} onChange={setLang} label={es ? "Idioma" : "Language"} />
         </div>
       </div>

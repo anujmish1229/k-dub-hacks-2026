@@ -115,6 +115,8 @@ struct CheckScreen: View {
     @State private var savedFlash = false
     @State private var saveError: Tr?
     @State private var open: FieldCheckRecord?
+    /** the check just saved, which a signed-in resident can send to the refuge office */
+    @State private var lastSaved: FieldCheckRecord?
 
     var body: some View {
         let pass = model.store.latest
@@ -155,6 +157,7 @@ struct CheckScreen: View {
                     if savedFlash {
                         Label(L.saved.in(lang), systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(Pal.green)
                     }
+                    if let lastSaved, !lastSaved.isDeleted { SendToOffice(check: lastSaved) }
                     if let saveError {
                         Label(saveError.in(lang), systemImage: "exclamationmark.triangle.fill")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Pal.alert)
@@ -267,11 +270,13 @@ struct CheckScreen: View {
             note = ""
             saveError = nil
             savedFlash = true
+            lastSaved = rec
         }
         Task { try? await Task.sleep(for: .seconds(3)); withAnimation { savedFlash = false } }
     }
 
     func delete(_ c: FieldCheckRecord) {
+        if lastSaved?.id == c.id { lastSaved = nil }
         context.delete(c)
         do {
             try context.save()

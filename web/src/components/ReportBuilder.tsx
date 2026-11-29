@@ -90,6 +90,14 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
     };
   }, [pass.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // what the field office's crews found on the ground, and the drinking-water results on file (public: no names)
+  const [field, setField] = useState<FieldRecord | null>(null);
+  useEffect(() => {
+    Promise.all([fetch("/api/ops/record").then((r) => (r.ok ? r.json() : { checks: [] })), fetch("/api/ops/tests").then((r) => (r.ok ? r.json() : { tests: [] }))])
+      .then(([a, b]) => setField({ checks: a.checks ?? [], tests: b.tests ?? [] }))
+      .catch(() => setField({ checks: [], tests: [] }));
+  }, []);
+
   const hsCount = data ? data.hs.drying.length + data.hs.farms.length + data.hs.homes.length : 0;
   const items: Item[] = useMemo(() => {
     const d = data;
@@ -108,6 +116,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
       { id: "risk", group: G.fix, label: L("At risk: places losing water or needing it, with solutions", "En riesgo: lugares sin agua o que la necesitan, con soluciones"), available: hsCount > 0, why: L("nothing stands out on this pass", "nada destaca en esta pasada"), on: hsCount > 0 },
       { id: "drainage", group: G.fix, label: flagsAreExamples() ? L("Possible drainage and how to fix it (examples)", "Posible drenaje y cómo arreglarlo (ejemplos)") : L("Possible drainage and how to fix it", "Posible drenaje y cómo arreglarlo"), available: !!d?.drains.length, why: L("none marked on this pass", "ninguno marcado en esta pasada"), on: false },
       { id: "turbidity", group: G.fix, label: L("Water-quality signal on clear days (SDG 6.3)", "Señal de calidad del agua en días despejados (ODS 6.3)"), available: !!d?.turb && !!clearDayFor(d.turb, pass.date), why: L("no clear day measured", "sin días despejados medidos"), on: false },
+      { id: "field", group: G.fix, label: L("Field checks: what the crews found on the ground", "Revisiones en el terreno: lo que encontró el personal"), available: !!(field?.checks.length || field?.tests.length), why: L("no closed field checks yet", "aún sin revisiones cerradas"), on: !!field?.checks.length },
       { id: "drinking", group: G.fix, label: L("Drinking-water risk at homes", "Riesgo para el agua potable en las casas"), available: !!d?.g.risk.length, why: L("no survey here", "sin encuesta aquí"), on: false },
       { id: "areas", group: G.work, label: L("The areas you drew", "Las áreas que dibujó"), available: !!areas?.A, why: L("draw one with Select area", "dibuje una con Seleccionar área"), on: !!areas?.A },
       { id: "sim", group: G.work, label: L("Your what-if results (water route, canal)", "Sus simulaciones (ruta del agua, canal)"), available: !!(flow || canal), why: L("run one with Simulate", "haga una con Simular"), on: !!(flow || canal) },
@@ -118,7 +127,7 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
       { id: "sources", group: G.bg, label: L("Sources and record ID", "Fuentes e identificador"), available: true, on: true },
       { id: "link", group: G.bg, label: L("Link to this view", "Enlace a esta vista"), available: !!shareUrl, on: !!shareUrl },
     ];
-  }, [data, lang, areas, flow, canal, profile, shareUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data, lang, areas, flow, canal, profile, shareUrl, field]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the ticks: defaults until the person changes one
   const [picked, setPickedState] = useState<Record<string, boolean>>(memo.picked);
@@ -487,6 +496,51 @@ export function ReportBuilder({ lang, pass, onClose, shareUrl, areas, flow, cana
         );
       })()}
 
+      {on("field") && field && (
+        <>
+          <H2>{L("Field checks", "Revisiones en el terreno")}</H2>
+          <p className="mt-1 text-[15px]">
+            {L(
+              `${field.checks.length} checks closed by the field office. Where the crew recorded the water, it is set against what the radar saw at that spot: agreement is evidence, not proof; a disagreement is a lead.`,
+              `${field.checks.length} revisiones cerradas por la oficina de campo. Donde el personal anotó el agua, se compara con lo que vio el radar en ese punto: coincidir es evidencia, no prueba; un desacuerdo es una pista.`,
+            )}
+          </p>
+          {field.checks.length > 0 && (
+            <table className="mt-2 w-full border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-[#111] text-left">
+                  <th className="py-1 pr-2 font-normal">{L("Job", "Trabajo")}</th>
+                  <th className="py-1 pr-2 font-normal">{L("Date", "Fecha")}</th>
+                  <th className="py-1 pr-2 font-normal">{L("Place", "Lugar")}</th>
+                  <th className="py-1 pr-2 font-normal">{L("Found", "Encontrado")}</th>
+                  <th className="py-1 pr-2 font-normal">{L("Ground", "Terreno")}</th>
+                  <th className="py-1 font-normal">{L("Radar", "Radar")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {field.checks.map((c) => (
+                  <tr key={c.code} className="border-b border-[#ccc]">
+                    <td className="py-1 pr-2 font-mono">{c.code}</td>
+                    <td className="py-1 pr-2 font-mono">{c.date ?? ""}</td>
+                    <td className="py-1 pr-2">{c.place}</td>
+                    <td className="py-1 pr-2">{c.outcome === "confirmed" ? L("confirmed", "confirmado") : c.outcome === "not_confirmed" ? L("not confirmed", "no confirmado") : c.outcome ? L("follow-up", "seguimiento") : ""}</td>
+                    <td className="py-1 pr-2">{waterWord(lang, c.ground)}</td>
+                    <td className={`py-1 ${c.ground && c.radar && c.ground !== c.radar ? "font-bold" : ""}`}>{waterWord(lang, c.radar)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {field.tests.length > 0 && (
+            <p className="mt-2 text-[14px]">
+              {L("Drinking-water results on file: ", "Resultados de agua potable: ")}
+              {field.tests.map((t) => `${t.place} (${t.sampledOn}): ${t.verdict === "meets" ? L("meets the limits", "cumple") : t.verdict === "fails" ? L("fails", "no cumple") : L("incomplete", "incompleto")}`).join("; ")}.
+            </p>
+          )}
+          <p className="mt-1 text-[12px] text-[#555]">{L("From the field office's records (demo data in this deployment). No names, notes or photos are included.", "De los registros de la oficina de campo (datos de demostración en este sitio). No incluye nombres, notas ni fotos.")}</p>
+        </>
+      )}
+
       {on("drinking") && data && (
         <>
           <H2>{L("Drinking-water risk at homes", "Riesgo para el agua potable en las casas")}</H2>
@@ -743,3 +797,9 @@ function ProfileChart({ lang, pts, km }: { lang: Lang; pts: ProfilePoint[]; km: 
     </>
   );
 }
+
+type FieldRecord = {
+  checks: { code: string; type: string; place: string; date: string | null; outcome: string | null; ground: string | null; radar: string | null }[];
+  tests: { id: string; place: string; sampledOn: string; verdict: string }[];
+};
+const waterWord = (lang: Lang, w: string | null) => (w === "open" ? (lang === "es" ? "agua abierta" : "open water") : w === "veg" ? (lang === "es" ? "bajo plantas" : "under plants") : w === "dry" ? (lang === "es" ? "seco" : "dry") : "");

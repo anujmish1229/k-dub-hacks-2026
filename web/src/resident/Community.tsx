@@ -37,6 +37,12 @@ export default function Community() {
           : "The satellite doesn't see everything, and you often notice first. Note what you see: it's kept on this phone."}
       </p>
       <SdgChips lang={lang} sdg={["6.b"]} className="mt-3" />
+      <a href="/hoy/requests" className="mt-5 block rounded-2xl border-2 border-foreground bg-panel p-4 hover:bg-secondary">
+        <span className="block text-[17px] font-bold">{es ? "¿Quiere que alguien venga a revisarlo?" : "Want someone to come and check it?"}</span>
+        <span className="mt-1 block text-[15px] text-muted-foreground">
+          {es ? "Mándelo a la oficina del refugio, hablando o con foto, y vea qué pasa con él. Estas notas de aquí abajo siguen siendo solo suyas." : "Send it to the refuge office, by voice or with a photo, and follow what happens. The notes below stay yours alone."}
+        </span>
+      </a>
 
       {open ? (
         <ReportForm

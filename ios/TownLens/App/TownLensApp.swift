@@ -6,6 +6,7 @@ import UserNotifications
 struct TownLensApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @State private var model = AppModel.shared
+    @State private var ops = OpsModel.shared
     private let container = TownLensApp.makeContainer()
 
     init() {
@@ -48,6 +49,7 @@ struct TownLensApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .environment(ops)
                 .environment(\.lang, model.lang)
                 .modifier(TownLensBase())
                 .onOpenURL { url in
@@ -56,6 +58,7 @@ struct TownLensApp: App {
                     if url.host() == "status" { model.showLatest() }
                 }
                 .task { await Alerts.checkForNewPass(model.store, lang: model.lang) }
+                .task { await ops.start() }
         }
         .modelContainer(container)
     }

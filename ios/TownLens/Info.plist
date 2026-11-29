@@ -36,12 +36,17 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Town Lens uses the camera for the table model and to photograph what you see during a field check.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Town Lens compares your field check with the radar at the spot where you are standing.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Town Lens listens when you ask it a question out loud.</string>
+	<string>Town Lens listens when you ask it a question out loud, and records a field report when you tell it by voice.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick a photo for a field check.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

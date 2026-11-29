@@ -6,3 +6,4 @@ dist
 dist-lambda
 node_modules
 *.tsbuildinfo
+.ops-db

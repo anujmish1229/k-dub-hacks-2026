@@ -21,6 +21,8 @@ one community, every 6 days.
 [Residents](https://town-lens.vercel.app/hoy) &nbsp;|&nbsp;
 [Technical](https://town-lens.vercel.app/tech) &nbsp;|&nbsp;
 [The map](https://town-lens.vercel.app/map/cano-negro) &nbsp;|&nbsp;
+[Field office (demo logins)](https://town-lens.vercel.app/login) &nbsp;|&nbsp;
+[Business plan (PDF)](docs/Town-Lens-Business-Plan.pdf) &nbsp;|&nbsp;
 [Pitch and demo script](docs/pitch.md)
 
 <sub>Made for K-Dub Hacks 2026, Track 1 (UN Sustainable Development Goals), by Anuj Mishra, Suad Alam and Tamir Saif</sub>
@@ -38,6 +40,7 @@ one community, every 6 days.
 - [The problem](#the-problem)
 - [What Town Lens does](#what-town-lens-does)
 - [See it](#see-it)
+- [The field office](#the-field-office)
 - [How it works](#how-it-works)
 - [How it fits the UN goals](#how-it-fits-the-un-goals)
 - [What it won't claim](#what-it-wont-claim)
@@ -172,6 +175,57 @@ report builder.</sub>
 </tr>
 </table>
 
+## The field office
+
+Town Lens ends many answers with "needs checking on the ground": a possible drainage flag, a drinking-water risk that is
+factors and not a test, a resident's report the radar didn't see. The field office turns those into work for the people
+who can go and look, and brings what they find back into the record.
+
+**Try it:** [town-lens.vercel.app/login](https://town-lens.vercel.app/login) has three demo buttons: **the refuge
+office** (coordinator), **a ranger** (field crew) and **a resident**. The people are invented; the places, the radar
+flags and the drinking-water risk map are Town Lens's own.
+
+| Who | Where | What they do |
+|---|---|---|
+| **Refuge office** (coordinator) | `/ops` | The board: residents' requests, jobs by stage, the work flow with counts, today's crew, the week with the weather and boat access, equipment running low, estimates to approve, communities, the latest activity, and the ground against the radar. Each job: what to check, where and how to get there (this pass's water says whether a boat can reach it), the kit, the estimate, who should go and why, the timeline, the report. Also the week planner (calendar and 3D), crew skills and shifts, equipment and rates, drinking-water results, and accounts with roles. |
+| **Field crew** (rangers, the ASADA's operator, brigades) | `/campo` on the phone, and the iPhone app | Offers to accept or decline, the day in route order with the weather, a job's questions as a checklist, "on my way" and "on site", and the report: tap the answers, take a photo, or just talk and the voice note fills it in. Reports made without signal wait on the phone and send themselves. |
+| **Residents** | `/hoy/requests` | Tell the office what they see, by voice or with a photo, and follow it: received, taken on, someone going, in the field, checked, and the office's answer. |
+
+**How a request moves:** a resident sends it → a draft job appears at once with its type, priority, way of getting there,
+kit, estimate and a suggested person (AI writes a one-line summary when the words are there) → the office approves the
+estimate → offers it (or plans the whole week in one click) → the ranger accepts on their phone → goes, reports →
+the office closes it, the answer goes back to the resident, consumables come off the shelf, a drinking-water reading
+becomes a record on the risk map, and a water reading at the spot is compared with the radar.
+
+**Automation, on top of doing it all by hand:**
+- *Drafts on their own:* every resident request becomes a costed draft job; the drinking-water risk map's 21 medium and
+  high places become test jobs in one click; the radar's flags become ground checks.
+- *Who should go:* ranked by the skills the job needs (boat operator, water sampling, chainsaw…), working days,
+  distance from base and the week's load, with the reasons shown.
+- *Plan the week:* fits the open jobs into each person's shift; keeps boats in on thunderstorm or windy days (over 30 km/h);
+  holds a boat job when this pass's water map shows no water near it; shares the one working boat; starts at 6 on hot
+  days; puts boat jobs first while the lagoon is dropping; orders each day by nearest stop. It proposes, with reasons;
+  the office applies it, and anyone given new work gets an offer to accept.
+- *Batch:* approve, offer, close or cancel many jobs at once.
+
+**AI where it saves real minutes** (Gemini, the same free key as Ask Town Lens; a person confirms everything):
+- *Voice field reports:* a ranger in a boat talks; Gemini transcribes it and fills the outcome, the measurements, the
+  materials used and a summary, each marked as AI-filled for the ranger to check.
+- *Lab sheets:* a photo or PDF of a drinking-water analysis is read into the lab, date, sampling point and every value
+  as printed, then checked against Costa Rica's limits (Decreto 38924-S: E. coli not detectable, turbidity alert 1 and
+  maximum 5 NTU, free chlorine 0.3 to 0.6 mg/L). Try it with [`web/public/demo/lab-sheet.png`](web/public/demo/lab-sheet.png),
+  a sample sheet marked as an example.
+- *Requests:* a resident's words or voice note become a one-line summary in Spanish and English, and an urgent flag only
+  when health or safety is at risk.
+
+**Data and privacy:** Postgres. `docker compose up` runs it next to the site, so a refuge office keeps residents'
+reports, home locations and lab results on its own machine. Roles are checked on the server for every request: a
+ranger sees only the jobs offered or assigned to them; a resident only their own requests; the drinking-water map
+gets only place, date and verdict. Sessions are random tokens in an HttpOnly cookie. Without `DATABASE_URL` the site
+uses PGlite (the same Postgres in WebAssembly): on disk in `web/.ops-db` in development, in memory on a deployment
+with no database (fine for the demo, which holds only invented people). The tables, the event log
+(`job_events`, every change to every job) and the demo data are in [`web/server/ops/`](web/server/ops/).
+
 ## How it works
 
 ```mermaid
@@ -227,7 +281,8 @@ Shown next to the results, on every screen:
 ## Run it
 
 **Everything, one command** (Docker): `docker compose up`, then open http://localhost:5173. Every measured pass is
-bundled, so nothing needs a key.
+bundled, so nothing needs a key. It also starts Postgres for the field office and seeds the demo accounts: open
+http://localhost:5173/login.
 
 **The website** (Node 22):
 
@@ -237,6 +292,8 @@ npm ci
 cp .env.example .env.local   # optional: GEMINI_API_KEY (free) for Ask Town Lens and the natural voice
 npm run dev                  # http://localhost:5173
 npm run check                # lint, types, tests
+# the field office needs nothing else: without DATABASE_URL it keeps a local Postgres (PGlite) in web/.ops-db,
+# seeded with the demo. Delete that folder to start over.
 ```
 
 **The pipeline** (Python 3.11, [uv](https://docs.astral.sh/uv/)):
@@ -257,7 +314,8 @@ environment variables. The `api/ai` function deploys with the site.
 
 | Variable | Where | What for | Free? |
 |---|---|---|---|
-| `GEMINI_API_KEY` | `web/.env.local`, Vercel | Ask Town Lens, summaries, the natural voice | yes, [Google AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_API_KEY` | `web/.env.local`, Vercel | Ask Town Lens, summaries, the natural voice, voice reports, lab sheets | yes, [Google AI Studio](https://aistudio.google.com/apikey) |
+| `DATABASE_URL` | Vercel (Neon, from the Storage tab), docker compose | the field office's Postgres; without it, an in-memory one on Vercel | yes |
 | `EARTHDATA_TOKEN` | shell, GitHub secret | downloading NISAR and OPERA | yes, [NASA Earthdata](https://urs.earthdata.nasa.gov) |
 | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | GitHub secrets | redeploying after a new pass | yes |
 
@@ -269,6 +327,8 @@ environment variables. The `api/ai` function deploys with the site.
 │   ├── src/resident/    the residents' daily guide, Ask Town Lens, the water map, places, plan
 │   ├── src/landing/     the entry screen, the technical page, the footer globe
 │   ├── src/components/  the map app's panels: the pass, the future, at risk, report builder, 3D
+│   ├── src/ops/         the field office: sign-in, the board, jobs, the week planner and 3D, crew, equipment, drinking water, /campo
+│   ├── server/ops/      its API, Postgres schema, demo data, and the Gemini voice and lab-sheet readers
 │   ├── server/          the AI writer (Gemini or any OpenAI-compatible provider), validation, rate limits
 │   └── public/data/     every measured pass, map and record the site reads
 ├── pipeline/            Python: NISAR, OPERA, JRC, Sentinel-2 and OSM in, the site's data out
@@ -282,6 +342,7 @@ environment variables. The `api/ai` function deploys with the site.
 | Part | Built with |
 |---|---|
 | Website | React 18, TypeScript, Vite, Tailwind CSS 4, MapLibre GL, three.js, Vitest |
+| Field office | Postgres (Neon or docker compose; PGlite when there's none), postgres.js, cookie sessions with roles |
 | AI and voice | Google Gemini (free tier) through an OpenAI-compatible endpoint and Gemini TTS, on a Vercel Function; browser speech recognition |
 | Pipeline | Python 3.11, NumPy, SciPy, rasterio, h5py, Shapely, earthaccess, uv, pytest, ruff, mypy |
 | iPhone | SwiftUI, Swift Charts, SwiftData, MapKit, RealityKit and ARKit, WidgetKit, App Intents, Speech, offline Piper voices |

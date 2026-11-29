@@ -13,6 +13,7 @@ import ActivityPage from "./Activity";
 import Places from "./Places";
 import Plan from "./Plan";
 import Community from "./Community";
+import Requests from "./Requests";
 import MapPage from "./MapPage";
 import CheckPage from "./check/CheckPage";
 
@@ -79,6 +80,7 @@ function tabOf(path: string) {
   if (path.startsWith("/hoy/places")) return "places";
   if (path.startsWith("/hoy/plan")) return "plan";
   if (path.startsWith("/hoy/community")) return "community";
+  if (path.startsWith("/hoy/requests")) return "requests";
   return "today";
 }
 
@@ -127,6 +129,7 @@ export default function ResidentApp() {
   else if (tab === "places") page = <Places />;
   else if (tab === "plan") page = <Plan />;
   else if (tab === "community") page = <Community />;
+  else if (tab === "requests") page = <Requests />;
   else page = <Today />;
 
   const dateWord = todayWord(lang);
@@ -315,6 +318,10 @@ function Menu({ lang, setLang, close, openWelcome }: { lang: Lang; setLang: (l: 
             {es ? "Comunidad: cuéntenos lo que ve" : "Community: tell us what you see"}
             <Icon name="chevron" size={18} />
           </Go>
+          <Go to="/hoy/requests" className={row}>
+            {es ? "Avisarle a la oficina del refugio" : "Tell the refuge office"}
+            <Icon name="chevron" size={18} />
+          </Go>
           <a className={row} href="/tech#proof">
             {es ? "Datos y límites" : "Data and limitations"}
             <Icon name="chevron" size={18} />
@@ -327,7 +334,7 @@ function Menu({ lang, setLang, close, openWelcome }: { lang: Lang; setLang: (l: 
 
         <div className="mt-auto pt-8">
           <p className="text-[15px] leading-relaxed text-muted-foreground">
-            {es ? "Sus actividades, lugares y notas se guardan solo en este teléfono. No se envía nada." : "Your activities, places and notes are kept only on this phone. Nothing is sent anywhere."}
+            {es ? "Sus actividades, lugares y notas se guardan solo en este teléfono. Solo sale lo que usted manda a la oficina del refugio." : "Your activities, places and notes are kept only on this phone. Only what you send to the refuge office leaves it."}
           </p>
           {confirm ? (
             <div className="mt-3 rounded-2xl border border-danger/40 bg-danger-wash p-4">

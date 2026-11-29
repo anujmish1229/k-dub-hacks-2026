@@ -13,6 +13,10 @@ import { agreement, agrees, MIN_AGREEMENT } from "./lib/agreement";
 // "/hoy"         the residents' guide: Today, then /hoy/places, /hoy/plan, /hoy/community and an activity page
 //                each (/hoy/farming, /hoy/boating, /hoy/fishing, /hoy/livestock, /hoy/home-water, /hoy/tours)
 // "/tech"        the technical page: how it's measured and checked
+// "/login"       the field office's sign-in: demo buttons for the office, a ranger and a resident
+// "/ops"         the field office (coordinator): the board, then /ops/jobs, /ops/jobs/<code>, /ops/schedule,
+//                /ops/requests, /ops/crews, /ops/resources, /ops/water, /ops/people
+// "/campo"       the field crew's phone view: offers, today's route, /campo/<code> for a job and its report
 // "/map"         Caño Negro, the flagship (it becomes "/map/cano-negro"): the demo opens on the real record
 // "/americas"    choose another place: the watched wetlands on one map, or anywhere in the Americas (the scale-up)
 // "/map/<slug>"  a watched wetland's record (pipeline/sites.json): the pass, then I to VII, then the map
@@ -60,6 +64,9 @@ const Entry = lazyPage(() => import("./landing/Entry"));
 const ResidentApp = lazyPage(() => import("./resident/ResidentApp"));
 const Technical = lazyPage(() => import("./landing/Technical"));
 const Explorer = lazyPage(() => import("./Explorer"));
+const Login = lazyPage(() => import("./ops/Login"));
+const OpsApp = lazyPage(() => import("./ops/OpsApp"));
+const Campo = lazyPage(() => import("./ops/Campo"));
 const MeasuringPage = lazy(() => import("./components/Measuring").then((m) => ({ default: m.MeasuringPage })));
 function lazyPage(load: () => Promise<{ default: ComponentType }>) {
   const C = lazy(load);
@@ -75,6 +82,9 @@ async function boot() {
   if (path === "") page = <Entry />;
   else if (path === "/hoy" || path.startsWith("/hoy/")) page = <ResidentApp />;
   else if (path === "/tech") page = <Technical />;
+  else if (path === "/login") page = <Login />;
+  else if (path === "/ops" || path.startsWith("/ops/")) page = <OpsApp />;
+  else if (path === "/campo" || path.startsWith("/campo/")) page = <Campo />;
   else if (chooser) page = <Explorer />;
   else if (path.startsWith("/map/")) {
     const slug = decodeURIComponent(path.slice(5));

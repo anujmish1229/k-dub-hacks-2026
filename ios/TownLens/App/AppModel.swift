@@ -3,10 +3,13 @@ import SwiftUI
 import TownLensKit
 
 enum Tab: String, CaseIterable, Hashable {
+    /** the field crew's work (shown only when signed in to the field office as crew) */
+    case work
     case status, map, check, ar
 
     var title: Tr {
         switch self {
+        case .work: LO.tabWork
         case .status: L.tabToday
         case .map: L.tabMap
         case .check: L.tabReport
@@ -16,6 +19,7 @@ enum Tab: String, CaseIterable, Hashable {
 
     var symbol: String {
         switch self {
+        case .work: "checklist"
         case .status: "water.waves"
         case .map: "map"
         case .check: "camera"

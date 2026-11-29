@@ -1,0 +1,77 @@
+// What the field office's API sends and receives (web/server/ops/handle.ts). Shared by the server and the browser.
+import type { Access, Cert, CrewStatus, Estimate, JobType, LonLat, Material, Priority, Rates, Role, Stage, T } from "./model";
+
+export type User = { id: string; name: string; role: Role; org: string; community: string; active: boolean; demo: boolean };
+export type Crew = User & {
+  title: string;
+  base: string;
+  baseAt: LonLat;
+  certs: Cert[];
+  shiftStart: number;
+  shiftEnd: number;
+  days: number[];
+  status: CrewStatus;
+  statusAt: string;
+  /** what they're on now, if anything */
+  current: { id: string; code: string; place: string } | null;
+};
+export type Resource = { id: string; kind: "boat" | "vehicle" | "kit" | "consumable" | "safety"; name: string; unit: string; qty: number; minQty: number; status: "ok" | "maintenance"; notes: string; specs: { unitCost?: number; seats?: number; hp?: number } };
+export type Request = {
+  id: string;
+  userId: string | null;
+  userName: string;
+  community: string;
+  kind: string;
+  text: string;
+  at: LonLat | null;
+  place: string;
+  photoId: string | null;
+  transcript: string | null;
+  summary: T | null;
+  status: "new" | "job" | "closed" | "declined";
+  answer: string;
+  jobId: string | null;
+  jobCode: string | null;
+  jobStatus: Stage | null;
+  jobDate: string | null;
+  createdAt: string;
+};
+export type JobEvent = { id: number; jobId: string; jobCode?: string; at: string; userId: string | null; userName: string | null; kind: string; note: string; data: Record<string, unknown> };
+export type Report = { outcome?: "confirmed" | "not_confirmed" | "needs_follow_up"; measures?: Record<string, string | number>; radar?: "open" | "veg" | "dry" | null; note?: string; transcript?: string; materialsUsed?: Material[]; photos?: string[]; ai?: string[] };
+export type Job = {
+  id: string;
+  code: string;
+  type: JobType;
+  status: Stage;
+  priority: Priority;
+  place: string;
+  at: LonLat;
+  access: Access;
+  summary: string;
+  scopeExtra: string[];
+  source: "manual" | "request" | "flag" | "water_risk" | "pass";
+  sourceRef: string | null;
+  requestId: string | null;
+  crewId: string | null;
+  crewName: string | null;
+  helperId: string | null;
+  boatId: string | null;
+  date: string | null;
+  startHour: number | null;
+  durationH: number;
+  travelKm: number;
+  people: number;
+  materials: Material[];
+  estimate: Estimate | null;
+  report: Report | null;
+  auto: { by?: string; from?: string; suggested?: string | null; reasons?: T[]; fields?: string[] };
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export type WaterParam = { key: string; name: string; value: number | null; unit: string };
+export type WaterTest = { id: string; placeId: string | null; place: string; at: LonLat | null; sampledOn: string; lab: string; params: WaterParam[]; verdict: "meets" | "fails" | "incomplete"; source: "manual" | "scan" | "field"; documentId: string | null; jobId: string | null; createdAt: string };
+export type Client = { community: string; people: number; requests: number; open: number; last: string | null };
+export type Board = { me: User; jobs: Job[]; requests: Request[]; crews: Crew[]; resources: Resource[]; events: JobEvent[]; clients: Client[]; rates: Rates; tests: WaterTest[]; db: "postgres" | "pglite" };
+export type Campo = { me: Crew; offers: Job[]; jobs: Job[]; done: Job[]; resources: Resource[] };
+export type JobDetail = { job: Job; events: JobEvent[]; request: Request | null; crews: Crew[]; resources: Resource[]; rates: Rates; photos: { id: string; at: string; by: string | null }[] };

@@ -1,5 +1,7 @@
 # One command to run Town Lens locally:  docker compose up   ->  http://localhost:5173
 # The site ships with every measured pass bundled, so no keys are needed to look around.
+# The field office (/login, /ops, /campo) keeps its data in the Postgres below, on this machine: residents' reports,
+# home locations and lab results never leave it. Tables and demo accounts are created on first start.
 # Optional: put GEMINI_API_KEY in web/.env.local for Ask Town Lens and the natural voice.
 # The data pipeline is a separate profile (it downloads NASA data):  docker compose --profile pipeline run pipeline discover
 services:
@@ -14,6 +16,24 @@ services:
       - web_modules:/app/web/node_modules
     environment:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - DATABASE_URL=postgres://townlens:townlens@db:5432/townlens
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=townlens
+      - POSTGRES_PASSWORD=townlens
+      - POSTGRES_DB=townlens
+    volumes:
+      - ops_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U townlens"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
 
   pipeline:
     profiles: ["pipeline"]
@@ -29,5 +49,6 @@ services:
       - TOWNLENS_SITE=${TOWNLENS_SITE:-cano-negro}
 
 volumes:
+  ops_db:
   web_modules:
   pipeline_venv:

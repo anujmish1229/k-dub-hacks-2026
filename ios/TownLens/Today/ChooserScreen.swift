@@ -6,6 +6,7 @@ import TownLensKit
 struct ChooserScreen: View {
     @Environment(AppModel.self) var model
     @Environment(\.lang) var lang
+    @State private var showSignIn = false
 
     var body: some View {
         let pass = model.store.latest
@@ -15,6 +16,10 @@ struct ChooserScreen: View {
             HStack(spacing: 8) {
                 Text("Town Lens").font(Typo.panel(20))
                 Spacer()
+                // the field office's crew and residents sign in here too (demo accounts)
+                Button(LO.crewEntry.in(lang)) { showSignIn = true }
+                    .buttonStyle(QuietButtonStyle())
+                    .accessibilityIdentifier("chooseSignIn")
             }
             .padding(.horizontal, 20)
             .frame(height: 44)
@@ -90,6 +95,24 @@ struct ChooserScreen: View {
         .background(Pal.sand)
         .modifier(TownLensBase())
         .environment(\.lang, lang)
+        .sheet(isPresented: $showSignIn) {
+            NavigationStack {
+                SignInScreen { role in
+                    showSignIn = false
+                    // let the sheet go before the menu itself closes
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(400))
+                        model.choose(detailed: false)
+                        model.tab = role == "crew" ? .work : .check
+                    }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(L.close.in(lang)) { showSignIn = false } }
+                }
+            }
+            .modifier(TownLensBase())
+            .environment(\.lang, lang)
+        }
     }
 }
 

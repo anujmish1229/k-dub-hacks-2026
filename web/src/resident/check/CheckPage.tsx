@@ -868,6 +868,12 @@ function Result({
           <button onClick={share} className="inline-flex min-h-[48px] items-center rounded-full border border-border-strong px-4 text-[16px] font-bold hover:bg-secondary">
             {shared || (es ? "Compartir" : "Share")}
           </button>
+          <Go
+            to={`/hoy/requests?kind=${REPORT_OF[answers.subject ?? ""] ?? (answers.flags.includes("dead_fish") || answers.flags.includes("colour") ? "dead_fish" : answers.flags.includes("ditch") ? "new_ditch" : answers.level === "lower" || answers.level === "much_lower" ? "water_down" : "other")}&at=${at[0].toFixed(5)},${at[1].toFixed(5)}&text=${encodeURIComponent(`${r.headline[lang]}. ${r.compare.you[lang]}`)}`}
+            className="inline-flex min-h-[48px] items-center rounded-full border border-border-strong px-4 text-[16px] font-bold hover:bg-secondary"
+          >
+            {es ? "Mandar a la oficina del refugio" : "Send to the refuge office"}
+          </Go>
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4">
           <button onClick={edit} className="min-h-[44px] text-[15px] font-bold text-action underline underline-offset-4">

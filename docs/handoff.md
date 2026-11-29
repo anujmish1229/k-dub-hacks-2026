@@ -145,6 +145,26 @@ The user widened the scope from one wetland to North and South America, keeping 
 - i18n: `src/i18n.ts` (ES/EN, saved choice in localStorage). Since 27 Nov evening both pages **open in English** for every visitor (user's request); the ES button switches and the choice is remembered. Browser-language detection was removed.
 - AI: `server/ai.ts` (Spur's OpenAI-compatible API; prompts restricted to the pass's numbers; never states depth or blames anyone), dev route via Vite middleware in `vite.config.ts`, prod via `server/lambda.ts`. Without keys it returns 501 and the UI falls back to labelled template text. Tested end to end against a mock; **not yet tested against Spur's real API**.
 
+## The field office (added 29 Nov)
+
+Built to give Town Lens's "needs checking on the ground" a place to go. Read the README section "The field office"
+first. Code: `web/src/ops/` (browser), `web/server/ops/` (API, schema, seed, Gemini), `web/api/ops/[route].ts`
+(Vercel), `web/test/ops.test.ts` (19 tests on PGlite: roles, the job lifecycle, requests, plans, accounts, limits).
+
+- **Routes:** `/login` (demo buttons), `/ops` and `/ops/*` (coordinator), `/campo` and `/campo/<code>` (crew),
+  `/hoy/requests` (residents; also linked from Community, the menu and the end of Check a spot).
+- **Model:** `web/src/ops/model.ts` is shared by browser and server: job templates (scope questions, skills, kit,
+  measures), estimates, `suggestCrew`, `planWeek`, the drinking-water limits. Change a template there and both sides follow.
+- **Database:** `DATABASE_URL` → Postgres (postgres.js, no prepared statements so Neon's pooler works); none → PGlite
+  (`web/.ops-db` in dev, memory on Vercel). Schema and seed run on first use. Delete `web/.ops-db` to reseed locally.
+- **Demo data:** invented people marked "(demo)"; real places (OSM villages, `water-risk.geojson` ids `wr-<n>`, the
+  labelled example flags PD-01/PD-02). Dates are relative to the seed day. Demo accounts can't be switched off.
+- **AI:** `server/ops/gemini.ts` calls Gemini's native API with a JSON schema for voice notes (16 kHz WAV, recorded and
+  re-encoded in the browser, `src/ops/voice.ts`) and lab sheets (image or PDF). Model: `GEMINI_OPS_MODEL` or
+  `GEMINI_MODEL`. Everything is confirmed by a person before saving.
+- **Weather and access** for planning come from the browser: Open-Meteo daily (`src/ops/conditions.ts`) and the
+  residents' water fields (`spotFacts`), so the planner runs client-side and the server only stores the result.
+
 ## Blockers and next steps (in priority order)
 
 1. ~~Earthdata login~~ **working (27 Nov night).** The user saved `~/.netrc` with a hidden-input prompt (never print it; test with `uv run python -c "from townlens.earthdata import login; login(); print('login ok')"`). The real-file code paths worked first time (HDF5 GCOV paths, OPERA `_B01_WTR.tif`). Things learned on the first real runs:

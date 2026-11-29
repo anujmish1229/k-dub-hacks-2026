@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import risk from "../../public/data/water-risk.json";
 import { fmtNum, t, type Lang } from "../i18n";
@@ -64,6 +65,7 @@ export function DrinkPanel({ lang, onClose, onShowMap }: { lang: Lang; onClose?:
       <ForResidents lang={lang} className="mx-5 mt-3">
         {meansRisk(lang, "homes")}
       </ForResidents>
+      <Tested lang={lang} />
 
       <div className="px-5 pt-3">
         <h3 className="text-[17px] italic">{es ? "Cómo se decide" : "How it is decided"}</h3>
@@ -111,5 +113,39 @@ export function DrinkPanel({ lang, onClose, onShowMap }: { lang: Lang; onClose?:
         <p className="mt-2.5 font-mono text-[11px] text-faint">OpenStreetMap, JRC 1984-2021, Copernicus DEM, ESA WorldCover 2021</p>
       </div>
     </section>
+  );
+}
+
+type Test = { id: string; place: string; sampledOn: string; verdict: "meets" | "fails" | "incomplete"; source: string };
+
+/** Lab and field tests the field office has on file: the risk map's factors, now with some actual measurements. */
+function Tested({ lang }: { lang: Lang }) {
+  const es = lang === "es";
+  const [tests, setTests] = useState<Test[] | null>(null);
+  useEffect(() => {
+    fetch("/api/ops/tests")
+      .then((r) => (r.ok ? (r.json() as Promise<{ tests: Test[] }>) : null))
+      .then((j) => setTests(j?.tests ?? []))
+      .catch(() => setTests([]));
+  }, []);
+  if (!tests?.length) return null;
+  return (
+    <div className="px-5 pt-3">
+      <h3 className="text-[17px] italic">{es ? "Ya probados" : "Already tested"}</h3>
+      <ul className="mt-1 space-y-1 text-[15px] leading-snug">
+        {tests.slice(0, 6).map((x) => (
+          <li key={x.id} className="flex items-baseline gap-2">
+            <span className="min-w-0 flex-1">{x.place}</span>
+            <span className="font-mono text-[12px] text-faint">{x.sampledOn}</span>
+            <span className={x.verdict === "meets" ? "text-action" : x.verdict === "fails" ? "text-danger" : "text-muted-foreground"}>
+              {x.verdict === "meets" ? (es ? "cumple" : "meets") : x.verdict === "fails" ? (es ? "no cumple" : "fails") : es ? "incompleto" : "incomplete"}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 font-mono text-[11px] text-faint">
+        {es ? "Resultados de la oficina de campo, comparados con el Decreto 38924-S" : "Results from the field office, against Decreto 38924-S"}
+      </p>
+    </div>
   );
 }

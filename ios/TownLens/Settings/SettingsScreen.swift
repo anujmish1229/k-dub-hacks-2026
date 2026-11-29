@@ -4,6 +4,7 @@ import TownLensKit
 /// Settings as a standard grouped form.
 struct SettingsScreen: View {
     @Environment(AppModel.self) var model
+    @Environment(OpsModel.self) var ops
     @Environment(\.dismiss) var dismiss
     @State private var alertsOn = false
     @State private var demoNote: String?
@@ -25,6 +26,26 @@ struct SettingsScreen: View {
                     .pickerStyle(.segmented)
                     .listRowBackground(Pal.paper)
                 }
+                Section {
+                    NavigationLink {
+                        SignInScreen().environment(\.lang, lang)
+                    } label: {
+                        if let me = ops.me {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(me.shortName).font(.body.weight(.semibold))
+                                Text(LO.role(me.role).in(lang)).font(.subheadline).foregroundStyle(Pal.ink2)
+                            }
+                        } else {
+                            Label(LO.signIn.in(lang) + " (demo)", systemImage: "person.badge.key")
+                        }
+                    }
+                    .accessibilityIdentifier("opsSignIn")
+                } header: {
+                    Text(LO.office.in(lang))
+                } footer: {
+                    Text(LO.officeFooter.in(lang))
+                }
+                .listRowBackground(Pal.paper)
                 Section {
                     Picker(L.viewTitle.in(lang), selection: $model.viewMode) {
                         Text(L.viewSimple.in(lang)).tag("simple")

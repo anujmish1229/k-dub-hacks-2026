@@ -6,3 +6,4 @@ dist-lambda
 .vercel
 .env*
 !.env.example
+.ops-db

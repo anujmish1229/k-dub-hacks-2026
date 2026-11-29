@@ -7,6 +7,7 @@ enum Log {
     static let data = Logger(subsystem: "com.townlens.app", category: "data")
     static let checks = Logger(subsystem: "com.townlens.app", category: "checks")
     static let report = Logger(subsystem: "com.townlens.app", category: "report")
+    static let ops = Logger(subsystem: "com.townlens.app", category: "ops")
 }
 
 /// Launch arguments for UI tests and screenshots (-tab, -seedCheck, -mapSpot …).

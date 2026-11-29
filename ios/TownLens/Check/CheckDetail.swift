@@ -37,6 +37,7 @@ struct CheckDetail: View {
                 }
                 if check.simulatedLocation { Text(L.simulatedLocation.in(lang)).font(.footnote).foregroundStyle(Pal.ink3) }
                 Text(L.evidenceNote.in(lang)).font(.footnote).foregroundStyle(Pal.ink3)
+                SendToOffice(check: check)
                 Button(role: .destructive) {
                     context.delete(check)
                     do {
