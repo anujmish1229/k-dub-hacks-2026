@@ -289,8 +289,8 @@ reused. Code started on Friday 27 November 2026 at about 5:40 PM.
 
 **Anuj Mishra**, **Suad Alam** and **Tamir Saif**, for K-Dub Hacks 2026.
 
-More: [the pitch and demo script](docs/pitch.md) · [the business plan](docs/business-plan.md) &nbsp;|&nbsp;
-[the design system](docs/design-system.md) · [the two sides of the site](docs/two-sides.md) &nbsp;|&nbsp;
-[the handoff notes](docs/handoff.md) · [contributing](CONTRIBUTING.md)
+More: [the pitch and demo script](docs/pitch.md) &nbsp;|&nbsp; [the business plan](docs/business-plan.md) &nbsp;|&nbsp;
+[the design system](docs/design-system.md) &nbsp;|&nbsp; [the two sides of the site](docs/two-sides.md) &nbsp;|&nbsp;
+[the handoff notes](docs/handoff.md) &nbsp;|&nbsp; [contributing](CONTRIBUTING.md)
 
 <sub>Town Lens is a planning aid. It doesn't replace official notices or local knowledge. In an emergency in Costa Rica, call 911.</sub>
