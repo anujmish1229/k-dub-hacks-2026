@@ -3,7 +3,9 @@
 // things to check, the Water Outlook (now and the next months from past seasons, not a forecast), "What are you
 // doing today?", how the water has changed (every real satellite view), the map of their places, and local updates
 // labelled by source. A visitor who skipped the welcome still gets the general overview.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { say, type Playing } from "../lib/speech";
+import { AskButton } from "./Ask";
 import type { Lang } from "../i18n";
 import type { Briefing, GuideId, MapSpec, RStatus, T } from "./guidance";
 import type { MapLayer } from "../lib/reportMap";
@@ -87,6 +89,7 @@ export default function Today() {
         <Hero b={b} lang={lang} footer={<QuickTiles b={b} lang={lang} focus={focus} />}>
           {!b.fresh && <StatusPill lang={lang} status="no_recent_data" size="sm" />}
           <Listen lang={lang} text={listen} />
+          <AskButton />
         </Hero>
       </div>
 
@@ -285,20 +288,18 @@ function Note({ tone, tilt, label, link, wide, children }: { tone: keyof typeof 
 function Listen({ lang, text }: { lang: Lang; text: string }) {
   const es = lang === "es";
   const [on, setOn] = useState(false);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
-  if (!("speechSynthesis" in window)) return null;
-  const toggle = () => {
+  const p = useRef<Playing | null>(null);
+  useEffect(() => () => p.current?.stop(), []);
+  const toggle = async () => {
     if (on) {
-      window.speechSynthesis.cancel();
+      p.current?.stop();
       setOn(false);
       return;
     }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = es ? "es-CR" : "en-US";
-    u.rate = 0.95;
-    u.onend = () => setOn(false);
-    window.speechSynthesis.speak(u);
     setOn(true);
+    // a natural voice when the server has one, the device's voice otherwise
+    p.current = await say(text, lang);
+    p.current.done.then(() => setOn(false));
   };
   return (
     <button onClick={toggle} className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-4 text-[15px] font-bold text-[#0F3F4B] hover:bg-white/90" aria-pressed={on}>
