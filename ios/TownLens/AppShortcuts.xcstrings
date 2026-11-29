@@ -1,46 +1,50 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "How is Caño Negro in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo está Caño Negro en ${applicationName}"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Caño Negro status in ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado de Caño Negro en ${applicationName}"
           }
         }
       }
     },
-    "Caño Negro status in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estado de Caño Negro en ${applicationName}"
+    "Cómo está Caño Negro en ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo está la laguna en ${applicationName}"
           }
         }
       }
     },
-    "Cómo está Caño Negro en ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo está la laguna en ${applicationName}"
+    "How is Caño Negro in ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo está Caño Negro en ${applicationName}"
           }
         }
       }
     },
-    "Start a field check in ${applicationName}": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reportar lo que veo en ${applicationName}"
+    "Start a field check in ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar lo que veo en ${applicationName}"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

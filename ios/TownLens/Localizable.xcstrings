@@ -1,56 +1,313 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "How is Caño Negro?": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Cómo está Caño Negro?"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@”" : {
+
+    },
+    "%@" : {
+
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
           }
         }
       }
     },
-    "Says how much water the Caño Negro wetland has on the latest NISAR radar pass, compared with normal.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dice cuánta agua tiene el humedal de Caño Negro en la última foto del satélite, comparado con lo normal."
+    "%@ %@ / %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ / %3$@"
           }
         }
       }
     },
-    "Start a field check": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reportar lo que veo"
+    "%@ %@ %@, %@ UTC" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ %3$@, %4$@ UTC"
           }
         }
       }
     },
-    "Caño Negro status": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estado de Caño Negro"
+    "%@ %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@, %3$@"
           }
         }
       }
     },
-    "Field check": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reportar"
+    "%@ ha" : {
+
+    },
+    "%@ ha %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ ha %2$@"
           }
         }
       }
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@%3$@"
+          }
+        }
+      }
+    },
+    "%@, Caño Negro" : {
+
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@–%@ ha" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@–%3$@ ha"
+          }
+        }
+      }
+    },
+    "%@: +%@ ha. %@: −%@ ha" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: +%2$@ ha. %3$@: −%4$@ ha"
+          }
+        }
+      }
+    },
+    "%@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@"
+          }
+        }
+      }
+    },
+    "%@. %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "%@. %@ %@.%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@ %3$@.%4$@"
+          }
+        }
+      }
+    },
+    "%@.%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@.%2$@"
+          }
+        }
+      }
+    },
+    "%@%@ m, %@ ha" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@ m, %3$@ ha"
+          }
+        }
+      }
+    },
+    "%@%@%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@%%"
+          }
+        }
+      }
+    },
+    "%@%%" : {
+
+    },
+    "%@°" : {
+
+    },
+    "~%@ ha (%@–%@). %@ %@ ha" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "~%1$@ ha (%2$@–%3$@). %4$@ %5$@ ha"
+          }
+        }
+      }
+    },
+    "Caño Negro" : {
+
+    },
+    "Caño Negro status" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado de Caño Negro"
+          }
+        }
+      }
+    },
+    "Caño Negro, " : {
+
+    },
+    "Caño Negro: %@" : {
+
+    },
+    "English" : {
+
+    },
+    "Español" : {
+
+    },
+    "Field check" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar"
+          }
+        }
+      }
+    },
+    "How is Caño Negro?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo está Caño Negro?"
+          }
+        }
+      }
+    },
+    "IA" : {
+
+    },
+    "NASA ASF DAAC, %@, %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NASA ASF DAAC, %1$@, %2$@. %3$@"
+          }
+        }
+      }
+    },
+    "NASA ASF DAAC, %@, %@. NASA OPERA DSWx-S1. JRC Global Surface Water 1984-2021." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NASA ASF DAAC, %1$@, %2$@. NASA OPERA DSWx-S1. JRC Global Surface Water 1984-2021."
+          }
+        }
+      }
+    },
+    "NISAR %@, %@ + %@ ha" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NISAR %1$@, %2$@ + %3$@ ha"
+          }
+        }
+      }
+    },
+    "NISAR %@, %@ UTC" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NISAR %1$@, %2$@ UTC"
+          }
+        }
+      }
+    },
+    "Says how much water the Caño Negro wetland has on the latest NISAR radar pass, compared with normal." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dice cuánta agua tiene el humedal de Caño Negro en la última foto del satélite, comparado con lo normal."
+          }
+        }
+      }
+    },
+    "Start a field check" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar lo que veo"
+          }
+        }
+      }
+    },
+    "Town Lens" : {
+
+    },
+    "Town Lens. %@" : {
+
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
